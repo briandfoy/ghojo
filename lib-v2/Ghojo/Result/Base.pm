@@ -175,8 +175,8 @@ True if there is at least one error message.
 
 =item * is_abstract
 
-Always false unless a subclass overrides it. This signals that the class is not
-designed for people to use and is internals only.
+The opposite of C<is_concrete>. True means the class is not designed for
+people to use and is internals only.
 
 =item * is_concrete
 
