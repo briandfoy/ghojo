@@ -20,13 +20,31 @@ sub _accepts ( $class ) {
 
 =head1 NAME
 
-Ghojo::Type::Repository::Environment - a deployment environment
+Ghojo::Type::Repository::Environment - a deployment environment in a repository
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Repository::Environment;
+
+	my $environment = Ghojo::Type::Repository::Environment->new( {
+		name       => 'release',
+		created_at => '2020-11-23T22:00:40Z',
+		} );
+
+	say $environment->name;  # release
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents a deployment environment, a named target such as
+C<staging> or C<release> that a repository's GitHub Actions workflows
+deploy to. An environment can have its own secrets and variables, which
+only jobs that use that environment can read, and protection rules, such
+as required reviewers or a wait timer, that a job must pass before it
+runs.
+
+Environments come from the C</repos/{owner}/{repo}/environments>
+endpoints, which list, get, create, update, and delete a repository's
+environments.
 
 It comes from these API schemas:
 
@@ -36,27 +54,42 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new environment from HASH_REF, an environment as GitHub sends
+it. It warns about each key that is not an environment field and leaves
+it out.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>.
 
 =over 4
 
 =item * created_at
 
-A timestamp. The time that the environment was created, in ISO 8601 format.
+A timestamp. When the environment was created.
 
 =item * deployment_branch_policy
 
-An object. The type of deployment branch policy for this environment.
+An object, or C<undef> if every branch can deploy to the environment.
+It has two booleans: C<protected_branches>, true if only branches with
+branch protection rules can deploy, and C<custom_branch_policies>, true
+if only branches that match the environment's branch name patterns can
+deploy. Exactly one of them is true.
 
 =item * html_url
 
-A string.
+A URL. The web page for the environment's deployments.
 
 =item * id
 
-An integer. The id of the environment.
+An integer. GitHub's unique identifier for the environment.
 
 =item * name
 
@@ -64,19 +97,30 @@ A string. The name of the environment.
 
 =item * node_id
 
-A string.
+A string. GitHub's GraphQL identifier for the environment.
 
 =item * protection_rules
 
-A list of object. Built-in deployment protection rules for the environment.
+A list of objects, the rules a job must pass before it can use the
+environment. Each rule has an C<id>, a C<node_id>, and a C<type>:
+
+=over 4
+
+=item * C<wait_timer>, with C<wait_timer>, the minutes to wait before a job can proceed
+
+=item * C<required_reviewers>, with C<reviewers>, the users or teams that may approve a job, and C<prevent_self_review>, true if the person who started the deployment cannot approve it
+
+=item * C<branch_policy>, which limits the branches that can deploy
+
+=back
 
 =item * updated_at
 
-A timestamp. The time that the environment was last updated, in ISO 8601 format.
+A timestamp. When the environment was last updated.
 
 =item * url
 
-A string.
+A URL. The API URL for the environment.
 
 =back
 
@@ -89,6 +133,24 @@ These fields hold other types:
 =item * L<Ghojo::Type::Organization::Team>
 
 =item * L<Ghojo::Type::User>
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * Managing environments for deployment
+
+L<https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment>
+
+=item * The REST endpoints for deployment environments
+
+L<https://docs.github.com/en/rest/deployments/environments>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<environment> schema in F<descriptions/api.github.com/api.github.com.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 
@@ -113,3 +175,31 @@ this distribution.
 =cut
 
 __PACKAGE__
+
+__DATA__
+{
+  "id": 161088068,
+  "node_id": "MDExOkVudmlyb25tZW50MTYxMDg4MDY4",
+  "name": "staging",
+  "url": "https://api.github.com/repos/github/hello-world/environments/staging",
+  "html_url": "https://github.com/github/hello-world/deployments/activity_log?environments_filter=staging",
+  "created_at": "2020-11-23T22:00:40Z",
+  "updated_at": "2020-11-23T22:00:40Z",
+  "protection_rules": [
+    {
+      "id": 3736,
+      "node_id": "MDQ6R2F0ZTM3MzY=",
+      "type": "wait_timer",
+      "wait_timer": 30
+    },
+    {
+      "id": 3756,
+      "node_id": "MDQ6R2F0ZTM3NTY=",
+      "type": "branch_policy"
+    }
+  ],
+  "deployment_branch_policy": {
+    "protected_branches": false,
+    "custom_branch_policies": true
+  }
+}
