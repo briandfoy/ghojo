@@ -2,13 +2,17 @@ package Ghojo::Type::RateLimit;
 use v5.40;
 use parent qw(Ghojo::Type::Base);
 
+use Ghojo::Type::RateLimitResource;
+
 sub new ( $class, $hash = {} ) {
 	my %data = $hash->%*;
 
-	$data{rate} = $class->new( $data{rate} )
-		if defined $data{rate};
+	delete $data{rate};
 
-	$data{resources} = { map { $_ => $class->new( $data{resources}{$_} ) } keys $data{resources}->%* }
+	$data{resources} = {
+		map { $_ => Ghojo::Type::RateLimitResource->new( { $data{resources}{$_}->%*, name => $_ } ) }
+		keys $data{resources}->%*
+		}
 		if defined $data{resources};
 
 	$class->SUPER::new( \%data );
@@ -17,7 +21,6 @@ sub new ( $class, $hash = {} ) {
 sub _accepts ( $class ) {
 	qw(
 		limit
-		rate
 		remaining
 		reset
 		resources
@@ -57,7 +60,9 @@ authentication share the budgets of their IP address.
 This type holds two shapes. The overview from the C</rate_limit>
 endpoint has C<resources>, which has a budget for each kind of request.
 Each budget has C<limit>, C<used>, C<remaining>, and C<reset>. The
-overview and each budget are L<Ghojo::Type::RateLimit> objects.
+overview is a L<Ghojo::Type::RateLimit> object, and each budget in
+C<resources> is a L<Ghojo::Type::RateLimitResource> object that knows
+its name.
 Checking the overview does not use up any of the budgets.
 
 It comes from these API schemas:
@@ -78,9 +83,11 @@ Create a new rate limit from HASH_REF, an overview or a single budget
 as GitHub sends it. It warns about each key that is not a rate-limit
 field and leaves it out.
 
-In an overview, C<rate> and each budget in C<resources> come back as
-L<Ghojo::Type::RateLimit> objects. A field that is C<undef> stays
-C<undef>. HASH_REF itself is not changed.
+In an overview, each budget in C<resources> comes back as a
+L<Ghojo::Type::RateLimitResource> object whose C<name> is its key in
+C<resources>. GitHub also sends C<rate>, a deprecated copy of the
+C<core> budget; it is left out without a warning. A field that is
+C<undef> stays C<undef>. HASH_REF itself is not changed.
 
 =back
 
@@ -96,13 +103,6 @@ not send returns C<undef>.
 An integer. The most requests the budget allows in its period. Only in
 a budget.
 
-=item * rate
-
-A L<Ghojo::Type::RateLimit>. The same budget as C<core> in
-C<resources>. GitHub still sends it but has deprecated it, and the
-current schema leaves it out, so use C<core> instead. Only in an
-overview.
-
 =item * remaining
 
 An integer. How many requests are left in the budget for this period.
@@ -115,7 +115,8 @@ and C<remaining> goes back up to C<limit>. Only in a budget.
 
 =item * resources
 
-A hash reference of budget names to L<Ghojo::Type::RateLimit> objects.
+A hash reference of budget names to L<Ghojo::Type::RateLimitResource>
+objects.
 It always has C<core> and C<search>, and it may have others, such as
 C<graphql>, C<code_search>, C<integration_manifest>, C<source_import>,
 C<actions_runner_registration>, C<scim>, C<dependency_snapshots>,
@@ -136,6 +137,8 @@ These fields hold other types:
 =over 4
 
 =item * L<Ghojo::Type::RateLimit>
+
+=item * L<Ghojo::Type::RateLimitResource>
 
 =back
 
@@ -178,3 +181,69 @@ this distribution.
 =cut
 
 __PACKAGE__
+
+__DATA__
+{
+  "resources": {
+    "core": {
+      "limit": 5000,
+      "used": 1,
+      "remaining": 4999,
+      "reset": 1691591363
+    },
+    "search": {
+      "limit": 30,
+      "used": 12,
+      "remaining": 18,
+      "reset": 1691591091
+    },
+    "graphql": {
+      "limit": 5000,
+      "used": 7,
+      "remaining": 4993,
+      "reset": 1691593228
+    },
+    "integration_manifest": {
+      "limit": 5000,
+      "used": 1,
+      "remaining": 4999,
+      "reset": 1691594631
+    },
+    "source_import": {
+      "limit": 100,
+      "used": 1,
+      "remaining": 99,
+      "reset": 1691591091
+    },
+    "actions_runner_registration": {
+      "limit": 10000,
+      "used": 0,
+      "remaining": 10000,
+      "reset": 1691594631
+    },
+    "scim": {
+      "limit": 15000,
+      "used": 0,
+      "remaining": 15000,
+      "reset": 1691594631
+    },
+    "dependency_snapshots": {
+      "limit": 100,
+      "used": 0,
+      "remaining": 100,
+      "reset": 1691591091
+    },
+    "code_search": {
+      "limit": 10,
+      "used": 0,
+      "remaining": 10,
+      "reset": 1691591091
+    },
+    "code_scanning_autofix": {
+      "limit": 10,
+      "used": 0,
+      "remaining": 10,
+      "reset": 1691591091
+    }
+  }
+}

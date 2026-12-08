@@ -82,44 +82,46 @@ subtest 'budget' => sub {
 
 =item * overview
 
-In an overview, C<rate> and each budget in C<resources> are
-L<Ghojo::Type::RateLimit> objects with their fields, and the hash
-reference passed to C<new> is not changed.
+In an overview, each budget in C<resources> is a
+L<Ghojo::Type::RateLimitResource> object with its fields and its name,
+C<rate> is left out without a warning, and the hash reference passed
+to C<new> is not changed.
 
 =cut
 
 subtest 'overview' => sub {
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+
 	my $hash = { %overview };
 	my $overview = $class->new( $hash );
 	isa_ok( $overview, $class );
-	is_deeply( [ sort keys $overview->%* ], [ qw(rate resources) ], 'keeps every field' );
+	is_deeply( [ sort keys $overview->%* ], [ qw(resources) ], 'leaves out rate' );
+	is( scalar @warnings, 0, 'does not warn about rate' );
 
 	is_deeply( [ sort keys $overview->resources->%* ], [ qw(core search) ], 'keeps every budget' );
 	my %expected = ( core => \%core, search => \%search );
 	foreach my $name ( sort keys %expected ) {
 		my $budget = $overview->resources->{$name};
-		isa_ok( $budget, $class, $name );
+		isa_ok( $budget, 'Ghojo::Type::RateLimitResource', $name );
+		is( $budget->name, $name, "$name name" );
 		foreach my $field ( sort keys $expected{$name}->%* ) {
 			is( $budget->$field(), $expected{$name}{$field}, "$name $field" );
 			}
 		}
 
-	isa_ok( $overview->rate, $class, 'rate' );
-	is( $overview->rate->remaining, $core{remaining}, 'rate remaining' );
-
-	is( ref $hash->{rate}, 'HASH', 'rate in the argument is still a hash' );
+	ok( exists $hash->{rate}, 'rate is still in the argument' );
 	is( ref $hash->{resources}{core}, 'HASH', 'core in the argument is still a hash' );
 	};
 
 =item * undefined fields
 
-An undefined C<rate> or C<resources> stays undefined.
+An undefined C<resources> stays undefined.
 
 =cut
 
 subtest 'undefined fields' => sub {
-	my $overview = $class->new( { rate => undef, resources => undef } );
-	ok( ! defined $overview->rate, 'undefined rate stays undefined' );
+	my $overview = $class->new( { resources => undef } );
 	ok( ! defined $overview->resources, 'undefined resources stays undefined' );
 	};
 
@@ -138,7 +140,7 @@ subtest 'unknown keys' => sub {
 	is_deeply( [ sort keys $budget->%* ], [ sort keys %core ], 'leaves out the unknown key' );
 
 	my $overview = $class->new( { resources => { core => { %core, sham => 1 } } } );
-	is_deeply( [ sort keys $overview->resources->{core}->%* ], [ sort keys %core ], 'leaves out the unknown budget key' );
+	is_deeply( [ sort keys $overview->resources->{core}->%* ], [ sort 'name', keys %core ], 'leaves out the unknown budget key' );
 
 	is( scalar @warnings, 2, 'warns twice' );
 	like( $warnings[0], qr/does not accept key <bogus>/, 'warning names the key' );
