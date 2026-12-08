@@ -33,7 +33,7 @@ work.
 =cut
 
 sub AUTOLOAD { $_[0] }
-# uncoverable subroutine
+
 sub DESTROY {};
 
 =over 4
@@ -56,6 +56,14 @@ sub new ($class, %args ) {
 
 	bless $hash, $class;
 	}
+
+=item * is_concrete
+
+Returns true.
+
+=cut
+
+sub is_concrete { true }
 
 =item * is_failure
 

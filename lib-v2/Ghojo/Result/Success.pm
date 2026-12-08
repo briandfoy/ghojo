@@ -46,6 +46,14 @@ sub new ($class, %args ) {
 	bless $hash, $class;
 	}
 
+=item * is_concrete
+
+Returns true.
+
+=cut
+
+sub is_concrete { true }
+
 =item * is_success
 
 Always true.

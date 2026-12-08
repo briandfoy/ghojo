@@ -3,6 +3,7 @@ use v5.40;
 use parent qw( Hash::AsObject );
 
 use Carp qw(carp);
+use overload ();
 
 use Ghojo::Type::Repository;
 use Ghojo::Type::User;
@@ -49,6 +50,9 @@ sub _repository_fields ( $class ) { () }
 sub _datetime_fields ( $class ) { () }
 
 sub _validate ( $self ) { true }
+
+# Hash::AsObject answers every method, so Carp would get undef here
+sub CARP_TRACE ( $self, @ ) { overload::StrVal( $self ) }
 
 =encoding utf8
 

@@ -173,6 +173,17 @@ A L<Mojo::Collection> instance of the error messages.
 
 True if there is at least one error message.
 
+=item * is_abstract
+
+Always false unless a subclass overrides it. This signals that the class is not
+designed for people to use and is internals only.
+
+=item * is_concrete
+
+False, unless a subclass overrides it. This signals if this is a true end class
+or a abstract class. Classes designed for people to interact with directly should
+return true.
+
 =item * is_success
 
 Always false, unless a subclass overrides it.
@@ -187,7 +198,7 @@ Always false, unless a subclass overrides it.
 sub errors      ($self) { $self->{errors} // $self->collection_class->new }
 sub has_errors  ($self) { $self->errors->size ? true : false }
 
-sub is_abstract ($self) { ! $self->is_concrete }
+sub is_abstract ($self) { true  }
 sub is_concrete ($self) { false }
 sub is_failure  ($self) { false }
 sub is_success  ($self) { false }
