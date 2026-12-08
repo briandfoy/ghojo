@@ -25,13 +25,9 @@ Ghojo::Type::Repository::Language - the languages in a repository and their byte
 =head1 DESCRIPTION
 
 This represents the idea of "Repository Languages", in which GitHub tries to
-quantify the proportion of
-
-C</repos/{owner}/{repo}/languages> endpoint, which lists the languages
-GitHub detected in one repository.
-
-The object has no fixed fields. Each key is the name of a language,
-and its value is the number of bytes of code in that language.
+quantify the proportion of a repository's code that is in each language.
+It comes from the C</repos/{owner}/{repo}/languages> endpoint, which lists
+the languages GitHub detected in one repository.
 
 =over 4
 
