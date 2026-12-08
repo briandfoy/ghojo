@@ -198,7 +198,7 @@ Always false, unless a subclass overrides it.
 sub errors      ($self) { $self->{errors} // $self->collection_class->new }
 sub has_errors  ($self) { $self->errors->size ? true : false }
 
-sub is_abstract ($self) { true  }
+sub is_abstract ($self) { ! $self->is_concrete }
 sub is_concrete ($self) { false }
 sub is_failure  ($self) { false }
 sub is_success  ($self) { false }
