@@ -2,6 +2,29 @@ package Ghojo::Type::Repository::Workflow::Run;
 use v5.40;
 use parent qw(Ghojo::Type::Base);
 
+use Ghojo::Type::Repository::Commit;
+use Ghojo::Type::Repository::PullRequest;
+use Ghojo::Type::Repository::Workflow::Reference;
+
+sub _user_fields ( $class ) { qw(actor triggering_actor) }
+
+sub _repository_fields ( $class ) { qw(repository head_repository) }
+
+sub new ( $class, $hash = {} ) {
+	my %data = $hash->%*;
+
+	$data{head_commit} = Ghojo::Type::Repository::Commit->new( $data{head_commit} )
+		if defined $data{head_commit};
+
+	$data{pull_requests} = [ map { Ghojo::Type::Repository::PullRequest->new( $_ ) } $data{pull_requests}->@* ]
+		if defined $data{pull_requests};
+
+	$data{referenced_workflows} = [ map { Ghojo::Type::Repository::Workflow::Reference->new( $_ ) } $data{referenced_workflows}->@* ]
+		if defined $data{referenced_workflows};
+
+	$class->SUPER::new( \%data );
+	}
+
 sub _accepts ( $class ) {
 	qw(
 		actor
@@ -90,6 +113,16 @@ It comes from these API schemas:
 
 Create a new run from HASH_REF, a workflow run as GitHub sends it. It
 warns about each key that is not a run field and leaves it out.
+
+The fields that hold other things come back as their types:
+C<actor> and C<triggering_actor> are L<Ghojo::Type::User> objects,
+C<repository> and C<head_repository> are L<Ghojo::Type::Repository>
+objects, C<head_commit> is a L<Ghojo::Type::Repository::Commit>, and
+each of C<pull_requests> is a L<Ghojo::Type::Repository::PullRequest>,
+and each of C<referenced_workflows> is a
+L<Ghojo::Type::Repository::Workflow::Reference>.
+A field that is C<undef> stays C<undef>. HASH_REF itself is not
+changed.
 
 =back
 
@@ -212,9 +245,8 @@ not necessarily the pull requests that triggered it.
 
 =item * referenced_workflows
 
-A list of objects, the reusable workflows the run called, or C<undef>.
-Each has the C<path> of the workflow file, the C<sha> of the commit it
-came from, and, if it came from a branch or tag, the C<ref>.
+A list of L<Ghojo::Type::Repository::Workflow::Reference>, the reusable
+workflows the run called, or C<undef>.
 
 =item * repository
 
@@ -278,6 +310,8 @@ These fields hold other types:
 =item * L<Ghojo::Type::Repository::Commit>
 
 =item * L<Ghojo::Type::Repository::PullRequest>
+
+=item * L<Ghojo::Type::Repository::Workflow::Reference>
 
 =item * L<Ghojo::Type::User>
 

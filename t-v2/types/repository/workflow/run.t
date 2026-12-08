@@ -126,6 +126,57 @@ subtest 'fields' => sub {
 		}
 	};
 
+=item * sub-types
+
+The fields that hold other things come back as their types, an C<undef>
+field stays C<undef>, and the hash given to C<new> is not changed.
+
+=cut
+
+subtest 'sub-types' => sub {
+	my %pull_request = (
+		id     => 1934,
+		number => 3956,
+		url    => "$api/pulls/3956",
+		head   => { ref => 'feature', sha => 'acb5820ced9479c074f688cc328bf03f341a511d' },
+		base   => { ref => 'main',    sha => '86e8bc9ecf7d38b1ed2d2cfb8eb87ba9b35b01db' },
+		);
+	my %given = ( %run, pull_requests => [ { %pull_request } ] );
+
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+	my $run = $class->new( \%given );
+	is( scalar @warnings, 0, 'does not warn' );
+
+	isa_ok( $run->actor,            'Ghojo::Type::User',             'actor' );
+	isa_ok( $run->triggering_actor, 'Ghojo::Type::User',             'triggering_actor' );
+	isa_ok( $run->repository,       'Ghojo::Type::Repository',       'repository' );
+	isa_ok( $run->head_repository,  'Ghojo::Type::Repository',       'head_repository' );
+	isa_ok( $run->head_commit,      'Ghojo::Type::Repository::Commit', 'head_commit' );
+
+	is( scalar $run->pull_requests->@*, 1, 'one pull request' );
+	isa_ok( $run->pull_requests->[0], 'Ghojo::Type::Repository::PullRequest', 'pull request' );
+	is( $run->pull_requests->[0]->number, 3956, 'pull request keeps its fields' );
+
+	is( scalar $run->referenced_workflows->@*, 1, 'one referenced workflow' );
+	isa_ok( $run->referenced_workflows->[0], 'Ghojo::Type::Repository::Workflow::Reference', 'referenced workflow' );
+	is( $run->referenced_workflows->[0]->ref, 'refs/heads/main', 'referenced workflow keeps its fields' );
+
+	is( $run->actor->login, 'octocat', 'actor keeps its fields' );
+	is( $run->head_commit->id, 'acb5820ced9479c074f688cc328bf03f341a511d', 'head_commit keeps its fields' );
+
+	is( ref $given{actor},       'HASH',  'given actor is still a hash' );
+	is( ref $given{head_commit}, 'HASH',  'given head_commit is still a hash' );
+	is( ref $given{pull_requests}[0], 'HASH', 'given pull request is still a hash' );
+	is( ref $given{referenced_workflows}[0], 'HASH', 'given referenced workflow is still a hash' );
+
+	my $null = $class->new( { name => 'Build', head_repository => undef, pull_requests => undef, referenced_workflows => undef } );
+	ok( ! defined $null->head_repository, 'undef head_repository stays undef' );
+	ok( ! defined $null->pull_requests,   'undef pull_requests stays undef' );
+	ok( ! defined $null->referenced_workflows, 'undef referenced_workflows stays undef' );
+	ok( ! exists $null->{actor},          'missing actor is not added' );
+	};
+
 =item * unknown keys
 
 A key that is not a run field is left out, with a warning.

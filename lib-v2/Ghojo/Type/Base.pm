@@ -4,6 +4,9 @@ use parent qw( Hash::AsObject );
 
 use Carp qw(carp);
 
+use Ghojo::Type::Repository;
+use Ghojo::Type::User;
+
 sub new ( $class, $hash = {} ) {
 	my %accepts = map { $_ => 1 } $class->_accepts;
 
@@ -17,12 +20,24 @@ sub new ( $class, $hash = {} ) {
 			}
 		}
 
+	foreach my $field ( $class->_user_fields ) {
+		$data{$field} = Ghojo::Type::User->new( $data{$field} ) if defined $data{$field};
+		}
+
+	foreach my $field ( $class->_repository_fields ) {
+		$data{$field} = Ghojo::Type::Repository->new( $data{$field} ) if defined $data{$field};
+		}
+
 	my $self = $class->SUPER::new( \%data );
 	return unless $self->_validate;
 	return $self;
 	}
 
 sub _accepts ( $class ) { () }
+
+sub _user_fields ( $class ) { () }
+
+sub _repository_fields ( $class ) { () }
 
 sub _validate ( $self ) { true }
 
@@ -52,7 +67,11 @@ key in the object is also a method.
 
 Makes a new object from the keys in HASH_REF that the class accepts
 (see C<_accepts>). It warns about each key it does not accept and
-leaves it out. If C<_validate> returns false, C<new> returns nothing.
+leaves it out. The fields that C<_user_fields> names come back as
+L<Ghojo::Type::User> objects, and the fields that C<_repository_fields>
+names come back as L<Ghojo::Type::Repository> objects. A field that is
+C<undef> stays C<undef>, and HASH_REF itself is not changed. If
+C<_validate> returns false, C<new> returns nothing.
 
 =back
 
@@ -64,6 +83,16 @@ leaves it out. If C<_validate> returns false, C<new> returns nothing.
 
 Returns the list of keys the constructor accepts. The base version
 accepts no keys.
+
+=item * _user_fields
+
+Returns the list of fields that hold a user. C<new> makes each one a
+L<Ghojo::Type::User>. The base version returns no fields.
+
+=item * _repository_fields
+
+Returns the list of fields that hold a repository. C<new> makes each
+one a L<Ghojo::Type::Repository>. The base version returns no fields.
 
 =item * _validate
 
