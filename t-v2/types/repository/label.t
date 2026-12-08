@@ -95,6 +95,22 @@ subtest 'unknown keys' => sub {
 	like( $warnings[0], qr/does not accept key <bogus>/, 'warning names the key' );
 	};
 
+=item * archived_at
+
+An archived label's C<archived_at> is a L<Ghojo::Type::Value::DateTime>
+object, and an undefined one stays undefined.
+
+=cut
+
+subtest 'archived_at' => sub {
+	my $archived = $class->new( { %label, archived_at => '2024-05-01T12:00:00Z' } );
+	isa_ok( $archived->archived_at, 'Ghojo::Type::Value::DateTime', 'archived_at' );
+	is( $archived->archived_at->moment, '2024-05-01T12:00:00Z', 'keeps the moment' );
+
+	my $label = $class->new( { %label } );
+	ok( ! defined $label->archived_at, 'undefined archived_at stays undefined' );
+	};
+
 done_testing();
 
 =back

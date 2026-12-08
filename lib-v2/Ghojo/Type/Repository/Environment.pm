@@ -16,6 +16,8 @@ sub _accepts ( $class ) {
 		);
 	}
 
+sub _datetime_fields ( $class ) { qw(created_at updated_at) }
+
 =encoding utf8
 
 =head1 NAME
@@ -73,7 +75,7 @@ not send returns C<undef>.
 
 =item * created_at
 
-A timestamp. When the environment was created.
+A L<Ghojo::Type::Value::DateTime>. When the environment was created.
 
 =item * deployment_branch_policy
 
@@ -116,7 +118,7 @@ environment. Each rule has an C<id>, a C<node_id>, and a C<type>:
 
 =item * updated_at
 
-A timestamp. When the environment was last updated.
+A L<Ghojo::Type::Value::DateTime>. When the environment was last updated.
 
 =item * url
 

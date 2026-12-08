@@ -101,6 +101,16 @@ subtest 'languages' => sub {
 	is_deeply( [ $languages->languages ], [ qw(awk C Perl) ], 'sorted without regard to case' );
 	};
 
+=item * no fixed fields
+
+The language names are the keys, so there is no fixed list of fields.
+
+=cut
+
+subtest 'no fixed fields' => sub {
+	is_deeply( [ $class->_accepts ], [], 'accepts no fixed fields' );
+	};
+
 done_testing();
 
 =back

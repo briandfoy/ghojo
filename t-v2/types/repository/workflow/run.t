@@ -22,6 +22,8 @@ use Test::More 1;
 
 use lib qw(lib-v2);
 
+use Time::Moment;
+
 my $class = 'Ghojo::Type::Repository::Workflow::Run';
 
 my $api  = 'https://api.github.com/repos/octo-org/octo-repo';
@@ -121,7 +123,13 @@ Each field is a method that returns its value.
 
 subtest 'fields' => sub {
 	my $run = $class->new( { %run } );
+	my %datetime = map { $_ => 1 } $class->_datetime_fields;
 	foreach my $field ( sort keys %run ) {
+		next if $field eq 'head_commit';  # its timestamp is checked in sub-types
+		if( $datetime{$field} and defined $run{$field} ) {
+			is( $run->$field()->moment, Time::Moment->from_string( $run{$field} ), "$field" );
+			next;
+			}
 		is_deeply( $run->$field(), $run{$field}, "$field" );
 		}
 	};
@@ -153,6 +161,10 @@ subtest 'sub-types' => sub {
 	isa_ok( $run->repository,       'Ghojo::Type::Repository',       'repository' );
 	isa_ok( $run->head_repository,  'Ghojo::Type::Repository',       'head_repository' );
 	isa_ok( $run->head_commit,      'Ghojo::Type::Repository::Commit', 'head_commit' );
+	isa_ok( $run->created_at,       'Ghojo::Type::Value::DateTime',  'created_at' );
+	isa_ok( $run->updated_at,       'Ghojo::Type::Value::DateTime',  'updated_at' );
+	isa_ok( $run->run_started_at,   'Ghojo::Type::Value::DateTime',  'run_started_at' );
+	isa_ok( $run->head_commit->timestamp, 'Ghojo::Type::Value::DateTime', 'head_commit timestamp' );
 
 	is( scalar $run->pull_requests->@*, 1, 'one pull request' );
 	isa_ok( $run->pull_requests->[0], 'Ghojo::Type::Repository::PullRequest', 'pull request' );

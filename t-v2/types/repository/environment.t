@@ -22,6 +22,8 @@ use Test::More 1;
 
 use lib qw(lib-v2);
 
+use Time::Moment;
+
 my $class = 'Ghojo::Type::Repository::Environment';
 
 my %environment = (
@@ -81,7 +83,12 @@ Each field is a method that returns its value.
 
 subtest 'fields' => sub {
 	my $environment = $class->new( { %environment } );
+	my %datetime = map { $_ => 1 } $class->_datetime_fields;
 	foreach my $field ( sort keys %environment ) {
+		if( $datetime{$field} and defined $environment{$field} ) {
+			is( $environment->$field()->moment, Time::Moment->from_string( $environment{$field} ), "$field" );
+			next;
+			}
 		is_deeply( $environment->$field(), $environment{$field}, "$field" );
 		}
 	};
@@ -99,6 +106,19 @@ subtest 'unknown keys' => sub {
 	is_deeply( [ keys $environment->%* ], [ 'name' ], 'leaves out the unknown key' );
 	is( scalar @warnings, 1, 'warns once' );
 	like( $warnings[0], qr/does not accept key <bogus>/, 'warning names the key' );
+	};
+
+=item * timestamps
+
+The timestamp fields are L<Ghojo::Type::Value::DateTime> objects.
+
+=cut
+
+subtest 'timestamps' => sub {
+	my $environment = $class->new( { %environment } );
+	foreach my $field ( qw(created_at updated_at) ) {
+		isa_ok( $environment->$field(), 'Ghojo::Type::Value::DateTime', $field );
+		}
 	};
 
 done_testing();

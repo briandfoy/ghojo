@@ -57,6 +57,7 @@ use overload
 	'bool'   => sub { $_[0]->is_success },
 	fallback => 1;
 
+# uncoverable subroutine
 sub DESTROY {}
 
 =head2 Make a result
@@ -86,9 +87,6 @@ failure class will return an empty collection.
 =cut
 
 sub new ( $class, %args ) {
-	if( exists $args{'errors'} and $args{'errors'}->@* ) {
-		return $class->failure_class->new(%args);
-		}
 	my $method = ( exists $args{'errors'} and $args{'errors'}->@* )
 		? 'failure_class' : 'success_class';
 
@@ -185,6 +183,7 @@ Always false, unless a subclass overrides it.
 
 =cut
 
+# uncoverable condition false
 sub errors      ($self) { $self->{errors} // $self->collection_class->new }
 sub has_errors  ($self) { $self->errors->size ? true : false }
 
@@ -205,6 +204,7 @@ True if there is at least one object.
 =cut
 
 sub has_objects ($self) { $self->objects->size ? true : false }
+# uncoverable condition false
 sub objects     ($self) { $self->{objects} // $self->collection_class->new }
 
 =back

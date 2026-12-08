@@ -6,6 +6,7 @@ use Carp qw(carp);
 
 use Ghojo::Type::Repository;
 use Ghojo::Type::User;
+use Ghojo::Type::Value::DateTime;
 
 sub new ( $class, $hash = {} ) {
 	my %accepts = map { $_ => 1 } $class->_accepts;
@@ -28,6 +29,12 @@ sub new ( $class, $hash = {} ) {
 		$data{$field} = Ghojo::Type::Repository->new( $data{$field} ) if defined $data{$field};
 		}
 
+	foreach my $field ( $class->_datetime_fields ) {
+		next unless defined $data{$field};
+		my $time = Ghojo::Type::Value::DateTime->new( $data{$field} );
+		$data{$field} = $time if defined $time;
+		}
+
 	my $self = $class->SUPER::new( \%data );
 	return unless $self->_validate;
 	return $self;
@@ -38,6 +45,8 @@ sub _accepts ( $class ) { () }
 sub _user_fields ( $class ) { () }
 
 sub _repository_fields ( $class ) { () }
+
+sub _datetime_fields ( $class ) { () }
 
 sub _validate ( $self ) { true }
 
@@ -69,9 +78,13 @@ Makes a new object from the keys in HASH_REF that the class accepts
 (see C<_accepts>). It warns about each key it does not accept and
 leaves it out. The fields that C<_user_fields> names come back as
 L<Ghojo::Type::User> objects, and the fields that C<_repository_fields>
-names come back as L<Ghojo::Type::Repository> objects. A field that is
-C<undef> stays C<undef>, and HASH_REF itself is not changed. If
-C<_validate> returns false, C<new> returns nothing.
+names come back as L<Ghojo::Type::Repository> objects, and the fields
+that C<_datetime_fields> names come back as
+L<Ghojo::Type::Value::DateTime> objects. A timestamp field that is not
+a timestamp keeps its value, and L<Ghojo::Type::Value::DateTime> warns
+about it. A field that is C<undef>
+stays C<undef>, and HASH_REF itself is not changed. If C<_validate>
+returns false, C<new> returns nothing.
 
 =back
 
@@ -93,6 +106,12 @@ L<Ghojo::Type::User>. The base version returns no fields.
 
 Returns the list of fields that hold a repository. C<new> makes each
 one a L<Ghojo::Type::Repository>. The base version returns no fields.
+
+=item * _datetime_fields
+
+Returns the list of fields that hold a timestamp. C<new> makes each
+one a L<Ghojo::Type::Value::DateTime>. The base version returns no
+fields.
 
 =item * _validate
 

@@ -24,6 +24,8 @@ sub _accepts ( $class ) {
 		);
 	}
 
+sub _datetime_fields ( $class ) { qw(timestamp) }
+
 =encoding utf8
 
 =head1 NAME
@@ -173,7 +175,7 @@ gets one commit.
 
 =item * timestamp
 
-A timestamp. When the commit was made. Only in a short commit.
+A L<Ghojo::Type::Value::DateTime>. When the commit was made. Only in a short commit.
 
 =item * tree
 

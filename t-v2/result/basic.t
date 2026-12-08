@@ -185,4 +185,23 @@ subtest 'if and else chain when the callback returns the result' => sub {
 	is_deeply \@ran, [ 'if', 'else' ], 'one branch each';
 	};
 
+subtest 'Base is abstract' => sub {
+	ok   $Base->is_abstract, 'is_abstract';
+	ok ! $Base->is_concrete, 'is_concrete';
+	};
+
+subtest 'Base defaults to empty collections' => sub {
+	my $r = bless {}, $Base;
+	isa_ok $r->errors,  'Mojo::Collection', 'errors';
+	isa_ok $r->objects, 'Mojo::Collection', 'objects';
+	is $r->errors->size,  0, 'no errors';
+	is $r->objects->size, 0, 'no objects';
+	};
+
+subtest 'success with empty objects' => sub {
+	my $r = $Success->new( objects => [] );
+	isa_ok $r, $Success;
+	ok ! $r->has_objects, 'has no objects';
+	};
+
 done_testing();

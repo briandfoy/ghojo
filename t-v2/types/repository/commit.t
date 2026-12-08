@@ -22,6 +22,8 @@ use Test::More 1;
 
 use lib qw(lib-v2);
 
+use Time::Moment;
+
 my $class = 'Ghojo::Type::Repository::Commit';
 
 my $sha       = '6dcb09b5b57875f334f61aebed695e2e4193db5e';
@@ -120,7 +122,12 @@ Each field is a method that returns its value, in each shape.
 subtest 'fields' => sub {
 	foreach my $shape ( sort keys %shapes ) {
 		my $commit = $class->new( { $shapes{$shape}->%* } );
+		my %datetime = map { $_ => 1 } $class->_datetime_fields;
 		foreach my $field ( sort keys $shapes{$shape}->%* ) {
+			if( $datetime{$field} and defined $shapes{$shape}{$field} ) {
+				is( $commit->$field()->moment, Time::Moment->from_string( $shapes{$shape}{$field} ), "$shape: $field" );
+				next;
+				}
 			is_deeply( $commit->$field(), $shapes{$shape}{$field}, "$shape: $field" );
 			}
 		}
@@ -139,6 +146,17 @@ subtest 'unknown keys' => sub {
 	is_deeply( [ keys $commit->%* ], [ 'sha' ], 'leaves out the unknown key' );
 	is( scalar @warnings, 1, 'warns once' );
 	like( $warnings[0], qr/does not accept key <bogus>/, 'warning names the key' );
+	};
+
+=item * timestamp
+
+The timestamp field is a L<Ghojo::Type::Value::DateTime> object.
+
+=cut
+
+subtest 'timestamp' => sub {
+	my $commit = $class->new( { $shapes{'short commit'}->%* } );
+	isa_ok( $commit->timestamp, 'Ghojo::Type::Value::DateTime', 'timestamp' );
 	};
 
 done_testing();

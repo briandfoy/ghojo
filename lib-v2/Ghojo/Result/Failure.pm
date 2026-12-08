@@ -33,6 +33,7 @@ work.
 =cut
 
 sub AUTOLOAD { $_[0] }
+# uncoverable subroutine
 sub DESTROY {};
 
 =over 4

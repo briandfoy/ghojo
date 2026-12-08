@@ -16,6 +16,8 @@ sub _accepts ( $class ) {
 		);
 	}
 
+sub _datetime_fields ( $class ) { qw(archived_at) }
+
 =encoding utf8
 
 =head1 NAME
@@ -72,8 +74,8 @@ not send returns C<undef>.
 
 =item * archived_at
 
-A timestamp. When the label was archived, or C<undef> if it has not
-been archived.
+A L<Ghojo::Type::Value::DateTime>. When the label was archived, or
+C<undef> if it has not been archived.
 
 =item * archived_by
 

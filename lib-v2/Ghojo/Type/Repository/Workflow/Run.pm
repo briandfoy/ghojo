@@ -10,6 +10,8 @@ sub _user_fields ( $class ) { qw(actor triggering_actor) }
 
 sub _repository_fields ( $class ) { qw(repository head_repository) }
 
+sub _datetime_fields ( $class ) { qw(created_at updated_at run_started_at) }
+
 sub new ( $class, $hash = {} ) {
 	my %data = $hash->%*;
 
@@ -166,7 +168,7 @@ C<stale>. It is C<undef> until the run's C<status> is C<completed>.
 
 =item * created_at
 
-A timestamp. When the run was created.
+A L<Ghojo::Type::Value::DateTime>. When the run was created.
 
 =item * display_title
 
@@ -268,7 +270,7 @@ up from 1.
 
 =item * run_started_at
 
-A timestamp. When the latest attempt started.
+A L<Ghojo::Type::Value::DateTime>. When the latest attempt started.
 
 =item * status
 
@@ -283,7 +285,7 @@ the run. For a re-run, this can differ from C<actor>.
 
 =item * updated_at
 
-A timestamp. When the run last changed.
+A L<Ghojo::Type::Value::DateTime>. When the run last changed.
 
 =item * url
 
