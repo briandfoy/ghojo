@@ -104,6 +104,8 @@ These would make v2 a failure even if it technically worked:
   there's a very compelling reason. (Owner's decision.)
 * libsodium is a required dependency (for secrets). (Owner's
   decision.)
+* `Hash::AsObject` is a required dependency: types are built on it
+  for now, as v1's `Ghojo::Data` was. (Owner's decision.)
 * Use Mojo's pieces where they exist: `Mojo::UserAgent`, `Mojo::URL`,
   `Mojo::JSON`, `Mojo::Collection`.
 * Never use the `class` feature. Plain blessed objects. (Owner's
@@ -339,10 +341,16 @@ is the friendly layer. (Owner's decision.)
 * `Ghojo::Plumbing::<Section>` (generated, one per `x-github.category`,
   51 today): an `%Endpoints` table plus POD, no code. Plumbing returns
   one type, a collection of a type, or another type.
-* `Ghojo::Type::<Thing>` (generated): one complete thing. Base class
-  `Ghojo::Type::Base` (hand-written; the generator never writes
-  `Base`): accessors, `->expand`, weak reference to Ghojo, the path
-  values it came from. (Owner's decision.)
+* `Ghojo::Type::<Thing>` (generated): one complete thing. A type that
+  applies to only one kind of thing lives under it, without repeating
+  its name: `Ghojo::Type::Repository::Issue::Comment`, not
+  `IssueComment`. (Owner's decision.) Base class `Ghojo::Type::Base`
+  (hand-written; the generator never writes `Base`) is, for now, a
+  subclass of `Hash::AsObject`. Its `new` keeps only the keys the
+  class's `_accepts` lists, carps about the rest, and returns nothing
+  if `_validate` (true by default) fails. A weak reference to Ghojo,
+  the path values a type came from, and `->expand` come later, with
+  the request layer. (Owner's decision.)
 * `Ghojo::Porcelain::<Topic>` (hand-written): behaviors, not types
   and not inherited from types. A behavior takes one or more types
   and returns one or more types. (Owner's decision.)
@@ -372,8 +380,9 @@ is the friendly layer. (Owner's decision.)
   Cache, Credential, Pager. Types reach Ghojo through their weak
   reference.
 * Generated and hand-written code never share a file.
-* Read-only by interface (no setters): results, errors, types,
-  endpoint tables, plans. Changing by nature: Collection, RateLimit,
+* Read-only by interface (no setters): results, errors, endpoint
+  tables, plans. Types are not read-only for now, because
+  `Hash::AsObject` lets a method with an argument set its field. Changing by nature: Collection, RateLimit,
   Cache, Query. (Owner's decision.)
 
 ### Common things as objects, cached
@@ -396,17 +405,28 @@ Everything has a type. Every response schema maps to a class under
 username to a `Ghojo::Type::User`, `owner`+`repo` to a
 `Ghojo::Type::Repository`, and so on. (Owner's decision.)
 
-* **Named types** cover the common things (about 80: Repository,
-  Issue, PullRequest, Label, Branch, Commit, Workflow, Secret, ...).
-  Schema variants (`minimal-`, `simple-`, `full-`, `nullable-`)
-  collapse into one type.
+* **Named types** cover the common things (128 stubs today:
+  Repository, Repository::Issue, Repository::PullRequest,
+  Repository::Label, Repository::Branch, Repository::Commit,
+  Repository::Workflow, Secret, ...). Schema variants (`minimal-`,
+  `simple-`, `full-`, `nullable-`) collapse into one type.
+* **Grouping:** a type that applies to only one kind of thing lives
+  under that thing, without repeating its name:
+  `Repository::Release::Asset`, `Repository::Issue::Comment`,
+  `Organization::Team::Membership`, `User::Email`. A type is grouped
+  by what it belongs to, not by every path that returns it: issues
+  and alerts are under `Repository::` even though org and user
+  endpoints also list them. Types several kinds of thing use (Secret,
+  Hook, Reaction, Event, Verification) stay at the top. (Owner's
+  decision; the placements are the builder's calls.)
 * **Every other schema** gets a generated type named after it, under
   its section, e.g. `Ghojo::Type::Actions::ArtifactAndLogRetention`.
 * **Webhook payloads** get types too, under `Ghojo::Type::Webhook::`.
   (Owner's decision.)
 * **Promotion depends on the path**, not just the parameter name:
-  `comment_id` under `/issues/comments/` is an IssueComment, under
-  `/pulls/comments/` a ReviewComment.
+  `comment_id` under `/issues/comments/` is a
+  `Repository::Issue::Comment`, under `/pulls/comments/` a
+  `Repository::PullRequest::ReviewComment`.
 * **Owners:** `Ghojo::Type::Owner` is an unresolved login.
   `Ghojo::Type::User` and `Ghojo::Type::Organization` are its
   reified forms and inherit from it; resolving an Owner returns a new
@@ -432,7 +452,7 @@ username to a `Ghojo::Type::User`, `owner`+`repo` to a
   response is stored, every value that represents a thing, whether a
   JSON object or a string such as `full_name` or `sha`, becomes its
   type. (Owner's decision.)
-* A commit is one `Ghojo::Type::Commit` holding both GitHub's and
+* A commit is one `Ghojo::Type::Repository::Commit` holding both GitHub's and
   git's halves of the response (`sha`, `message`, `tree`, `parents`,
   `verification`, `html_url`); there is no separate git-commit type.
   `author` and `committer` are the identities recorded in the commit

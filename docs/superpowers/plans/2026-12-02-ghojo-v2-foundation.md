@@ -8,16 +8,18 @@ Status: provisional, not yet fully approved (2026-12-02)
 depends on: errors, results, the type base, the lazy collection, and a
 bare `Ghojo` object.
 
-**Architecture:** Plain blessed objects with read-only interfaces.
-Results and errors are two separate families, each with a `Base` that
-defines every method's default answer. Types are pure data with a weak
-reference back to their `Ghojo`. The collection is lazy, pulls pages
+**Architecture:** Plain blessed objects. Results and errors have
+read-only interfaces and are two separate families, each with a `Base`
+that defines every method's default answer. Types are, for now, the
+JSON objects from GitHub blessed into subclasses of `Hash::AsObject`,
+as v1's `Ghojo::Data` did. The collection is lazy, pulls pages
 from a promise-returning source, and stops at a cap. Nothing here talks
 to GitHub; methods that will need the request layer call a small
 interface on `Ghojo` that this plan stubs and the Engine plan fills in.
 
 **Tech Stack:** Perl v5.40, Mojolicious 9 (`Mojo::Collection`,
-`Mojo::Promise`, `Mojo::Log`), core modules, `Test::More`.
+`Mojo::Promise`, `Mojo::Log`), `Hash::AsObject`, core modules,
+`Test::More`.
 
 **Spec:** `docs/superpowers/specs/2026-12-02-ghojo-v2-design.md`
 
@@ -27,11 +29,16 @@ replaced), Tasks and queries.
 ## Global Constraints
 
 * Perl v5.40 or later; every file starts with `use v5.40;`.
-* Built around Mojolicious. Otherwise core modules only.
+* Built around Mojolicious. Otherwise core modules only, except
+  `Hash::AsObject`, which the types use (owner's decision).
 * Never use the `class` feature. Plain blessed objects.
 * No exceptions, ever: Ghojo's own code never dies; it returns a
   result object. A user's own callback that dies passes through.
-* Read-only by interface (no setters): results, errors, types.
+* Read-only by interface (no setters): results, errors. Types are
+  not read-only for now: `Hash::AsObject` lets a method with an
+  argument set its field.
+* Types do not use the result or error classes. A type is plain
+  data; `Hash::AsObject` handles its fields.
 * The logger is swappable: any object with `trace`, `debug`, `info`,
   `warn`, `error`, `fatal`, passed to `new`. Default is `Mojo::Log`.
 * Avoid generic names.
@@ -48,9 +55,7 @@ replaced), Tasks and queries.
    `Failure`, never die. Test in Task 3.
 3. A cap that falls exactly on a page boundary: `truncated` is true
    only if the source says more items exist. Test in Task 5.
-4. A type whose `Ghojo` has gone away (weak reference now undef):
-   `expand` returns a `Failure`, never dies. Test in Task 4.
-5. A `Failure` constructed with no errors still has one
+4. A `Failure` constructed with no errors still has one
    (`Unclassified`), so `->errors` on a failure is never empty. Test
    in Task 3.
 
@@ -76,8 +81,8 @@ v2 starts over, reusing ideas only. v1 stays in git history and on
   paths above and wait for a yes. Then remove them with `git rm -r`.
 - [ ] **Step 2: Update `Makefile.PL`**: `MIN_PERL_VERSION` to
   `'5.040'`; `PREREQ_PM` to `Mojolicious => '9.0'` and
-  `IO::Socket::SSL => '0'` only (drop `Hash::AsObject`,
-  `Log::Log4perl`, and the separate `Mojo::*` entries).
+  `IO::Socket::SSL => '0'` and `Hash::AsObject => '0'` only (drop
+  `Log::Log4perl` and the separate `Mojo::*` entries).
 - [ ] **Step 3: Write the failing test** `t/load.t`:
 
 ```perl
@@ -284,45 +289,43 @@ done_testing();
   to `t/test_manifest`; run `make test`. Expected: PASS.
 - [ ] **Step 6: Stop and ask the owner whether to commit.**
 
-### Task 4: The type base, Owner, and the Ghojo stub interface
+### Task 4: The type base, Owner, and the Ghojo object
 
 **Files:**
-- Create: `lib/Ghojo/Type/Base.pm`, `lib/Ghojo/Type/Owner.pm`
+- Already exist: `lib/Ghojo/Type/Base.pm` (done) and 127 type stubs
+  under `lib/Ghojo/Type/`, including `Owner.pm`. Each stub's
+  `_accepts` lists its fields, which its POD documents. A type that
+  applies to only one kind of thing lives under it, e.g.
+  `Repository/Label.pm`, `Repository/Issue/Comment.pm`.
 - Modify: `lib/Ghojo.pm`
 - Test: `t/type.t`
 
 **Interfaces:**
-- Consumes: Results and errors (Tasks 2-3).
+- Consumes: Results and errors (Tasks 2-3), for `Ghojo->new` only.
 - Produces:
   - `Ghojo->new( \%args )`: `logger` (default `Mojo::Log->new(
-    level => 'fatal' )`), `auto_expand` (default 1). Returns the
-    object, or a `Failure` with `Validation` (field `logger`) if
-    `logger` lacks any of the six methods. Accessors `logger`,
-    `auto_expand`.
-  - Stubbed on `Ghojo`, filled in by the Engine plan:
-    `fetch_complete( $type )` and `resolve_owner( $owner )`, each
-    returning a `Failure` with `Unclassified` ("not available until
-    the request layer exists").
-  - `Ghojo::Type::Base->new( ghojo => $gh, data => \%data,
-    path => \%path_values, complete => 0|1 )`. Stores a weakened
-    `ghojo`. Accessors: `ghojo`, `path`, `is_complete`, `data`
-    (a copy).
-  - `Ghojo::Type::Base->install_fields( @names )` (class method):
-    installs one read-only accessor per field in the calling class.
-    The generator's types call this. An accessor returns the field's
-    value when present, or when `is_complete` (missing then means
-    null, so undef). Otherwise: with `auto_expand` on, it returns the
-    field from `->expand` (or that call's `Failure`); with it off, a
-    `Failure` with `NotLoaded` (field set).
-  - `->expand`: returns `Success` wrapping `$self` if complete (no
-    call). Otherwise returns `$ghojo->fetch_complete( $self )`, kept
-    in a private slot so later calls reuse it. If the `Ghojo` is gone,
-    returns a `Failure` with `Unclassified`.
-  - `Ghojo::Type::Owner` isa `Ghojo::Type::Base`; field `login`;
-    `->resolve` returns `$ghojo->resolve_owner( $self )`. The
-    generator must make `Ghojo::Type::User` and
-    `Ghojo::Type::Organization` inherit from `Owner`, and must treat
-    `Base` and `Owner` as reserved (never written).
+    level => 'fatal' )`). Returns the object, or a `Failure` with
+    `Validation` (field `logger`) if `logger` lacks any of the six
+    methods. Accessor `logger`.
+  - `Ghojo::Type::Base` is a subclass of `Hash::AsObject`, as v1's
+    `Ghojo::Data` was. `Ghojo::Type::Repository::Label->new( \%json )`
+    keeps the keys the class's `_accepts` lists, carps about each
+    other key and drops it, and makes the object; each kept key is a
+    method. If `_validate` returns false, `new` returns nothing.
+    Base's `_accepts` accepts no keys and its `_validate` returns
+    true. Types do not use the result or error classes.
+  - `Ghojo::Type::Owner` isa `Ghojo::Type::Base`, with field `login`.
+    `Ghojo::Type::User` and `Ghojo::Type::Organization` inherit from
+    `Owner`. `Base` and `Repository::Language` are hand-written; the
+    generator never writes them.
+
+Deferred, not in this plan: a weak reference from a type back to its
+`Ghojo`, path values, partial records with `->expand` and
+`auto_expand`, `Owner->resolve`, and read-only types. They come back
+with the request layer, if they still fit `Hash::AsObject`.
+
+`Repository::Language` is a special case handled on its own: its keys
+are language names, so a fixed `_accepts` list can't describe it.
 
 `->tasks` is not in this plan; the Tasks and queries plan adds it.
 
@@ -332,45 +335,39 @@ done_testing();
 use v5.40;
 use Test::More 1;
 use Ghojo;
-use Ghojo::Type::Owner;
+use Ghojo::Type::Repository::Label;
+use Ghojo::Type::User;
 
-package Local::Type::Label {
-	use parent -norequire, 'Ghojo::Type::Base';
-	__PACKAGE__->install_fields( qw(name color description) );
-	}
-
-my $gh = Ghojo->new( {} );
-
-subtest 'present fields' => sub {
-	my $t = Local::Type::Label->new( ghojo => $gh, data => { name => 'bug' }, path => { owner => 'o', repo => 'r' } );
-	is( $t->name, 'bug' );
-	is_deeply( $t->path, { owner => 'o', repo => 'r' } );
+subtest 'fields are methods' => sub {
+	my $t = Ghojo::Type::Repository::Label->new( { name => 'bug', color => 'f29513' } );
+	isa_ok( $t, 'Hash::AsObject' );
+	is( $t->name,  'bug' );
+	is( $t->color, 'f29513' );
 	};
 
-subtest 'complete type: missing field is undef' => sub {
-	my $t = Local::Type::Label->new( ghojo => $gh, data => { name => 'bug' }, complete => 1 );
-	ok( ! defined $t->color );
-	ok( $t->expand, 'expand on complete is a success' );
-	is( $t->expand->value, $t, 'and is the same object' );
+subtest 'unknown keys are dropped with a warning' => sub {
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+	my $t = Ghojo::Type::Repository::Label->new( { name => 'bug', bogus => 1 } );
+	is_deeply( [ sort keys %$t ], [ 'name' ] );
+	is( scalar @warnings, 1 );
+	like( $warnings[0], qr/does not accept key <bogus>/ );
 	};
 
-subtest 'partial type, auto_expand off' => sub {
-	my $quiet = Ghojo->new( { auto_expand => 0 } );
-	my $t = Local::Type::Label->new( ghojo => $quiet, data => { name => 'bug' } );
-	my $r = $t->color;
-	ok( ! $r );
-	ok( $r->has_error( 'NotLoaded' ) );
-	is( $r->errors->first->field, 'color' );
+subtest 'failed _validate returns nothing' => sub {
+	package Local::Picky {
+		use parent -norequire, 'Ghojo::Type::Repository::Label';
+		sub _validate ( $self ) { $self->{name} eq 'ok' }
+		}
+	my @got = Local::Picky->new( { name => 'bad' } );
+	is( scalar @got, 0 );
+	isa_ok( Local::Picky->new( { name => 'ok' } ), 'Local::Picky' );
 	};
 
-subtest 'ghojo gone: expand fails, no die' => sub {
-	my $t = do {
-		my $temp = Ghojo->new( {} );
-		Local::Type::Label->new( ghojo => $temp, data => { name => 'bug' } );
-		};
-	my $r = $t->expand;
-	ok( ! $r );
-	ok( $r->has_error( 'Unclassified' ) );
+subtest 'user is an owner' => sub {
+	my $u = Ghojo::Type::User->new( { login => 'briandfoy' } );
+	isa_ok( $u, 'Ghojo::Type::Owner' );
+	is( $u->login, 'briandfoy' );
 	};
 
 subtest 'bad logger is a failure from new' => sub {
@@ -379,20 +376,13 @@ subtest 'bad logger is a failure from new' => sub {
 	ok( $r->has_error( 'Validation' ) );
 	};
 
-subtest 'owner' => sub {
-	my $o = Ghojo::Type::Owner->new( ghojo => $gh, data => { login => 'briandfoy' } );
-	is( $o->login, 'briandfoy' );
-	ok( ! $o->resolve, 'resolve is stubbed until the request layer' );
-	};
-
 done_testing();
 ```
 
-- [ ] **Step 2: Run** `prove -l t/type.t`. Expected: FAIL (cannot
-  locate `Ghojo/Type/Owner.pm`).
-- [ ] **Step 3: Implement** `Ghojo::new`, the two stubs, and the
-  accessors in `lib/Ghojo.pm`; then `Ghojo::Type::Base` and
-  `Ghojo::Type::Owner`. Use `builtin::weaken` for the `ghojo` slot.
+- [ ] **Step 2: Run** `prove -l t/type.t`. Expected: FAIL (the bad
+  logger subtest, until `Ghojo::new` checks the logger).
+- [ ] **Step 3: Implement** `Ghojo::new` and the `logger` accessor in
+  `lib/Ghojo.pm`. `Ghojo::Type::Base` is already done.
 - [ ] **Step 4: Run** `prove -l t/type.t`. Expected: PASS.
 - [ ] **Step 5: Add** the type classes to `t/load.t` and `type.t` to
   `t/test_manifest`; run `make test`. Expected: PASS.
