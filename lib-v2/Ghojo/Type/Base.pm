@@ -1,0 +1,95 @@
+package Ghojo::Type::Base;
+use v5.40;
+use parent qw( Hash::AsObject );
+
+use Carp qw(carp);
+
+sub new ( $class, $hash = {} ) {
+	my %accepts = map { $_ => 1 } $class->_accepts;
+
+	my %data;
+	foreach my $key ( sort keys $hash->%* ) {
+		if( exists $accepts{$key} ) {
+			$data{$key} = $hash->{$key};
+			}
+		else {
+			carp "$class does not accept key <$key>";
+			}
+		}
+
+	my $self = $class->SUPER::new( \%data );
+	return unless $self->_validate;
+	return $self;
+	}
+
+sub _accepts ( $class ) { () }
+
+sub _validate ( $self ) { true }
+
+=encoding utf8
+
+=head1 NAME
+
+Ghojo::Type::Base - the base class for every Ghojo type
+
+=head1 SYNOPSIS
+
+	use Ghojo::Type::Label;
+
+	my $label = Ghojo::Type::Label->new( $hash_from_json );
+	say $label->name;
+
+=head1 DESCRIPTION
+
+Every type in C<Ghojo::Type::> inherits from this class. A type is
+the JSON object from a GitHub response, blessed into the class for
+the thing it represents. For now it's all L<Hash::AsObject>, so each
+key in the object is also a method.
+
+=over 4
+
+=item * new( HASH_REF )
+
+Makes a new object from the keys in HASH_REF that the class accepts
+(see C<_accepts>). It warns about each key it does not accept and
+leaves it out. If C<_validate> returns false, C<new> returns nothing.
+
+=back
+
+=head2 Subclassing
+
+=over 4
+
+=item * _accepts
+
+Returns the list of keys the constructor accepts. The base version
+accepts no keys.
+
+=item * _validate
+
+Adjusts and checks the new object. Returns true if the object is
+good and false if it is not. The base version always returns true.
+
+=back
+
+=head1 SOURCE AVAILABILITY
+
+This module is in Github:
+
+	https://github.com/briandfoy/ghojo
+
+=head1 AUTHOR
+
+brian d foy, C<< <briandfoy@pobox.com> >>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright © 2016-2026, brian d foy <briandfoy@pobox.com>. All rights reserved.
+
+This program is free software; you can redistribute it and/or modify
+it under the Artistic License 2. A LICENSE file should have accompanied
+this distribution.
+
+=cut
+
+__PACKAGE__
