@@ -1557,8 +1557,6 @@ sub _turn_on_paging ( $self, $stash ) {
 	return Ghojo::Result->success;
 	}
 }
-	$stash->{redo} = 1;
-	}
 
 sub _pre_process_paged_response ( $self, $stash ) {
 	$self->entered_sub;
