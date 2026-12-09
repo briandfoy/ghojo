@@ -12,9 +12,8 @@ These tests check the endpoint table in L<Ghojo::Plumbing::RateLimit>,
 then fetch the rate limit from GitHub.
 
 The tests that fetch contact GitHub. The unauthenticated ones always
-run. The authenticated ones use the token in the file that
-C<GHOJO_TEST_TOKEN_FILE> names (see F<t-v2/.env>), and are TODO if
-there is no token. Asking for the rate limit doesn't count against it.
+run. The authenticated ones use the token from
+L<Local::TestUtils/api_token>, and are TODO if there is no token. Asking for the rate limit doesn't count against it.
 
 =head1 TESTS
 
@@ -27,7 +26,7 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
-use TestEnv;
+use Local::TestUtils qw(api_token);
 use Ghojo;
 
 my $class = 'Ghojo::Plumbing::RateLimit';
@@ -152,9 +151,10 @@ are TODO.
 =cut
 
 subtest 'authenticated' => sub {
-	my $token = TestEnv::token();
+	my $token = api_token();
 	our $TODO;
-	local $TODO = 'No token in GHOJO_TEST_TOKEN_FILE' unless defined $token;
+	local $TODO = 'No API token' unless defined $token;
+	ok( defined $token, 'has an API token' ) or return;
 
 	my $gh = Ghojo->new( { token => $token } );
 	isa_ok( $gh, 'Ghojo' ) or return diag( "$gh" );

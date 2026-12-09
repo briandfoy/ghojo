@@ -153,7 +153,7 @@ sub _read_token ( $file ) {
 	open my $fh, '<:encoding(UTF-8)', $file or return;
 	my $token = <$fh>;
 	return unless defined $token;
-	$token =~ s/\A\s+|\s+\z//ag;
+	$token = trim( $token );
 	return length $token ? $token : ();
 	}
 

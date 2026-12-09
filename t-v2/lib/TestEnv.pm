@@ -20,12 +20,12 @@ TestEnv - load the settings for the t-v2 tests
 
 	my $owner = $ENV{GHOJO_TEST_OWNER};
 	my $repo  = $ENV{GHOJO_TEST_REPO};
-	my $token = TestEnv::token();
 
 =head1 DESCRIPTION
 
 Loading this module sets environment variables from F<t-v2/.env>. A
-variable that is already set keeps its value.
+variable that is already set keeps its value. For the API token, see
+L<Local::TestUtils>.
 
 =over 4
 
@@ -34,6 +34,9 @@ variable that is already set keeps its value.
 Set environment variables from FILE, which has one C<KEY=VALUE> per
 line. Blank lines and lines that start with C<#> are skipped. It warns
 about a line that has no C<=>, and about a FILE it can't open.
+
+It never sets a variable whose name ends in C<TOKEN>, because FILE is
+tracked in git and must not hold a secret. It warns about each one.
 
 =cut
 
@@ -53,28 +56,13 @@ sub load ( $file ) {
 			next;
 			}
 
+		if( $key =~ m/TOKEN\z/ ) {
+			carp "Not setting <$key> from <$file>, which must not hold a token";
+			next;
+			}
+
 		$ENV{$key} //= $value;
 		}
-	}
-
-=item * token
-
-Return the token in the file that C<GHOJO_TEST_TOKEN_FILE> names, or
-nothing if that variable is not set or the file can't be read. A
-leading C<~> in the path means your home directory.
-
-=cut
-
-sub token () {
-	my $file = $ENV{GHOJO_TEST_TOKEN_FILE};
-	return unless defined $file;
-	$file =~ s/\A~/$ENV{HOME}/;
-
-	open my $fh, '<:encoding(UTF-8)', $file or return;
-	my $token = <$fh>;
-	return unless defined $token;
-	$token =~ s/\s+\z//a;
-	return $token;
 	}
 
 =back
