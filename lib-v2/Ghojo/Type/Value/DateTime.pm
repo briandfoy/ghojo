@@ -182,7 +182,7 @@ L<https://en.wikipedia.org/wiki/ISO_8601>
 
 =item * GitHub's REST API timestamps
 
-L<https://docs.github.com/en/rest/using-the-rest-api/timezones-and-the-rest-api>
+L<https://docs.github.com/en/rest/using-the-rest-api/timezones-and-the-rest-api?apiVersion=2026-03-10>
 
 =back
 

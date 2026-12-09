@@ -52,7 +52,7 @@ L<Ghojo::Error::Base>
 
 =item * Rate limits for the REST API
 
-L<https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api>
+L<https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2026-03-10>
 
 =back
 

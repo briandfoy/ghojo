@@ -224,13 +224,13 @@ L<https://docs.github.com/en/pull-requests/committing-changes-to-your-project/cr
 
 =item * The REST endpoints for commits
 
-L<https://docs.github.com/en/rest/commits/commits>
+L<https://docs.github.com/en/rest/commits/commits?apiVersion=2026-03-10>
 
 =item * The REST endpoints for git commit objects
 
-L<https://docs.github.com/en/rest/git/commits>
+L<https://docs.github.com/en/rest/git/commits?apiVersion=2026-03-10>
 
-=item * GitHub's OpenAPI description of the REST API, which defines the C<commit>, C<git-commit>, and C<simple-commit> schemas in F<descriptions/api.github.com/api.github.com.json>
+=item * GitHub's OpenAPI description of the REST API, which defines the C<commit>, C<git-commit>, and C<simple-commit> schemas in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
 
 L<https://github.com/github/rest-api-description>
 

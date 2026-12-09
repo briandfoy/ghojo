@@ -204,13 +204,13 @@ sub _is ( $self, $name ) { ( $self->name // '' ) eq $name }
 
 =item * Rate limits for the REST API
 
-L<https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api>
+L<https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2026-03-10>
 
 =item * The REST endpoint for rate limits
 
-L<https://docs.github.com/en/rest/rate-limit/rate-limit>
+L<https://docs.github.com/en/rest/rate-limit/rate-limit?apiVersion=2026-03-10>
 
-=item * GitHub's OpenAPI description of the REST API, which defines the C<rate-limit> schema in F<descriptions/api.github.com/api.github.com.json>
+=item * GitHub's OpenAPI description of the REST API, which defines the C<rate-limit> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
 
 L<https://github.com/github/rest-api-description>
 

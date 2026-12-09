@@ -135,9 +135,9 @@ L<https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/ma
 
 =item * The REST endpoints for labels
 
-L<https://docs.github.com/en/rest/issues/labels>
+L<https://docs.github.com/en/rest/issues/labels?apiVersion=2026-03-10>
 
-=item * GitHub's OpenAPI description of the REST API, which defines the C<label> schema in F<descriptions/api.github.com/api.github.com.json>
+=item * GitHub's OpenAPI description of the REST API, which defines the C<label> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
 
 L<https://github.com/github/rest-api-description>
 

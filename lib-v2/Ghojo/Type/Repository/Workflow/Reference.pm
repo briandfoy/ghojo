@@ -88,7 +88,7 @@ L<https://docs.github.com/en/actions/sharing-automations/reusing-workflows>
 
 =item * L<Ghojo::Type::Repository::Workflow::Run>
 
-=item * GitHub's OpenAPI description of the REST API, which defines the C<referenced-workflow> schema in F<descriptions/api.github.com/api.github.com.json>
+=item * GitHub's OpenAPI description of the REST API, which defines the C<referenced-workflow> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
 
 L<https://github.com/github/rest-api-description>
 

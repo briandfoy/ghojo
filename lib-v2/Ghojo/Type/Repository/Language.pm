@@ -110,9 +110,9 @@ L<https://github.com/github-linguist/linguist/blob/main/docs/overrides.md>
 
 =item * The REST endpoint that lists a repository's languages
 
-L<https://docs.github.com/en/rest/repos/repos#list-repository-languages>
+L<https://docs.github.com/en/rest/repos/repos?apiVersion=2026-03-10#list-repository-languages>
 
-=item * GitHub's OpenAPI description of the REST API, which defines the C<language> schema in F<descriptions/api.github.com/api.github.com.json>
+=item * GitHub's OpenAPI description of the REST API, which defines the C<language> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
 
 L<https://github.com/github/rest-api-description>
 
