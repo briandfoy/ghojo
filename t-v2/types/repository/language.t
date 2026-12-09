@@ -34,11 +34,15 @@ and has its methods.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class ) or BAIL_OUT( "$class did not compile" );
+	use_ok( $class );
 	isa_ok( $class, 'Ghojo::Type::Base' );
 	isa_ok( $class, 'Hash::AsObject' );
 	can_ok( $class, qw(new count_for has_language languages) );
-	};
+	} or do {
+		diag 'sanity failed, cannot continue';
+		done_testing;
+		exit 1;
+		};
 
 =item * new
 

@@ -56,12 +56,16 @@ the token file.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class ) or BAIL_OUT( "$class did not compile" );
+	use_ok( $class );
 	can_ok( $class, 'load' );
 	foreach my $name ( sort keys %expected ) {
 		ok( length $ENV{$name}, "$name is set" );
 		}
-	};
+	} or do {
+		diag 'sanity failed, cannot continue';
+		done_testing;
+		exit 1;
+		};
 
 =item * the .env file
 

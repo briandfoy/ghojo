@@ -55,9 +55,13 @@ The module loads and exports C<api_token> on request.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class, 'api_token' ) or BAIL_OUT( "$class did not compile" );
+	use_ok( $class, 'api_token' );
 	can_ok( __PACKAGE__, 'api_token' );
-	};
+	} or do {
+		diag 'sanity failed, cannot continue';
+		done_testing;
+		exit 1;
+		};
 
 =item * from the environment
 
