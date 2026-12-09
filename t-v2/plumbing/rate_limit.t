@@ -13,7 +13,7 @@ then fetch the rate limit from GitHub.
 
 The tests that fetch contact GitHub. The unauthenticated ones always
 run. The authenticated ones use the token from
-L<Local::TestUtils/api_token>, and are TODO if there is no token. Asking for the rate limit doesn't count against it.
+L<Local::TestUtils/api_token>, and fail if there is no token. Asking for the rate limit doesn't count against it.
 
 =head1 TESTS
 
@@ -145,15 +145,12 @@ subtest 'random token' => sub {
 
 C<new> starts with the token, and C<rate_limit_get> returns the rate
 limit for the token's user, with C<core> and C<search> budgets and a
-higher C<core> limit than without a token. Without a token, these tests
-are TODO.
+higher C<core> limit than without a token.
 
 =cut
 
 subtest 'authenticated' => sub {
 	my $token = api_token();
-	our $TODO;
-	local $TODO = 'No API token' unless defined $token;
 	ok( defined $token, 'has an API token' ) or return;
 
 	my $gh = Ghojo->new( { token => $token } );
@@ -162,7 +159,7 @@ subtest 'authenticated' => sub {
 	my $rate_limit = check_rate_limit( $gh ) or return;
 	my $limit = $rate_limit->resources->{core}->limit;
 	ok( $limit > 60, 'core limit is higher than without a token' );
-	diag( "Authenticated core limit is $limit" ) if defined $token;
+	diag( "Authenticated core limit is $limit" );
 	};
 
 done_testing();

@@ -11,7 +11,7 @@ MYMETA.json
 *~
 *.old
 github_repo_list.txt
-local
+/local/
 cpanfile.snapshot
 perltidy.ERR
 *.icloud
