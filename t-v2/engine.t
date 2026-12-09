@@ -1,0 +1,348 @@
+#!perl
+
+=encoding utf8
+
+=head1 NAME
+
+engine.t - test Ghojo::Engine
+
+=head1 DESCRIPTION
+
+These tests check L<Ghojo::Engine> against a fake GitHub, so they never
+contact GitHub.
+
+=head1 TESTS
+
+=over 4
+
+=cut
+
+use v5.40;
+use Test::More 1;
+
+use lib qw(lib-v2);
+
+use Mojolicious;
+use Mojo::UserAgent;
+
+my $class = 'Ghojo::Engine';
+
+my %overview = (
+	resources => {
+		core   => { limit => 5000, used => 1,  remaining => 4999, reset => 1691591363 },
+		search => { limit => 30,   used => 12, remaining => 18,   reset => 1691591091 },
+		},
+	);
+
+# The fake GitHub answers with whatever %response says, and remembers
+# the request it got.
+my %response;
+my $request;
+
+my $app = Mojolicious->new;
+$app->log->level( 'fatal' );
+$app->routes->any( '/*anything' => sub ( $c ) {
+	$request = $c->req;
+	$c->res->headers->header( $_ => $response{headers}{$_} ) for keys( ( $response{headers} // {} )->%* );
+	return $c->render( data => $response{body}, status => $response{code} ) if exists $response{body};
+	return $c->render( json => $response{json}, status => $response{code} ) if exists $response{json};
+	$c->rendered( $response{code} );
+	} );
+
+my $ua = Mojo::UserAgent->new;
+$ua->server->app( $app );
+
+my %rate_limit = (
+	method      => 'GET',
+	path        => '/rate_limit',
+	parameters  => [],
+	success     => [ 200, 304 ],
+	pages       => false,
+	list_key    => undef,
+	media_types => [ 'application/json' ],
+	returns     => 'Ghojo::Type::RateLimit',
+	scopes      => [],
+	);
+
+my %repo = ( %rate_limit, path => '/repos/{owner}/{repo}' );
+
+sub engine ( %args ) {
+	$class->new( api_version => '2026-03-10', ua => $ua, base_url => $ua->server->nb_url, %args );
+	}
+
+sub error_of ( $result ) { $result->errors->first }
+
+=item * sanity
+
+The module loads and has its methods.
+
+=cut
+
+subtest 'sanity' => sub {
+	use_ok( $class ) or BAIL_OUT( "$class did not compile" );
+	can_ok( $class, qw(new request request_p) );
+	};
+
+=item * success
+
+A 200 with a rate-limit overview comes back as a success holding a
+L<Ghojo::Type::RateLimit>, and the request has the version, media type,
+user agent, and token headers.
+
+=cut
+
+subtest 'success' => sub {
+	%response = ( code => 200, json => \%overview );
+
+	my $result = engine( token => 'abc123' )->request( \%rate_limit );
+	ok( $result->is_success, 'is a success' );
+
+	my $rate_limit = $result->objects->first;
+	isa_ok( $rate_limit, 'Ghojo::Type::RateLimit' );
+	is( $rate_limit->resources->{core}->remaining, 4999, 'core remaining' );
+
+	is( $request->url->path, '/rate_limit', 'path' );
+	is( $request->method, 'GET', 'method' );
+	is( $request->headers->header( 'X-GitHub-Api-Version' ), '2026-03-10', 'version header' );
+	is( $request->headers->header( 'Accept' ), 'application/vnd.github+json', 'Accept header' );
+	is( $request->headers->header( 'User-Agent' ), 'Ghojo', 'User-Agent header' );
+	is( $request->headers->header( 'Authorization' ), 'Bearer abc123', 'Authorization header' );
+	};
+
+=item * no token
+
+Without a token, the request has no C<Authorization> header.
+
+=cut
+
+subtest 'no token' => sub {
+	%response = ( code => 200, json => \%overview );
+
+	ok( engine()->request( \%rate_limit )->is_success, 'is a success' );
+	ok( ! defined $request->headers->header( 'Authorization' ), 'no Authorization header' );
+	};
+
+=item * promise
+
+C<request_p> returns a promise that resolves to the result.
+
+=cut
+
+subtest 'promise' => sub {
+	%response = ( code => 200, json => \%overview );
+
+	my $promise = engine()->request_p( \%rate_limit );
+	isa_ok( $promise, 'Mojo::Promise' );
+
+	my $result;
+	$promise->then( sub ( $r ) { $result = $r } )->wait;
+	ok( $result->is_success, 'resolves to a success' );
+	};
+
+=item * not modified
+
+A 304 is a success with no objects.
+
+=cut
+
+subtest 'not modified' => sub {
+	%response = ( code => 304 );
+
+	my $result = engine()->request( \%rate_limit );
+	ok( $result->is_success, 'is a success' );
+	ok( ! $result->has_objects, 'has no objects' );
+	};
+
+=item * path values
+
+The engine fills the path's placeholders from the arguments and escapes
+them. A missing value or an unknown argument is a validation failure,
+and nothing is sent.
+
+=cut
+
+subtest 'path values' => sub {
+	%response = ( code => 200, json => \%overview );
+
+	engine()->request( \%repo, owner => 'octo cat', repo => 'Hello-World' );
+	is( $request->url->path->to_string, '/repos/octo%20cat/Hello-World', 'fills the path' );
+
+	undef $request;
+	my $result = engine()->request( \%repo, owner => 'octocat', extra => 1 );
+	ok( $result->is_failure, 'is a failure' );
+	is_deeply(
+		[ map { ref } $result->errors->each ],
+		[ ( 'Ghojo::Error::Validation' ) x 2 ],
+		'two validation errors',
+		);
+	is_deeply(
+		[ map { $_->message } $result->errors->each ],
+		[ 'Missing path value <repo>', 'Unknown argument <extra>' ],
+		'messages name the problems',
+		);
+	ok( ! defined $request, 'sends nothing' );
+	};
+
+=item * error statuses
+
+Each error status becomes the right kind of error, with GitHub's
+message and the status code.
+
+=cut
+
+subtest 'error statuses' => sub {
+	my %cases = (
+		401 => 'NeedsAuth',
+		404 => 'NotFound',
+		418 => 'Unclassified',
+		422 => 'Validation',
+		500 => 'ServerError',
+		503 => 'ServerError',
+		);
+
+	foreach my $code ( sort keys %cases ) {
+		%response = ( code => $code, json => { message => "Message $code" } );
+
+		my $result = engine()->request( \%rate_limit );
+		ok( $result->is_failure, "$code is a failure" );
+
+		my $error = error_of( $result );
+		isa_ok( $error, "Ghojo::Error::$cases{$code}", $code );
+		is( $error->code, $code, "$code code" );
+		is( $error->message, "Message $code", "$code message" );
+		}
+
+	%response = ( code => 404, body => 'not json' );
+	is( error_of( engine()->request( \%rate_limit ) )->message, 'Not Found', 'HTTP message without a JSON one' );
+	};
+
+=item * rate limited
+
+A 403 or 429 with no requests remaining is a rate-limit error that says
+when to try again, from C<X-RateLimit-Reset> or C<Retry-After>.
+
+=cut
+
+subtest 'rate limited' => sub {
+	foreach my $code ( 403, 429 ) {
+		%response = (
+			code    => $code,
+			json    => { message => 'API rate limit exceeded' },
+			headers => { 'X-RateLimit-Remaining' => 0, 'X-RateLimit-Reset' => 1691591363 },
+			);
+
+		my $error = error_of( engine()->request( \%rate_limit ) );
+		isa_ok( $error, 'Ghojo::Error::RateLimited', "$code with no remaining" );
+		is( $error->next_allowed, 1691591363, "$code next_allowed is the reset" );
+		}
+
+	%response = (
+		code    => 429,
+		json    => { message => 'You have exceeded a secondary rate limit' },
+		headers => { 'Retry-After' => 60 },
+		);
+
+	my $before = time;
+	my $error  = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::RateLimited', 'with Retry-After' );
+	ok( $error->next_allowed >= $before + 60 && $error->next_allowed <= time + 60, 'next_allowed is after Retry-After' );
+	};
+
+=item * missing scope
+
+Any other 403 is a missing-scope error with the scopes GitHub says the
+request needs and the token has.
+
+=cut
+
+subtest 'missing scope' => sub {
+	%response = (
+		code    => 403,
+		json    => { message => 'Resource not accessible' },
+		headers => { 'X-Accepted-OAuth-Scopes' => 'repo, read:org', 'X-OAuth-Scopes' => 'gist' },
+		);
+
+	my $error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::MissingScope' );
+	is_deeply( $error->needed, [ 'repo', 'read:org' ], 'needed' );
+	is_deeply( $error->has, [ 'gist' ], 'has' );
+
+	%response = ( code => 403, json => { message => 'Forbidden' } );
+	$error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::MissingScope', 'without scope headers' );
+	is_deeply( $error->needed, [], 'needed is empty' );
+	is_deeply( $error->has, [], 'has is empty' );
+	};
+
+=item * mismatch
+
+An unexpected success status, a body that isn't a JSON object, or an
+object that isn't the endpoint's type is a mismatch.
+
+=cut
+
+subtest 'mismatch' => sub {
+	%response = ( code => 201, json => \%overview );
+	my $error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::Mismatch', 'unexpected status' );
+	is_deeply( $error->expected, [ 200, 304 ], 'expected statuses' );
+	is( $error->got, 201, 'got status' );
+
+	%response = ( code => 200, json => [ 1, 2, 3 ] );
+	$error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::Mismatch', 'JSON array' );
+	is( $error->expected, 'a JSON object', 'expected a JSON object' );
+
+	%response = ( code => 200, body => 'not json' );
+	$error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::Mismatch', 'not JSON' );
+	is( $error->got, 'not json', 'got the body' );
+
+	no warnings qw(redefine);
+	local *Ghojo::Type::RateLimit::_validate = sub ( $self ) { false };
+	%response = ( code => 200, json => \%overview );
+	$error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::Mismatch', 'not the type' );
+	is( $error->expected, 'Ghojo::Type::RateLimit', 'expected the type' );
+	};
+
+=item * unreachable
+
+If GitHub can't be reached, the result is a server error.
+
+=cut
+
+subtest 'unreachable' => sub {
+	my $engine = $class->new( api_version => '2026-03-10', base_url => 'http://127.0.0.1:1' );
+	my $error  = error_of( $engine->request( \%rate_limit ) );
+	isa_ok( $error, 'Ghojo::Error::ServerError' );
+	like( $error->message, qr/\ACould not reach GitHub: /, 'message' );
+	};
+
+done_testing();
+
+=back
+
+=head1 SEE ALSO
+
+L<Ghojo::Engine>
+
+=head1 SOURCE AVAILABILITY
+
+This module is in Github:
+
+	https://github.com/briandfoy/ghojo
+
+=head1 AUTHOR
+
+brian d foy, C<< <bdfoy@cpan.org> >>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright © 2026, brian d foy <bdfoy@cpan.org>. All rights reserved.
+
+This program is free software; you can redistribute it and/or modify
+it under the Artistic License 2. A LICENSE file should have accompanied
+this distribution.
+
+=cut

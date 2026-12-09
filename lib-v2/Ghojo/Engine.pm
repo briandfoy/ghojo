@@ -1,0 +1,316 @@
+package Ghojo::Engine;
+use v5.40;
+
+use builtin qw(load_module);
+no warnings qw(experimental::builtin);
+
+use Mojo::Promise;
+use Mojo::URL;
+use Mojo::UserAgent;
+use Mojo::Util qw(url_escape);
+
+use Ghojo::Error::Mismatch;
+use Ghojo::Error::MissingScope;
+use Ghojo::Error::NeedsAuth;
+use Ghojo::Error::NotFound;
+use Ghojo::Error::RateLimited;
+use Ghojo::Error::ServerError;
+use Ghojo::Error::Unclassified;
+use Ghojo::Error::Validation;
+use Ghojo::Result::Base;
+
+=encoding utf8
+
+=head1 NAME
+
+Ghojo::Engine - send a request to GitHub and turn the answer into a result
+
+=head1 SYNOPSIS
+
+	use Ghojo::Engine;
+	use Ghojo::Plumbing::RateLimit;
+
+	my $engine = Ghojo::Engine->new(
+		api_version => '2026-03-10',
+		token       => $token,
+		);
+
+	my $endpoint = $Ghojo::Plumbing::RateLimit::Endpoints{'rate-limit/get'};
+	my $result   = $engine->request( $endpoint );
+
+	if( $result ) {
+		my $rate_limit = $result->objects->first;
+		say $rate_limit->resources->{core}->remaining;
+		}
+	else {
+		say $result;
+		}
+
+=head1 DESCRIPTION
+
+The engine makes every request Ghojo sends. It takes an entry from a
+C<Ghojo::Plumbing::> endpoint table and the arguments for it, and
+returns a L<Ghojo::Result::Base> result. It never dies.
+
+=over 4
+
+=item * new( ARGS )
+
+Make a new engine. ARGS can have:
+
+=over 4
+
+=item * api_version
+
+The GitHub REST API version to send in C<X-GitHub-Api-Version>.
+
+=item * base_url
+
+The URL of the API. The default is C<https://api.github.com>.
+
+=item * token
+
+The token to send in the C<Authorization> header. Without it, requests
+go without authentication.
+
+=item * ua
+
+The L<Mojo::UserAgent> to send requests with. The default is a new
+one.
+
+=back
+
+=cut
+
+sub new ( $class, %args ) {
+	bless {
+		api_version => $args{api_version},
+		base_url    => Mojo::URL->new( $args{base_url} // 'https://api.github.com' ),
+		token       => $args{token},
+		ua          => $args{ua} // Mojo::UserAgent->new,
+		}, $class;
+	}
+
+=item * request( ENDPOINT, ARGS )
+
+Send the request that ENDPOINT, an entry from an endpoint table,
+describes, and wait for the answer. ARGS has a value for each
+placeholder in the endpoint's path, such as C<owner> and C<repo>.
+
+It returns a L<Ghojo::Result::Success> holding the response as the
+endpoint's type, or a L<Ghojo::Result::Failure> holding the error:
+
+=over 4
+
+=item * L<Ghojo::Error::Validation>
+
+ARGS is missing a path value, or has one the path doesn't use, and
+nothing is sent. Or GitHub answered 422 because it didn't accept what
+the request sent.
+
+=item * L<Ghojo::Error::NeedsAuth>
+
+GitHub answered 401: the request needs a token, or GitHub rejected the
+one it got.
+
+=item * L<Ghojo::Error::RateLimited>
+
+GitHub answered 403 or 429 because the rate limit is used up.
+
+=item * L<Ghojo::Error::MissingScope>
+
+GitHub answered 403 for any other reason, which usually means the token
+doesn't have the scopes or permissions the request needs.
+
+=item * L<Ghojo::Error::NotFound>
+
+GitHub answered 404.
+
+=item * L<Ghojo::Error::ServerError>
+
+GitHub answered with a 5xx status, or it couldn't be reached.
+
+=item * L<Ghojo::Error::Mismatch>
+
+GitHub answered with a status the endpoint doesn't expect, or with a
+body that isn't the endpoint's type.
+
+=item * L<Ghojo::Error::Unclassified>
+
+GitHub answered with any other error status.
+
+=back
+
+=cut
+
+sub request ( $self, $endpoint, %args ) {
+	my $result;
+	$self->request_p( $endpoint, %args )->then( sub ( $r ) { $result = $r } )->wait;
+	return $result;
+	}
+
+=item * request_p( ENDPOINT, ARGS )
+
+Like C<request>, but return a L<Mojo::Promise> that resolves to the
+result. The promise never rejects.
+
+=cut
+
+sub request_p ( $self, $endpoint, %args ) {
+	my @errors;
+	my $path = $endpoint->{path} =~ s{\{(\w+)\}}{
+		defined $args{$1}
+			? url_escape( delete $args{$1} )
+			: do { push @errors, "Missing path value <$1>"; '' }
+		}gaer;
+
+	push @errors, map { "Unknown argument <$_>" } sort keys %args;
+
+	if( @errors ) {
+		my @validation = map { Ghojo::Error::Validation->new( message => $_ ) } @errors;
+		return Mojo::Promise->resolve( Ghojo::Result::Base->new( errors => \@validation ) );
+		}
+
+	my $url = $self->{base_url}->clone->path( $path );
+	my $tx  = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers );
+
+	$self->{ua}->start_p( $tx )
+		->then( sub ( $tx ) { $self->_result( $endpoint, $tx->res ) } )
+		->catch( sub ( $error ) {
+			_failure( 'ServerError', message => "Could not reach GitHub: $error" );
+			} );
+	}
+
+=back
+
+=cut
+
+sub _headers ( $self ) {
+	my %headers = (
+		'Accept'               => 'application/vnd.github+json',
+		'User-Agent'           => 'Ghojo',
+		'X-GitHub-Api-Version' => $self->{api_version},
+		);
+
+	$headers{'Authorization'} = "Bearer $self->{token}" if defined $self->{token};
+
+	return \%headers;
+	}
+
+sub _result ( $self, $endpoint, $res ) {
+	my $code = $res->code;
+
+	unless( grep { $_ == $code } $endpoint->{success}->@* ) {
+		return $self->_error( $endpoint, $res );
+		}
+
+	# Not Modified has no body
+	return Ghojo::Result::Base->simple_success if $code == 304;
+
+	my $json = $res->json;
+	unless( ref $json eq ref {} ) {
+		return _failure( 'Mismatch',
+			code     => $code,
+			message  => 'The response is not a JSON object',
+			expected => 'a JSON object',
+			got      => $res->body,
+			);
+		}
+
+	my $object = load_module( $endpoint->{returns} )->new( $json );
+	unless( defined $object ) {
+		return _failure( 'Mismatch',
+			code     => $code,
+			message  => "The response is not a $endpoint->{returns}",
+			expected => $endpoint->{returns},
+			got      => $json,
+			);
+		}
+
+	return Ghojo::Result::Base->new( objects => [ $object ] );
+	}
+
+sub _error ( $self, $endpoint, $res ) {
+	my $code    = $res->code;
+	my $json    = $res->json;
+	my $message = ( ref $json eq ref {} && $json->{message} ) || $res->message;
+	my %args    = ( code => $code, message => $message );
+
+	if( $code >= 200 and $code < 300 ) {
+		return _failure( 'Mismatch', %args,
+			expected => $endpoint->{success},
+			got      => $code,
+			);
+		}
+
+	return _failure( 'NeedsAuth', %args ) if $code == 401;
+
+	if( $code == 403 or $code == 429 ) {
+		my $remaining   = $res->headers->header( 'X-RateLimit-Remaining' );
+		my $retry_after = $res->headers->header( 'Retry-After' );
+
+		if( defined $retry_after ) {
+			return _failure( 'RateLimited', %args, next_allowed => time + $retry_after );
+			}
+		if( defined $remaining and $remaining == 0 ) {
+			my $reset = $res->headers->header( 'X-RateLimit-Reset' );
+			return _failure( 'RateLimited', %args, next_allowed => $reset );
+			}
+		if( $code == 403 ) {
+			return _failure( 'MissingScope', %args,
+				needed => _scopes( $res->headers->header( 'X-Accepted-OAuth-Scopes' ) ),
+				has    => _scopes( $res->headers->header( 'X-OAuth-Scopes' ) ),
+				);
+			}
+		}
+
+	return _failure( 'NotFound',    %args ) if $code == 404;
+	return _failure( 'Validation',  %args ) if $code == 422;
+	return _failure( 'ServerError', %args ) if $code >= 500;
+	return _failure( 'Unclassified', %args );
+	}
+
+sub _failure ( $kind, %args ) {
+	Ghojo::Result::Base->new( errors => [ "Ghojo::Error::$kind"->new( %args ) ] );
+	}
+
+sub _scopes ( $header ) {
+	return [] unless defined $header;
+	[ grep { length } split /\s*,\s*/a, $header ];
+	}
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * Getting started with the REST API
+
+L<https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api?apiVersion=2026-03-10>
+
+=item * Troubleshooting the REST API
+
+L<https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api?apiVersion=2026-03-10>
+
+=back
+
+=head1 SOURCE AVAILABILITY
+
+This module is in Github:
+
+	https://github.com/briandfoy/ghojo
+
+=head1 AUTHOR
+
+brian d foy, C<< <bdfoy@cpan.org> >>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright © 2026, brian d foy <bdfoy@cpan.org>. All rights reserved.
+
+This program is free software; you can redistribute it and/or modify
+it under the Artistic License 2. A LICENSE file should have accompanied
+this distribution.
+
+=cut
+
+__PACKAGE__

@@ -8,7 +8,13 @@ rate_limit.t - test Ghojo::Plumbing::RateLimit
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::RateLimit>.
+These tests check the endpoint table in L<Ghojo::Plumbing::RateLimit>,
+then fetch the rate limit from GitHub.
+
+The tests that fetch contact GitHub. The unauthenticated ones always
+run. The authenticated ones use the token in the file that
+C<GHOJO_TEST_TOKEN_FILE> names (see F<t-v2/.env>), and are TODO if
+there is no token. Asking for the rate limit doesn't count against it.
 
 =head1 TESTS
 
@@ -19,9 +25,36 @@ These tests check the endpoint table in L<Ghojo::Plumbing::RateLimit>.
 use v5.40;
 use Test::More 1;
 
-use lib qw(lib-v2);
+use lib qw(lib-v2 t-v2/lib);
+
+use TestEnv;
+use Ghojo;
 
 my $class = 'Ghojo::Plumbing::RateLimit';
+
+sub endpoints () {
+	no strict 'refs';
+	return \ "${class}::Endpoints"->%*;
+	}
+
+sub check_rate_limit ( $gh ) {
+	my $result = $gh->rate_limit_get;
+	ok( $result->is_success, 'rate_limit_get is a success' ) or return diag( "$result" );
+
+	my $rate_limit = $result->objects->first;
+	isa_ok( $rate_limit, 'Ghojo::Type::RateLimit' );
+
+	foreach my $name ( qw(core search) ) {
+		my $budget = $rate_limit->resources->{$name};
+		isa_ok( $budget, 'Ghojo::Type::RateLimitResource', $name );
+		is( $budget->name, $name, "$name knows its name" );
+		ok( $budget->limit > 0, "$name has a limit" );
+		ok( $budget->remaining <= $budget->limit, "$name remaining is at most the limit" );
+		ok( $budget->reset > 0, "$name has a reset time" );
+		}
+
+	return $rate_limit;
+	}
 
 =item * sanity
 
@@ -40,7 +73,7 @@ The table has only the C<rate-limit/get> operation.
 =cut
 
 subtest 'operations' => sub {
-	is_deeply( [ sort keys %Ghojo::Plumbing::RateLimit::Endpoints ], [ 'rate-limit/get' ], 'has rate-limit/get' );
+	is_deeply( [ sort keys endpoints()->%* ], [ 'rate-limit/get' ], 'has rate-limit/get' );
 	};
 
 =item * rate-limit/get
@@ -51,7 +84,7 @@ the operation.
 =cut
 
 subtest 'rate-limit/get' => sub {
-	my $endpoint = $Ghojo::Plumbing::RateLimit::Endpoints{'rate-limit/get'};
+	my $endpoint = endpoints()->{'rate-limit/get'};
 
 	my %expected = (
 		method      => 'GET',
@@ -71,6 +104,65 @@ subtest 'rate-limit/get' => sub {
 	foreach my $key ( sort keys %expected ) {
 		is_deeply( $endpoint->{$key}, $expected{$key}, $key );
 		}
+	};
+
+=item * unauthenticated
+
+C<new> starts without a token, and C<rate_limit_get> returns the rate
+limit for this IP address, with C<core> and C<search> budgets.
+
+=cut
+
+subtest 'unauthenticated' => sub {
+	my $gh = Ghojo->new;
+	isa_ok( $gh, 'Ghojo' ) or return diag( "$gh" );
+
+	my $rate_limit = check_rate_limit( $gh ) or return;
+	diag( 'Unauthenticated core limit is ', $rate_limit->resources->{core}->limit );
+	};
+
+=item * random token
+
+GitHub rejects a random token that looks like a classic personal access
+token, so C<new> returns a false failure that needs auth.
+
+=cut
+
+subtest 'random token' => sub {
+	my @chars = ( 'a' .. 'z', 'A' .. 'Z', 0 .. 9 );
+	my $token = 'ghp_' . join '', map { $chars[ rand @chars ] } 1 .. 36;
+
+	my $gh = Ghojo->new( { token => $token } );
+	ok( ! $gh, 'is false' );
+	ok( $gh->is_failure, 'is a failure' ) or return;
+
+	my $error = $gh->errors->first;
+	isa_ok( $error, 'Ghojo::Error::NeedsAuth' );
+	is( $error->code, 401, 'code is 401' );
+	diag( "GitHub says: $error" );
+	};
+
+=item * authenticated
+
+C<new> starts with the token, and C<rate_limit_get> returns the rate
+limit for the token's user, with C<core> and C<search> budgets and a
+higher C<core> limit than without a token. Without a token, these tests
+are TODO.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = TestEnv::token();
+	our $TODO;
+	local $TODO = 'No token in GHOJO_TEST_TOKEN_FILE' unless defined $token;
+
+	my $gh = Ghojo->new( { token => $token } );
+	isa_ok( $gh, 'Ghojo' ) or return diag( "$gh" );
+
+	my $rate_limit = check_rate_limit( $gh ) or return;
+	my $limit = $rate_limit->resources->{core}->limit;
+	ok( $limit > 60, 'core limit is higher than without a token' );
+	diag( "Authenticated core limit is $limit" ) if defined $token;
 	};
 
 done_testing();
