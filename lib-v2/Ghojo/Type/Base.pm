@@ -3,6 +3,7 @@ use v5.40;
 use parent qw( Hash::AsObject );
 
 use Carp qw(carp);
+use List::Util qw(any);
 use overload ();
 
 use Ghojo::Type::Repository;
@@ -39,6 +40,11 @@ sub new ( $class, $hash = {} ) {
 	my $self = $class->SUPER::new( \%data );
 	return unless $self->_validate;
 	return $self;
+	}
+
+sub can ( $invocant, $method ) {
+	return $invocant->SUPER::can( $method ) if any { $_ eq $method } $invocant->_accepts;
+	return UNIVERSAL::can( $invocant, $method );
 	}
 
 sub _accepts ( $class ) { () }
@@ -89,6 +95,15 @@ a timestamp keeps its value, and L<Ghojo::Type::Value::DateTime> warns
 about it. A field that is C<undef>
 stays C<undef>, and HASH_REF itself is not changed. If C<_validate>
 returns false, C<new> returns nothing.
+
+=item * can( METHOD )
+
+Returns a code reference for METHOD if the type has it, and undef if
+it doesn't. A type has a method for each field it accepts (see
+C<_accepts>), and for each method its class defines.
+
+L<Hash::AsObject>'s own C<can> says yes to every name, so this version
+answers from the fields and the real methods instead.
 
 =back
 
