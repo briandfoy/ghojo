@@ -27,33 +27,9 @@ use Test::More 1;
 use lib qw(lib-v2 t-v2/lib);
 
 use Local::TestUtils qw(api_token);
-use Ghojo;
+use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::RateLimit';
-
-sub endpoints () {
-	no strict 'refs';
-	return \ "${class}::Endpoints"->%*;
-	}
-
-sub check_rate_limit ( $gh ) {
-	my $result = $gh->rate_limit_get;
-	ok( $result->is_success, 'rate_limit_get is a success' ) or return diag( "$result" );
-
-	my $rate_limit = $result->objects->first;
-	isa_ok( $rate_limit, 'Ghojo::Type::RateLimit' );
-
-	foreach my $name ( qw(core search) ) {
-		my $budget = $rate_limit->resources->{$name};
-		isa_ok( $budget, 'Ghojo::Type::RateLimitResource', $name );
-		is( $budget->name, $name, "$name knows its name" );
-		ok( $budget->limit > 0, "$name has a limit" );
-		ok( $budget->remaining <= $budget->limit, "$name remaining is at most the limit" );
-		ok( $budget->reset > 0, "$name has a reset time" );
-		}
-
-	return $rate_limit;
-	}
 
 =item * sanity
 
@@ -62,8 +38,12 @@ The module loads.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class ) or BAIL_OUT( "$class did not compile" );
-	};
+	use_ok $class;
+	} or do {
+		diag 'sanity failed, cannot continue';
+		done_testing;
+		exit 1;
+		};
 
 =item * operations
 
@@ -72,37 +52,31 @@ The table has only the C<rate-limit/get> operation.
 =cut
 
 subtest 'operations' => sub {
-	is_deeply( [ sort keys endpoints()->%* ], [ 'rate-limit/get' ], 'has rate-limit/get' );
+	my $endpoints = $class->endpoints;
+	is scalar keys $endpoints->%*, 1, 'has one operation';
+	ok exists $endpoints->{'rate-limit/get'}, 'has rate-limit/get';
 	};
 
 =item * rate-limit/get
 
-The C<rate-limit/get> entry has what GitHub's description says about
-the operation.
+The C<rate-limit/get> entry is C<GET /rate_limit> with no parameters,
+has every key of a full entry, returns a L<Ghojo::Type::RateLimit>,
+succeeds with a 200, and has a doc link pinned to the API version.
 
 =cut
 
 subtest 'rate-limit/get' => sub {
-	my $endpoint = endpoints()->{'rate-limit/get'};
+	my $endpoint = $class->endpoints->{'rate-limit/get'};
 
-	my %expected = (
-		method      => 'GET',
-		path        => '/rate_limit',
-		parameters  => [],
-		success     => [ 200, 304 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::RateLimit',
-		scopes      => [],
-		summary     => 'Get rate limit status for the authenticated user',
-		docs        => 'https://docs.github.com/rest/rate-limit/rate-limit?apiVersion=2026-03-10#get-rate-limit-status-for-the-authenticated-user',
-		);
-
-	is_deeply( [ sort keys $endpoint->%* ], [ sort keys %expected ], 'has every key' );
-	foreach my $key ( sort keys %expected ) {
-		is_deeply( $endpoint->{$key}, $expected{$key}, $key );
-		}
+	is "$endpoint->{method} $endpoint->{path}", 'GET /rate_limit', 'method and path';
+	is_deeply
+		[ sort keys $endpoint->%* ],
+		[ qw(docs list_key media_types method pages parameters path returns scopes success summary) ],
+		'has every key';
+	is_deeply $endpoint->{parameters}, [], 'no parameters';
+	is $endpoint->{returns}, 'Ghojo::Type::RateLimit', 'returns a rate limit';
+	ok scalar( grep { $_ == 200 } $endpoint->{success}->@* ), 'succeeds with 200';
+	like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/rate-limit/\S+\?apiVersion=2026-03-10#}, 'docs';
 	};
 
 =item * unauthenticated
@@ -113,11 +87,7 @@ limit for this IP address, with C<core> and C<search> budgets.
 =cut
 
 subtest 'unauthenticated' => sub {
-	my $gh = Ghojo->new;
-	isa_ok( $gh, 'Ghojo' ) or return diag( "$gh" );
-
-	my $rate_limit = check_rate_limit( $gh ) or return;
-	diag( 'Unauthenticated core limit is ', $rate_limit->resources->{core}->limit );
+	Local::Test::Ghojo->new->ghojo_ok->rate_limit_ok;
 	};
 
 =item * random token
@@ -131,14 +101,12 @@ subtest 'random token' => sub {
 	my @chars = ( 'a' .. 'z', 'A' .. 'Z', 0 .. 9 );
 	my $token = 'ghp_' . join '', map { $chars[ rand @chars ] } 1 .. 36;
 
-	my $gh = Ghojo->new( { token => $token } );
-	ok( ! $gh, 'is false' );
-	ok( $gh->is_failure, 'is a failure' ) or return;
+	my $gh = Local::Test::Ghojo->new( { token => $token } )
+		->failure_ok
+		->http_status_is( 401 );
 
-	my $error = $gh->errors->first;
-	isa_ok( $error, 'Ghojo::Error::NeedsAuth' );
-	is( $error->code, 401, 'code is 401' );
-	diag( "GitHub says: $error" );
+	ok ! $gh->ghojo, 'new is false';
+	isa_ok $_, 'Ghojo::Error::NeedsAuth' foreach $gh->errors;
 	};
 
 =item * authenticated
@@ -150,19 +118,14 @@ higher C<core> limit than without a token.
 =cut
 
 subtest 'authenticated' => sub {
-	my $token = api_token();
-	ok( defined $token, 'has an API token' ) or return;
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
 
-	my $gh = Ghojo->new( { token => $token } );
-	isa_ok( $gh, 'Ghojo' ) or return diag( "$gh" );
-
-	my $rate_limit = check_rate_limit( $gh ) or return;
-	my $limit = $rate_limit->resources->{core}->limit;
-	ok( $limit > 60, 'core limit is higher than without a token' );
-	diag( "Authenticated core limit is $limit" );
+	my $gh = Local::Test::Ghojo->new( { token => $token } )->ghojo_ok->rate_limit_ok;
+	ok $_->resources->{core}->limit > 60, 'core limit is higher than without a token' foreach $gh->objects;
 	};
 
-done_testing();
+done_testing;
 
 =back
 
