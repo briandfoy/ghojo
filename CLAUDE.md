@@ -2,6 +2,12 @@
 
 * Claude may commit to git when a person tells it to commit.
 
+## Start here
+
+* A new session should look in `docs/superpowers/` first. Read the
+  newest `*-handoff.md` there, then the spec in `specs/` and the plans
+  in `plans/` that it points to.
+
 ## GitHub REST API schema
 
 * The GitHub REST API's OpenAPI description is saved locally under
