@@ -28,7 +28,7 @@ use Test::More 1;
 use lib qw(lib-v2 t-v2/lib);
 
 use Local::TestUtils qw(api_token);
-use Ghojo;
+use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Users';
 my $owner = $ENV{GHOJO_TEST_OWNER};
@@ -40,19 +40,6 @@ my %implemented = (
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
-
-sub check_owner ( $result ) {
-	unless( ok $result->is_success, 'is a success' ) {
-		diag "$result";
-		return;
-		}
-	my $user = $result->objects->first;
-	isa_ok $user, 'Ghojo::Type::User';
-	is $user->login, $owner, 'login is the test account';
-	ok $user->id > 0, 'has an id';
-	isa_ok $user->created_at, 'Ghojo::Type::Value::DateTime', 'created_at';
-	return $user;
-	}
 
 =item * sanity
 
@@ -138,14 +125,10 @@ subtest 'Ghojo methods' => sub {
 		can_ok 'Ghojo', $name, "${name}_p";
 		}
 
-	my $gh = Ghojo->new;
-	unless( isa_ok $gh, 'Ghojo' ) {
-		diag "$gh";
-		return;
-		}
-	my $result = $gh->users_block( username => 'octocat' );
-	ok $result->is_failure, 'users_block is a failure';
-	isa_ok $result->errors->first, 'Ghojo::Error::NoMethod';
+	Local::Test::Ghojo->new
+		->ghojo_ok
+		->call_ok( users_block => username => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
 =item * unauthenticated
@@ -157,22 +140,31 @@ user.
 =cut
 
 subtest 'unauthenticated' => sub {
-	my $gh = Ghojo->new;
-	unless( isa_ok $gh, 'Ghojo' ) {
-		diag "$gh";
-		return;
-		}
+	my $id;
+	Local::Test::Ghojo->new
+		->ghojo_ok
 
-	my $user = check_owner $gh->users_get_by_username( username => $owner ) or return;
-	check_owner $gh->users_get_by_id( account_id => $user->id );
+		->can_call_ok( 'users_get_by_username' )
+		->call_ok( users_get_by_username => username => $owner )
+		->user_is( $owner )
 
-	my $missing = $gh->users_get_by_username( username => 'ghojo-no-such-user-' . time );
-	ok $missing->is_failure, 'a missing user is a failure';
-	isa_ok $missing->errors->first, 'Ghojo::Error::NotFound';
+		->success_isa_ok( 'Ghojo::Type::User' )
+		->interstitial( sub ( $ghojo, $result ) {
+			$id = $result->objects->first->id;
+			}, 'got the user id' )
 
-	my $me = $gh->users_get_authenticated;
-	ok $me->is_failure, 'getting the authenticated user is a failure';
-	isa_ok $me->errors->first, 'Ghojo::Error::NeedsAuth';
+		->can_call_ok( 'users_get_by_id' )
+		->call_ok( users_get_by_id => account_id => $id )
+		->user_is( $owner )
+
+		->call_ok( users_get_by_username => username => 'ghojo-no-such-user-' . time )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'users_get_authenticated' )
+		->call_ok( 'users_get_authenticated' )
+		->error_isa_ok( 'Ghojo::Error::NeedsAuth' )
+		->http_status_is( 401 );
 	};
 
 =item * authenticated
@@ -186,15 +178,26 @@ subtest 'authenticated' => sub {
 	my $token = api_token;
 	ok defined $token, 'has an API token' or return;
 
-	my $gh = Ghojo->new( { token => $token } );
-	unless( isa_ok $gh, 'Ghojo' ) {
-		diag "$gh";
-		return;
-		}
+	my $id;
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
 
-	my $user = check_owner $gh->users_get_authenticated or return;
-	check_owner $gh->users_get_by_username( username => $owner );
-	check_owner $gh->users_get_by_id( account_id => $user->id );
+		->can_call_ok( 'users_get_authenticated' )
+		->call_ok( 'users_get_authenticated' )
+		->user_is( $owner )
+
+		->success_isa_ok( 'Ghojo::Type::User' )
+		->interstitial( sub ( $ghojo, $result ) {
+			$id = $result->objects->first->id;
+			}, 'got the user id' )
+
+		->can_call_ok( 'users_get_by_username' )
+		->call_ok( users_get_by_username => username => $owner )
+		->user_is( $owner )
+
+		->can_call_ok( 'users_get_by_id' )
+		->call_ok( users_get_by_id => account_id => $id )
+		->user_is( $owner );
 	};
 
 done_testing;

@@ -102,11 +102,10 @@ subtest 'random token' => sub {
 	my $token = 'ghp_' . join '', map { $chars[ rand @chars ] } 1 .. 36;
 
 	my $gh = Local::Test::Ghojo->new( { token => $token } )
-		->failure_ok
+		->error_isa_ok( 'Ghojo::Error::NeedsAuth' )
 		->http_status_is( 401 );
 
 	ok ! $gh->ghojo, 'new is false';
-	isa_ok $_, 'Ghojo::Error::NeedsAuth' foreach $gh->errors;
 	};
 
 =item * authenticated
@@ -122,7 +121,7 @@ subtest 'authenticated' => sub {
 	ok defined $token, 'has an API token' or return;
 
 	my $gh = Local::Test::Ghojo->new( { token => $token } )->ghojo_ok->rate_limit_ok;
-	ok $_->resources->{core}->limit > 60, 'core limit is higher than without a token' foreach $gh->objects;
+	ok $_->resources->{core}->limit > 60, 'core limit is higher than without a token' foreach $gh->objects->@*;
 	};
 
 done_testing;
