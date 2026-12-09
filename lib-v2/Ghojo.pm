@@ -4,6 +4,8 @@ use v5.40;
 use builtin qw(load_module);
 no warnings qw(experimental::builtin);
 
+use Mojo::Util qw(monkey_patch);
+
 use Ghojo::Engine;
 use Ghojo::Error::NeedsAuth;
 use Ghojo::Error::Validation;
@@ -11,17 +13,16 @@ use Ghojo::Plumbing;
 use Ghojo::Result::Base;
 
 foreach my $section ( @Ghojo::Plumbing::Sections ) {
-	my $module = load_module( "Ghojo::Plumbing::$section" );
+	my $endpoints = load_module( "Ghojo::Plumbing::$section" )->endpoints;
 
-	no strict 'refs';
-	my %endpoints = "${module}::Endpoints"->%*;
-
-	foreach my $operation ( keys %endpoints ) {
-		my $endpoint = $endpoints{$operation};
+	foreach my $operation ( keys $endpoints->%* ) {
+		my $endpoint = $endpoints->{$operation};
 		my $name     = $operation =~ tr{/-}{__}r;
 
-		*{$name}      = sub ( $self, %args ) { $self->{engine}->request(   $endpoint, %args ) };
-		*{"${name}_p"} = sub ( $self, %args ) { $self->{engine}->request_p( $endpoint, %args ) };
+		monkey_patch( __PACKAGE__,
+			$name        => sub ( $self, %args ) { $self->{engine}->request(   $endpoint, %args ) },
+			"${name}_p"  => sub ( $self, %args ) { $self->{engine}->request_p( $endpoint, %args ) },
+			);
 		}
 	}
 
@@ -138,6 +139,246 @@ sub new ( $class, $hash = {} ) {
 
 Get the rate limit, as a L<Ghojo::Type::RateLimit>. See
 L<Ghojo::Plumbing::RateLimit>.
+
+=item * users_get_authenticated
+
+=item * users_get_authenticated_p
+
+Get the user the token belongs to, as a L<Ghojo::Type::User>. Without
+a token, this is a failure with L<Ghojo::Error::NeedsAuth>. See
+L<Ghojo::Plumbing::Users>.
+
+=item * users_get_by_username( username => USERNAME )
+
+=item * users_get_by_username_p( username => USERNAME )
+
+Get the user with login USERNAME, as a L<Ghojo::Type::User>. See
+L<Ghojo::Plumbing::Users>.
+
+=item * users_get_by_id( account_id => ID )
+
+=item * users_get_by_id_p( account_id => ID )
+
+Get the user with the numeric ID, as a L<Ghojo::Type::User>. See
+L<Ghojo::Plumbing::Users>.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing. See
+L<Ghojo::Plumbing::Users> for what each will do.
+
+=over 4
+
+=item * users_add_email_for_authenticated_user
+
+=item * users_add_email_for_authenticated_user_p
+
+=item * users_add_social_account_for_authenticated_user
+
+=item * users_add_social_account_for_authenticated_user_p
+
+=item * users_block
+
+=item * users_block_p
+
+=item * users_check_blocked
+
+=item * users_check_blocked_p
+
+=item * users_check_following_for_user
+
+=item * users_check_following_for_user_p
+
+=item * users_check_person_is_followed_by_authenticated
+
+=item * users_check_person_is_followed_by_authenticated_p
+
+=item * users_create_gpg_key_for_authenticated_user
+
+=item * users_create_gpg_key_for_authenticated_user_p
+
+=item * users_create_issue_field_for_authenticated_user
+
+=item * users_create_issue_field_for_authenticated_user_p
+
+=item * users_create_issue_type_for_authenticated_user
+
+=item * users_create_issue_type_for_authenticated_user_p
+
+=item * users_create_public_ssh_key_for_authenticated_user
+
+=item * users_create_public_ssh_key_for_authenticated_user_p
+
+=item * users_create_ssh_signing_key_for_authenticated_user
+
+=item * users_create_ssh_signing_key_for_authenticated_user_p
+
+=item * users_delete_attestations_bulk
+
+=item * users_delete_attestations_bulk_p
+
+=item * users_delete_attestations_by_id
+
+=item * users_delete_attestations_by_id_p
+
+=item * users_delete_attestations_by_subject_digest
+
+=item * users_delete_attestations_by_subject_digest_p
+
+=item * users_delete_email_for_authenticated_user
+
+=item * users_delete_email_for_authenticated_user_p
+
+=item * users_delete_gpg_key_for_authenticated_user
+
+=item * users_delete_gpg_key_for_authenticated_user_p
+
+=item * users_delete_issue_field_for_authenticated_user
+
+=item * users_delete_issue_field_for_authenticated_user_p
+
+=item * users_delete_issue_type_for_authenticated_user
+
+=item * users_delete_issue_type_for_authenticated_user_p
+
+=item * users_delete_public_ssh_key_for_authenticated_user
+
+=item * users_delete_public_ssh_key_for_authenticated_user_p
+
+=item * users_delete_social_account_for_authenticated_user
+
+=item * users_delete_social_account_for_authenticated_user_p
+
+=item * users_delete_ssh_signing_key_for_authenticated_user
+
+=item * users_delete_ssh_signing_key_for_authenticated_user_p
+
+=item * users_follow
+
+=item * users_follow_p
+
+=item * users_get_context_for_user
+
+=item * users_get_context_for_user_p
+
+=item * users_get_gpg_key_for_authenticated_user
+
+=item * users_get_gpg_key_for_authenticated_user_p
+
+=item * users_get_public_ssh_key_for_authenticated_user
+
+=item * users_get_public_ssh_key_for_authenticated_user_p
+
+=item * users_get_ssh_signing_key_for_authenticated_user
+
+=item * users_get_ssh_signing_key_for_authenticated_user_p
+
+=item * users_list
+
+=item * users_list_p
+
+=item * users_list_attestations
+
+=item * users_list_attestations_p
+
+=item * users_list_attestations_bulk
+
+=item * users_list_attestations_bulk_p
+
+=item * users_list_blocked_by_authenticated_user
+
+=item * users_list_blocked_by_authenticated_user_p
+
+=item * users_list_emails_for_authenticated_user
+
+=item * users_list_emails_for_authenticated_user_p
+
+=item * users_list_followed_by_authenticated_user
+
+=item * users_list_followed_by_authenticated_user_p
+
+=item * users_list_followers_for_authenticated_user
+
+=item * users_list_followers_for_authenticated_user_p
+
+=item * users_list_followers_for_user
+
+=item * users_list_followers_for_user_p
+
+=item * users_list_following_for_user
+
+=item * users_list_following_for_user_p
+
+=item * users_list_gpg_keys_for_authenticated_user
+
+=item * users_list_gpg_keys_for_authenticated_user_p
+
+=item * users_list_gpg_keys_for_user
+
+=item * users_list_gpg_keys_for_user_p
+
+=item * users_list_issue_fields_for_authenticated_user
+
+=item * users_list_issue_fields_for_authenticated_user_p
+
+=item * users_list_issue_types_for_authenticated_user
+
+=item * users_list_issue_types_for_authenticated_user_p
+
+=item * users_list_public_emails_for_authenticated_user
+
+=item * users_list_public_emails_for_authenticated_user_p
+
+=item * users_list_public_keys_for_user
+
+=item * users_list_public_keys_for_user_p
+
+=item * users_list_public_ssh_keys_for_authenticated_user
+
+=item * users_list_public_ssh_keys_for_authenticated_user_p
+
+=item * users_list_social_accounts_for_authenticated_user
+
+=item * users_list_social_accounts_for_authenticated_user_p
+
+=item * users_list_social_accounts_for_user
+
+=item * users_list_social_accounts_for_user_p
+
+=item * users_list_ssh_signing_keys_for_authenticated_user
+
+=item * users_list_ssh_signing_keys_for_authenticated_user_p
+
+=item * users_list_ssh_signing_keys_for_user
+
+=item * users_list_ssh_signing_keys_for_user_p
+
+=item * users_set_primary_email_visibility_for_authenticated_user
+
+=item * users_set_primary_email_visibility_for_authenticated_user_p
+
+=item * users_unblock
+
+=item * users_unblock_p
+
+=item * users_unfollow
+
+=item * users_unfollow_p
+
+=item * users_update_authenticated
+
+=item * users_update_authenticated_p
+
+=item * users_update_issue_field_for_authenticated_user
+
+=item * users_update_issue_field_for_authenticated_user_p
+
+=item * users_update_issue_type_for_authenticated_user
+
+=item * users_update_issue_type_for_authenticated_user_p
 
 =back
 

@@ -12,6 +12,7 @@ use Mojo::Util qw(url_escape);
 use Ghojo::Error::Mismatch;
 use Ghojo::Error::MissingScope;
 use Ghojo::Error::NeedsAuth;
+use Ghojo::Error::NoMethod;
 use Ghojo::Error::NotFound;
 use Ghojo::Error::RateLimited;
 use Ghojo::Error::ServerError;
@@ -35,7 +36,7 @@ Ghojo::Engine - send a request to GitHub and turn the answer into a result
 		token       => $token,
 		);
 
-	my $endpoint = $Ghojo::Plumbing::RateLimit::Endpoints{'rate-limit/get'};
+	my $endpoint = Ghojo::Plumbing::RateLimit->endpoints->{'rate-limit/get'};
 	my $result   = $engine->request( $endpoint );
 
 	if( $result ) {
@@ -102,6 +103,10 @@ endpoint's type, or a L<Ghojo::Result::Failure> holding the error:
 
 =over 4
 
+=item * L<Ghojo::Error::NoMethod>
+
+ENDPOINT is a stub that Ghojo doesn't implement yet. Nothing is sent.
+
 =item * L<Ghojo::Error::Validation>
 
 ARGS is missing a path value, or has one the path doesn't use, and
@@ -157,6 +162,12 @@ result. The promise never rejects.
 =cut
 
 sub request_p ( $self, $endpoint, %args ) {
+	if( $endpoint->{stub} ) {
+		return Mojo::Promise->resolve(
+			_failure( 'NoMethod', message => "$endpoint->{method} $endpoint->{path} is not implemented yet" )
+			);
+		}
+
 	my @errors;
 	my $path = $endpoint->{path} =~ s{\{(\w+)\}}{
 		defined $args{$1}

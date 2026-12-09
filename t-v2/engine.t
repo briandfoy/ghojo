@@ -79,9 +79,13 @@ The module loads and has its methods.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class ) or BAIL_OUT( "$class did not compile" );
+	use_ok( $class );
 	can_ok( $class, qw(new request request_p) );
-	};
+	} or do {
+		diag 'sanity failed, cannot continue';
+		done_testing;
+		exit 1;
+		};
 
 =item * success
 
@@ -180,6 +184,24 @@ subtest 'path values' => sub {
 		[ 'Missing path value <repo>', 'Unknown argument <extra>' ],
 		'messages name the problems',
 		);
+	ok( ! defined $request, 'sends nothing' );
+	};
+
+=item * stub
+
+A stub endpoint is a failure with L<Ghojo::Error::NoMethod>, and
+nothing is sent.
+
+=cut
+
+subtest 'stub' => sub {
+	undef $request;
+	my %stub = ( method => 'PUT', path => '/user/blocks/{username}', stub => true );
+
+	my $result = engine()->request( \%stub, username => 'octocat' );
+	ok( $result->is_failure, 'is a failure' );
+	isa_ok( error_of( $result ), 'Ghojo::Error::NoMethod' );
+	is( error_of( $result )->message, 'PUT /user/blocks/{username} is not implemented yet', 'message' );
 	ok( ! defined $request, 'sends nothing' );
 	};
 

@@ -1,7 +1,7 @@
 package Ghojo::Plumbing::RateLimit;
 use v5.40;
 
-our %Endpoints = (
+my %Endpoints = (
 	'rate-limit/get' => {
 		method      => 'GET',
 		path        => '/rate_limit',
@@ -27,13 +27,13 @@ Ghojo::Plumbing::RateLimit - the rate-limit operations
 
 	use Ghojo::Plumbing::RateLimit;
 
-	my $endpoint = $Ghojo::Plumbing::RateLimit::Endpoints{'rate-limit/get'};
+	my $endpoint = Ghojo::Plumbing::RateLimit->endpoints->{'rate-limit/get'};
 	say $endpoint->{method}, ' ', $endpoint->{path};  # GET /rate_limit
 
 =head1 DESCRIPTION
 
 This is the table of operations in GitHub's C<rate-limit> category.
-C<%Endpoints> maps each operation's C<operationId> to what Ghojo needs
+The endpoint table maps each operation's C<operationId> to what Ghojo needs
 to make the request and handle the response:
 
 =over 4
@@ -84,6 +84,21 @@ GitHub's one-line summary of the operation.
 =item * docs
 
 The URL of GitHub's documentation for the operation.
+
+=back
+
+=head2 Methods
+
+=over 4
+
+=item * endpoints
+
+Returns the endpoint table, a hash reference of each C<operationId> to
+its entry.
+
+=cut
+
+sub endpoints ( $class ) { \%Endpoints }
 
 =back
 

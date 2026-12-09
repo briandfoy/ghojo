@@ -5,6 +5,7 @@ our $API_VERSION = '2026-03-10';
 
 our @Sections = qw(
 	RateLimit
+	Users
 	);
 
 =encoding utf8
@@ -38,7 +39,7 @@ in the C<X-GitHub-Api-Version> header.
 =item * @Sections
 
 The name of each plumbing module, without C<Ghojo::Plumbing::>. Each
-one has an C<%Endpoints> table.
+one has an C<endpoints> method that returns its endpoint table.
 
 =back
 
@@ -51,6 +52,8 @@ one has an C<%Endpoints> table.
 L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=2026-03-10>
 
 =item * L<Ghojo::Plumbing::RateLimit>
+
+=item * L<Ghojo::Plumbing::Users>
 
 =back
 
