@@ -22,6 +22,22 @@ takes several of the operations in L<Ghojo::Plumbing::RateLimit>.
 L<Ghojo> loads it. It gives Ghojo a method for each operation in
 L<Ghojo::Plumbing::RateLimit>, and has no other behaviors yet.
 
+Each method has a twin whose name ends in C<_p>, such as
+C<rate_limit_get_p>. The twin takes the same arguments and returns a
+L<Mojo::Promise> that resolves to the same result. Every method returns
+a result; see L<Ghojo::Engine> for the errors a result can have.
+
+=head2 Methods
+
+=over 4
+
+=item * rate_limit_get
+
+Get the rate limit, as a L<Ghojo::Type::RateLimit>. This works with or
+without a token, and doesn't count against the rate limit.
+
+=back
+
 =head1 SEE ALSO
 
 =over 4

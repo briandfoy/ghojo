@@ -22,6 +22,249 @@ takes several of the operations in L<Ghojo::Plumbing::Codespaces>.
 L<Ghojo> loads it. It gives Ghojo a method for each operation in
 L<Ghojo::Plumbing::Codespaces>, and has no other behaviors yet.
 
+Each method has a twin whose name ends in C<_p>, such as
+C<codespaces_get_repo_secret_p>. The twin takes the same arguments and
+returns a L<Mojo::Promise> that resolves to the same result. Every
+method returns a result; see L<Ghojo::Engine> for the errors a result
+can have.
+
+=head2 Methods
+
+=over 4
+
+=item * codespaces_get_org_public_key( org => ORG )
+
+Get the key that encrypts the organization's Codespaces secrets, as a
+L<Ghojo::Type::Secret::PublicKey>.
+
+=item * codespaces_get_org_secret( org => ORG, secret_name => NAME )
+
+Get the organization's Codespaces secret NAME, without its value, as a
+L<Ghojo::Type::Secret>.
+
+=item * codespaces_get_public_key_for_authenticated_user
+
+Get the key that encrypts the token user's Codespaces secrets, as a
+L<Ghojo::Type::Secret::PublicKey>.
+
+=item * codespaces_get_repo_public_key( owner => OWNER, repo => REPO )
+
+Get the key that encrypts the repository's Codespaces secrets, as a
+L<Ghojo::Type::Secret::PublicKey>.
+
+=item * codespaces_get_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
+
+Get the repository's Codespaces secret NAME, without its value, as a
+L<Ghojo::Type::Secret>.
+
+=item * codespaces_get_secret_for_authenticated_user( secret_name => NAME )
+
+Get the token user's Codespaces secret NAME, without its value, as a
+L<Ghojo::Type::Secret>.
+
+=item * codespaces_list_org_secrets( org => ORG [, per_page => COUNT, page => PAGE ] )
+
+List the organization's Codespaces secrets, as a list of
+L<Ghojo::Type::Secret> objects.
+
+=item * codespaces_list_repo_secrets( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
+
+List the repository's Codespaces secrets, as a list of
+L<Ghojo::Type::Secret> objects.
+
+=item * codespaces_list_secrets_for_authenticated_user( [ per_page => COUNT, page => PAGE ] )
+
+List the token user's Codespaces secrets, as a list of
+L<Ghojo::Type::Secret> objects.
+
+=back
+
+Each of these answers with no body, so a success holds no object.
+
+=over 4
+
+=item * codespaces_add_repository_for_secret_for_authenticated_user( secret_name => NAME, repository_id => ID )
+
+Let the repository with ID use the token user's Codespaces secret
+NAME.
+
+=item * codespaces_add_selected_repo_to_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
+
+Let the repository with ID use the organization's Codespaces secret
+NAME.
+
+=item * codespaces_create_or_update_org_secret( org => ORG, secret_name => NAME, visibility => VISIBILITY [, encrypted_value => VALUE, key_id => KEY_ID, selected_repository_ids => ARRAY_REF ] )
+
+Create or update the organization's Codespaces secret NAME. VALUE must
+already be encrypted with the organization's public key, and KEY_ID
+is that key's ID.
+
+=item * codespaces_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME [, encrypted_value => VALUE, key_id => KEY_ID ] )
+
+Create or update the repository's Codespaces secret NAME. VALUE must
+already be encrypted with the repository's public key, and KEY_ID is
+that key's ID.
+
+=item * codespaces_create_or_update_secret_for_authenticated_user( secret_name => NAME, key_id => KEY_ID [, encrypted_value => VALUE, selected_repository_ids => ARRAY_REF ] )
+
+Create or update the token user's Codespaces secret NAME. VALUE must
+already be encrypted with the token user's public key, and KEY_ID is
+that key's ID.
+
+=item * codespaces_delete_org_secret( org => ORG, secret_name => NAME )
+
+Delete the organization's Codespaces secret NAME.
+
+=item * codespaces_delete_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
+
+Delete the repository's Codespaces secret NAME.
+
+=item * codespaces_delete_secret_for_authenticated_user( secret_name => NAME )
+
+Delete the token user's Codespaces secret NAME.
+
+=item * codespaces_remove_repository_for_secret_for_authenticated_user( secret_name => NAME, repository_id => ID )
+
+Stop the repository with ID from using the token user's Codespaces
+secret NAME.
+
+=item * codespaces_remove_selected_repo_from_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
+
+Stop the repository with ID from using the organization's Codespaces
+secret NAME.
+
+=item * codespaces_set_repositories_for_secret_for_authenticated_user( secret_name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the repositories that can use the token user's Codespaces
+secret NAME with the ones with those IDs.
+
+=item * codespaces_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the repositories that can use the organization's Codespaces
+secret NAME with the ones with those IDs.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
+
+=item * codespaces_check_permissions_for_devcontainer
+
+Check whether the token user has accepted the permissions a
+devcontainer asks for.
+
+=item * codespaces_codespace_machines_for_authenticated_user
+
+List the machine types a codespace can use.
+
+=item * codespaces_create_for_authenticated_user
+
+Create a codespace for the token user.
+
+=item * codespaces_create_with_pr_for_authenticated_user
+
+Create a codespace from a pull request.
+
+=item * codespaces_create_with_repo_for_authenticated_user
+
+Create a codespace in a repository.
+
+=item * codespaces_delete_codespaces_access_users
+
+Take users away from an organization's Codespaces access.
+
+=item * codespaces_delete_for_authenticated_user
+
+Delete one of the token user's codespaces.
+
+=item * codespaces_delete_from_organization
+
+Delete an organization member's codespace.
+
+=item * codespaces_export_for_authenticated_user
+
+Export one of the token user's codespaces.
+
+=item * codespaces_get_codespaces_for_user_in_org
+
+List an organization member's codespaces.
+
+=item * codespaces_get_export_details_for_authenticated_user
+
+Get details about a codespace export.
+
+=item * codespaces_get_for_authenticated_user
+
+Get one of the token user's codespaces.
+
+=item * codespaces_list_devcontainers_in_repository_for_authenticated_user
+
+List the devcontainer configurations in a repository.
+
+=item * codespaces_list_for_authenticated_user
+
+List the token user's codespaces.
+
+=item * codespaces_list_in_organization
+
+List an organization's codespaces.
+
+=item * codespaces_list_in_repository_for_authenticated_user
+
+List the token user's codespaces in a repository.
+
+=item * codespaces_list_repositories_for_secret_for_authenticated_user
+
+List the repositories that can use one of the token user's Codespaces
+secrets.
+
+=item * codespaces_list_selected_repos_for_org_secret
+
+List the repositories that can use an organization's Codespaces
+secret.
+
+=item * codespaces_pre_flight_with_repo_for_authenticated_user
+
+Get the default attributes for a new codespace in a repository.
+
+=item * codespaces_publish_for_authenticated_user
+
+Create a repository from an unpublished codespace.
+
+=item * codespaces_repo_machines_for_authenticated_user
+
+List the machine types available for a repository.
+
+=item * codespaces_set_codespaces_access
+
+Set who in an organization can use Codespaces.
+
+=item * codespaces_set_codespaces_access_users
+
+Add users to an organization's Codespaces access.
+
+=item * codespaces_start_for_authenticated_user
+
+Start one of the token user's codespaces.
+
+=item * codespaces_stop_for_authenticated_user
+
+Stop one of the token user's codespaces.
+
+=item * codespaces_stop_in_organization
+
+Stop an organization member's codespace.
+
+=item * codespaces_update_for_authenticated_user
+
+Update one of the token user's codespaces.
+
+=back
+
 =head1 SEE ALSO
 
 =over 4

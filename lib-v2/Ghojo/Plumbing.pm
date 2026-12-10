@@ -44,9 +44,17 @@ Each one has an C<endpoints> method that returns its endpoint table.
 
 sub sections ( $class ) {
 	qw(
+		Actions
+		Codespaces
+		Dependabot
+		Gists
+		Issues
 		Licenses
 		Meta
+		Orgs
+		Pulls
 		RateLimit
+		Repos
 		Users
 		);
 	}
@@ -61,11 +69,27 @@ sub sections ( $class ) {
 
 L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=2026-03-10>
 
+=item * L<Ghojo::Plumbing::Actions>
+
+=item * L<Ghojo::Plumbing::Codespaces>
+
+=item * L<Ghojo::Plumbing::Dependabot>
+
+=item * L<Ghojo::Plumbing::Gists>
+
+=item * L<Ghojo::Plumbing::Issues>
+
 =item * L<Ghojo::Plumbing::Licenses>
 
 =item * L<Ghojo::Plumbing::Meta>
 
+=item * L<Ghojo::Plumbing::Orgs>
+
+=item * L<Ghojo::Plumbing::Pulls>
+
 =item * L<Ghojo::Plumbing::RateLimit>
+
+=item * L<Ghojo::Plumbing::Repos>
 
 =item * L<Ghojo::Plumbing::Users>
 

@@ -22,6 +22,157 @@ takes several of the operations in L<Ghojo::Plumbing::Dependabot>.
 L<Ghojo> loads it. It gives Ghojo a method for each operation in
 L<Ghojo::Plumbing::Dependabot>, and has no other behaviors yet.
 
+Each method has a twin whose name ends in C<_p>, such as
+C<dependabot_get_repo_secret_p>. The twin takes the same arguments and
+returns a L<Mojo::Promise> that resolves to the same result. Every
+method returns a result; see L<Ghojo::Engine> for the errors a result
+can have.
+
+=head2 Methods
+
+=over 4
+
+=item * dependabot_get_org_public_key( org => ORG )
+
+Get the key that encrypts the organization's Dependabot secrets, as a
+L<Ghojo::Type::Secret::PublicKey>.
+
+=item * dependabot_get_org_secret( org => ORG, secret_name => NAME )
+
+Get the organization's Dependabot secret NAME, without its value, as a
+L<Ghojo::Type::Secret>.
+
+=item * dependabot_get_repo_public_key( owner => OWNER, repo => REPO )
+
+Get the key that encrypts the repository's Dependabot secrets, as a
+L<Ghojo::Type::Secret::PublicKey>.
+
+=item * dependabot_get_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
+
+Get the repository's Dependabot secret NAME, without its value, as a
+L<Ghojo::Type::Secret>.
+
+=item * dependabot_list_org_secrets( org => ORG [, per_page => COUNT, page => PAGE ] )
+
+List the organization's Dependabot secrets, as a list of
+L<Ghojo::Type::Secret> objects.
+
+=item * dependabot_list_repo_secrets( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
+
+List the repository's Dependabot secrets, as a list of
+L<Ghojo::Type::Secret> objects.
+
+=back
+
+Each of these answers with no body, so a success holds no object.
+
+=over 4
+
+=item * dependabot_add_selected_repo_to_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
+
+Let the repository with ID use the organization's Dependabot secret
+NAME.
+
+=item * dependabot_create_or_update_org_secret( org => ORG, secret_name => NAME, visibility => VISIBILITY [, encrypted_value => VALUE, key_id => KEY_ID, selected_repository_ids => ARRAY_REF ] )
+
+Create or update the organization's Dependabot secret NAME. VALUE must
+already be encrypted with the organization's public key, and KEY_ID
+is that key's ID.
+
+=item * dependabot_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME [, encrypted_value => VALUE, key_id => KEY_ID ] )
+
+Create or update the repository's Dependabot secret NAME. VALUE must
+already be encrypted with the repository's public key, and KEY_ID is
+that key's ID.
+
+=item * dependabot_delete_org_secret( org => ORG, secret_name => NAME )
+
+Delete the organization's Dependabot secret NAME.
+
+=item * dependabot_delete_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
+
+Delete the repository's Dependabot secret NAME.
+
+=item * dependabot_remove_selected_repo_from_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
+
+Stop the repository with ID from using the organization's Dependabot
+secret NAME.
+
+=item * dependabot_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the repositories that can use the organization's Dependabot
+secret NAME with the ones with those IDs.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
+
+=item * dependabot_get_alert
+
+Get a Dependabot alert.
+
+=item * dependabot_get_repository_runner_settings
+
+Get a repository's Dependabot runner settings.
+
+=item * dependabot_list_alerts_for_enterprise
+
+List an enterprise's Dependabot alerts.
+
+=item * dependabot_list_alerts_for_org
+
+List an organization's Dependabot alerts.
+
+=item * dependabot_list_alerts_for_repo
+
+List a repository's Dependabot alerts.
+
+=item * dependabot_list_selected_repos_for_org_secret
+
+List the repositories that can use an organization's Dependabot
+secret.
+
+=item * dependabot_repository_access_for_enterprise
+
+List the repositories Dependabot can access in an enterprise.
+
+=item * dependabot_repository_access_for_org
+
+List the repositories Dependabot can access in an organization.
+
+=item * dependabot_set_repository_access_default_level
+
+Set an organization's default repository access level for Dependabot.
+
+=item * dependabot_set_repository_access_default_level_for_enterprise
+
+Set an enterprise's default repository access level for Dependabot.
+
+=item * dependabot_set_repository_runner_settings
+
+Set a repository's Dependabot runner settings.
+
+=item * dependabot_update_alert
+
+Update a Dependabot alert.
+
+=item * dependabot_update_repository_access_for_enterprise
+
+Update the list of repositories Dependabot can access in an
+enterprise.
+
+=item * dependabot_update_repository_access_for_org
+
+Update the list of repositories Dependabot can access in an
+organization.
+
+=back
+
 =head1 SEE ALSO
 
 =over 4

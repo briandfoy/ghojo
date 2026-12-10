@@ -33,14 +33,14 @@ without one for the requests that don't need it.
 Ghojo gets its methods from the modules in its namespaces, which are
 C<Ghojo::Porcelain::*> unless you say otherwise (see C<namespaces>).
 Each one, such as L<Ghojo::Porcelain::Users>, gives Ghojo the methods
-for one section of the API.
+for one section of the API, and documents them.
 
 Each operation in the C<Ghojo::Plumbing::> tables is a method named for
 its C<operationId>, with C</> and C<-> turned into C<_>, so
 C<rate-limit/get> is C<rate_limit_get>. Each method also has a twin
 that ends in C<_p> and returns a L<Mojo::Promise> that resolves to the
-result. The arguments are the values for the placeholders in the
-operation's path. Every method returns a result; see L<Ghojo::Engine>
+result. The arguments are the values for the operation's path, query,
+and body parameters. Every method returns a result; see L<Ghojo::Engine>
 for the errors a result can have.
 
 =over 4
@@ -168,338 +168,36 @@ sub namespaces ( $self, @args ) {
 
 =back
 
-=head2 Plumbing methods
+=head2 Porcelain methods
+
+These modules document the methods they give Ghojo, including the ones
+Ghojo doesn't implement yet:
 
 =over 4
 
-=item * rate_limit_get
+=item * L<Ghojo::Porcelain::Actions>
 
-=item * rate_limit_get_p
+=item * L<Ghojo::Porcelain::Codespaces>
 
-Get the rate limit, as a L<Ghojo::Type::RateLimit>. See
-L<Ghojo::Plumbing::RateLimit>.
+=item * L<Ghojo::Porcelain::Dependabot>
 
-=item * users_get_authenticated
+=item * L<Ghojo::Porcelain::Gists>
 
-=item * users_get_authenticated_p
+=item * L<Ghojo::Porcelain::Issues>
 
-Get the user the token belongs to, as a L<Ghojo::Type::User>. Without
-a token, this is a failure with L<Ghojo::Error::NeedsAuth>. See
-L<Ghojo::Plumbing::Users>.
+=item * L<Ghojo::Porcelain::Licenses>
 
-=item * users_get_by_username( username => USERNAME )
+=item * L<Ghojo::Porcelain::Meta>
 
-=item * users_get_by_username_p( username => USERNAME )
+=item * L<Ghojo::Porcelain::Orgs>
 
-Get the user with login USERNAME, as a L<Ghojo::Type::User>. See
-L<Ghojo::Plumbing::Users>.
+=item * L<Ghojo::Porcelain::Pulls>
 
-=item * users_get_by_id( account_id => ID )
+=item * L<Ghojo::Porcelain::RateLimit>
 
-=item * users_get_by_id_p( account_id => ID )
+=item * L<Ghojo::Porcelain::Repos>
 
-Get the user with the numeric ID, as a L<Ghojo::Type::User>. See
-L<Ghojo::Plumbing::Users>.
-
-=item * users_get_gpg_key_for_authenticated_user( gpg_key_id => ID )
-
-=item * users_get_gpg_key_for_authenticated_user_p( gpg_key_id => ID )
-
-Get one of the token user's GPG keys, as a
-L<Ghojo::Type::User::GPGKey>. See L<Ghojo::Plumbing::Users>.
-
-=item * users_get_public_ssh_key_for_authenticated_user( key_id => ID )
-
-=item * users_get_public_ssh_key_for_authenticated_user_p( key_id => ID )
-
-Get one of the token user's public SSH keys, as a
-L<Ghojo::Type::User::SSHKey>. See L<Ghojo::Plumbing::Users>.
-
-=item * users_get_ssh_signing_key_for_authenticated_user( ssh_signing_key_id => ID )
-
-=item * users_get_ssh_signing_key_for_authenticated_user_p( ssh_signing_key_id => ID )
-
-Get one of the token user's SSH signing keys, as a
-L<Ghojo::Type::User::SSHSigningKey>. See L<Ghojo::Plumbing::Users>.
-
-=item * users_update_authenticated( name => NAME, bio => BIO, ... )
-
-=item * users_update_authenticated_p( name => NAME, bio => BIO, ... )
-
-Update any of the token user's C<name>, C<email>, C<blog>,
-C<twitter_username>, C<company>, C<location>, C<hireable>, and C<bio>,
-and get the updated L<Ghojo::Type::User>.
-
-=item * users_create_gpg_key_for_authenticated_user( armored_public_key => KEY [, name => NAME ] )
-
-=item * users_create_gpg_key_for_authenticated_user_p( armored_public_key => KEY [, name => NAME ] )
-
-Add a GPG key to the token user's account, and get it as a
-L<Ghojo::Type::User::GPGKey>.
-
-=item * users_create_public_ssh_key_for_authenticated_user( key => KEY [, title => TITLE ] )
-
-=item * users_create_public_ssh_key_for_authenticated_user_p( key => KEY [, title => TITLE ] )
-
-Add a public SSH key to the token user's account, and get it as a
-L<Ghojo::Type::User::SSHKey>.
-
-=item * users_create_ssh_signing_key_for_authenticated_user( key => KEY [, title => TITLE ] )
-
-=item * users_create_ssh_signing_key_for_authenticated_user_p( key => KEY [, title => TITLE ] )
-
-Add an SSH signing key to the token user's account, and get it as a
-L<Ghojo::Type::User::SSHSigningKey>.
-
-=item * users_create_issue_type_for_authenticated_user( name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
-
-=item * users_create_issue_type_for_authenticated_user_p( name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
-
-Create an issue type for the token user, and get it as a
-L<Ghojo::Type::Organization::IssueType>.
-
-=item * users_update_issue_type_for_authenticated_user( issue_type_id => ID, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
-
-=item * users_update_issue_type_for_authenticated_user_p( issue_type_id => ID, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
-
-Update one of the token user's issue types, and get it as a
-L<Ghojo::Type::Organization::IssueType>.
-
-=back
-
-Each of these answers with no body, so a success holds no object. See
-L<Ghojo::Plumbing::Users>.
-
-=over 4
-
-=item * users_block( username => USERNAME )
-
-=item * users_block_p( username => USERNAME )
-
-The token user blocks USERNAME.
-
-=item * users_unblock( username => USERNAME )
-
-=item * users_unblock_p( username => USERNAME )
-
-The token user unblocks USERNAME.
-
-=item * users_follow( username => USERNAME )
-
-=item * users_follow_p( username => USERNAME )
-
-The token user follows USERNAME.
-
-=item * users_unfollow( username => USERNAME )
-
-=item * users_unfollow_p( username => USERNAME )
-
-The token user stops following USERNAME.
-
-=item * users_delete_gpg_key_for_authenticated_user( gpg_key_id => ID )
-
-=item * users_delete_gpg_key_for_authenticated_user_p( gpg_key_id => ID )
-
-Delete one of the token user's GPG keys.
-
-=item * users_delete_public_ssh_key_for_authenticated_user( key_id => ID )
-
-=item * users_delete_public_ssh_key_for_authenticated_user_p( key_id => ID )
-
-Delete one of the token user's public SSH keys.
-
-=item * users_delete_ssh_signing_key_for_authenticated_user( ssh_signing_key_id => ID )
-
-=item * users_delete_ssh_signing_key_for_authenticated_user_p( ssh_signing_key_id => ID )
-
-Delete one of the token user's SSH signing keys.
-
-=item * users_delete_issue_field_for_authenticated_user( issue_field_id => ID )
-
-=item * users_delete_issue_field_for_authenticated_user_p( issue_field_id => ID )
-
-Delete one of the token user's issue fields.
-
-=item * users_delete_issue_type_for_authenticated_user( issue_type_id => ID )
-
-=item * users_delete_issue_type_for_authenticated_user_p( issue_type_id => ID )
-
-Delete one of the token user's issue types.
-
-=item * users_delete_attestations_by_id( username => USERNAME, attestation_id => ID )
-
-=item * users_delete_attestations_by_id_p( username => USERNAME, attestation_id => ID )
-
-Delete USERNAME's artifact attestation with that ID.
-
-=item * users_delete_attestations_by_subject_digest( username => USERNAME, subject_digest => DIGEST )
-
-=item * users_delete_attestations_by_subject_digest_p( username => USERNAME, subject_digest => DIGEST )
-
-Delete USERNAME's artifact attestations for that subject digest.
-
-=item * users_delete_attestations_bulk( username => USERNAME, subject_digests => ARRAY_REF )
-
-=item * users_delete_attestations_bulk( username => USERNAME, attestation_ids => ARRAY_REF )
-
-=item * users_delete_attestations_bulk_p( username => USERNAME, subject_digests => ARRAY_REF )
-
-=item * users_delete_attestations_bulk_p( username => USERNAME, attestation_ids => ARRAY_REF )
-
-Delete USERNAME's artifact attestations for those subject digests, or
-with those IDs. Give one or the other, not both.
-
-=item * users_delete_email_for_authenticated_user( emails => ARRAY_REF )
-
-=item * users_delete_email_for_authenticated_user_p( emails => ARRAY_REF )
-
-Remove those email addresses from the token user's account.
-
-=item * users_delete_social_account_for_authenticated_user( account_urls => ARRAY_REF )
-
-=item * users_delete_social_account_for_authenticated_user_p( account_urls => ARRAY_REF )
-
-Remove the social accounts with those profile URLs from the token
-user's profile.
-
-=back
-
-Each of these answers yes or no. A success holds true for yes and false
-for no. See L<Ghojo::Plumbing::Users>.
-
-=over 4
-
-=item * users_check_blocked( username => USERNAME )
-
-=item * users_check_blocked_p( username => USERNAME )
-
-Whether the token user has blocked USERNAME.
-
-=item * users_check_following_for_user( username => USERNAME, target_user => TARGET )
-
-=item * users_check_following_for_user_p( username => USERNAME, target_user => TARGET )
-
-Whether USERNAME follows TARGET.
-
-=item * users_check_person_is_followed_by_authenticated( username => USERNAME )
-
-=item * users_check_person_is_followed_by_authenticated_p( username => USERNAME )
-
-Whether the token user follows USERNAME.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing. See
-L<Ghojo::Plumbing::Users> for what each will do.
-
-=over 4
-
-=item * users_add_email_for_authenticated_user
-
-=item * users_add_email_for_authenticated_user_p
-
-=item * users_add_social_account_for_authenticated_user
-
-=item * users_add_social_account_for_authenticated_user_p
-
-=item * users_create_issue_field_for_authenticated_user
-
-=item * users_create_issue_field_for_authenticated_user_p
-
-=item * users_get_context_for_user
-
-=item * users_get_context_for_user_p
-
-=item * users_list
-
-=item * users_list_p
-
-=item * users_list_attestations
-
-=item * users_list_attestations_p
-
-=item * users_list_attestations_bulk
-
-=item * users_list_attestations_bulk_p
-
-=item * users_list_blocked_by_authenticated_user
-
-=item * users_list_blocked_by_authenticated_user_p
-
-=item * users_list_emails_for_authenticated_user
-
-=item * users_list_emails_for_authenticated_user_p
-
-=item * users_list_followed_by_authenticated_user
-
-=item * users_list_followed_by_authenticated_user_p
-
-=item * users_list_followers_for_authenticated_user
-
-=item * users_list_followers_for_authenticated_user_p
-
-=item * users_list_followers_for_user
-
-=item * users_list_followers_for_user_p
-
-=item * users_list_following_for_user
-
-=item * users_list_following_for_user_p
-
-=item * users_list_gpg_keys_for_authenticated_user
-
-=item * users_list_gpg_keys_for_authenticated_user_p
-
-=item * users_list_gpg_keys_for_user
-
-=item * users_list_gpg_keys_for_user_p
-
-=item * users_list_issue_fields_for_authenticated_user
-
-=item * users_list_issue_fields_for_authenticated_user_p
-
-=item * users_list_issue_types_for_authenticated_user
-
-=item * users_list_issue_types_for_authenticated_user_p
-
-=item * users_list_public_emails_for_authenticated_user
-
-=item * users_list_public_emails_for_authenticated_user_p
-
-=item * users_list_public_keys_for_user
-
-=item * users_list_public_keys_for_user_p
-
-=item * users_list_public_ssh_keys_for_authenticated_user
-
-=item * users_list_public_ssh_keys_for_authenticated_user_p
-
-=item * users_list_social_accounts_for_authenticated_user
-
-=item * users_list_social_accounts_for_authenticated_user_p
-
-=item * users_list_social_accounts_for_user
-
-=item * users_list_social_accounts_for_user_p
-
-=item * users_list_ssh_signing_keys_for_authenticated_user
-
-=item * users_list_ssh_signing_keys_for_authenticated_user_p
-
-=item * users_list_ssh_signing_keys_for_user
-
-=item * users_list_ssh_signing_keys_for_user_p
-
-=item * users_set_primary_email_visibility_for_authenticated_user
-
-=item * users_set_primary_email_visibility_for_authenticated_user_p
-
-=item * users_update_issue_field_for_authenticated_user
-
-=item * users_update_issue_field_for_authenticated_user_p
+=item * L<Ghojo::Porcelain::Users>
 
 =back
 
