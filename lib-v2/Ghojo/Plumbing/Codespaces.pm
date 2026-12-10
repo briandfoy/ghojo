@@ -12,7 +12,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Add a selected repository to a user secret',
@@ -29,7 +29,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Add selected repository to an organization secret',
@@ -48,7 +48,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace::PermissionsCheckForDevcontainer',
 		scopes      => [ 'codespace' ],
 		summary     => 'Check if permissions defined by a devcontainer have been accepted by the authenticated user',
@@ -64,7 +64,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => 'machines',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace::Machine',
 		scopes      => [ 'codespace' ],
 		summary     => 'List machine types for a codespace',
@@ -73,7 +73,6 @@ my %Endpoints = (
 	'codespaces/create-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/codespaces',
-		stub        => true,
 		parameters  => [
 			{ name => 'repository_id',                  in => 'body', type => 'integer', required => false },
 			{ name => 'ref',                            in => 'body', type => 'string',  required => false },
@@ -89,10 +88,11 @@ my %Endpoints = (
 			{ name => 'retention_period_minutes',       in => 'body', type => 'integer', required => false },
 			{ name => 'pull_request',                   in => 'body', type => 'object',  required => false },
 			],
+		one_of      => [ [ 'repository_id' ], [ 'pull_request' ] ],
 		success     => [ 201, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Create a codespace for the authenticated user',
@@ -112,7 +112,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create or update an organization secret',
@@ -131,7 +131,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
@@ -149,7 +149,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Create or update a secret for the authenticated user',
@@ -158,7 +158,6 @@ my %Endpoints = (
 	'codespaces/create-with-pr-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/codespaces',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
@@ -177,7 +176,7 @@ my %Endpoints = (
 		success     => [ 201, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Create a codespace from a pull request',
@@ -186,7 +185,6 @@ my %Endpoints = (
 	'codespaces/create-with-repo-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/codespaces',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
@@ -205,7 +203,7 @@ my %Endpoints = (
 		success     => [ 201, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Create a codespace in a repository',
@@ -222,7 +220,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove users from Codespaces access for an organization',
@@ -238,7 +236,7 @@ my %Endpoints = (
 		success     => [ 202, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Delete a codespace for the authenticated user',
@@ -256,7 +254,7 @@ my %Endpoints = (
 		success     => [ 202, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete a codespace from the organization',
@@ -272,7 +270,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete an organization secret',
@@ -289,7 +287,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a repository secret',
@@ -304,7 +302,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Delete a secret for the authenticated user',
@@ -313,14 +311,13 @@ my %Endpoints = (
 	'codespaces/export-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/codespaces/{codespace_name}/exports',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
 			],
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace::ExportDetails',
 		scopes      => [ 'codespace' ],
 		summary     => 'Export a codespace for the authenticated user',
@@ -339,7 +336,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'codespaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List codespaces for a user in organization',
@@ -356,7 +353,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace::ExportDetails',
 		scopes      => [ 'codespace' ],
 		summary     => 'Get details about a codespace export',
@@ -372,7 +369,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Get a codespace for the authenticated user',
@@ -387,7 +384,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get an organization public key',
@@ -403,7 +400,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get an organization secret',
@@ -416,7 +413,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
 		scopes      => [ 'codespace' ],
 		summary     => 'Get public key for the authenticated user',
@@ -432,9 +429,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
-		scopes      => [ 'repo' ],
+		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a repository public key',
 		docs        => 'https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#get-a-repository-public-key',
 		},
@@ -449,7 +447,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a repository secret',
@@ -464,7 +462,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'codespace' ],
 		summary     => 'Get a secret for the authenticated user',
@@ -483,7 +481,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'devcontainers',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Devcontainer',
 		scopes      => [ 'codespace' ],
 		summary     => 'List devcontainer configurations in a repository for the authenticated user',
@@ -501,7 +499,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'codespaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'List codespaces for the authenticated user',
@@ -519,7 +517,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'codespaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List codespaces for the organization',
@@ -538,7 +536,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'codespaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'List codespaces in a repository for the authenticated user',
@@ -555,7 +553,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List organization secrets',
@@ -573,7 +571,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository secrets',
@@ -589,7 +587,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'codespace' ],
 		summary     => 'List selected repositories for a user secret',
@@ -605,7 +603,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'codespace' ],
 		summary     => 'List secrets for the authenticated user',
@@ -624,7 +622,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List selected repositories for an organization secret',
@@ -643,7 +641,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace::DefaultAttributes',
 		scopes      => [ 'codespace' ],
 		summary     => 'Get default attributes for a codespace',
@@ -652,7 +650,6 @@ my %Endpoints = (
 	'codespaces/publish-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/codespaces/{codespace_name}/publish',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string',  required => true  },
 			{ name => 'name',           in => 'body', type => 'string',  required => false },
@@ -661,7 +658,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Create a repository from an unpublished codespace',
@@ -677,7 +674,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Remove a selected repository from a user secret',
@@ -694,7 +691,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove selected repository from an organization secret',
@@ -714,7 +711,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => 'machines',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace::Machine',
 		scopes      => [ 'codespace' ],
 		summary     => 'List available machine types for a repository',
@@ -732,7 +729,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Manage access control for organization codespaces',
@@ -741,7 +738,6 @@ my %Endpoints = (
 	'codespaces/set-codespaces-access-users' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/codespaces/access/selected_users',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true },
 			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
@@ -749,7 +745,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Add users to Codespaces access for an organization',
@@ -765,7 +761,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'codespace' ],
 		summary     => 'Set selected repositories for a user secret',
@@ -782,7 +778,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Set selected repositories for an organization secret',
@@ -791,14 +787,13 @@ my %Endpoints = (
 	'codespaces/start-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/codespaces/{codespace_name}/start',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
 			],
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Start a codespace for the authenticated user',
@@ -807,14 +802,13 @@ my %Endpoints = (
 	'codespaces/stop-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/codespaces/{codespace_name}/stop',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
 			],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Stop a codespace for the authenticated user',
@@ -823,7 +817,6 @@ my %Endpoints = (
 	'codespaces/stop-in-organization' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/members/{username}/codespaces/{codespace_name}/stop',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string', required => true },
 			{ name => 'username',       in => 'path', type => 'string', required => true },
@@ -832,7 +825,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Stop a codespace for an organization user',
@@ -851,7 +844,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Codespace',
 		scopes      => [ 'codespace' ],
 		summary     => 'Update a codespace for the authenticated user',
@@ -894,6 +887,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * one_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of exactly one set, such as C<repository_id> or
+C<pull_request> but not both. Only an entry whose body takes one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -910,7 +911,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -919,7 +923,14 @@ successful response has nothing in it.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry that needs them has this
+key.
 
 =item * stub
 
@@ -967,14 +978,16 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * codespaces/add-repository-for-secret-for-authenticated-user
 
 C<PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}>.
-Add a selected repository to a user secret. It returns nothing.
+Add a selected repository to a user secret. This response returns no
+message body.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#add-a-selected-repository-to-a-user-secret>
 
 =item * codespaces/add-selected-repo-to-org-secret
 
 C<PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}>.
-Add selected repository to an organization secret. It returns nothing.
+Add selected repository to an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret>
 
@@ -1000,50 +1013,60 @@ L<https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-ma
 =item * codespaces/create-for-authenticated-user
 
 C<POST /user/codespaces>. Create a codespace for the token user. It
-takes either C<repository_id> or C<pull_request>, a hash reference
-with C<pull_request_number> and C<repository_id>, but not both, and
-optional settings such as C<ref>, C<geo>, C<machine>, and
-C<devcontainer_path>. It returns a L<Ghojo::Type::Codespace>. Not
-implemented yet.
+requires exactly one of C<repository_id> or C<pull_request>, a hash
+reference with C<pull_request_number> and C<repository_id>, and takes
+optional settings such as C<geo>, C<machine>, and
+C<devcontainer_path>. C<ref>, C<client_ip>,
+C<multi_repo_permissions_opt_out>, C<display_name>, and
+C<retention_period_minutes> go only with C<repository_id>. It returns
+a L<Ghojo::Type::Codespace>, with a 201 when GitHub made the
+codespace. With a 202, GitHub couldn't finish making it yet and keeps
+trying later, so the codespace may not be ready.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/create-or-update-org-secret
 
 C<PUT /orgs/{org}/codespaces/secrets/{secret_name}>. Create or update an
-organization secret. It returns nothing.
+organization secret. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * codespaces/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}>. Create or
-update a repository secret. It returns nothing.
+update a repository secret. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
 =item * codespaces/create-or-update-secret-for-authenticated-user
 
 C<PUT /user/codespaces/secrets/{secret_name}>. Create or update a secret
-for the authenticated user. It returns nothing.
+for the authenticated user. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#create-or-update-a-secret-for-the-authenticated-user>
 
 =item * codespaces/create-with-pr-for-authenticated-user
 
 C<POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces>. Create
-a codespace for the token user from a pull request. It takes optional
-settings such as C<geo>, C<machine>, and C<devcontainer_path>. It
-returns a L<Ghojo::Type::Codespace>. Not implemented yet.
+a codespace for the token user from a pull request. It requires
+C<owner>, C<repo>, and C<pull_number>, and takes optional settings
+such as C<geo>, C<machine>, and C<devcontainer_path>. It returns a
+L<Ghojo::Type::Codespace>, with a 201 when GitHub made the codespace.
+With a 202, GitHub couldn't finish making it yet and keeps trying
+later, so the codespace may not be ready.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-from-a-pull-request>
 
 =item * codespaces/create-with-repo-for-authenticated-user
 
 C<POST /repos/{owner}/{repo}/codespaces>. Create a codespace for the
-token user in a repository. It takes optional settings such as
-C<ref>, C<geo>, C<machine>, and C<devcontainer_path>. It returns a
-L<Ghojo::Type::Codespace>. Not implemented yet.
+token user in a repository. It requires C<owner> and C<repo>, and
+takes optional settings such as C<ref>, C<geo>, C<machine>, and
+C<devcontainer_path>. It returns a L<Ghojo::Type::Codespace>, with a
+201 when GitHub made the codespace. With a 202, GitHub couldn't
+finish making it yet and keeps trying later, so the codespace may not
+be ready.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-in-a-repository>
 
@@ -1052,52 +1075,55 @@ L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#creat
 C<DELETE /orgs/{org}/codespaces/access/selected_users>. Remove users
 from Codespaces access for an organization, so the organization no
 longer pays for their codespaces. It takes the usernames in
-C<selected_usernames>. It returns nothing. Not implemented yet.
+C<selected_usernames>. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#remove-users-from-codespaces-access-for-an-organization>
 
 =item * codespaces/delete-for-authenticated-user
 
 C<DELETE /user/codespaces/{codespace_name}>. Delete one of the token
-user's codespaces. It returns no object. Not implemented yet.
+user's codespaces. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/delete-from-organization
 
 C<DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}>.
-Delete an organization member's codespace. It returns no object. Not
-implemented yet.
+Delete an organization member's codespace. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization>
 
 =item * codespaces/delete-org-secret
 
 C<DELETE /orgs/{org}/codespaces/secrets/{secret_name}>. Delete an
-organization secret. It returns nothing.
+organization secret. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#delete-an-organization-secret>
 
 =item * codespaces/delete-repo-secret
 
 C<DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}>. Delete a
-repository secret. It returns nothing.
+repository secret. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#delete-a-repository-secret>
 
 =item * codespaces/delete-secret-for-authenticated-user
 
 C<DELETE /user/codespaces/secrets/{secret_name}>. Delete a secret for the
-authenticated user. It returns nothing.
+authenticated user. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#delete-a-secret-for-the-authenticated-user>
 
 =item * codespaces/export-for-authenticated-user
 
 C<POST /user/codespaces/{codespace_name}/exports>. Start an export of
-one of the token user's codespaces. It returns a
-L<Ghojo::Type::Codespace::ExportDetails> that says where to check on
-the export. Not implemented yet.
+one of the token user's codespaces. It requires C<codespace_name>.
+GitHub answers 202 before the export is done, and finishes it later.
+It returns a L<Ghojo::Type::Codespace::ExportDetails> that says where
+to check on the export.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#export-a-codespace-for-the-authenticated-user>
 
@@ -1253,26 +1279,26 @@ L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-d
 =item * codespaces/publish-for-authenticated-user
 
 C<POST /user/codespaces/{codespace_name}/publish>. Create a repository
-from one of the token user's unpublished codespaces. It takes an
-optional repository C<name> and C<private>. It fails for a codespace
-that already has a repository. It returns the
-L<Ghojo::Type::Codespace> with its new repository. Not implemented
-yet.
+from one of the token user's unpublished codespaces. It requires
+C<codespace_name>, and takes an optional repository C<name> and
+C<private>. It fails for a codespace that already has a repository.
+It returns the L<Ghojo::Type::Codespace> with its new repository.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-repository-from-an-unpublished-codespace>
 
 =item * codespaces/remove-repository-for-secret-for-authenticated-user
 
 C<DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}>.
-Remove a selected repository from a user secret. It returns nothing.
+Remove a selected repository from a user secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#remove-a-selected-repository-from-a-user-secret>
 
 =item * codespaces/remove-selected-repo-from-org-secret
 
 C<DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}>.
-Remove selected repository from an organization secret. It returns
-nothing.
+Remove selected repository from an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret>
 
@@ -1290,8 +1316,8 @@ L<https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-av
 C<PUT /orgs/{org}/codespaces/access>. Set which users can use
 codespaces in an organization. It takes C<visibility>, and the
 usernames in C<selected_usernames> when C<visibility> is
-C<selected_members>. It returns nothing. GitHub has deprecated this
-operation. Not implemented yet.
+C<selected_members>. This response returns no message body. GitHub
+has deprecated this operation. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#manage-access-control-for-organization-codespaces>
 
@@ -1299,47 +1325,51 @@ L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#ma
 
 C<POST /orgs/{org}/codespaces/access/selected_users>. Add users to
 Codespaces access for an organization, so the organization pays for
-their codespaces. It takes the usernames in C<selected_usernames>. It
-returns nothing. GitHub has deprecated this operation. Not implemented
-yet.
+their codespaces. It requires C<org> and the usernames in
+C<selected_usernames>, an array reference of at most 100. The
+organization's access setting must be C<selected_members>. This
+response returns no message body. GitHub has deprecated this
+operation.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#add-users-to-codespaces-access-for-an-organization>
 
 =item * codespaces/set-repositories-for-secret-for-authenticated-user
 
 C<PUT /user/codespaces/secrets/{secret_name}/repositories>. Set selected
-repositories for a user secret. It returns nothing.
+repositories for a user secret. This response returns no message body.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#set-selected-repositories-for-a-user-secret>
 
 =item * codespaces/set-selected-repos-for-org-secret
 
 C<PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories>. Set
-selected repositories for an organization secret. It returns nothing.
+selected repositories for an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret>
 
 =item * codespaces/start-for-authenticated-user
 
 C<POST /user/codespaces/{codespace_name}/start>. Start one of the
-token user's codespaces. It returns a L<Ghojo::Type::Codespace>. Not
-implemented yet.
+token user's codespaces. It requires C<codespace_name>. It returns a
+L<Ghojo::Type::Codespace>, or nothing with a 304.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#start-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/stop-for-authenticated-user
 
 C<POST /user/codespaces/{codespace_name}/stop>. Stop one of the token
-user's codespaces. It returns a L<Ghojo::Type::Codespace>. Not
-implemented yet.
+user's codespaces. It requires C<codespace_name>. It returns a
+L<Ghojo::Type::Codespace>.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#stop-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/stop-in-organization
 
 C<POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop>.
-Stop an organization member's codespace. It returns a
-L<Ghojo::Type::Codespace>. Not implemented yet.
+Stop an organization member's codespace. It requires C<org>,
+C<username>, and C<codespace_name>. It returns a
+L<Ghojo::Type::Codespace>, or nothing with a 304.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#stop-a-codespace-for-an-organization-user>
 

@@ -11,7 +11,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a gist is starred',
@@ -28,9 +28,9 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Create a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#create-a-gist',
 		},
@@ -44,9 +44,9 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist::Comment',
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Create a gist comment',
 		docs        => 'https://docs.github.com/rest/gists/comments?apiVersion=2026-03-10#create-a-gist-comment',
 		},
@@ -59,9 +59,9 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Delete a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#delete-a-gist',
 		},
@@ -75,9 +75,9 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Delete a gist comment',
 		docs        => 'https://docs.github.com/rest/gists/comments?apiVersion=2026-03-10#delete-a-gist-comment',
 		},
@@ -90,9 +90,9 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Fork a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#fork-a-gist',
 		},
@@ -105,7 +105,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'Get a gist',
@@ -121,7 +121,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist::Comment',
 		scopes      => [],
 		summary     => 'Get a gist comment',
@@ -137,7 +137,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'Get a gist revision',
@@ -154,7 +154,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'List gists for the authenticated user',
@@ -171,7 +171,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist::Comment',
 		scopes      => [],
 		summary     => 'List gist comments',
@@ -188,7 +188,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist::Commit',
 		scopes      => [],
 		summary     => 'List gist commits',
@@ -206,7 +206,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'List gists for a user',
@@ -223,7 +223,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'List gist forks',
@@ -240,7 +240,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'List public gists',
@@ -257,7 +257,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Gist',
 		scopes      => [],
 		summary     => 'List starred gists',
@@ -272,9 +272,9 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Star a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#star-a-gist',
 		},
@@ -287,9 +287,9 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Unstar a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#unstar-a-gist',
 		},
@@ -304,9 +304,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Gist',
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Update a gist',
 		docs        => 'https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#update-a-gist',
 		},
@@ -321,9 +321,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Gist::Comment',
-		scopes      => [ 'gist' ],
+		scopes      => [],
 		summary     => 'Update a gist comment',
 		docs        => 'https://docs.github.com/rest/gists/comments?apiVersion=2026-03-10#update-a-gist-comment',
 		},
@@ -380,8 +380,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation whose response has no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -391,7 +393,8 @@ response has no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -450,14 +453,15 @@ L<https://docs.github.com/rest/gists/comments?apiVersion=2026-03-10#create-a-gis
 
 =item * gists/delete
 
-C<DELETE /gists/{gist_id}>. Delete a gist. It returns nothing.
+C<DELETE /gists/{gist_id}>. Delete a gist. This response returns no
+message body.
 
 L<https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#delete-a-gist>
 
 =item * gists/delete-comment
 
 C<DELETE /gists/{gist_id}/comments/{comment_id}>. Delete a gist
-comment. It returns nothing.
+comment. This response returns no message body.
 
 L<https://docs.github.com/rest/gists/comments?apiVersion=2026-03-10#delete-a-gist-comment>
 
@@ -540,13 +544,15 @@ L<https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#list-starred-gi
 
 =item * gists/star
 
-C<PUT /gists/{gist_id}/star>. Star a gist. It returns nothing.
+C<PUT /gists/{gist_id}/star>. Star a gist. This response returns no
+message body.
 
 L<https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#star-a-gist>
 
 =item * gists/unstar
 
-C<DELETE /gists/{gist_id}/star>. Unstar a gist. It returns nothing.
+C<DELETE /gists/{gist_id}/star>. Unstar a gist. This response returns
+no message body.
 
 L<https://docs.github.com/rest/gists/gists?apiVersion=2026-03-10#unstar-a-gist>
 

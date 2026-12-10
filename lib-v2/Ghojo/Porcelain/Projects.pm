@@ -29,44 +29,61 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * projects_add_field_for_org( org => ORG, project_number => NUMBER [, issue_field_id => ID, name => NAME, data_type => TYPE, single_select_options => ARRAY_REF, iteration_configuration => HASH_REF ] )
+
+Add a field to an organization's project, and get it as a
+L<Ghojo::Type::Project::Field>. Give either C<issue_field_id> or a
+C<name> and C<data_type>, but not both.
+
+=item * projects_add_field_for_user( username => USERNAME, project_number => NUMBER, name => NAME, data_type => TYPE [, single_select_options => ARRAY_REF, iteration_configuration => HASH_REF ] )
+
+Add a field to a user's project, and get it as a
+L<Ghojo::Type::Project::Field>.
+
+=item * projects_add_item_for_org( org => ORG, project_number => NUMBER, type => TYPE [, id => ID, owner => OWNER, repo => REPO, number => NUMBER ] )
+
+Add an issue or pull request to an organization's project, and get
+the item as a L<Ghojo::Type::Project::Item>. Give either C<id> or all
+of C<owner>, C<repo> and C<number>, but not both.
+
+=item * projects_add_item_for_user( username => USERNAME, project_number => NUMBER, type => TYPE [, id => ID, owner => OWNER, repo => REPO, number => NUMBER ] )
+
+Add an issue or pull request to a user's project, and get the item as
+a L<Ghojo::Type::Project::Item>. Give either C<id> or all of
+C<owner>, C<repo> and C<number>, but not both.
+
+=item * projects_create_draft_item_for_authenticated_user( user_id => ID, project_number => NUMBER, title => TITLE [, body => TEXT ] )
+
+Add a draft issue to a user's project, and get the item as a
+L<Ghojo::Type::Project::Item>.
+
+=item * projects_create_draft_item_for_org( org => ORG, project_number => NUMBER, title => TITLE [, body => TEXT ] )
+
+Add a draft issue to an organization's project, and get the item as a
+L<Ghojo::Type::Project::Item>.
+
+=item * projects_create_view_for_org( org => ORG, project_number => NUMBER, name => NAME, layout => LAYOUT [, filter => FILTER, visible_fields => ARRAY_REF, sort_by => ARRAY_REF, group_by => ARRAY_REF, vertical_group_by => ARRAY_REF ] )
+
+Add a view to an organization's project, and get it as a
+L<Ghojo::Type::Project::View>.
+
+=item * projects_create_view_for_user( user_id => ID, project_number => NUMBER, name => NAME, layout => LAYOUT [, filter => FILTER, visible_fields => ARRAY_REF, sort_by => ARRAY_REF, group_by => ARRAY_REF, vertical_group_by => ARRAY_REF ] )
+
+Add a view to a user's project, and get it as a
+L<Ghojo::Type::Project::View>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * projects_add_field_for_org( org => ORG, project_number => NUMBER [, issue_field_id => ID, name => NAME, data_type => TYPE, single_select_options => ARRAY_REF, iteration_configuration => HASH_REF ] )
-
-Add a field to an organization's project.
-
-=item * projects_add_field_for_user( username => USERNAME, project_number => NUMBER, name => NAME, data_type => TYPE [, single_select_options => ARRAY_REF, iteration_configuration => HASH_REF ] )
-
-Add a field to a user's project.
-
-=item * projects_add_item_for_org( org => ORG, project_number => NUMBER, type => TYPE [, id => ID, owner => OWNER, repo => REPO, number => NUMBER ] )
-
-Add an issue or pull request to an organization's project.
-
-=item * projects_add_item_for_user( username => USERNAME, project_number => NUMBER, type => TYPE [, id => ID, owner => OWNER, repo => REPO, number => NUMBER ] )
-
-Add an issue or pull request to a user's project.
-
-=item * projects_create_draft_item_for_authenticated_user( user_id => ID, project_number => NUMBER, title => TITLE [, body => TEXT ] )
-
-Add a draft issue to a user's project.
-
-=item * projects_create_draft_item_for_org( org => ORG, project_number => NUMBER, title => TITLE [, body => TEXT ] )
-
-Add a draft issue to an organization's project.
-
-=item * projects_create_view_for_org( org => ORG, project_number => NUMBER, name => NAME, layout => LAYOUT [, filter => FILTER, visible_fields => ARRAY_REF, sort_by => ARRAY_REF, group_by => ARRAY_REF, vertical_group_by => ARRAY_REF ] )
-
-Add a view to an organization's project.
-
-=item * projects_create_view_for_user( user_id => ID, project_number => NUMBER, name => NAME, layout => LAYOUT [, filter => FILTER, visible_fields => ARRAY_REF, sort_by => ARRAY_REF, group_by => ARRAY_REF, vertical_group_by => ARRAY_REF ] )
-
-Add a view to a user's project.
 
 =item * projects_delete_item_for_org( org => ORG, project_number => NUMBER, item_id => ID )
 

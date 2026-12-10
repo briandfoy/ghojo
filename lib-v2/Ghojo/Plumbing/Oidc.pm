@@ -5,7 +5,6 @@ my %Endpoints = (
 	'oidc/create-oidc-custom-property-inclusion-for-enterprise' => {
 		method      => 'POST',
 		path        => '/enterprises/{enterprise}/actions/oidc/customization/properties/repo',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',           in => 'path', type => 'string', required => true },
 			{ name => 'custom_property_name', in => 'body', type => 'string', required => true },
@@ -13,7 +12,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Create an OIDC custom property inclusion for an enterprise',
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'oidc/create-oidc-custom-property-inclusion-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/actions/oidc/customization/properties/repo',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true },
 			{ name => 'custom_property_name', in => 'body', type => 'string', required => true },
@@ -30,7 +28,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create an OIDC custom property inclusion for an organization',
@@ -47,7 +45,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Delete an OIDC custom property inclusion for an enterprise',
@@ -64,7 +62,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete an OIDC custom property inclusion for an organization',
@@ -80,7 +78,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::OidcCustomSub',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get the customization template for an OIDC subject claim for an organization',
@@ -96,7 +94,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'List OIDC custom property inclusions for an enterprise',
@@ -112,7 +110,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'read:org' ],
 		summary     => 'List OIDC custom property inclusions for an organization',
@@ -130,7 +128,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Set the customization template for an OIDC subject claim for an organization',
@@ -194,8 +192,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -205,7 +205,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -245,36 +246,34 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * oidc/create-oidc-custom-property-inclusion-for-enterprise
 
 C<POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo>.
-Create an OIDC custom property inclusion for an enterprise. It takes
-C<custom_property_name>. It returns a
-L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
-yet.
+Create an OIDC custom property inclusion for an enterprise. It
+requires C<enterprise> and C<custom_property_name>. A success, a 201,
+holds the new L<Ghojo::Type::Oidc::CustomPropertyInclusion>.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-enterprise>
 
 =item * oidc/create-oidc-custom-property-inclusion-for-org
 
 C<POST /orgs/{org}/actions/oidc/customization/properties/repo>.
-Create an OIDC custom property inclusion for an organization. It takes
-C<custom_property_name>. It returns a
-L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
-yet.
+Create an OIDC custom property inclusion for an organization. It
+requires C<org> and C<custom_property_name>. A success, a 201, holds
+the new L<Ghojo::Type::Oidc::CustomPropertyInclusion>.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-organization>
 
 =item * oidc/delete-oidc-custom-property-inclusion-for-enterprise
 
 C<DELETE /enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an enterprise. It returns
-nothing. Not implemented yet.
+Delete an OIDC custom property inclusion for an enterprise.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-enterprise>
 
 =item * oidc/delete-oidc-custom-property-inclusion-for-org
 
 C<DELETE /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an organization. It
-returns nothing. Not implemented yet.
+Delete an OIDC custom property inclusion for an organization.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-organization>
 

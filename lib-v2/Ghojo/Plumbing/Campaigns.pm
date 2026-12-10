@@ -5,22 +5,23 @@ my %Endpoints = (
 	'campaigns/create-campaign' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/campaigns',
-		stub        => true,
 		parameters  => [
-			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
-			{ name => 'name',                 in => 'body', type => 'string',  required => true  },
-			{ name => 'description',          in => 'body', type => 'string',  required => true  },
-			{ name => 'managers',             in => 'body', type => 'array',   required => false },
-			{ name => 'team_managers',        in => 'body', type => 'array',   required => false },
-			{ name => 'ends_at',              in => 'body', type => 'string',  required => true  },
-			{ name => 'contact_link',         in => 'body', type => 'string',  required => false },
-			{ name => 'code_scanning_alerts', in => 'body', type => 'array',   required => false },
-			{ name => 'generate_issues',      in => 'body', type => 'boolean', required => false },
+			{ name => 'org',                    in => 'path', type => 'string',  required => true  },
+			{ name => 'name',                   in => 'body', type => 'string',  required => true  },
+			{ name => 'description',            in => 'body', type => 'string',  required => true  },
+			{ name => 'managers',               in => 'body', type => 'array',   required => false },
+			{ name => 'team_managers',          in => 'body', type => 'array',   required => false },
+			{ name => 'ends_at',                in => 'body', type => 'string',  required => true  },
+			{ name => 'contact_link',           in => 'body', type => 'string',  required => false },
+			{ name => 'code_scanning_alerts',   in => 'body', type => 'array',   required => false },
+			{ name => 'generate_issues',        in => 'body', type => 'boolean', required => false },
+			{ name => 'secret_scanning_alerts', in => 'body', type => 'array',   required => false },
 			],
+		one_of      => [ [ 'code_scanning_alerts' ], [ 'secret_scanning_alerts' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Campaign',
 		scopes      => [ 'security_events' ],
 		summary     => 'Create a campaign for an organization',
@@ -37,7 +38,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'security_events' ],
 		summary     => 'Delete a campaign for an organization',
@@ -54,7 +55,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Campaign',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get a campaign for an organization',
@@ -75,7 +76,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Campaign',
 		scopes      => [ 'security_events' ],
 		summary     => 'List campaigns for an organization',
@@ -99,7 +100,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Campaign',
 		scopes      => [ 'security_events' ],
 		summary     => 'Update a campaign',
@@ -147,6 +148,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * one_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of exactly one set, such as C<code_scanning_alerts> or
+C<secret_scanning_alerts> but not both. Only an entry whose body takes
+one of several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -163,8 +172,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -174,7 +185,9 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 
@@ -214,20 +227,23 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * campaigns/create-campaign
 
 C<POST /orgs/{org}/campaigns>. Create a campaign for an organization.
-It takes a C<name>, a C<description>, an C<ends_at> date and time in
-the future, and the C<code_scanning_alerts> to include, each a
-repository ID and its alert numbers; and optionally C<managers> (user
-logins), C<team_managers> (team slugs), a C<contact_link>, and
-C<generate_issues> to have GitHub open issues for the campaign. It
-returns the new L<Ghojo::Type::Organization::Campaign>. Not
-implemented yet.
+It requires the C<org>, a C<name>, a C<description>, an C<ends_at>
+date and time in the future, and exactly one of
+C<code_scanning_alerts> or C<secret_scanning_alerts>, the alerts to
+include. Each code scanning alert entry is a hash reference of a
+C<repository_id> and its C<alert_numbers>. It optionally takes
+C<managers> (user logins), C<team_managers> (team slugs), a
+C<contact_link>, and C<generate_issues> to have GitHub open issues for
+the campaign. A success holds the new
+L<Ghojo::Type::Organization::Campaign>.
 
 L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#create-a-campaign-for-an-organization>
 
 =item * campaigns/delete-campaign
 
 C<DELETE /orgs/{org}/campaigns/{campaign_number}>. Delete a campaign
-for an organization. Its response has no body. Not implemented yet.
+for an organization. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#delete-a-campaign-for-an-organization>
 

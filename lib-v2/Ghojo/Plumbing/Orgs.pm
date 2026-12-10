@@ -12,7 +12,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add a security manager team',
@@ -29,7 +29,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Assign an organization role to a team',
@@ -46,7 +46,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Assign an organization role to a user',
@@ -62,7 +62,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Block a user from an organization',
@@ -78,7 +78,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Cancel an organization invitation',
@@ -94,7 +94,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a user is blocked by an organization',
@@ -107,10 +107,10 @@ my %Endpoints = (
 			{ name => 'org',      in => 'path', type => 'string', required => true },
 			{ name => 'username', in => 'path', type => 'string', required => true },
 			],
-		success     => [ 204 ],
+		success     => [ 204, 302 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 302 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check organization membership for a user',
@@ -126,7 +126,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check public organization membership for a user',
@@ -143,7 +143,7 @@ my %Endpoints = (
 		success     => [ 202, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 202 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Convert an organization member to outside collaborator',
@@ -152,7 +152,6 @@ my %Endpoints = (
 	'orgs/create-artifact-deployment-record' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/artifacts/metadata/deployment-record',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'name',                 in => 'body', type => 'string',  required => true  },
@@ -171,7 +170,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'deployment_records',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'Create an artifact deployment record',
@@ -180,7 +179,6 @@ my %Endpoints = (
 	'orgs/create-artifact-storage-record' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/artifacts/metadata/storage-record',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',               in => 'path', type => 'string',  required => true  },
 			{ name => 'name',              in => 'body', type => 'string',  required => true  },
@@ -197,7 +195,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'storage_records',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ArtifactStorageRecord',
 		scopes      => [],
 		summary     => 'Create artifact metadata storage record',
@@ -206,7 +204,6 @@ my %Endpoints = (
 	'orgs/create-cluster-deployment-records-job' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true  },
 			{ name => 'cluster',              in => 'path', type => 'string', required => true  },
@@ -217,7 +214,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ClusterDeploymentRecordsJob',
 		scopes      => [],
 		summary     => 'Create a cluster deployment records job',
@@ -236,7 +233,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Invitation',
 		scopes      => [],
 		summary     => 'Create an organization invitation',
@@ -245,7 +242,6 @@ my %Endpoints = (
 	'orgs/create-issue-field' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/issue-fields',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',         in => 'path', type => 'string', required => true  },
 			{ name => 'name',        in => 'body', type => 'string', required => true  },
@@ -257,7 +253,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create issue field for an organization',
@@ -276,7 +272,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create issue type for an organization',
@@ -285,7 +281,6 @@ my %Endpoints = (
 	'orgs/create-webhook' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/hooks',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',    in => 'path', type => 'string',  required => true  },
 			{ name => 'name',   in => 'body', type => 'string',  required => true  },
@@ -296,7 +291,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Create an organization webhook',
@@ -320,7 +315,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty',
 		scopes      => [],
 		summary     => 'Create or update a custom property for an organization',
@@ -336,7 +331,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty',
 		scopes      => [],
 		summary     => 'Create or update custom properties for an organization',
@@ -353,7 +348,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Create or update custom property values for organization repositories',
@@ -369,7 +364,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove a custom property for an organization',
@@ -385,7 +380,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty',
 		scopes      => [],
 		summary     => 'Get a custom property for an organization',
@@ -400,7 +395,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty',
 		scopes      => [],
 		summary     => 'Get all custom properties for an organization',
@@ -419,7 +414,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty::RepositoryValues',
 		scopes      => [],
 		summary     => 'List custom property values for organization repositories',
@@ -434,7 +429,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an organization',
@@ -443,16 +438,16 @@ my %Endpoints = (
 	'orgs/delete-attestations-bulk' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/attestations/delete-request',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string', required => true  },
 			{ name => 'subject_digests', in => 'body', type => 'array',  required => false },
 			{ name => 'attestation_ids', in => 'body', type => 'array',  required => false },
 			],
+		one_of      => [ [ 'subject_digests' ], [ 'attestation_ids' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations in bulk',
@@ -469,7 +464,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations by ID',
@@ -486,7 +481,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations by subject digest',
@@ -503,7 +498,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete issue field for an organization',
@@ -519,7 +514,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete issue type for an organization',
@@ -536,7 +531,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Delete an organization webhook',
@@ -553,7 +548,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Disable a selected repository for immutable releases in an organization',
@@ -562,7 +557,6 @@ my %Endpoints = (
 	'orgs/enable-or-disable-security-product-on-all-org-repos' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/{security_product}/{enablement}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string', required => true  },
 			{ name => 'security_product', in => 'path', type => 'string', required => true  },
@@ -572,7 +566,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org', 'write:org', 'repo' ],
 		summary     => 'Enable or disable a security feature for an organization',
@@ -589,7 +583,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Enable a selected repository for immutable releases in an organization',
@@ -607,7 +601,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Create or update external custom property values for organization repositories',
@@ -625,7 +619,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Create or update external custom property values for a property across organization repositories',
@@ -642,7 +636,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove all external custom property values for a property across all organization repositories',
@@ -658,7 +652,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
 		scopes      => [],
 		summary     => 'Get registered app installations for external custom properties',
@@ -674,7 +668,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ExternalProperty',
 		scopes      => [],
 		summary     => 'Get all external custom properties for a GitHub App installation in an organization',
@@ -683,7 +677,6 @@ my %Endpoints = (
 	'orgs/external-properties-for-repos-register-organization-app-installation' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/properties/installations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true  },
 			{ name => 'installation_id', in => 'body', type => 'integer', required => false },
@@ -692,7 +685,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
 		scopes      => [],
 		summary     => 'Register an app installation for external custom properties',
@@ -707,7 +700,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization',
 		scopes      => [],
 		summary     => 'Get an organization',
@@ -725,7 +718,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ClusterDeploymentRecordsJob',
 		scopes      => [],
 		summary     => 'Get cluster deployment records job status',
@@ -741,7 +734,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ImmutableReleasesSettings',
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Get immutable releases settings for an organization',
@@ -759,7 +752,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'List selected repositories for immutable releases enforcement',
@@ -774,7 +767,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Membership',
 		scopes      => [],
 		summary     => 'Get an organization membership for the authenticated user',
@@ -790,7 +783,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Membership',
 		scopes      => [],
 		summary     => 'Get organization membership for a user',
@@ -806,7 +799,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Role',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get an organization role',
@@ -825,7 +818,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get organization ruleset history',
@@ -843,7 +836,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get organization ruleset version',
@@ -860,7 +853,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Get an organization webhook',
@@ -877,7 +870,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Get a webhook configuration for an organization',
@@ -895,7 +888,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Get a webhook delivery for an organization webhook',
@@ -911,7 +904,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Organization',
 		scopes      => [],
 		summary     => 'List organizations',
@@ -929,7 +922,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'installations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [ 'admin:read' ],
 		summary     => 'List app installations for an organization',
@@ -946,7 +939,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'deployment_records',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'List artifact deployment records',
@@ -963,7 +956,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'storage_records',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ArtifactStorageRecord',
 		scopes      => [],
 		summary     => 'List artifact storage records',
@@ -983,7 +976,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List attestation repositories',
@@ -1004,7 +997,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'attestations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Attestation',
 		scopes      => [],
 		summary     => 'List attestations',
@@ -1025,7 +1018,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Attestation::BulkList',
 		scopes      => [],
 		summary     => 'List attestations by bulk subject digests',
@@ -1042,7 +1035,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List users blocked by an organization',
@@ -1059,7 +1052,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Invitation',
 		scopes      => [],
 		summary     => 'List failed organization invitations',
@@ -1075,7 +1068,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Organization',
 		scopes      => [],
 		summary     => 'List organizations for the authenticated user',
@@ -1092,7 +1085,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization',
 		scopes      => [],
 		summary     => 'List organizations for a user',
@@ -1110,7 +1103,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'List organization invitation teams',
@@ -1126,7 +1119,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'read:org' ],
 		summary     => 'List issue fields for an organization',
@@ -1141,9 +1134,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
-		scopes      => [],
+		scopes      => [ 'read:org' ],
 		summary     => 'List issue types for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#list-issue-types-for-an-organization',
 		},
@@ -1160,7 +1153,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List organization members',
@@ -1177,7 +1170,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Organization::Membership',
 		scopes      => [],
 		summary     => 'List organization memberships for the authenticated user',
@@ -1196,7 +1189,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Role::TeamAssignment',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List teams that are assigned to an organization role',
@@ -1215,7 +1208,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Role::UserAssignment',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List users that are assigned to an organization role',
@@ -1230,7 +1223,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'roles',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Role',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get all organization roles for an organization',
@@ -1248,7 +1241,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List outside collaborators for an organization',
@@ -1267,7 +1260,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories a fine-grained personal access token has access to',
@@ -1286,7 +1279,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories requested to be accessed by a fine-grained personal access token',
@@ -1312,7 +1305,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ProgrammaticAccessGrantRequest',
 		scopes      => [],
 		summary     => 'List requests to access organization resources with fine-grained personal access tokens',
@@ -1338,7 +1331,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ProgrammaticAccessGrant',
 		scopes      => [],
 		summary     => 'List fine-grained personal access tokens with access to organization resources',
@@ -1357,7 +1350,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Invitation',
 		scopes      => [],
 		summary     => 'List pending organization invitations',
@@ -1374,7 +1367,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List public organization members',
@@ -1389,7 +1382,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'List security manager teams',
@@ -1409,7 +1402,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'List deliveries for an organization webhook',
@@ -1427,7 +1420,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'List organization webhooks',
@@ -1436,7 +1429,6 @@ my %Endpoints = (
 	'orgs/ping-webhook' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/hooks/{hook_id}/pings',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',     in => 'path', type => 'string',  required => true },
 			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
@@ -1444,7 +1436,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Ping an organization webhook',
@@ -1453,7 +1445,6 @@ my %Endpoints = (
 	'orgs/redeliver-webhook-delivery' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',         in => 'path', type => 'string',  required => true },
 			{ name => 'hook_id',     in => 'path', type => 'integer', required => true },
@@ -1462,8 +1453,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Redeliver a delivery for an organization webhook',
 		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-organization-webhook',
@@ -1478,7 +1469,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove an organization member',
@@ -1494,7 +1485,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove organization membership for a user',
@@ -1510,7 +1501,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove outside collaborator from an organization',
@@ -1526,7 +1517,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove public organization membership for the authenticated user',
@@ -1542,7 +1533,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove a security manager team',
@@ -1551,7 +1542,6 @@ my %Endpoints = (
 	'orgs/review-pat-grant-request' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/personal-access-token-requests/{pat_request_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string',  required => true  },
 			{ name => 'pat_request_id', in => 'path', type => 'integer', required => true  },
@@ -1561,7 +1551,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Review a request to access organization resources with a fine-grained personal access token',
@@ -1570,7 +1560,6 @@ my %Endpoints = (
 	'orgs/review-pat-grant-requests-in-bulk' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/personal-access-token-requests',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string', required => true  },
 			{ name => 'pat_request_ids', in => 'body', type => 'array',  required => false },
@@ -1580,8 +1569,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Review requests to access organization resources with fine-grained personal access tokens',
 		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
@@ -1596,7 +1585,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove all organization roles for a team',
@@ -1612,7 +1601,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove all organization roles for a user',
@@ -1629,7 +1618,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove an organization role from a team',
@@ -1646,7 +1635,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove an organization role from a user',
@@ -1655,7 +1644,6 @@ my %Endpoints = (
 	'orgs/set-cluster-deployment-records' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'cluster',              in => 'path', type => 'string',  required => true  },
@@ -1668,7 +1656,7 @@ my %Endpoints = (
 		success     => [ 200, 207 ],
 		pages       => false,
 		list_key    => 'deployment_records',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 207 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'Set cluster deployment records',
@@ -1686,7 +1674,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Set immutable releases settings for an organization',
@@ -1703,7 +1691,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Set selected repositories for immutable releases enforcement',
@@ -1720,7 +1708,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Membership',
 		scopes      => [],
 		summary     => 'Set organization membership for a user',
@@ -1736,7 +1724,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Set public organization membership for the authenticated user',
@@ -1752,7 +1740,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unblock a user from an organization',
@@ -1797,7 +1785,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization',
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Update an organization',
@@ -1818,7 +1806,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Update issue field for an organization',
@@ -1838,7 +1826,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Update issue type for an organization',
@@ -1851,10 +1839,10 @@ my %Endpoints = (
 			{ name => 'org',   in => 'path', type => 'string', required => true },
 			{ name => 'state', in => 'body', type => 'string', required => true },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Membership',
 		scopes      => [],
 		summary     => 'Update an organization membership for the authenticated user',
@@ -1863,7 +1851,6 @@ my %Endpoints = (
 	'orgs/update-pat-access' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/personal-access-tokens/{pat_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',    in => 'path', type => 'string',  required => true },
 			{ name => 'pat_id', in => 'path', type => 'integer', required => true },
@@ -1872,7 +1859,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Update the access a fine-grained personal access token has to organization resources',
@@ -1881,7 +1868,6 @@ my %Endpoints = (
 	'orgs/update-pat-accesses' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/personal-access-tokens',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',     in => 'path', type => 'string', required => true },
 			{ name => 'action',  in => 'body', type => 'string', required => true },
@@ -1890,8 +1876,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Update the access to organization resources via fine-grained personal access tokens',
 		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-to-organization-resources-via-fine-grained-personal-access-tokens',
@@ -1911,7 +1897,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Update an organization webhook',
@@ -1932,7 +1918,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Update a webhook configuration for an organization',
@@ -1981,6 +1967,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * one_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of exactly one set, such as C<subject_digests> or
+C<attestation_ids> but not both. Only an entry whose body takes one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -1997,18 +1991,23 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -2048,35 +2047,35 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * orgs/add-security-manager-team
 
 C<PUT /orgs/{org}/security-managers/teams/{team_slug}>. Add a security
-manager team. It returns no body.
+manager team. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#add-a-security-manager-team>
 
 =item * orgs/assign-team-to-org-role
 
 C<PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>.
-Assign an organization role to a team. It returns no body.
+Assign an organization role to a team. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#assign-an-organization-role-to-a-team>
 
 =item * orgs/assign-user-to-org-role
 
 C<PUT /orgs/{org}/organization-roles/users/{username}/{role_id}>. Assign
-an organization role to a user. It returns no body.
+an organization role to a user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#assign-an-organization-role-to-a-user>
 
 =item * orgs/block-user
 
 C<PUT /orgs/{org}/blocks/{username}>. Block a user from an organization.
-It returns no body.
+This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#block-a-user-from-an-organization>
 
 =item * orgs/cancel-invitation
 
 C<DELETE /orgs/{org}/invitations/{invitation_id}>. Cancel an
-organization invitation. It returns no body.
+organization invitation. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#cancel-an-organization-invitation>
 
@@ -2104,7 +2103,7 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#check-public-o
 =item * orgs/convert-member-to-outside-collaborator
 
 C<PUT /orgs/{org}/outside_collaborators/{username}>. Convert an
-organization member to outside collaborator. It returns no body.
+organization member to outside collaborator. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#convert-an-organization-member-to-outside-collaborator>
 
@@ -2116,8 +2115,8 @@ C<status>, C<logical_environment> and C<deployment_name>, and the
 optional C<version>, C<physical_environment>, C<cluster>, C<tags>,
 C<runtime_risks>, C<github_repository> and C<return_records>, and
 returns a list of
-L<Ghojo::Type::Organization::ArtifactDeploymentRecord>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord>, the records it
+created or updated. The success's C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record>
 
@@ -2128,7 +2127,8 @@ metadata storage record. It takes the required C<name>, C<digest> and
 C<registry_url>, and the optional C<version>, C<artifact_url>,
 C<path>, C<repository>, C<status>, C<github_repository> and
 C<return_records>, and returns a list of
-L<Ghojo::Type::Organization::ArtifactStorageRecord>. Not implemented yet.
+L<Ghojo::Type::Organization::ArtifactStorageRecord>, the record it
+stored. The success's C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record>
 
@@ -2138,8 +2138,10 @@ C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs>.
 Create a cluster deployment records job. It takes the required
 C<logical_environment> and C<deployments> and an optional
 C<physical_environment>, and returns a
-L<Ghojo::Type::Organization::ClusterDeploymentRecordsJob>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ClusterDeploymentRecordsJob>. GitHub
+checks the deployments now and sets the records later, in a job; the
+job's C<errors> has the deployments it rejected. Check on the job with
+C<orgs/get-cluster-deployment-records-job>.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job>
 
@@ -2155,8 +2157,7 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#create-an-orga
 C<POST /orgs/{org}/issue-fields>. Create issue field for an
 organization. It takes the required C<name> and C<data_type> and the
 optional C<description>, C<visibility> and C<options>, and returns the
-new field as a L<Ghojo::Type::Organization::IssueField>. Not
-implemented yet.
+new field as a L<Ghojo::Type::Organization::IssueField>.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization>
 
@@ -2171,8 +2172,7 @@ L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#create-iss
 
 C<POST /orgs/{org}/hooks>. Create an organization webhook. It takes the
 required C<name> and C<config> and the optional C<events> and
-C<active>, and returns the new webhook as a L<Ghojo::Type::Hook>. Not
-implemented yet.
+C<active>, and returns the new webhook as a L<Ghojo::Type::Hook>.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#create-an-organization-webhook>
 
@@ -2195,14 +2195,14 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#crea
 =item * orgs/custom-properties-for-repos-create-or-update-organization-values
 
 C<PATCH /orgs/{org}/properties/values>. Create or update custom property
-values for organization repositories. It returns no body.
+values for organization repositories. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-custom-property-values-for-organization-repositories>
 
 =item * orgs/custom-properties-for-repos-delete-organization-definition
 
 C<DELETE /orgs/{org}/properties/schema/{custom_property_name}>. Remove a
-custom property for an organization. It returns no body.
+custom property for an organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-a-custom-property-for-an-organization>
 
@@ -2234,7 +2234,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list
 
 =item * orgs/delete
 
-C<DELETE /orgs/{org}>. Delete an organization. It returns no body.
+C<DELETE /orgs/{org}>. Delete an organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#delete-an-organization>
 
@@ -2242,21 +2242,22 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#delete-an-organiz
 
 C<POST /orgs/{org}/attestations/delete-request>. Delete attestations
 in bulk. It takes either C<subject_digests> or C<attestation_ids>, but
-not both, and returns no body. Not implemented yet.
+not both; with neither or both, nothing is sent. This response
+returns no message body.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk>
 
 =item * orgs/delete-attestations-by-id
 
 C<DELETE /orgs/{org}/attestations/{attestation_id}>. Delete
-attestations by ID. It returns no body. Not implemented yet.
+attestations by ID. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * orgs/delete-attestations-by-subject-digest
 
 C<DELETE /orgs/{org}/attestations/digest/{subject_digest}>. Delete
-attestations by subject digest. It returns no body. Not implemented
+attestations by subject digest. This response returns no message body. Not implemented
 yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
@@ -2264,21 +2265,21 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-at
 =item * orgs/delete-issue-field
 
 C<DELETE /orgs/{org}/issue-fields/{issue_field_id}>. Delete issue field
-for an organization. It returns no body. Not implemented yet.
+for an organization. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-issue-field-for-an-organization>
 
 =item * orgs/delete-issue-type
 
 C<DELETE /orgs/{org}/issue-types/{issue_type_id}>. Delete issue type for
-an organization. It returns no body.
+an organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#delete-issue-type-for-an-organization>
 
 =item * orgs/delete-webhook
 
 C<DELETE /orgs/{org}/hooks/{hook_id}>. Delete an organization webhook.
-It returns no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-organization-webhook>
 
@@ -2286,15 +2287,18 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-org
 
 C<DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
 Disable a selected repository for immutable releases in an
-organization. It returns no body. Not implemented yet.
+organization. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#disable-a-selected-repository-for-immutable-releases-in-an-organization>
 
 =item * orgs/enable-or-disable-security-product-on-all-org-repos
 
 C<POST /orgs/{org}/{security_product}/{enablement}>. Enable or disable
-a security feature for an organization. It takes an optional
-C<query_suite>, and returns no body. Not implemented yet.
+a security feature for an organization. It changes every eligible
+repository in the organization. It takes an optional C<query_suite>.
+GitHub starts the change and finishes it later. This response returns
+no message body. GitHub has deprecated this operation in favor of code
+security configurations.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable-a-security-feature-for-an-organization>
 
@@ -2302,7 +2306,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable
 
 C<PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
 Enable a selected repository for immutable releases in an
-organization. It returns no body. Not implemented yet.
+organization. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected-repository-for-immutable-releases-in-an-organization>
 
@@ -2310,8 +2314,8 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected
 
 C<PATCH /orgs/{org}/properties/installations/values>. Create or update
 external custom property values for organization repositories. It
-takes the required C<repository_names> and C<properties>, and returns
-no body. Not implemented yet.
+takes the required C<repository_names> and C<properties>. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-organization-repositories>
 
@@ -2319,8 +2323,8 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#crea
 
 C<PATCH /orgs/{org}/properties/installations/values/{property_name}>.
 Create or update external custom property values for a property across
-organization repositories. It takes the required C<repository_values>,
-and returns no body. Not implemented yet.
+organization repositories. It takes the required C<repository_values>.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-a-property-across-organization-repositories>
 
@@ -2328,7 +2332,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#crea
 
 C<DELETE /orgs/{org}/properties/installations/values/{property_name}>.
 Remove all external custom property values for a property across all
-organization repositories. It returns no body. Not implemented yet.
+organization repositories. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-all-external-custom-property-values-for-a-property-across-all-organization-repositories>
 
@@ -2356,8 +2360,8 @@ C<POST /orgs/{org}/properties/installations>. Register an app
 installation for external custom properties. It takes a required
 C<display_name> and an optional C<installation_id>, and returns the
 installation as a
-L<Ghojo::Type::Organization::ExternalPropertyInstallation>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ExternalPropertyInstallation>. A caller
+that isn't a GitHub App installation must give C<installation_id>.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties>
 
@@ -2701,50 +2705,52 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-organiza
 =item * orgs/ping-webhook
 
 C<POST /orgs/{org}/hooks/{hook_id}/pings>. Ping an organization
-webhook. It returns no body. Not implemented yet.
+webhook. GitHub sends the webhook a C<ping> event. This response
+returns no message body.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#ping-an-organization-webhook>
 
 =item * orgs/redeliver-webhook-delivery
 
 C<POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts>.
-Redeliver a delivery for an organization webhook. It returns no body.
-Not implemented yet.
+Redeliver a delivery for an organization webhook. GitHub accepts the
+request and redelivers later, so a success holds nothing and doesn't
+mean the delivery was sent.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-organization-webhook>
 
 =item * orgs/remove-member
 
 C<DELETE /orgs/{org}/members/{username}>. Remove an organization member.
-It returns no body.
+This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-an-organization-member>
 
 =item * orgs/remove-membership-for-user
 
 C<DELETE /orgs/{org}/memberships/{username}>. Remove organization
-membership for a user. It returns no body.
+membership for a user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-organization-membership-for-a-user>
 
 =item * orgs/remove-outside-collaborator
 
 C<DELETE /orgs/{org}/outside_collaborators/{username}>. Remove outside
-collaborator from an organization. It returns no body.
+collaborator from an organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#remove-outside-collaborator-from-an-organization>
 
 =item * orgs/remove-public-membership-for-authenticated-user
 
 C<DELETE /orgs/{org}/public_members/{username}>. Remove public
-organization membership for the token user. It returns no body.
+organization membership for the token user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-public-organization-membership-for-the-authenticated-user>
 
 =item * orgs/remove-security-manager-team
 
 C<DELETE /orgs/{org}/security-managers/teams/{team_slug}>. Remove a
-security manager team. It returns no body.
+security manager team. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#remove-a-security-manager-team>
 
@@ -2753,7 +2759,8 @@ L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#remo
 C<POST /orgs/{org}/personal-access-token-requests/{pat_request_id}>.
 Review a request to access organization resources with a fine-grained
 personal access token. It takes a required C<action> and an optional
-C<reason>, and returns no body. Not implemented yet.
+C<reason>. Only a GitHub App can call it. This response returns no
+message body.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token>
 
@@ -2762,36 +2769,37 @@ L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10
 C<POST /orgs/{org}/personal-access-token-requests>. Review requests to
 access organization resources with fine-grained personal access
 tokens. It takes a required C<action> and the optional
-C<pat_request_ids> and C<reason>, and returns no body. Not implemented
-yet.
+C<pat_request_ids> and C<reason>. Only a GitHub App can call it.
+GitHub accepts the request and reviews the requests later, so a
+success holds nothing and doesn't mean the review is done.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens>
 
 =item * orgs/revoke-all-org-roles-team
 
 C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}>. Remove all
-organization roles for a team. It returns no body.
+organization roles for a team. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-all-organization-roles-for-a-team>
 
 =item * orgs/revoke-all-org-roles-user
 
 C<DELETE /orgs/{org}/organization-roles/users/{username}>. Remove all
-organization roles for a user. It returns no body.
+organization roles for a user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-all-organization-roles-for-a-user>
 
 =item * orgs/revoke-org-role-team
 
 C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>.
-Remove an organization role from a team. It returns no body.
+Remove an organization role from a team. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-an-organization-role-from-a-team>
 
 =item * orgs/revoke-org-role-user
 
 C<DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}>.
-Remove an organization role from a user. It returns no body.
+Remove an organization role from a user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-an-organization-role-from-a-user>
 
@@ -2802,8 +2810,11 @@ Set cluster deployment records. It takes the required
 C<logical_environment> and C<deployments> and the optional
 C<physical_environment>, C<partial_success> and C<return_records>, and
 returns a list of
-L<Ghojo::Type::Organization::ArtifactDeploymentRecord>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord>, the records it
+set. The success's C<extras> has C<total_count>. With a true
+C<partial_success>, GitHub can answer 207 instead of 200: it set only
+some of the records, and C<extras> also has C<errors>, the deployments
+it skipped.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records>
 
@@ -2811,8 +2822,8 @@ L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-
 
 C<PUT /orgs/{org}/settings/immutable-releases>. Set immutable releases
 settings for an organization. It takes a required
-C<enforced_repositories> and an optional C<selected_repository_ids>,
-and returns no body. Not implemented yet.
+C<enforced_repositories> and an optional C<selected_repository_ids>.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-releases-settings-for-an-organization>
 
@@ -2820,8 +2831,8 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-rel
 
 C<PUT /orgs/{org}/settings/immutable-releases/repositories>. Set
 selected repositories for immutable releases enforcement. It takes the
-required C<selected_repository_ids>, and returns no body. Not
-implemented yet.
+required C<selected_repository_ids>. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repositories-for-immutable-releases-enforcement>
 
@@ -2835,14 +2846,14 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#set-organizati
 =item * orgs/set-public-membership-for-authenticated-user
 
 C<PUT /orgs/{org}/public_members/{username}>. Set public organization
-membership for the token user. It returns no body.
+membership for the token user. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#set-public-organization-membership-for-the-authenticated-user>
 
 =item * orgs/unblock-user
 
 C<DELETE /orgs/{org}/blocks/{username}>. Unblock a user from an
-organization. It returns no body.
+organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#unblock-a-user-from-an-organization>
 
@@ -2901,7 +2912,8 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#update-an-orga
 
 C<POST /orgs/{org}/personal-access-tokens/{pat_id}>. Update the access a
 fine-grained personal access token has to organization resources. It
-takes a required C<action>, and returns no body. Not implemented yet.
+takes a required C<action>. Only a GitHub App can call it. This
+response returns no message body.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources>
 
@@ -2909,8 +2921,9 @@ L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10
 
 C<POST /orgs/{org}/personal-access-tokens>. Update the access to
 organization resources via fine-grained personal access tokens. It
-takes the required C<action> and C<pat_ids>, and returns no body. Not
-implemented yet.
+takes the required C<action> and C<pat_ids>. Only a GitHub App can
+call it. GitHub accepts the request and makes the change later, so a
+success holds nothing and doesn't mean the change is done.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-to-organization-resources-via-fine-grained-personal-access-tokens>
 

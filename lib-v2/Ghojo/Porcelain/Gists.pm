@@ -105,7 +105,8 @@ L<Ghojo::Type::Gist::Comment>.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these gets the same kind of response from GitHub. This
+response returns no message body.
 
 =over 4
 

@@ -66,6 +66,14 @@ my @creates = qw(
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
+my %any_of = (
+	'dependabot/update-alert' => [ [ 'state' ], [ 'assignees' ] ],
+	);
+
+my %private_scopes = (
+	'dependabot/get-repo-public-key' => [ 'repo' ],
+	);
+
 =item * sanity
 
 The module loads.
@@ -97,7 +105,9 @@ subtest 'operations' => sub {
 Each of the 13 implemented operations has its method and path, every
 key of a full entry, what it returns, one of its success statuses, and
 a C<dependabot> doc link pinned to the API version. It lists each
-placeholder in its path as a required path parameter.
+placeholder in its path as a required path parameter. Only getting a
+repository's public key has C<private_scopes>, which adds that key to
+the entry.
 
 =cut
 
@@ -107,7 +117,8 @@ subtest 'implemented' => sub {
 		my $endpoint = $class->endpoints->{$id};
 
 		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok scalar( grep { $_ == $status } $endpoint->{success}->@* ), "$id succeeds with $status";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/dependabot/secrets\?apiVersion=2026-03-10#}, "$id docs";
@@ -166,7 +177,8 @@ subtest 'creates' => sub {
 
 Every other operation is a stub. It has every key of a full entry
 and C<stub>, and it lists each placeholder in its path as a required
-path parameter.
+path parameter. Only updating an alert has C<any_of>, which adds that
+key to the entry.
 
 =cut
 
@@ -176,7 +188,8 @@ subtest 'stubs' => sub {
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		ok $endpoint->{stub}, "$id is a stub";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;

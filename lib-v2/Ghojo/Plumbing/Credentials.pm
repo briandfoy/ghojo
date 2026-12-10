@@ -5,15 +5,14 @@ my %Endpoints = (
 	'credentials/revoke' => {
 		method      => 'POST',
 		path        => '/credentials/revoke',
-		stub        => true,
 		parameters  => [
 			{ name => 'credentials', in => 'body', type => 'array', required => true },
 			],
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Revoke a list of credentials',
 		docs        => 'https://docs.github.com/rest/credentials/revoke?apiVersion=2026-03-10#revoke-a-list-of-credentials',
@@ -75,18 +74,22 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose success body is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -125,12 +128,14 @@ sub endpoints ( $class ) { \%Endpoints }
 
 =item * credentials/revoke
 
-C<POST /credentials/revoke>. Revoke a list of credentials. It takes
-C<credentials>, an array reference of up to 1,000 tokens, such as
-personal access tokens, OAuth app tokens, and GitHub App user and
-refresh tokens. GitHub tells each owner, and a revoked token can't be
+C<POST /credentials/revoke>. Revoke a list of credentials. It
+requires C<credentials>, an array reference of 1 to 1,000 tokens, such
+as personal access tokens, OAuth app tokens, and GitHub App user and
+refresh tokens. Ghojo doesn't check how many tokens you pass, so send
+no more than 1,000. GitHub tells each owner, and a revoked token can't be
 restored. The request must not be authenticated: GitHub refuses an
-authenticated one. It returns nothing. Not implemented yet.
+authenticated one. A success is a 202: GitHub has accepted the list
+and revokes the tokens later. The success holds no objects.
 
 L<https://docs.github.com/rest/credentials/revoke?apiVersion=2026-03-10#revoke-a-list-of-credentials>
 

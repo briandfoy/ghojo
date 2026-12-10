@@ -30,16 +30,9 @@ L<Mojo::Promise> that resolves to the same result. Every method
 returns a result; see L<Ghojo::Engine> for the errors a result can
 have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
-
-=item * apps_add_repo_to_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
-
-Add a repository to an installation.
 
 =item * apps_check_token( client_id => CLIENT_ID, access_token => TOKEN )
 
@@ -52,6 +45,28 @@ Create a GitHub App from a manifest.
 =item * apps_create_installation_access_token( installation_id => ID [, repositories => ARRAY_REF, repository_ids => ARRAY_REF, permissions => HASH_REF ] )
 
 Create an access token for one of the app's installations.
+
+=item * apps_redeliver_webhook_delivery( delivery_id => ID )
+
+Ask GitHub to redeliver a delivery for the app's webhook. GitHub
+redelivers it later.
+
+=item * apps_scope_token( client_id => CLIENT_ID, access_token => TOKEN [, target => LOGIN, target_id => ID, repositories => ARRAY_REF, repository_ids => ARRAY_REF, permissions => HASH_REF ] )
+
+Create a user access token limited to some repositories or permissions.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
+
+=item * apps_add_repo_to_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
+
+Add a repository to an installation.
 
 =item * apps_delete_authorization( client_id => CLIENT_ID, access_token => TOKEN )
 
@@ -153,10 +168,6 @@ List the token user's Marketplace subscriptions, stubbed.
 
 List the deliveries for the app's webhook.
 
-=item * apps_redeliver_webhook_delivery( delivery_id => ID )
-
-Redeliver a delivery for the app's webhook.
-
 =item * apps_remove_repo_from_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
 
 Remove a repository from an installation.
@@ -168,10 +179,6 @@ Replace a token with a new one.
 =item * apps_revoke_installation_access_token
 
 Revoke the installation token used to make the request.
-
-=item * apps_scope_token( client_id => CLIENT_ID, access_token => TOKEN [, target => LOGIN, target_id => ID, repositories => ARRAY_REF, repository_ids => ARRAY_REF, permissions => HASH_REF ] )
-
-Create a user access token limited to some repositories or permissions.
 
 =item * apps_suspend_installation( installation_id => ID )
 

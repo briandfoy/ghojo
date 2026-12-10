@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete a package for the authenticated user',
@@ -31,7 +31,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete a package for an organization',
@@ -49,7 +49,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete a package for a user',
@@ -67,7 +67,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete a package version for the authenticated user',
@@ -86,7 +86,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete package version for an organization',
@@ -105,7 +105,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'delete:packages' ],
 		summary     => 'Delete package version for a user',
@@ -125,7 +125,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List package versions for a package owned by the authenticated user',
@@ -146,7 +146,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List package versions for a package owned by an organization',
@@ -164,7 +164,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List package versions for a package owned by a user',
@@ -181,7 +181,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package for the authenticated user',
@@ -199,7 +199,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package for an organization',
@@ -217,7 +217,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package for a user',
@@ -235,7 +235,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package version for the authenticated user',
@@ -254,7 +254,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package version for an organization',
@@ -273,7 +273,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package::Version',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get a package version for a user',
@@ -287,7 +287,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get list of conflicting packages during Docker migration for authenticated-user',
@@ -303,7 +303,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get list of conflicting packages during Docker migration for organization',
@@ -319,7 +319,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'Get list of conflicting packages during Docker migration for user',
@@ -338,7 +338,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List packages for the authenticated user\'s namespace',
@@ -358,7 +358,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List packages for an organization',
@@ -378,7 +378,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Package',
 		scopes      => [ 'read:packages' ],
 		summary     => 'List packages for a user',
@@ -387,7 +387,6 @@ my %Endpoints = (
 	'packages/restore-package-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/packages/{package_type}/{package_name}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'package_type', in => 'path',  type => 'string', required => true  },
 			{ name => 'package_name', in => 'path',  type => 'string', required => true  },
@@ -396,7 +395,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore a package for the authenticated user',
@@ -405,7 +404,6 @@ my %Endpoints = (
 	'packages/restore-package-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/packages/{package_type}/{package_name}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path',  type => 'string', required => true  },
 			{ name => 'package_type', in => 'path',  type => 'string', required => true  },
@@ -415,7 +413,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore a package for an organization',
@@ -424,7 +422,6 @@ my %Endpoints = (
 	'packages/restore-package-for-user' => {
 		method      => 'POST',
 		path        => '/users/{username}/packages/{package_type}/{package_name}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',     in => 'path',  type => 'string', required => true  },
 			{ name => 'package_type', in => 'path',  type => 'string', required => true  },
@@ -434,7 +431,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore a package for a user',
@@ -443,7 +440,6 @@ my %Endpoints = (
 	'packages/restore-package-version-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
 			{ name => 'package_name',       in => 'path', type => 'string',  required => true },
@@ -452,7 +448,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore a package version for the authenticated user',
@@ -461,7 +457,6 @@ my %Endpoints = (
 	'packages/restore-package-version-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string',  required => true },
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
@@ -471,7 +466,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore package version for an organization',
@@ -480,7 +475,6 @@ my %Endpoints = (
 	'packages/restore-package-version-for-user' => {
 		method      => 'POST',
 		path        => '/users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',           in => 'path', type => 'string',  required => true },
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
@@ -490,7 +484,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:packages', 'write:packages' ],
 		summary     => 'Restore package version for a user',
@@ -554,8 +548,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -565,7 +561,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -606,8 +603,8 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<DELETE /user/packages/{package_type}/{package_name}>. Delete one of
 the token user's packages. GitHub won't delete a public package that
-has a version with more than 5,000 downloads. Its response has no
-body. Not implemented yet.
+has a version with more than 5,000 downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-the-authenticated-user>
 
@@ -615,8 +612,8 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /orgs/{org}/packages/{package_type}/{package_name}>. Delete a
 whole package in an organization. GitHub won't delete a public package
-that has a version with more than 5,000 downloads. Its response has no
-body. Not implemented yet.
+that has a version with more than 5,000 downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-an-organization>
 
@@ -624,8 +621,8 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /users/{username}/packages/{package_type}/{package_name}>.
 Delete a whole package of a user. GitHub won't delete a public package
-that has a version with more than 5,000 downloads. Its response has no
-body. Not implemented yet.
+that has a version with more than 5,000 downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-a-user>
 
@@ -634,7 +631,8 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 C<DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a version of one of the token user's packages. GitHub won't
 delete a version of a public package that has more than 5,000
-downloads. Its response has no body. Not implemented yet.
+downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-version-for-the-authenticated-user>
 
@@ -642,8 +640,8 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a package version in an organization. GitHub won't delete a
-version of a public package that has more than 5,000 downloads. Its
-response has no body. Not implemented yet.
+version of a public package that has more than 5,000 downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-package-version-for-an-organization>
 
@@ -651,8 +649,8 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-pa
 
 C<DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a version of a user's package. GitHub won't delete a version of
-a public package that has more than 5,000 downloads. Its response has
-no body. Not implemented yet.
+a public package that has more than 5,000 downloads.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-package-version-for-a-user>
 
@@ -788,9 +786,10 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#list-pack
 =item * packages/restore-package-for-authenticated-user
 
 C<POST /user/packages/{package_type}/{package_name}/restore>. Restore
-one of the token user's packages that was deleted in the last 30 days,
-with an optional package C<token>. Its response has no body. Not
-implemented yet.
+one of the token user's packages that was deleted in the last 30 days.
+It requires C<package_type> and C<package_name>, and takes an optional
+package C<token>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a-package-for-the-authenticated-user>
 
@@ -798,17 +797,19 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a
 
 C<POST /orgs/{org}/packages/{package_type}/{package_name}/restore>.
 Restore a package in an organization that was deleted in the last 30
-days, with an optional package C<token>. Its response has no body. Not
-implemented yet.
+days. It requires C<org>, C<package_type> and C<package_name>, and
+takes an optional package C<token>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a-package-for-an-organization>
 
 =item * packages/restore-package-for-user
 
 C<POST /users/{username}/packages/{package_type}/{package_name}/restore>.
-Restore a package of a user that was deleted in the last 30 days, with
-an optional package C<token>. Its response has no body. Not implemented
-yet.
+Restore a package of a user that was deleted in the last 30 days. It
+requires C<username>, C<package_type> and C<package_name>, and takes an
+optional package C<token>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a-package-for-a-user>
 
@@ -816,7 +817,9 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a
 
 C<POST /user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore>.
 Restore a version of one of the token user's packages that was deleted
-in the last 30 days. Its response has no body. Not implemented yet.
+in the last 30 days. It requires C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a-package-version-for-the-authenticated-user>
 
@@ -824,7 +827,9 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-a
 
 C<POST /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore>.
 Restore a package version in an organization that was deleted in the
-last 30 days. Its response has no body. Not implemented yet.
+last 30 days. It requires C<org>, C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-package-version-for-an-organization>
 
@@ -832,7 +837,9 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-p
 
 C<POST /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore>.
 Restore a version of a user's package that was deleted in the last 30
-days. Its response has no body. Not implemented yet.
+days. It requires C<username>, C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#restore-package-version-for-a-user>
 

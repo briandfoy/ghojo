@@ -5,7 +5,6 @@ my %Endpoints = (
 	'markdown/render' => {
 		method      => 'POST',
 		path        => '/markdown',
-		stub        => true,
 		parameters  => [
 			{ name => 'text',    in => 'body', type => 'string', required => true  },
 			{ name => 'mode',    in => 'body', type => 'string', required => false },
@@ -14,7 +13,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'text/html' ],
+		media_types => { 200 => [ 'text/html' ], 304 => [] },
 		returns     => 'Ghojo::Type::Value::HTML',
 		scopes      => [],
 		summary     => 'Render a Markdown document',
@@ -30,7 +29,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'text/html' ],
+		media_types => { 200 => [ 'text/html' ], 304 => [] },
 		returns     => 'Ghojo::Type::Value::HTML',
 		scopes      => [],
 		summary     => 'Render a Markdown document in raw mode',
@@ -93,8 +92,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -104,7 +105,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -143,12 +145,13 @@ sub endpoints ( $class ) { \%Endpoints }
 
 =item * markdown/render
 
-C<POST /markdown>. Render a Markdown document. It takes the Markdown
-C<text>, and optionally a C<mode> (C<markdown>, the default, or C<gfm>)
-and, for C<gfm> mode, a C<context> repository such as
-C<octo-org/octo-repo> that references such as C<#42> link to. It
-returns the HTML as a L<Ghojo::Type::Value::HTML>. Not implemented
-yet.
+C<POST /markdown>. Render a Markdown document. It requires the
+Markdown C<text>, and optionally takes a C<mode> (C<markdown>, the
+default, or C<gfm>) and, for C<gfm> mode, a C<context> repository such
+as C<octo-org/octo-repo> that references such as C<#42> link to. A
+success holds one L<Ghojo::Type::Value::HTML> with the rendered HTML.
+It needs no token, but rendering references to issues or pull requests
+may need a token that can read them.
 
 L<https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document>
 
@@ -158,7 +161,9 @@ C<POST /markdown/raw>. Render a Markdown document in raw mode. It
 takes the Markdown C<text>, which goes to GitHub as plain text rather
 than JSON and must be 400 KB or less, and renders it like a README
 file, without GitHub Flavored Markdown. It returns the HTML as a
-L<Ghojo::Type::Value::HTML>. Not implemented yet.
+L<Ghojo::Type::Value::HTML>. Not implemented yet: GitHub wants this
+body as plain text, and Ghojo sends only JSON bodies. Use
+C<markdown/render> instead.
 
 L<https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode>
 

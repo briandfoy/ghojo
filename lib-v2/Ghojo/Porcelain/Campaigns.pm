@@ -28,16 +28,24 @@ and returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * campaigns_create_campaign( org => ORG, name => NAME, description => TEXT, ends_at => DATETIME [, managers => [ LOGIN ], team_managers => [ SLUG ], contact_link => URL, code_scanning_alerts => [ ALERTS ], generate_issues => BOOLEAN, secret_scanning_alerts => [ ALERTS ] ] )
+
+Start a security campaign for an organization's alerts,
+and get the new L<Ghojo::Type::Organization::Campaign>. Give exactly
+one of C<code_scanning_alerts> or C<secret_scanning_alerts>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * campaigns_create_campaign( org => ORG, name => NAME, description => TEXT, ends_at => DATETIME [, managers => [ LOGIN ], team_managers => [ SLUG ], contact_link => URL, code_scanning_alerts => [ ALERTS ], generate_issues => BOOLEAN ] )
-
-Start a security campaign for an organization's code scanning alerts.
 
 =item * campaigns_delete_campaign( org => ORG, campaign_number => NUMBER )
 

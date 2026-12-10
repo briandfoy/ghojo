@@ -30,10 +30,12 @@ and returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
-=head2 Stubs
+=head2 Methods
 
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+Each of these adds a reaction and gets it as a
+L<Ghojo::Type::Reaction>. If the token user had already added that
+reaction, GitHub answers 200 instead of 201 and the result has the
+existing reaction.
 
 =over 4
 
@@ -55,7 +57,17 @@ Add a reaction to a pull request review comment.
 
 =item * reactions_create_for_release( owner => OWNER, repo => REPO, release_id => ID, content => REACTION )
 
-Add a reaction to a release.
+Add a reaction to a release. A release takes only C<+1>, C<laugh>,
+C<heart>, C<hooray>, C<rocket> and C<eyes>.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * reactions_delete_for_commit_comment( owner => OWNER, repo => REPO, comment_id => ID, reaction_id => ID )
 

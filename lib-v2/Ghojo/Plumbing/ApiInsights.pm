@@ -20,7 +20,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::RouteStats',
 		scopes      => [],
 		summary     => 'Get route stats by actor',
@@ -42,7 +42,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::SubjectStats',
 		scopes      => [],
 		summary     => 'Get subject stats',
@@ -59,7 +59,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats',
@@ -78,7 +78,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats by actor',
@@ -96,7 +96,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats by user',
@@ -114,7 +114,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats',
@@ -134,7 +134,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats by actor',
@@ -153,7 +153,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats by user',
@@ -176,7 +176,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::ApiInsights::UserStats',
 		scopes      => [],
 		summary     => 'Get user stats',
@@ -239,8 +239,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -250,7 +252,9 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 

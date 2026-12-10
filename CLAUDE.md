@@ -33,6 +33,8 @@ Work in whatever way is least likely to stop for a permission prompt.
   write files.
 * Run one plain shell command at a time, with absolute paths. No
   `cd`, `&&`, `||`, `;`, `$(...)`, backticks, or redirection.
+* Never use zsh command expansion: no `$(...)`, backticks, `${...}`,
+  globs, or brace expansion, ever.
 * A pipe is fine only when every command in it is read-only, such as
   `grep ... | head`.
 * Keep `grep` patterns plain. A pattern with `|`, `(`, `$`, `%`, `*`,

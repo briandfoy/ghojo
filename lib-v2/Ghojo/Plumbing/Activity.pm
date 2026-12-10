@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204, 304, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [], 404 => [ 'application/json' ] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a repository is starred by the authenticated user',
@@ -30,7 +30,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a repository subscription',
@@ -46,7 +46,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a thread subscription',
@@ -60,7 +60,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Feed',
 		scopes      => [],
 		summary     => 'Get feeds',
@@ -77,7 +77,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Subscription',
 		scopes      => [],
 		summary     => 'Get a repository subscription',
@@ -94,7 +94,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::StargazerCount',
 		scopes      => [],
 		summary     => 'Get stargazer count',
@@ -113,7 +113,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::StargazerHistory',
 		scopes      => [],
 		summary     => 'Get repository star history',
@@ -129,7 +129,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Notification',
 		scopes      => [],
 		summary     => 'Get a thread',
@@ -145,7 +145,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Notification::Subscription',
 		scopes      => [],
 		summary     => 'Get a thread subscription for the authenticated user',
@@ -163,7 +163,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List events for the authenticated user',
@@ -185,7 +185,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Notification',
 		scopes      => [],
 		summary     => 'List notifications for the authenticated user',
@@ -204,7 +204,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List organization events for the authenticated user',
@@ -221,7 +221,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List public events',
@@ -240,7 +240,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List public events for a network of repositories',
@@ -258,7 +258,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List public events for a user',
@@ -276,7 +276,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List public organization events',
@@ -294,7 +294,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List events received by the authenticated user',
@@ -312,7 +312,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List public events received by a user',
@@ -331,7 +331,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Event',
 		scopes      => [],
 		summary     => 'List repository events',
@@ -355,7 +355,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::Notification',
 		scopes      => [],
 		summary     => 'List repository notifications for the authenticated user',
@@ -374,9 +374,13 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/vnd.github.v3.star+json' ],
+		media_types => {
+			200 => [ 'application/json', 'application/vnd.github.v3.star+json' ],
+			304 => [],
+			},
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
+		accept      => [ 'application/vnd.github.v3.star+json' ],
 		summary     => 'List repositories starred by the authenticated user',
 		docs        => 'https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#list-repositories-starred-by-the-authenticated-user',
 		},
@@ -394,7 +398,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories starred by a user',
@@ -412,7 +416,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories watched by a user',
@@ -431,7 +435,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List stargazers',
@@ -448,7 +452,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories watched by the authenticated user',
@@ -467,7 +471,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List watchers',
@@ -484,7 +488,7 @@ my %Endpoints = (
 		success     => [ 202, 205, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ], 205 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Mark notifications as read',
@@ -502,7 +506,7 @@ my %Endpoints = (
 		success     => [ 202, 205 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ], 205 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Mark repository notifications as read',
@@ -518,7 +522,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Mark a thread as done',
@@ -534,7 +538,7 @@ my %Endpoints = (
 		success     => [ 205, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 205 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Mark a thread as read',
@@ -553,7 +557,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Subscription',
 		scopes      => [],
 		summary     => 'Set a repository subscription',
@@ -570,7 +574,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Notification::Subscription',
 		scopes      => [],
 		summary     => 'Set a thread subscription',
@@ -587,7 +591,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Star a repository for the authenticated user',
@@ -604,7 +608,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unstar a repository for the authenticated user',
@@ -667,8 +671,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -678,7 +684,15 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
+
+=item * accept
+
+An array reference of the media types a request can name in its
+C<Accept> header to change what GitHub sends back. Only the entries
+that have such media types have it. Ghojo doesn't send them yet.
 
 =item * stub
 
@@ -719,16 +733,16 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<GET /user/starred/{owner}/{repo}>. Check if a repository is starred
 by the token user. It takes the C<owner> and C<repo>. A success holds
-true if the token user starred the repository, and false if not. Not
-implemented yet.
+true if the token user starred the repository, and false if not. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#check-if-a-repository-is-starred-by-the-authenticated-user>
 
 =item * activity/delete-repo-subscription
 
 C<DELETE /repos/{owner}/{repo}/subscription>. Stop watching a
-repository. It takes the C<owner> and C<repo>. Its response has no
-body. Not implemented yet.
+repository. It takes the C<owner> and C<repo>. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#delete-a-repository-subscription>
 
@@ -737,7 +751,8 @@ L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#delete-a-
 C<DELETE /notifications/threads/{thread_id}/subscription>. Delete the
 token user's subscription to a notification thread, which mutes it
 until the token user comments or is mentioned. It takes the
-C<thread_id>. Its response has no body. Not implemented yet.
+C<thread_id>. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#delete-a-thread-subscription>
 
@@ -901,8 +916,9 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#list
 C<GET /user/starred>. List the repositories the token user starred. It
 takes the optional C<sort> (C<created> or C<updated>) and C<direction>
 (C<asc> or C<desc>), and returns a paged list of
-L<Ghojo::Type::Repository>. GitHub can also send each with the time it
-was starred. Not implemented yet.
+L<Ghojo::Type::Repository>. A request that accepts
+C<application/vnd.github.v3.star+json> gets each repository with the
+time it was starred. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#list-repositories-starred-by-the-authenticated-user>
 
@@ -970,16 +986,16 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark
 =item * activity/mark-thread-as-done
 
 C<DELETE /notifications/threads/{thread_id}>. Mark a notification
-thread as done. It takes the C<thread_id>. Its response has no body.
-Not implemented yet.
+thread as done. It takes the C<thread_id>. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-a-thread-as-done>
 
 =item * activity/mark-thread-as-read
 
 C<PATCH /notifications/threads/{thread_id}>. Mark a notification thread
-as read. It takes the C<thread_id>. Its response has no body. Not
-implemented yet.
+as read. It takes the C<thread_id>. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-a-thread-as-read>
 
@@ -1006,16 +1022,16 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#set-
 =item * activity/star-repo-for-authenticated-user
 
 C<PUT /user/starred/{owner}/{repo}>. Star a repository for the token
-user. It takes the C<owner> and C<repo>. Its response has no body. Not
-implemented yet.
+user. It takes the C<owner> and C<repo>. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#star-a-repository-for-the-authenticated-user>
 
 =item * activity/unstar-repo-for-authenticated-user
 
 C<DELETE /user/starred/{owner}/{repo}>. Unstar a repository for the
-token user. It takes the C<owner> and C<repo>. Its response has no
-body. Not implemented yet.
+token user. It takes the C<owner> and C<repo>. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#unstar-a-repository-for-the-authenticated-user>
 

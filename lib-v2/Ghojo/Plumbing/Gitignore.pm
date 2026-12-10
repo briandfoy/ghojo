@@ -5,12 +5,12 @@ my %Endpoints = (
 	'gitignore/get-all-templates' => {
 		method      => 'GET',
 		path        => '/gitignore/templates',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Value::String',
 		scopes      => [],
 		summary     => 'Get all gitignore templates',
@@ -25,7 +25,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::GitignoreTemplate',
 		scopes      => [],
 		summary     => 'Get a gitignore template',
@@ -87,10 +87,18 @@ True if the response is a list that comes in pages.
 For a list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
 
+=item * list
+
+True if the response is a list of plain values, such as the names of
+the templates. Each value becomes one C<returns> object, made from the
+value. Only an entry with such a response has this key.
+
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -100,7 +108,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -140,8 +149,8 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * gitignore/get-all-templates
 
 C<GET /gitignore/templates>. Get all gitignore templates. It takes no
-arguments and returns a list of L<Ghojo::Type::Value::String>, the
-names of the templates GitHub offers. Not implemented yet.
+arguments and returns a list of L<Ghojo::Type::Value::String>, one
+for the name of each template GitHub offers.
 
 L<https://docs.github.com/rest/gitignore/gitignore?apiVersion=2026-03-10#get-all-gitignore-templates>
 

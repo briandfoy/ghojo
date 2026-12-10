@@ -5,7 +5,6 @@ my %Endpoints = (
 	'copilot/add-copilot-seats-for-teams' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/copilot/billing/selected_teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string', required => true },
 			{ name => 'selected_teams', in => 'body', type => 'array',  required => true },
@@ -13,7 +12,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::SeatsCreated',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Add teams to the Copilot subscription for an organization',
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'copilot/add-copilot-seats-for-users' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/copilot/billing/selected_users',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true },
 			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
@@ -30,7 +28,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::SeatsCreated',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Add users to the Copilot subscription for an organization',
@@ -39,7 +37,6 @@ my %Endpoints = (
 	'copilot/add-organizations-to-enterprise-coding-agent-policy' => {
 		method      => 'POST',
 		path        => '/enterprises/{enterprise}/copilot/policies/coding_agent/organizations',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',        in => 'path', type => 'string', required => true  },
 			{ name => 'organizations',     in => 'body', type => 'array',  required => false },
@@ -48,7 +45,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'manage_billing:copilot', 'admin:enterprise' ],
 		summary     => 'Add organizations to the enterprise coding agent policy',
@@ -65,7 +62,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::SeatsCancelled',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Remove teams from the Copilot subscription for an organization',
@@ -82,7 +79,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::SeatsCancelled',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Remove users from the Copilot subscription for an organization',
@@ -99,7 +96,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		map         => true,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotContentExclusion',
 		scopes      => [ 'copilot', 'read:org' ],
 		summary     => 'Get Copilot content exclusion rules for an organization',
@@ -116,7 +113,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot enterprise usage metrics for a specific day',
@@ -133,7 +130,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot enterprise repository report for a specific day',
@@ -149,7 +146,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics28DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot enterprise usage metrics',
@@ -166,7 +163,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot enterprise user-teams report for a specific day',
@@ -183,7 +180,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization usage metrics for a specific day',
@@ -200,7 +197,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization repository report for a specific day',
@@ -216,7 +213,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics28DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization usage metrics',
@@ -233,7 +230,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization user-teams report for a specific day',
@@ -250,7 +247,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization users usage metrics for a specific day',
@@ -266,7 +263,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics28DayReport',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot organization users usage metrics',
@@ -283,7 +280,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics1DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot users usage metrics for a specific day',
@@ -299,7 +296,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::UsageMetrics28DayReport',
 		scopes      => [ 'manage_billing:copilot', 'read:enterprise' ],
 		summary     => 'Get Copilot users usage metrics',
@@ -316,7 +313,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete Copilot customizations for a team',
@@ -333,7 +330,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Disable a repository for Copilot cloud agent in an organization',
@@ -350,7 +347,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Enable a repository for Copilot cloud agent in an organization',
@@ -367,7 +364,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CopilotCloudAgentConfiguration',
 		scopes      => [ 'repo' ],
 		summary     => 'Get Copilot cloud agent configuration for a repository',
@@ -383,7 +380,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodingAgentPermissions',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get Copilot cloud agent permissions for an organization',
@@ -399,7 +396,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotDetails',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'Get Copilot seat information and settings for an organization',
@@ -416,7 +413,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotSeat',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'Get Copilot seat assignment details for a user',
@@ -433,7 +430,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::CopilotCustomizations',
 		scopes      => [ 'admin:org', 'read:org' ],
 		summary     => 'Get Copilot customizations for a team',
@@ -449,7 +446,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Enterprise::CopilotCodeReviewPolicy',
 		scopes      => [ 'read:enterprise' ],
 		summary     => 'Get the Copilot code review policy for an enterprise',
@@ -465,7 +462,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodeReviewPolicy',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'Get the Copilot code review policy for an organization',
@@ -481,7 +478,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodeReviewRunner',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'Get the Copilot code review runner configuration for an organization',
@@ -497,7 +494,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodeReviewSettings',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'Get Copilot code review settings for an organization',
@@ -514,7 +511,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CopilotCodeReviewSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Get Copilot code review settings for a repository',
@@ -532,7 +529,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'read:org' ],
 		summary     => 'List repositories enabled for Copilot cloud agent in an organization',
@@ -550,7 +547,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'seats',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotSeat',
 		scopes      => [ 'manage_billing:copilot', 'read:org' ],
 		summary     => 'List all Copilot seat assignments for an organization',
@@ -568,7 +565,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'manage_billing:copilot', 'admin:enterprise' ],
 		summary     => 'Remove organizations from the enterprise coding agent policy',
@@ -585,7 +582,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Set Copilot cloud agent permissions for an organization',
@@ -602,7 +599,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Set selected repositories for Copilot cloud agent in an organization',
@@ -618,7 +615,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Copilot::ContentExclusionMessage',
 		scopes      => [ 'copilot' ],
 		summary     => 'Set Copilot content exclusion rules for an organization',
@@ -637,7 +634,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::CopilotCustomizations',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Set Copilot customizations for a team',
@@ -654,7 +651,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Set the Copilot code review policy for an enterprise',
@@ -671,7 +668,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'manage_billing:copilot', 'admin:enterprise' ],
 		summary     => 'Set the coding agent policy for an enterprise',
@@ -688,7 +685,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Set the Copilot code review policy for an organization',
@@ -708,7 +705,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodeReviewRunner',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Set the Copilot code review runner configuration for an organization',
@@ -725,7 +722,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CopilotCodeReviewSettings',
 		scopes      => [ 'manage_billing:copilot', 'admin:org' ],
 		summary     => 'Update Copilot code review settings for an organization',
@@ -747,7 +744,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CopilotCodeReviewSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Update Copilot code review settings for a repository',
@@ -820,8 +817,10 @@ Only an entry with such a response has this key.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -831,7 +830,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -871,22 +871,21 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * copilot/add-copilot-seats-for-teams
 
 C<POST /orgs/{org}/copilot/billing/selected_teams>. Buy a Copilot seat
-for every member of some of an organization's teams. It takes the
-C<org> and C<selected_teams>, an array reference of team names, and
-returns a L<Ghojo::Type::Copilot::SeatsCreated> with the number of
-seats created. The organization is billed for each seat. Not
-implemented yet.
+for every member of some of an organization's teams. It requires the
+C<org> and C<selected_teams>, an array reference of at least one team
+name, and returns a L<Ghojo::Type::Copilot::SeatsCreated> with the
+number of seats created or refreshed. The organization is billed for
+each seat.
 
 L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-03-10#add-teams-to-the-copilot-subscription-for-an-organization>
 
 =item * copilot/add-copilot-seats-for-users
 
 C<POST /orgs/{org}/copilot/billing/selected_users>. Buy a Copilot seat
-for some of an organization's members. It takes the C<org> and
-C<selected_usernames>, an array reference of logins, and returns a
-L<Ghojo::Type::Copilot::SeatsCreated> with the number of seats
-created. The organization is billed for each seat. Not implemented
-yet.
+for some of an organization's members. It requires the C<org> and
+C<selected_usernames>, an array reference of at least one login, and
+returns a L<Ghojo::Type::Copilot::SeatsCreated> with the number of
+seats created or refreshed. The organization is billed for each seat.
 
 L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-03-10#add-users-to-the-copilot-subscription-for-an-organization>
 
@@ -895,11 +894,11 @@ L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-0
 C<POST /enterprises/{enterprise}/copilot/policies/coding_agent/organizations>.
 Turn on the Copilot cloud agent for some of an enterprise's
 organizations. The enterprise's policy must be
-C<enabled_for_selected_orgs>. It takes the C<enterprise> slug and
-either or both of C<organizations>, an array reference of organization
-logins, and C<custom_properties>, an array reference of hash
-references with a C<property_name> and an array reference of
-C<values> to match. It returns nothing. Not implemented yet.
+C<enabled_for_selected_orgs>. It requires the C<enterprise> slug, and
+takes either or both of C<organizations>, an array reference of
+organization logins, and C<custom_properties>, an array reference of
+hash references with a C<property_name> and an array reference of
+C<values> to match. This response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#add-organizations-to-the-enterprise-coding-agent-policy>
 
@@ -953,8 +952,8 @@ Get the Copilot enterprise repository report, the pull request metrics
 for each repository, for a specific day. It takes the C<enterprise>
 slug and the C<day>, in C<YYYY-MM-DD> format, and returns a
 L<Ghojo::Type::Copilot::UsageMetrics1DayReport> with the links to
-download the report. A success with no body means there is no report
-for that day. Not implemented yet.
+download the report. GitHub answers 204 when there is no report for
+that day. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-10#get-copilot-enterprise-repository-report-for-a-specific-day>
 
@@ -986,8 +985,8 @@ C<GET /orgs/{org}/copilot/metrics/reports/organization-1-day>. Get
 Copilot organization usage metrics for a specific day. It takes the
 C<org> and the C<day>, in C<YYYY-MM-DD> format, and returns a
 L<Ghojo::Type::Copilot::UsageMetrics1DayReport> with the links to
-download the report. A success with no body means there is no report
-for that day. Not implemented yet.
+download the report. GitHub answers 204 when there is no report for
+that day. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-10#get-copilot-organization-usage-metrics-for-a-specific-day>
 
@@ -998,8 +997,8 @@ Copilot organization repository report, the pull request metrics for
 each repository, for a specific day. It takes the C<org> and the
 C<day>, in C<YYYY-MM-DD> format, and returns a
 L<Ghojo::Type::Copilot::UsageMetrics1DayReport> with the links to
-download the report. A success with no body means there is no report
-for that day. Not implemented yet.
+download the report. GitHub answers 204 when there is no report for
+that day. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-10#get-copilot-organization-repository-report-for-a-specific-day>
 
@@ -1021,8 +1020,8 @@ Copilot organization user-teams report, which pairs each user with
 their teams, for a specific day. It takes the C<org> and the C<day>,
 in C<YYYY-MM-DD> format, and returns a
 L<Ghojo::Type::Copilot::UsageMetrics1DayReport> with the links to
-download the report. A success with no body means there is no report
-for that day. Not implemented yet.
+download the report. GitHub answers 204 when there is no report for
+that day. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-10#get-copilot-organization-user-teams-report-for-a-specific-day>
 
@@ -1032,8 +1031,8 @@ C<GET /orgs/{org}/copilot/metrics/reports/users-1-day>. Get the
 organization's per-user Copilot usage metrics for a specific day. It
 takes the C<org> and the C<day>, in C<YYYY-MM-DD> format, and returns
 a L<Ghojo::Type::Copilot::UsageMetrics1DayReport> with the links to
-download the report. A success with no body means there is no report
-for that day. Not implemented yet.
+download the report. GitHub answers 204 when there is no report for
+that day. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-10#get-copilot-organization-users-usage-metrics-for-a-specific-day>
 
@@ -1071,8 +1070,8 @@ L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-
 
 C<DELETE /orgs/{org}/teams/{team_slug}/copilot/customizations>. Delete
 a team's Copilot customization document. It takes the C<org> and the
-C<team_slug>, and returns nothing, even if the team had no document.
-Not implemented yet.
+C<team_slug>, and succeeds even if the team had no document. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-team-customizations?apiVersion=2026-03-10#delete-copilot-customizations-for-a-team>
 
@@ -1081,8 +1080,8 @@ L<https://docs.github.com/rest/copilot/copilot-team-customizations?apiVersion=20
 C<DELETE /orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}>.
 Remove a repository from the ones that can use the Copilot cloud
 agent, when the organization's policy is C<selected>. It takes the
-C<org> and the C<repository_id>, and returns nothing. Not implemented
-yet.
+C<org> and the C<repository_id>. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#disable-a-repository-for-copilot-cloud-agent-in-an-organization>
 
@@ -1091,7 +1090,8 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 C<PUT /orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}>.
 Add a repository to the ones that can use the Copilot cloud agent,
 when the organization's policy is C<selected>. It takes the C<org> and
-the C<repository_id>, and returns nothing. Not implemented yet.
+the C<repository_id>. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#enable-a-repository-for-copilot-cloud-agent-in-an-organization>
 
@@ -1231,7 +1231,8 @@ C<enabled_for_selected_orgs>. It takes the C<enterprise> slug and
 either or both of C<organizations>, an array reference of organization
 logins, and C<custom_properties>, an array reference of hash
 references with a C<property_name> and an array reference of
-C<values> to match. It returns nothing. Not implemented yet.
+C<values> to match. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#remove-organizations-from-the-enterprise-coding-agent-policy>
 
@@ -1240,7 +1241,7 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 C<PUT /orgs/{org}/copilot/coding-agent/permissions>. Set which of an
 organization's repositories can use the Copilot cloud agent. It takes
 the C<org> and C<enabled_repositories>: C<all>, C<selected> or
-C<none>. It returns nothing. Not implemented yet.
+C<none>. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-copilot-cloud-agent-permissions-for-an-organization>
 
@@ -1249,8 +1250,8 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 C<PUT /orgs/{org}/copilot/coding-agent/permissions/repositories>.
 Replace the list of repositories that can use the Copilot cloud agent,
 when the organization's policy is C<selected>. It takes the C<org> and
-C<selected_repository_ids>, an array reference of repository IDs. It
-returns nothing. Not implemented yet.
+C<selected_repository_ids>, an array reference of repository IDs. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-selected-repositories-for-copilot-cloud-agent-in-an-organization>
 
@@ -1286,8 +1287,8 @@ C<PUT /enterprises/{enterprise}/copilot/policies/code-review>. Set the
 Copilot code review policy for an enterprise. It takes the
 C<enterprise> slug and C<policy_state>: C<enabled_for_all_organizations>,
 C<disabled_for_all_organizations> or
-C<configured_by_organization_admins>. It returns nothing. Not
-implemented yet.
+C<configured_by_organization_admins>. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#set-the-copilot-code-review-policy-for-an-enterprise>
 
@@ -1297,7 +1298,8 @@ C<PUT /enterprises/{enterprise}/copilot/policies/coding_agent>. Set the
 Copilot cloud agent policy for an enterprise. It takes the
 C<enterprise> slug and C<policy_state>: C<enabled_for_all_orgs>,
 C<disabled_for_all_orgs>, C<enabled_for_selected_orgs> or
-C<configured_by_org_admins>. It returns nothing. Not implemented yet.
+C<configured_by_org_admins>. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-the-coding-agent-policy-for-an-enterprise>
 
@@ -1305,8 +1307,8 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 
 C<PUT /orgs/{org}/copilot/policies/code-review>. Set an organization's
 Copilot code review policy. It takes the C<org> and C<state>,
-C<enabled> or C<disabled>, and returns nothing. It fails if the
-enterprise manages the policy. Not implemented yet.
+C<enabled> or C<disabled>. This response returns no message body. It
+fails if the enterprise manages the policy. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#set-the-copilot-code-review-policy-for-an-organization>
 

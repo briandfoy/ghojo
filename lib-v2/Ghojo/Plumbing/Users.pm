@@ -5,14 +5,13 @@ my %Endpoints = (
 	'users/add-email-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/emails',
-		stub        => true,
 		parameters  => [
 			{ name => 'emails', in => 'body', type => 'array', required => true },
 			],
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Email',
 		scopes      => [ 'user' ],
 		summary     => 'Add an email address for the authenticated user',
@@ -21,14 +20,13 @@ my %Endpoints = (
 	'users/add-social-account-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/social_accounts',
-		stub        => true,
 		parameters  => [
 			{ name => 'account_urls', in => 'body', type => 'array', required => true },
 			],
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SocialAccount',
 		scopes      => [ 'user' ],
 		summary     => 'Add social accounts for the authenticated user',
@@ -43,7 +41,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Block a user',
@@ -58,7 +56,7 @@ my %Endpoints = (
 		success     => [ 204, 304, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [], 404 => [ 'application/json' ] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a user is blocked by the authenticated user',
@@ -74,7 +72,7 @@ my %Endpoints = (
 		success     => [ 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a user follows another user',
@@ -89,7 +87,7 @@ my %Endpoints = (
 		success     => [ 204, 304, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [], 404 => [ 'application/json' ] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a person is followed by the authenticated user',
@@ -105,7 +103,7 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::GPGKey',
 		scopes      => [ 'write:gpg_key' ],
 		summary     => 'Create a GPG key for the authenticated user',
@@ -114,7 +112,6 @@ my %Endpoints = (
 	'users/create-issue-field-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/issue-fields',
-		stub        => true,
 		parameters  => [
 			{ name => 'name',        in => 'body', type => 'string', required => true },
 			{ name => 'description', in => 'body', type => 'string', required => false },
@@ -125,7 +122,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::IssueField',
 		scopes      => [ 'user' ],
 		summary     => 'Create an issue field',
@@ -143,7 +140,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'user' ],
 		summary     => 'Create an issue type',
@@ -159,7 +156,7 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHKey',
 		scopes      => [ 'write:public_key' ],
 		summary     => 'Create a public SSH key for the authenticated user',
@@ -175,7 +172,7 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHSigningKey',
 		scopes      => [ 'write:ssh_signing_key' ],
 		summary     => 'Create a SSH signing key for the authenticated user',
@@ -189,10 +186,11 @@ my %Endpoints = (
 			{ name => 'subject_digests', in => 'body', type => 'array',  required => false },
 			{ name => 'attestation_ids', in => 'body', type => 'array',  required => false },
 			],
+		one_of      => [ [ 'subject_digests' ], [ 'attestation_ids' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations in bulk',
@@ -208,7 +206,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations by ID',
@@ -224,7 +222,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete attestations by subject digest',
@@ -239,7 +237,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Delete an email address for the authenticated user',
@@ -254,7 +252,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:gpg_key' ],
 		summary     => 'Delete a GPG key for the authenticated user',
@@ -269,7 +267,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Delete an issue field',
@@ -284,7 +282,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Delete an issue type',
@@ -299,7 +297,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:public_key' ],
 		summary     => 'Delete a public SSH key for the authenticated user',
@@ -314,7 +312,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Delete social accounts for the authenticated user',
@@ -329,7 +327,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:ssh_signing_key' ],
 		summary     => 'Delete an SSH signing key for the authenticated user',
@@ -344,7 +342,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'user:follow' ],
 		summary     => 'Follow a user',
@@ -357,7 +355,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Get the authenticated user',
@@ -372,7 +370,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Get a user using their ID',
@@ -387,7 +385,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Get a user',
@@ -405,7 +403,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::Hovercard',
 		scopes      => [ 'repo' ],
 		summary     => 'Get contextual information for a user',
@@ -420,7 +418,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::GPGKey',
 		scopes      => [ 'read:gpg_key' ],
 		summary     => 'Get a GPG key for the authenticated user',
@@ -435,7 +433,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHKey',
 		scopes      => [ 'read:public_key' ],
 		summary     => 'Get a public SSH key for the authenticated user',
@@ -450,7 +448,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHSigningKey',
 		scopes      => [ 'read:ssh_signing_key' ],
 		summary     => 'Get an SSH signing key for the authenticated user',
@@ -467,7 +465,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List users',
@@ -488,7 +486,7 @@ my %Endpoints = (
 		success     => [ 200, 201, 204 ],
 		pages       => true,
 		list_key    => 'attestations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Attestation',
 		scopes      => [],
 		summary     => 'List attestations',
@@ -509,7 +507,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Attestation::BulkList',
 		scopes      => [],
 		summary     => 'List attestations by bulk subject digests',
@@ -526,7 +524,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List users blocked by the authenticated user',
@@ -543,7 +541,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Email',
 		scopes      => [ 'user:email' ],
 		summary     => 'List email addresses for the authenticated user',
@@ -560,7 +558,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List the people the authenticated user follows',
@@ -577,7 +575,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List followers of the authenticated user',
@@ -595,7 +593,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List followers of a user',
@@ -613,7 +611,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List the people a user follows',
@@ -630,7 +628,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::GPGKey',
 		scopes      => [ 'read:gpg_key' ],
 		summary     => 'List GPG keys for the authenticated user',
@@ -648,7 +646,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::GPGKey',
 		scopes      => [],
 		summary     => 'List GPG keys for a user',
@@ -662,7 +660,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::IssueField',
 		scopes      => [ 'read:user' ],
 		summary     => 'List issue fields',
@@ -676,7 +674,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'read:user' ],
 		summary     => 'List issue types',
@@ -693,7 +691,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Email',
 		scopes      => [ 'user:email' ],
 		summary     => 'List public email addresses for the authenticated user',
@@ -711,7 +709,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::SSHKey',
 		scopes      => [],
 		summary     => 'List public keys for a user',
@@ -728,7 +726,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHKey',
 		scopes      => [ 'read:public_key' ],
 		summary     => 'List public SSH keys for the authenticated user',
@@ -745,7 +743,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SocialAccount',
 		scopes      => [],
 		summary     => 'List social accounts for the authenticated user',
@@ -763,7 +761,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::SocialAccount',
 		scopes      => [],
 		summary     => 'List social accounts for a user',
@@ -780,7 +778,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::SSHSigningKey',
 		scopes      => [ 'read:ssh_signing_key' ],
 		summary     => 'List SSH signing keys for the authenticated user',
@@ -798,7 +796,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::SSHSigningKey',
 		scopes      => [],
 		summary     => 'List SSH signing keys for a user',
@@ -814,7 +812,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User::Email',
 		scopes      => [],
 		summary     => 'Set primary email visibility for the authenticated user',
@@ -829,7 +827,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unblock a user',
@@ -844,7 +842,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'user:follow' ],
 		summary     => 'Unfollow a user',
@@ -866,7 +864,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Update the authenticated user',
@@ -886,7 +884,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::IssueField',
 		scopes      => [ 'user' ],
 		summary     => 'Update an issue field',
@@ -905,7 +903,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'user' ],
 		summary     => 'Update an issue type',
@@ -949,6 +947,14 @@ reference with the parameter's C<name>, where it goes (C<in>: C<path>
 for a value in the path, C<body> for a key in the JSON body), its
 C<type>, and whether it is C<required>.
 
+=item * one_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of exactly one set, such as C<subject_digests> or
+C<attestation_ids> but not both. Only an entry whose body takes one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -965,8 +971,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty when a successful response has no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -977,7 +985,8 @@ answered 404.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -1017,25 +1026,25 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * users/add-email-for-authenticated-user
 
 C<POST /user/emails>. Add an email address for the token user. It
-takes C<emails>, an array reference of the addresses, and returns a
-list of L<Ghojo::Type::User::Email>. A classic token needs the C<user>
-scope. Not implemented yet.
+needs C<emails>, an array reference of one or more addresses. A
+success holds a L<Ghojo::Type::User::Email> for each address added. A
+classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#add-an-email-address-for-the-authenticated-user>
 
 =item * users/add-social-account-for-authenticated-user
 
 C<POST /user/social_accounts>. Add social accounts for the token user.
-It takes C<account_urls>, an array reference of the profile URLs, and
-returns a list of L<Ghojo::Type::User::SocialAccount>. A classic token
-needs the C<user> scope. Not implemented yet.
+It needs C<account_urls>, an array reference of the full profile URLs.
+A success holds a L<Ghojo::Type::User::SocialAccount> for each
+account added. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#add-social-accounts-for-the-authenticated-user>
 
 =item * users/block
 
-C<PUT /user/blocks/{username}>. Block a user. A success holds no
-object.
+C<PUT /user/blocks/{username}>. Block a user.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user>
 
@@ -1044,6 +1053,7 @@ L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user
 C<GET /user/blocks/{username}>. Check if a user is blocked by the
 token user. A success holds true if the user is blocked, and false if
 not. GitHub also says no for an account it has marked as spam.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-the-authenticated-user>
 
@@ -1052,6 +1062,7 @@ L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-u
 C<GET /users/{username}/following/{target_user}>. Check if a user
 follows another user. A success holds true if the user follows the
 target user, and false if not.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-user-follows-another-user>
 
@@ -1060,6 +1071,7 @@ L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-
 C<GET /user/following/{username}>. Check if a person is followed by
 the token user. A success holds true if the token user follows the
 person, and false if not.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-person-is-followed-by-the-authenticated-user>
 
@@ -1074,11 +1086,12 @@ L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#create-a-gpg
 
 =item * users/create-issue-field-for-authenticated-user
 
-C<POST /user/issue-fields>. Create an issue field. It takes C<name>,
-C<data_type>, and an optional C<description>, C<visibility>, and
-C<options>, and returns a L<Ghojo::Type::User::IssueField>. A
-C<single_select> or C<multi_select> field needs C<options>. A classic
-token needs the C<user> scope. Not implemented yet.
+C<POST /user/issue-fields>. Create an issue field for the token user.
+It needs C<name> and C<data_type>, and takes an optional
+C<description>, C<visibility>, and C<options>. A C<single_select> or
+C<multi_select> field needs C<options>. A success holds the new
+L<Ghojo::Type::User::IssueField>. A classic token needs the C<user>
+scope.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#create-an-issue-field>
 
@@ -1114,37 +1127,40 @@ L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#crea
 
 C<POST /users/{username}/attestations/delete-request>. Delete
 attestations in bulk. It takes either C<subject_digests> or
-C<attestation_ids>, an array reference of up to 1024, but not both. A
-success holds no object.
+C<attestation_ids>, an array reference of up to 1024, but not both.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk>
 
 =item * users/delete-attestations-by-id
 
 C<DELETE /users/{username}/attestations/{attestation_id}>. Delete
-attestations by ID. A success holds no object.
+attestations by ID.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * users/delete-attestations-by-subject-digest
 
 C<DELETE /users/{username}/attestations/digest/{subject_digest}>.
-Delete attestations by subject digest. A success holds no object.
+Delete attestations by subject digest.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
 
 =item * users/delete-email-for-authenticated-user
 
 C<DELETE /user/emails>. Delete an email address for the token user.
-It takes C<emails>, an array reference of the addresses. A success
-holds no object. A classic token needs the C<user> scope.
+It takes C<emails>, an array reference of the addresses.
+This response returns no message body. A classic token needs the
+C<user> scope.
 
 L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#delete-an-email-address-for-the-authenticated-user>
 
 =item * users/delete-gpg-key-for-authenticated-user
 
 C<DELETE /user/gpg_keys/{gpg_key_id}>. Delete a GPG key for the token
-user. A success holds no object. A classic token needs the
+user. This response returns no message body. A classic token needs the
 C<admin:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg-key-for-the-authenticated-user>
@@ -1152,21 +1168,23 @@ L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg
 =item * users/delete-issue-field-for-authenticated-user
 
 C<DELETE /user/issue-fields/{issue_field_id}>. Delete an issue field.
-A success holds no object. A classic token needs the C<user> scope.
+This response returns no message body. A classic token needs the
+C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#delete-an-issue-field>
 
 =item * users/delete-issue-type-for-authenticated-user
 
-C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type. A
-success holds no object. A classic token needs the C<user> scope.
+C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type.
+This response returns no message body. A classic token needs the
+C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#delete-an-issue-type>
 
 =item * users/delete-public-ssh-key-for-authenticated-user
 
 C<DELETE /user/keys/{key_id}>. Delete a public SSH key for the token
-user. A success holds no object. A classic token needs the
+user. This response returns no message body. A classic token needs the
 C<admin:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-ssh-key-for-the-authenticated-user>
@@ -1175,23 +1193,25 @@ L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-
 
 C<DELETE /user/social_accounts>. Delete social accounts for the token
 user. It takes C<account_urls>, an array reference of the profile
-URLs. A success holds no object. A classic token needs the C<user>
-scope.
+URLs. This response returns no message body. A classic token needs
+the C<user> scope.
 
 L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#delete-social-accounts-for-the-authenticated-user>
 
 =item * users/delete-ssh-signing-key-for-authenticated-user
 
 C<DELETE /user/ssh_signing_keys/{ssh_signing_key_id}>. Delete an SSH
-signing key for the token user. A success holds no object. A classic
-token needs the C<admin:ssh_signing_key> scope.
+signing key for the token user.
+This response returns no message body. A classic token needs the
+C<admin:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#delete-an-ssh-signing-key-for-the-authenticated-user>
 
 =item * users/follow
 
-C<PUT /user/following/{username}>. Follow a user. A success holds no
-object. A classic token needs the C<user:follow> scope.
+C<PUT /user/following/{username}>. Follow a user.
+This response returns no message body. A classic token needs the
+C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#follow-a-user>
 
@@ -1424,15 +1444,16 @@ L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#set-primary-em
 
 =item * users/unblock
 
-C<DELETE /user/blocks/{username}>. Unblock a user. A success holds no
-object.
+C<DELETE /user/blocks/{username}>. Unblock a user.
+This response returns no message body.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#unblock-a-user>
 
 =item * users/unfollow
 
-C<DELETE /user/following/{username}>. Unfollow a user. A success holds
-no object. A classic token needs the C<user:follow> scope.
+C<DELETE /user/following/{username}>. Unfollow a user.
+This response returns no message body. A classic token needs the
+C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#unfollow-a-user>
 

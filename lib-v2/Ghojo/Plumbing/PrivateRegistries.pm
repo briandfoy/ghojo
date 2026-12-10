@@ -5,7 +5,6 @@ my %Endpoints = (
 	'private-registries/create-org-private-registry' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/private-registries',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                        in => 'path', type => 'string',  required => true  },
 			{ name => 'registry_type',              in => 'body', type => 'string',  required => true  },
@@ -36,7 +35,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::PrivateRegistry',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create a private registry for an organization',
@@ -53,7 +52,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete a private registry for an organization',
@@ -70,7 +69,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::PrivateRegistry',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get a private registry for an organization',
@@ -86,7 +85,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get private registries public key for an organization',
@@ -104,7 +103,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'configurations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::PrivateRegistry',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List private registries for an organization',
@@ -145,7 +144,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Update a private registry for an organization',
@@ -210,8 +209,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -221,7 +222,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -261,24 +263,25 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * private-registries/create-org-private-registry
 
 C<POST /orgs/{org}/private-registries>. Create a private registry for
-an organization. It takes the C<registry_type>, the C<url>, and the
-C<visibility> (C<all>, C<private> or C<selected>), with
+an organization. It requires the C<org>, the C<registry_type>, the
+C<url>, and the C<visibility> (C<all>, C<private> or C<selected>), with
 C<selected_repository_ids> for C<selected>. The C<auth_type> defaults
 to C<token>. For C<token> and C<username_password>, it takes the
 C<encrypted_value>, encrypted with the key from
 C<private-registries/get-org-public-key>, and that key's C<key_id>.
 Each OIDC C<auth_type> takes its own provider fields instead, and
-C<anonymous> takes no C<username>, C<encrypted_value> or C<key_id>. It
-returns a L<Ghojo::Type::Organization::PrivateRegistry>. Not
-implemented yet.
+C<anonymous> takes no C<username>, C<encrypted_value> or C<key_id>. A
+success holds the new registry as a
+L<Ghojo::Type::Organization::PrivateRegistry>, without its encrypted
+value.
 
 L<https://docs.github.com/rest/private-registries/organization-configurations?apiVersion=2026-03-10#create-a-private-registry-for-an-organization>
 
 =item * private-registries/delete-org-private-registry
 
 C<DELETE /orgs/{org}/private-registries/{secret_name}>. Delete a
-private registry for an organization. Its response has no body. Not
-implemented yet.
+private registry for an organization.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/private-registries/organization-configurations?apiVersion=2026-03-10#delete-a-private-registry-for-an-organization>
 
@@ -312,7 +315,7 @@ C<PATCH /orgs/{org}/private-registries/{secret_name}>. Update a
 private registry for an organization. It takes the same fields as
 C<private-registries/create-org-private-registry>, all optional. The
 C<auth_type> can't change; if given, it must match the registry's.
-Its response has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/private-registries/organization-configurations?apiVersion=2026-03-10#update-a-private-registry-for-an-organization>
 

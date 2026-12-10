@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Get pull request creation cap bypass list for a repository',
@@ -29,7 +29,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Interactions::PullRequestCreationCap',
 		scopes      => [],
 		summary     => 'Get pull request creation cap for an org',
@@ -46,7 +46,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Interactions::PullRequestCreationCap',
 		scopes      => [],
 		summary     => 'Get pull request creation cap for a repository',
@@ -60,7 +60,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Get interaction restrictions for your public repositories',
@@ -76,7 +76,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Get interaction restrictions for an organization',
@@ -93,7 +93,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Get interaction restrictions for a repository',
@@ -111,7 +111,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove users from the pull request creation cap bypass list for a repository',
@@ -125,7 +125,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove interaction restrictions from your public repositories',
@@ -141,7 +141,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove interaction restrictions for an organization',
@@ -158,7 +158,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove interaction restrictions for a repository',
@@ -176,7 +176,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add users to the pull request creation cap bypass list for a repository',
@@ -193,7 +193,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Set interaction restrictions for your public repositories',
@@ -211,7 +211,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Set interaction restrictions for an organization',
@@ -230,7 +230,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::InteractionLimit',
 		scopes      => [],
 		summary     => 'Set interaction restrictions for a repository',
@@ -249,7 +249,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Interactions::PullRequestCreationCap',
 		scopes      => [],
 		summary     => 'Update pull request creation cap for an org',
@@ -269,7 +269,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Interactions::PullRequestCreationCap',
 		scopes      => [],
 		summary     => 'Update pull request creation cap for a repository',
@@ -334,8 +334,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -345,7 +347,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -418,8 +421,9 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#get-pull
 C<GET /user/interaction-limits>. Get the interaction restrictions on
 the token user's public repositories: which kind of user can interact
 with them, and when that ends. It returns a
-L<Ghojo::Type::InteractionLimit>, or nothing when there are no
-restrictions. Not implemented yet.
+L<Ghojo::Type::InteractionLimit>. When there are no restrictions, it
+answers with a 204 instead. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#get-interaction-restrictions-for-your-public-repositories>
 
@@ -448,16 +452,16 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#get-inte
 C<DELETE /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list>.
 Remove the logins in C<users> from a repository's pull request
 creation cap bypass list, at most 100 at a time. The token user must
-have maintainer permission. Its response has no body. Not implemented
-yet.
+have maintainer permission. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-users-from-the-pull-request-creation-cap-bypass-list-for-a-repository>
 
 =item * interactions/remove-restrictions-for-authenticated-user
 
 C<DELETE /user/interaction-limits>. Remove all interaction
-restrictions from the token user's public repositories. Its response
-has no body. Not implemented yet.
+restrictions from the token user's public repositories. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#remove-interaction-restrictions-from-your-public-repositories>
 
@@ -465,8 +469,8 @@ L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#remove-in
 
 C<DELETE /orgs/{org}/interaction-limits>. Remove all interaction
 restrictions from an organization's public repositories. The token
-user must be an owner of the organization. Its response has no body.
-Not implemented yet.
+user must be an owner of the organization. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#remove-interaction-restrictions-for-an-organization>
 
@@ -475,8 +479,8 @@ L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#remove-in
 C<DELETE /repos/{owner}/{repo}/interaction-limits>. Remove all
 interaction restrictions from a repository. The token user must have
 owner or admin access. It fails with a conflict when the user or
-organization that owns the repository has its own restrictions. Its
-response has no body. Not implemented yet.
+organization that owns the repository has its own restrictions. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-interaction-restrictions-for-a-repository>
 
@@ -485,8 +489,8 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-i
 C<PUT /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list>. Add
 the logins in C<users> to a repository's pull request creation cap
 bypass list, at most 100 at a time; the list holds at most 100 users.
-The token user must have maintainer permission. Its response has no
-body. Not implemented yet.
+The token user must have maintainer permission. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#add-users-to-the-pull-request-creation-cap-bypass-list-for-a-repository>
 

@@ -32,15 +32,45 @@ have.
 
 =over 4
 
+=item * orgs_create_artifact_deployment_record( org => ORG, name => NAME, digest => DIGEST, status => STATUS, logical_environment => ENVIRONMENT, deployment_name => NAME [, version => VERSION, physical_environment => ENVIRONMENT, cluster => CLUSTER, tags => HASH_REF, runtime_risks => ARRAY_REF, github_repository => REPO, return_records => BOOLEAN ] )
+
+Create or update ORG's deployment record for an artifact, and get the
+records as a list of
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord> objects. The
+success's C<extras> has C<total_count>.
+
+=item * orgs_create_artifact_storage_record( org => ORG, name => NAME, digest => DIGEST, registry_url => URL [, version => VERSION, artifact_url => URL, path => PATH, repository => REPOSITORY, status => STATUS, github_repository => REPO, return_records => BOOLEAN ] )
+
+Record where one of ORG's artifacts is stored, and get the record as a
+list of L<Ghojo::Type::Organization::ArtifactStorageRecord> objects.
+The success's C<extras> has C<total_count>.
+
+=item * orgs_create_cluster_deployment_records_job( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT ] )
+
+Start a job that sets the deployment records of one of ORG's clusters,
+and get it as a
+L<Ghojo::Type::Organization::ClusterDeploymentRecordsJob>. GitHub sets
+the records later; check on the job with
+C<orgs_get_cluster_deployment_records_job>.
+
 =item * orgs_create_invitation( org => ORG [, invitee_id => ID, email => EMAIL, role => ROLE, team_ids => ARRAY_REF ] )
 
 Invite someone to ORG, by user ID or by email address, and get the
 invitation as a L<Ghojo::Type::Organization::Invitation>.
 
+=item * orgs_create_issue_field( org => ORG, name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
+
+Create an issue field in ORG, and get it as a
+L<Ghojo::Type::Organization::IssueField>.
+
 =item * orgs_create_issue_type( org => ORG, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
 
 Create an issue type in ORG, and get it as a
 L<Ghojo::Type::Organization::IssueType>.
+
+=item * orgs_create_webhook( org => ORG, name => NAME, config => HASH_REF [, events => ARRAY_REF, active => BOOLEAN ] )
+
+Create a webhook for ORG, and get it as a L<Ghojo::Type::Hook>.
 
 =item * orgs_custom_properties_for_repos_create_or_update_organization_definition( org => ORG, custom_property_name => NAME, value_type => TYPE [, ... ] )
 
@@ -63,6 +93,13 @@ L<Ghojo::Type::Organization::CustomProperty>.
 
 Get all of ORG's custom properties, as a list of
 L<Ghojo::Type::Organization::CustomProperty> objects.
+
+=item * orgs_external_properties_for_repos_register_organization_app_installation( org => ORG, display_name => NAME [, installation_id => ID ] )
+
+Register an app installation for ORG's external custom properties, and
+get it as a L<Ghojo::Type::Organization::ExternalPropertyInstallation>.
+A caller that isn't a GitHub App installation must give
+C<installation_id>.
 
 =item * orgs_get( org => ORG )
 
@@ -156,6 +193,14 @@ L<Ghojo::Type::Organization::Team> objects.
 Invite USERNAME to ORG, or change their role, and get the membership
 as a L<Ghojo::Type::Organization::Membership>.
 
+=item * orgs_set_cluster_deployment_records( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT, partial_success => BOOLEAN, return_records => BOOLEAN ] )
+
+Set the deployment records of one of ORG's clusters, and get them as a
+list of L<Ghojo::Type::Organization::ArtifactDeploymentRecord>
+objects. The success's C<extras> has C<total_count>. With a true
+C<partial_success>, GitHub may set only some records; then C<extras>
+also has C<errors>, the deployments it skipped.
+
 =item * orgs_update_issue_type( org => ORG, issue_type_id => ID, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
 
 Update one of ORG's issue types, and get it as a
@@ -168,7 +213,8 @@ invitation, and get it as a L<Ghojo::Type::Organization::Membership>.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these gets the same kind of response from GitHub. This
+response returns no message body.
 
 =over 4
 
@@ -208,9 +254,26 @@ Remove one of ORG's custom properties.
 
 Delete the organization ORG.
 
+=item * orgs_delete_attestations_bulk( org => ORG [, subject_digests => ARRAY_REF, attestation_ids => ARRAY_REF ] )
+
+Delete ORG's artifact attestations in bulk. Give either
+C<subject_digests> or C<attestation_ids>, not both; with neither or
+both, the result is a failure with L<Ghojo::Error::Validation> and
+nothing is sent.
+
 =item * orgs_delete_issue_type( org => ORG, issue_type_id => ID )
 
 Delete one of ORG's issue types.
+
+=item * orgs_enable_or_disable_security_product_on_all_org_repos( org => ORG, security_product => PRODUCT, enablement => ENABLEMENT [, query_suite => SUITE ] )
+
+Turn a security feature on or off for every eligible repository in
+ORG. GitHub starts the change and finishes it later. GitHub has
+deprecated this in favor of code security configurations.
+
+=item * orgs_ping_webhook( org => ORG, hook_id => ID )
+
+Have GitHub send a C<ping> event to one of ORG's webhooks.
 
 =item * orgs_remove_member( org => ORG, username => USERNAME )
 
@@ -232,6 +295,11 @@ Hide the token user's membership in ORG.
 =item * orgs_remove_security_manager_team( org => ORG, team_slug => SLUG )
 
 Remove the team from ORG's security managers.
+
+=item * orgs_review_pat_grant_request( org => ORG, pat_request_id => ID, action => ACTION [, reason => TEXT ] )
+
+Approve or deny a request for a fine-grained personal access token to
+reach ORG. Only a GitHub App can call it.
 
 =item * orgs_revoke_all_org_roles_team( org => ORG, team_slug => SLUG )
 
@@ -256,6 +324,33 @@ Make the token user's membership in ORG public.
 =item * orgs_unblock_user( org => ORG, username => USERNAME )
 
 Unblock USERNAME from ORG.
+
+=item * orgs_update_pat_access( org => ORG, pat_id => ID, action => ACTION )
+
+Revoke the access one fine-grained personal access token has to ORG.
+Only a GitHub App can call it.
+
+=back
+
+Each of these asks GitHub to do something later. GitHub answers that
+it accepted the request, so a success holds nothing and doesn't mean
+the work is done.
+
+=over 4
+
+=item * orgs_redeliver_webhook_delivery( org => ORG, hook_id => ID, delivery_id => ID )
+
+Redeliver a delivery for one of ORG's webhooks.
+
+=item * orgs_review_pat_grant_requests_in_bulk( org => ORG, action => ACTION [, pat_request_ids => ARRAY_REF, reason => TEXT ] )
+
+Approve or deny several requests for fine-grained personal access
+tokens to reach ORG. Only a GitHub App can call it.
+
+=item * orgs_update_pat_accesses( org => ORG, action => ACTION, pat_ids => ARRAY_REF )
+
+Revoke the access several fine-grained personal access tokens have to
+ORG. Only a GitHub App can call it.
 
 =back
 
@@ -285,34 +380,9 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * orgs_create_artifact_deployment_record( org => ORG, name => NAME, digest => DIGEST, status => STATUS, logical_environment => ENVIRONMENT, deployment_name => NAME [, version => VERSION, physical_environment => ENVIRONMENT, cluster => CLUSTER, tags => HASH_REF, runtime_risks => ARRAY_REF, github_repository => REPO, return_records => BOOLEAN ] )
-
-Create an artifact deployment record for an organization.
-
-=item * orgs_create_artifact_storage_record( org => ORG, name => NAME, digest => DIGEST, registry_url => URL [, version => VERSION, artifact_url => URL, path => PATH, repository => REPOSITORY, status => STATUS, github_repository => REPO, return_records => BOOLEAN ] )
-
-Create an artifact storage record for an organization.
-
-=item * orgs_create_cluster_deployment_records_job( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT ] )
-
-Start a job that sets a cluster's deployment records.
-
-=item * orgs_create_issue_field( org => ORG, name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
-
-Create an issue field in an organization.
-
-=item * orgs_create_webhook( org => ORG, name => NAME, config => HASH_REF [, events => ARRAY_REF, active => BOOLEAN ] )
-
-Create an organization webhook.
-
 =item * orgs_custom_properties_for_repos_get_organization_values( org => ORG [, per_page => N, page => N, repository_query => QUERY ] )
 
 List the custom property values of an organization's repositories.
-
-=item * orgs_delete_attestations_bulk( org => ORG [, subject_digests => ARRAY_REF, attestation_ids => ARRAY_REF ] )
-
-Delete an organization's artifact attestations in bulk. Give either
-C<subject_digests> or C<attestation_ids>, not both.
 
 =item * orgs_delete_attestations_by_id( org => ORG, attestation_id => ID )
 
@@ -333,11 +403,6 @@ Delete an organization webhook.
 =item * orgs_disable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
 
 Take a repository out of an organization's immutable releases.
-
-=item * orgs_enable_or_disable_security_product_on_all_org_repos( org => ORG, security_product => PRODUCT, enablement => ENABLEMENT [, query_suite => SUITE ] )
-
-Turn a security feature on or off for all of an organization's
-repositories.
 
 =item * orgs_enable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
 
@@ -366,11 +431,6 @@ custom properties.
 
 Get the external custom properties of an app installation in an
 organization.
-
-=item * orgs_external_properties_for_repos_register_organization_app_installation( org => ORG, display_name => NAME [, installation_id => ID ] )
-
-Register an app installation for an organization's external custom
-properties.
 
 =item * orgs_get_cluster_deployment_records_job( org => ORG, cluster => CLUSTER, job_id => ID )
 
@@ -470,28 +530,6 @@ List the deliveries for an organization webhook.
 
 List an organization's webhooks.
 
-=item * orgs_ping_webhook( org => ORG, hook_id => ID )
-
-Ping an organization webhook.
-
-=item * orgs_redeliver_webhook_delivery( org => ORG, hook_id => ID, delivery_id => ID )
-
-Redeliver a delivery for an organization webhook.
-
-=item * orgs_review_pat_grant_request( org => ORG, pat_request_id => ID, action => ACTION [, reason => TEXT ] )
-
-Approve or deny a request for a fine-grained personal access token to
-reach an organization.
-
-=item * orgs_review_pat_grant_requests_in_bulk( org => ORG, action => ACTION [, pat_request_ids => ARRAY_REF, reason => TEXT ] )
-
-Approve or deny several requests for fine-grained personal access
-tokens to reach an organization.
-
-=item * orgs_set_cluster_deployment_records( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT, partial_success => BOOLEAN, return_records => BOOLEAN ] )
-
-Set a cluster's deployment records in an organization.
-
 =item * orgs_set_immutable_releases_settings( org => ORG, enforced_repositories => POLICY [, selected_repository_ids => ARRAY_REF ] )
 
 Set an organization's immutable releases settings.
@@ -512,16 +550,6 @@ them all.
 =item * orgs_update_issue_field( org => ORG, issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
 
 Update one of an organization's issue fields.
-
-=item * orgs_update_pat_access( org => ORG, pat_id => ID, action => ACTION )
-
-Change the access one fine-grained personal access token has to an
-organization.
-
-=item * orgs_update_pat_accesses( org => ORG, action => ACTION, pat_ids => ARRAY_REF )
-
-Change the access several fine-grained personal access tokens have to
-an organization.
 
 =item * orgs_update_webhook( org => ORG, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN, name => NAME ] )
 

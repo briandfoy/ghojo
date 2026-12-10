@@ -29,16 +29,24 @@ and returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * billing_create_organization_budget( org => ORG [, budget_amount => AMOUNT, prevent_further_usage => BOOLEAN, budget_alerting => HASH_REF, budget_scope => SCOPE, budget_entity_name => NAME, budget_type => TYPE, budget_product_sku => SKU, user => USERNAME, expires_at => DATE ] )
+
+Create a budget for an organization, and get a
+L<Ghojo::Type::Billing::CreateBudget> with a message and the new
+budget.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * billing_create_organization_budget( org => ORG [, budget_amount => AMOUNT, prevent_further_usage => BOOLEAN, budget_alerting => HASH_REF, budget_scope => SCOPE, budget_entity_name => NAME, budget_type => TYPE, budget_product_sku => SKU, user => USERNAME, expires_at => DATE ] )
-
-Create a budget for an organization.
 
 =item * billing_delete_budget_org( org => ORG, budget_id => ID )
 

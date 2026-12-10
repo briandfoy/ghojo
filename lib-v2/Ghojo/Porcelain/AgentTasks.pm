@@ -29,16 +29,23 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * agent_tasks_create_task_in_repo( owner => OWNER, repo => REPO, prompt => TEXT [, model => MODEL, custom_agent => AGENT, create_pull_request => BOOLEAN, base_ref => BRANCH, head_ref => BRANCH ] )
+
+Start a Copilot cloud agent task in a repository, and get the new
+L<Ghojo::Type::Repository::AgentTask>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * agent_tasks_create_task_in_repo( owner => OWNER, repo => REPO, prompt => TEXT [, model => MODEL, custom_agent => AGENT, create_pull_request => BOOLEAN, base_ref => BRANCH, head_ref => BRANCH ] )
-
-Start a Copilot cloud agent task in a repository.
 
 =item * agent_tasks_get_task_by_id( task_id => ID )
 

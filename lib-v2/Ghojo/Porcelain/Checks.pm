@@ -29,20 +29,38 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * checks_create( owner => OWNER, repo => REPO, name => NAME, head_sha => SHA [, details_url => URL, external_id => ID, status => STATUS, started_at => TIMESTAMP, conclusion => CONCLUSION, completed_at => TIMESTAMP, output => HASH_REF, actions => ARRAY_REF ] )
+
+Create a check run on a commit, and get it as a
+L<Ghojo::Type::Repository::CheckSuite::Run>. Only a GitHub App can
+do this.
+
+=item * checks_create_suite( owner => OWNER, repo => REPO, head_sha => SHA )
+
+Create a check suite for a commit, and get it, or the suite that
+already exists, as a L<Ghojo::Type::Repository::CheckSuite>. Only a
+GitHub App can do this.
+
+=item * checks_rerequest_run( owner => OWNER, repo => REPO, check_run_id => ID )
+
+Run a check run again. The success holds nothing.
+
+=item * checks_rerequest_suite( owner => OWNER, repo => REPO, check_suite_id => ID )
+
+Run a check suite again. The success holds nothing.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * checks_create( owner => OWNER, repo => REPO, name => NAME, head_sha => SHA [, details_url => URL, external_id => ID, status => STATUS, started_at => TIMESTAMP, conclusion => CONCLUSION, completed_at => TIMESTAMP, output => HASH_REF, actions => ARRAY_REF ] )
-
-Create a check run on a commit.
-
-=item * checks_create_suite( owner => OWNER, repo => REPO, head_sha => SHA )
-
-Create a check suite for a commit.
 
 =item * checks_get( owner => OWNER, repo => REPO, check_run_id => ID )
 
@@ -67,14 +85,6 @@ List the check runs in a check suite.
 =item * checks_list_suites_for_ref( owner => OWNER, repo => REPO, ref => REF [, app_id => ID, check_name => NAME, per_page => N, page => N ] )
 
 List the check suites for a Git reference.
-
-=item * checks_rerequest_run( owner => OWNER, repo => REPO, check_run_id => ID )
-
-Run a check run again.
-
-=item * checks_rerequest_suite( owner => OWNER, repo => REPO, check_suite_id => ID )
-
-Run a check suite again.
 
 =item * checks_set_suites_preferences( owner => OWNER, repo => REPO [, auto_trigger_checks => ARRAY_REF ] )
 

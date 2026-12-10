@@ -31,10 +31,91 @@ a result; see L<Ghojo::Engine> for the errors a result can have.
 
 =over 4
 
+=item * repos_add_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
+
+Give the apps whose slugs are in C<apps> push access to a protected
+branch, and get every app that can push to it as a list of
+L<Ghojo::Type::App> objects.
+
+=item * repos_add_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
+
+Add the status checks in C<contexts> to the ones a protected branch
+requires, and get the names of all the checks it requires as a list of
+L<Ghojo::Type::Value::String> objects.
+
+=item * repos_add_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
+
+Give the teams whose slugs are in C<teams> push access to a protected
+branch, and get every team that can push to it as a list of
+L<Ghojo::Type::Organization::Team> objects.
+
+=item * repos_add_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
+
+Give the users whose logins are in C<users> push access to a protected
+branch, and get every user who can push to it as a list of
+L<Ghojo::Type::User> objects.
+
+=item * repos_create_attestation( owner => OWNER, repo => REPO, bundle => HASH_REF )
+
+Store an artifact attestation from a Sigstore bundle, and get its ID
+in a L<Ghojo::Type::Attestation::CreateResult>.
+
+=item * repos_create_autolink( owner => OWNER, repo => REPO, key_prefix => PREFIX, url_template => URL [, is_alphanumeric => BOOLEAN ] )
+
+Create an autolink reference, and get it as a
+L<Ghojo::Type::Repository::Autolink>.
+
+=item * repos_create_commit_comment( owner => OWNER, repo => REPO, commit_sha => SHA, body => TEXT [, path => PATH, position => N, line => N ] )
+
+Comment on a commit, and get the comment as a
+L<Ghojo::Type::Repository::Commit::Comment>.
+
+=item * repos_create_commit_signature_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Require signed commits on a protected branch, and get the setting as a
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
+
+=item * repos_create_commit_status( owner => OWNER, repo => REPO, sha => SHA, state => STATE [, target_url => URL, description => TEXT, context => CONTEXT ] )
+
+Create a status for a commit, and get it as a
+L<Ghojo::Type::Repository::Commit::Status>.
+
+=item * repos_create_deploy_key( owner => OWNER, repo => REPO, key => KEY [, title => TITLE, read_only => BOOLEAN ] )
+
+Add a deploy key to a repository, and get it as a
+L<Ghojo::Type::Repository::DeployKey>.
+
+=item * repos_create_deployment( owner => OWNER, repo => REPO, ref => REF [, task => TASK, auto_merge => BOOLEAN, required_contexts => ARRAY_REF, payload => HASH_REF, environment => NAME, description => TEXT, transient_environment => BOOLEAN, production_environment => BOOLEAN ] )
+
+Create a deployment, and get it as a
+L<Ghojo::Type::Repository::Deployment>. When GitHub merges the default
+branch into REF instead (a 202), the deployment it holds has no fields;
+try again once the merge is done.
+
+=item * repos_create_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, name => PATTERN [, type => TYPE ] )
+
+Create a deployment branch policy for an environment, and get it as a
+L<Ghojo::Type::Repository::Environment::BranchPolicy>.
+
+=item * repos_create_deployment_protection_rule( owner => OWNER, repo => REPO, environment_name => NAME [, integration_id => ID ] )
+
+Add a custom deployment protection rule to an environment, and get it
+as a L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>.
+
+=item * repos_create_deployment_status( owner => OWNER, repo => REPO, deployment_id => ID, state => STATE [, target_url => URL, log_url => URL, description => TEXT, environment => NAME, environment_url => URL, auto_inactive => BOOLEAN ] )
+
+Create a status for a deployment, and get it as a
+L<Ghojo::Type::Repository::Deployment::Status>.
+
 =item * repos_create_for_authenticated_user( name => NAME [, description => TEXT, private => BOOLEAN, ... ] )
 
 Create a repository that the token user owns, and get it as a
 L<Ghojo::Type::Repository>.
+
+=item * repos_create_fork( owner => OWNER, repo => REPO [, organization => ORG, name => NAME, default_branch_only => BOOLEAN ] )
+
+Fork a repository, and get the fork as a L<Ghojo::Type::Repository>.
+GitHub makes the fork later, so its contents may not be there yet.
 
 =item * repos_create_in_org( org => ORG, name => NAME [, description => TEXT, visibility => VISIBILITY, ... ] )
 
@@ -52,11 +133,52 @@ Create or change the file at PATH in one commit, and get a
 L<Ghojo::Type::Repository::Content::FileCommit>. To change a file that
 exists, also give its current C<sha>.
 
+=item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Create a repository ruleset for the organization ORG, and get it as a
+L<Ghojo::Type::Ruleset>.
+
+=item * repos_create_pages_deployment( owner => OWNER, repo => REPO, pages_build_version => VERSION, oidc_token => TOKEN [, artifact_id => ID, artifact_url => URL, environment => NAME ] )
+
+Deploy an artifact to GitHub Pages, and get the deployment as a
+L<Ghojo::Type::Repository::Pages::Deployment>. Give at least one of
+C<artifact_id> and C<artifact_url>.
+
+=item * repos_create_pages_site( owner => OWNER, repo => REPO [, build_type => TYPE, source => HASH_REF ] )
+
+Create a GitHub Pages site, and get it as a
+L<Ghojo::Type::Repository::Pages>. Give at least one of C<build_type>
+and C<source>.
+
+=item * repos_create_release( owner => OWNER, repo => REPO, tag_name => TAG [, target_commitish => COMMITISH, name => NAME, body => TEXT, draft => BOOLEAN, prerelease => BOOLEAN, discussion_category_name => CATEGORY, generate_release_notes => BOOLEAN, make_latest => LATEST ] )
+
+Create a release, and get it as a L<Ghojo::Type::Repository::Release>.
+
+=item * repos_create_repo_ruleset( owner => OWNER, repo => REPO, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Create a ruleset for a repository, and get it as a
+L<Ghojo::Type::Ruleset>.
+
+=item * repos_create_using_template( template_owner => OWNER, template_repo => REPO, name => NAME [, owner => OWNER, description => TEXT, include_all_branches => BOOLEAN, private => BOOLEAN, custom_properties => HASH_REF ] )
+
+Create a repository from a template repository, and get it as a
+L<Ghojo::Type::Repository>.
+
+=item * repos_create_webhook( owner => OWNER, repo => REPO [, name => NAME, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN ] )
+
+Create a webhook for a repository, and get it as a
+L<Ghojo::Type::Hook>.
+
 =item * repos_delete_file( owner => OWNER, repo => REPO, path => PATH, message => MESSAGE, sha => SHA [, branch => BRANCH, committer => HASH_REF, author => HASH_REF ] )
 
 Delete the file at PATH in one commit, and get a
 L<Ghojo::Type::Repository::Content::FileCommit>. SHA is the file's
 current SHA.
+
+=item * repos_generate_release_notes( owner => OWNER, repo => REPO, tag_name => TAG [, target_commitish => COMMITISH, previous_tag_name => TAG, configuration_file_path => PATH ] )
+
+Generate the notes for a release without saving them, and get them as
+a L<Ghojo::Type::Repository::Release::Notes>.
 
 =item * repos_get( owner => OWNER, repo => REPO )
 
@@ -134,10 +256,48 @@ L<Ghojo::Type::Repository::Language> objects.
 List the repository's tags, as a list of
 L<Ghojo::Type::Repository::Tag> objects.
 
+=item * repos_merge( owner => OWNER, repo => REPO, base => BRANCH, head => BRANCH_OR_SHA [, commit_message => MESSAGE ] )
+
+Merge HEAD into the branch BASE, and get the merge commit as a
+L<Ghojo::Type::Repository::Commit>. When BASE already has HEAD, there
+is nothing to merge: GitHub answers 204, and the success holds no
+objects.
+
+=item * repos_merge_upstream( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Sync a fork's branch with the upstream repository, and get how GitHub
+merged as a L<Ghojo::Type::Repository::MergedUpstream>.
+
+=item * repos_redeliver_webhook_delivery( owner => OWNER, repo => REPO, hook_id => ID, delivery_id => ID )
+
+Ask GitHub to send a webhook delivery again. GitHub queues it and
+sends it later; the success holds no objects.
+
+=item * repos_rename_branch( owner => OWNER, repo => REPO, branch => BRANCH, new_name => NAME )
+
+Rename a branch, and get it as a L<Ghojo::Type::Repository::Branch>.
+
 =item * repos_replace_all_topics( owner => OWNER, repo => REPO, names => ARRAY_REF )
 
 Replace all of the repository's topics with the ones in C<names>, and
 get them as a L<Ghojo::Type::Repository::Topic>.
+
+=item * repos_request_pages_build( owner => OWNER, repo => REPO )
+
+Request a GitHub Pages build, and get its status as a
+L<Ghojo::Type::Repository::Pages::Build::Status>.
+
+=item * repos_set_admin_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Enforce a branch's protection for administrators too, and get the
+setting as a
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
+
+=item * repos_transfer( owner => OWNER, repo => REPO, new_owner => OWNER [, new_name => NAME, team_ids => ARRAY_REF ] )
+
+Transfer a repository to another owner, and get it as a
+L<Ghojo::Type::Repository>, still showing the original owner. GitHub
+does the transfer later.
 
 =item * repos_update( owner => OWNER, repo => REPO [, name => NAME, description => TEXT, private => BOOLEAN, ... ] )
 
@@ -146,9 +306,18 @@ L<Ghojo::Type::Repository>.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these succeeds with a 204. This response returns no message
+body.
 
 =over 4
+
+=item * repos_cancel_pages_deployment( owner => OWNER, repo => REPO, pages_deployment_id => ID )
+
+Cancel a GitHub Pages deployment.
+
+=item * repos_create_dispatch_event( owner => OWNER, repo => REPO, event_type => TYPE [, client_payload => HASH_REF ] )
+
+Send a C<repository_dispatch> event named TYPE.
 
 =item * repos_delete( owner => OWNER, repo => REPO )
 
@@ -157,6 +326,15 @@ Delete the repository.
 =item * repos_delete_an_environment( owner => OWNER, repo => REPO, environment_name => NAME )
 
 Delete the deployment environment NAME.
+
+=item * repos_ping_webhook( owner => OWNER, repo => REPO, hook_id => ID )
+
+Send a C<ping> event to a repository webhook.
+
+=item * repos_test_push_webhook( owner => OWNER, repo => REPO, hook_id => ID )
+
+Send the latest push to a repository webhook that subscribes to
+C<push> events.
 
 =back
 
@@ -171,29 +349,9 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 Accept a repository invitation for the token user.
 
-=item * repos_add_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
-
-Add app access restrictions to a protected branch.
-
 =item * repos_add_collaborator( owner => OWNER, repo => REPO, username => USERNAME [, permission => PERMISSION ] )
 
 Add a collaborator to a repository.
-
-=item * repos_add_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
-
-Add status check contexts to a protected branch.
-
-=item * repos_add_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
-
-Add team access restrictions to a protected branch.
-
-=item * repos_add_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
-
-Add user access restrictions to a protected branch.
-
-=item * repos_cancel_pages_deployment( owner => OWNER, repo => REPO, pages_deployment_id => ID )
-
-Cancel a GitHub Pages deployment.
 
 =item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
 
@@ -222,82 +380,6 @@ List the errors in a repository's CODEOWNERS file.
 =item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
 
 Compare two commits.
-
-=item * repos_create_attestation( owner => OWNER, repo => REPO, bundle => HASH_REF )
-
-Create an artifact attestation for a repository.
-
-=item * repos_create_autolink( owner => OWNER, repo => REPO, key_prefix => PREFIX, url_template => URL [, is_alphanumeric => BOOLEAN ] )
-
-Create an autolink reference for a repository.
-
-=item * repos_create_commit_comment( owner => OWNER, repo => REPO, commit_sha => SHA, body => TEXT [, path => PATH, position => N, line => N ] )
-
-Comment on a commit.
-
-=item * repos_create_commit_signature_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Require signed commits on a protected branch.
-
-=item * repos_create_commit_status( owner => OWNER, repo => REPO, sha => SHA, state => STATE [, target_url => URL, description => TEXT, context => CONTEXT ] )
-
-Create a status for a commit.
-
-=item * repos_create_deploy_key( owner => OWNER, repo => REPO, key => KEY [, title => TITLE, read_only => BOOLEAN ] )
-
-Add a deploy key to a repository.
-
-=item * repos_create_deployment( owner => OWNER, repo => REPO, ref => REF [, task => TASK, auto_merge => BOOLEAN, required_contexts => ARRAY_REF, payload => HASH_REF, environment => NAME, description => TEXT, transient_environment => BOOLEAN, production_environment => BOOLEAN ] )
-
-Create a deployment.
-
-=item * repos_create_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, name => PATTERN [, type => TYPE ] )
-
-Create a deployment branch policy for an environment.
-
-=item * repos_create_deployment_protection_rule( owner => OWNER, repo => REPO, environment_name => NAME [, integration_id => ID ] )
-
-Add a custom deployment protection rule to an environment.
-
-=item * repos_create_deployment_status( owner => OWNER, repo => REPO, deployment_id => ID, state => STATE [, target_url => URL, log_url => URL, description => TEXT, environment => NAME, environment_url => URL, auto_inactive => BOOLEAN ] )
-
-Create a status for a deployment.
-
-=item * repos_create_dispatch_event( owner => OWNER, repo => REPO, event_type => TYPE [, client_payload => HASH_REF ] )
-
-Send a repository dispatch event.
-
-=item * repos_create_fork( owner => OWNER, repo => REPO [, organization => ORG, name => NAME, default_branch_only => BOOLEAN ] )
-
-Fork a repository.
-
-=item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Create an organization repository ruleset.
-
-=item * repos_create_pages_deployment( owner => OWNER, repo => REPO, pages_build_version => VERSION, oidc_token => TOKEN [, artifact_id => ID, artifact_url => URL, environment => NAME ] )
-
-Create a GitHub Pages deployment.
-
-=item * repos_create_pages_site( owner => OWNER, repo => REPO [, build_type => TYPE, source => HASH_REF ] )
-
-Create a GitHub Pages site.
-
-=item * repos_create_release( owner => OWNER, repo => REPO, tag_name => TAG [, target_commitish => COMMITISH, name => NAME, body => TEXT, draft => BOOLEAN, prerelease => BOOLEAN, discussion_category_name => CATEGORY, generate_release_notes => BOOLEAN, make_latest => LATEST ] )
-
-Create a release.
-
-=item * repos_create_repo_ruleset( owner => OWNER, repo => REPO, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Create a ruleset for a repository.
-
-=item * repos_create_using_template( template_owner => OWNER, template_repo => REPO, name => NAME [, owner => OWNER, description => TEXT, include_all_branches => BOOLEAN, private => BOOLEAN, custom_properties => HASH_REF ] )
-
-Create a repository from a template repository.
-
-=item * repos_create_webhook( owner => OWNER, repo => REPO [, name => NAME, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN ] )
-
-Create a webhook for a repository.
 
 =item * repos_custom_properties_for_repos_create_or_update_repository_values( owner => OWNER, repo => REPO, properties => ARRAY_REF )
 
@@ -422,10 +504,6 @@ Turn on private vulnerability reporting for a repository.
 =item * repos_enable_vulnerability_alerts( owner => OWNER, repo => REPO )
 
 Turn on vulnerability alerts for a repository.
-
-=item * repos_generate_release_notes( owner => OWNER, repo => REPO, tag_name => TAG [, target_commitish => COMMITISH, previous_tag_name => TAG, configuration_file_path => PATH ] )
-
-Generate the release notes for a release.
 
 =item * repos_get_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH )
 
@@ -755,22 +833,6 @@ List the deliveries for a repository webhook.
 
 List a repository's webhooks.
 
-=item * repos_merge( owner => OWNER, repo => REPO, base => BRANCH, head => BRANCH_OR_SHA [, commit_message => MESSAGE ] )
-
-Merge a branch.
-
-=item * repos_merge_upstream( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Sync a fork's branch with the upstream repository.
-
-=item * repos_ping_webhook( owner => OWNER, repo => REPO, hook_id => ID )
-
-Ping a repository webhook.
-
-=item * repos_redeliver_webhook_delivery( owner => OWNER, repo => REPO, hook_id => ID, delivery_id => ID )
-
-Redeliver a delivery for a repository webhook.
-
 =item * repos_remove_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
 
 Remove app access restrictions from a protected branch.
@@ -795,18 +857,6 @@ Remove team access restrictions from a protected branch.
 
 Remove user access restrictions from a protected branch.
 
-=item * repos_rename_branch( owner => OWNER, repo => REPO, branch => BRANCH, new_name => NAME )
-
-Rename a branch.
-
-=item * repos_request_pages_build( owner => OWNER, repo => REPO )
-
-Request a GitHub Pages build.
-
-=item * repos_set_admin_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Enforce a branch's protection for administrators.
-
 =item * repos_set_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
 
 Set the app access restrictions on a protected branch.
@@ -822,14 +872,6 @@ Set the team access restrictions on a protected branch.
 =item * repos_set_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
 
 Set the user access restrictions on a protected branch.
-
-=item * repos_test_push_webhook( owner => OWNER, repo => REPO, hook_id => ID )
-
-Test the push repository webhook.
-
-=item * repos_transfer( owner => OWNER, repo => REPO, new_owner => OWNER [, new_name => NAME, team_ids => ARRAY_REF ] )
-
-Transfer a repository to another owner.
 
 =item * repos_update_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH, required_status_checks => HASH_REF, enforce_admins => BOOLEAN, required_pull_request_reviews => HASH_REF, restrictions => HASH_REF [, required_linear_history => BOOLEAN, allow_force_pushes => BOOLEAN, allow_deletions => BOOLEAN, block_creations => BOOLEAN, required_conversation_resolution => BOOLEAN, lock_branch => BOOLEAN, allow_fork_syncing => BOOLEAN ] )
 

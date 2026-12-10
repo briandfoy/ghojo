@@ -8,8 +8,13 @@ billing.t - test Ghojo::Plumbing::Billing
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Billing>.
-Every operation is a stub, so nothing contacts GitHub.
+These tests check the endpoint table in L<Ghojo::Plumbing::Billing>,
+then send the implemented operation to an organization that doesn't
+exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -22,9 +27,16 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Billing';
+
+my $missing_org = 'ghojo-no-such-org';
+
+my %implemented = (
+	'billing/create-organization-budget' => [ 'POST /organizations/{org}/settings/billing/budgets', 'Ghojo::Type::Billing::CreateBudget' ],
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -55,16 +67,85 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Abilling/} } @operations ), 0, 'every one is a billing operation';
 	};
 
+=item * implemented
+
+The implemented operation has its method and path, every key of a full
+entry, what it returns, and a C<billing/budgets> doc link pinned to
+the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/billing/budgets\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Creating a budget succeeds with a 200.
+
+=cut
+
+subtest 'success' => sub {
+	is_deeply $class->endpoints->{'billing/create-organization-budget'}{success}, [ 200 ], 'billing/create-organization-budget success statuses';
+	};
+
+=item * body parameters
+
+Creating a budget can send nine values in the body, and requires none
+of them.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'billing/create-organization-budget'}{parameters}->@*;
+	is_deeply
+		[ map { $_->{name} } @body ],
+		[ qw(budget_amount prevent_further_usage budget_alerting budget_scope budget_entity_name budget_type budget_product_sku user expires_at) ],
+		'billing/create-organization-budget body parameters';
+	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], 'billing/create-organization-budget requires no body parameters';
+	};
+
+=item * scopes
+
+GitHub names no scope for the implemented operation.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a doc link pinned to the API version, and it lists each
 placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 12, 'has 12 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -116,6 +197,44 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( billing_get_budget_org => org => 'ghojo-test', budget_id => '2066deda-923f-43f9-88d2-62395a28c0e9' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Creating a budget requires no body value, so creating one without the
+C<org>, or with an argument it doesn't take, returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( billing_create_organization_budget => budget_amount => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( billing_create_organization_budget => org => $missing_org, budget_limit => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, creating a budget for an organization that doesn't
+exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+		->can_call_ok( 'billing_create_organization_budget' )
+		->call_ok( billing_create_organization_budget => org => $missing_org, budget_amount => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

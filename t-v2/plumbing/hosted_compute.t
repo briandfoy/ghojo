@@ -9,8 +9,11 @@ hosted_compute.t - test Ghojo::Plumbing::HostedCompute
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::HostedCompute>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::HostedCompute>, then ask GitHub to create a network
+configuration for an organization that doesn't exist.
+
+The authenticated test uses the token from
+L<Local::TestUtils/api_token>, and fails if there is no token.
 
 =head1 TESTS
 
@@ -23,9 +26,25 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::HostedCompute';
+
+my $missing_org = 'ghojo-no-such-org';
+
+my %implemented = (
+	'hosted-compute/create-network-configuration-for-org' => [ 'POST /orgs/{org}/settings/network-configurations', 'Ghojo::Type::Organization::NetworkConfiguration' ],
+	);
+
+my %posts = (
+	'hosted-compute/create-network-configuration-for-org' => {
+		success  => [ 201 ],
+		body     => [ qw(name compute_service network_settings_ids failover_network_settings_ids failover_network_enabled) ],
+		required => [ qw(name network_settings_ids) ],
+		scopes   => [ 'write:network_configurations' ],
+		},
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -56,9 +75,95 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Ahosted-compute/} } @operations ), 0, 'every one is a hosted-compute operation';
 	};
 
+=item * implemented
+
+The implemented operation has its method and path, every key of a full
+entry, the type it returns, and a C<network-configurations> doc link
+pinned to the API version. It lists each placeholder in its path as a
+required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		my( $route, $returns ) = $implemented{$id}->@*;
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/orgs/network-configurations\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Creating a network configuration succeeds with a 201.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success";
+		}
+	};
+
+=item * body parameters
+
+The implemented operation lists what goes in its body, in GitHub's
+order, and which of those values it requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	foreach my $id ( sort keys %posts ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $posts{$id}{required}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Creating a network configuration needs C<write:network_configurations>.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+		}
+	};
+
+=item * validation
+
+Without a token or the network, a call missing C<name> or
+C<network_settings_ids> fails with L<Ghojo::Error::Validation> and
+sends nothing.
+
+=cut
+
+subtest 'validation' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( hosted_compute_create_network_configuration_for_org => org => $missing_org, network_settings_ids => [ 'ghojo-no-such-settings' ] )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( hosted_compute_create_network_configuration_for_org => org => $missing_org, name => 'ghojo-no-such-configuration' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<network-configurations> doc link pinned to the API
 version, and it lists each placeholder in its path as a required path
 parameter.
@@ -66,7 +171,10 @@ parameter.
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 5, 'has 5 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -116,6 +224,28 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( hosted_compute_list_network_configurations_for_org => org => 'github' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * authenticated
+
+With the token, creating a network configuration for an organization
+that doesn't exist gets a 404, so nothing changes.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+		->call_ok( hosted_compute_create_network_configuration_for_org =>
+			org                  => $missing_org,
+			name                 => 'ghojo-no-such-configuration',
+			network_settings_ids => [ 'ghojo-no-such-settings' ],
+			)
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

@@ -9,8 +9,12 @@ copilot_spaces.t - test Ghojo::Plumbing::CopilotSpaces
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::CopilotSpaces>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::CopilotSpaces>, then send each implemented
+operation to an organization or user that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,9 +27,26 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::CopilotSpaces';
+
+my $missing_org  = 'ghojo-no-such-org';
+my $missing_user = 'ghojo-no-such-user';
+
+my $collaborator = 'Ghojo::Type::CopilotSpace::Collaborator';
+my $resource     = 'Ghojo::Type::CopilotSpace::Resource';
+my $space        = 'Ghojo::Type::CopilotSpace';
+
+my %implemented = (
+	'copilot-spaces/add-collaborator-for-org'  => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/collaborators', $collaborator ],
+	'copilot-spaces/add-collaborator-for-user' => [ 'POST /users/{username}/copilot-spaces/{space_number}/collaborators', $collaborator ],
+	'copilot-spaces/create-for-org'            => [ 'POST /orgs/{org}/copilot-spaces', $space ],
+	'copilot-spaces/create-for-user'           => [ 'POST /users/{username}/copilot-spaces', $space ],
+	'copilot-spaces/create-resource-for-org'   => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/resources', $resource ],
+	'copilot-spaces/create-resource-for-user'  => [ 'POST /users/{username}/copilot-spaces/{space_number}/resources', $resource ],
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -56,16 +77,125 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Acopilot-spaces/} } @operations ), 0, 'every one is a copilot-spaces operation';
 	};
 
+=item * implemented
+
+Each of the 6 implemented operations has its method and path, every
+key of a full entry, what it returns, and a C<copilot-spaces> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot-spaces/\w+\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Adding a collaborator and creating a space succeed with a 201. Creating
+a resource succeeds with a 201, or with a 200 when the space already
+has that file.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'copilot-spaces/add-collaborator-for-org'  => [ 201 ],
+		'copilot-spaces/add-collaborator-for-user' => [ 201 ],
+		'copilot-spaces/create-for-org'            => [ 201 ],
+		'copilot-spaces/create-for-user'           => [ 201 ],
+		'copilot-spaces/create-resource-for-org'   => [ 200, 201 ],
+		'copilot-spaces/create-resource-for-user'  => [ 200, 201 ],
+		);
+
+	foreach my $id ( sort keys %success ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id}, "$id success statuses";
+		}
+	};
+
+=item * body parameters
+
+Each implemented operation lists what goes in its body, and which of
+those it requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'copilot-spaces/add-collaborator-for-org'  => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/add-collaborator-for-user' => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/create-for-org'            => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/create-for-user'           => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/create-resource-for-org'   => [ qw(resource_type metadata) ],
+		'copilot-spaces/create-resource-for-user'  => [ qw(resource_type metadata) ],
+		);
+
+	my %required = (
+		'copilot-spaces/add-collaborator-for-org'  => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/add-collaborator-for-user' => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/create-for-org'            => [ qw(name) ],
+		'copilot-spaces/create-for-user'           => [ qw(name) ],
+		'copilot-spaces/create-resource-for-org'   => [ qw(resource_type metadata) ],
+		'copilot-spaces/create-resource-for-user'  => [ qw(resource_type metadata) ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Each implemented operation needs the classic scope GitHub names for
+it.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'copilot-spaces/add-collaborator-for-org'  => [ 'write:org' ],
+		'copilot-spaces/add-collaborator-for-user' => [ 'user' ],
+		'copilot-spaces/create-for-org'            => [ 'read:org' ],
+		'copilot-spaces/create-for-user'           => [ 'read:user' ],
+		'copilot-spaces/create-resource-for-org'   => [ 'write:org' ],
+		'copilot-spaces/create-resource-for-user'  => [ 'write:user' ],
+		);
+
+	foreach my $id ( sort keys %scopes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<copilot-spaces> doc link pinned to the API version, and
 it lists each placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 22, 'has 22 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -122,6 +252,81 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( copilot_spaces_get_for_org => org => 'github', space_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Each implemented operation called without one of its required body
+values returns a L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( copilot_spaces_add_collaborator_for_org => org => $missing_org, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_add_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', role => 'reader' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_create_for_org => org => $missing_org, description => 'no name' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_create_for_user => username => $missing_user, description => 'no name' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_create_resource_for_org => org => $missing_org, space_number => 1, resource_type => 'free_text' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_create_resource_for_user => username => $missing_user, space_number => 1, metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, each implemented operation sent to an organization or
+user that doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'copilot_spaces_add_collaborator_for_org' )
+		->call_ok( copilot_spaces_add_collaborator_for_org => org => $missing_org, space_number => 1, actor_type => 'User', actor_identifier => 'octocat', role => 'reader' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_add_collaborator_for_user' )
+		->call_ok( copilot_spaces_add_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', actor_identifier => 'octocat', role => 'reader' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_create_for_org' )
+		->call_ok( copilot_spaces_create_for_org => org => $missing_org, name => 'Ghojo test space' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_create_for_user' )
+		->call_ok( copilot_spaces_create_for_user => username => $missing_user, name => 'Ghojo test space' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_create_resource_for_org' )
+		->call_ok( copilot_spaces_create_resource_for_org => org => $missing_org, space_number => 1, resource_type => 'free_text', metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_create_resource_for_user' )
+		->call_ok( copilot_spaces_create_resource_for_user => username => $missing_user, space_number => 1, resource_type => 'free_text', metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

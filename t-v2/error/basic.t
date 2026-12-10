@@ -83,6 +83,16 @@ subtest 'MissingScope' => sub {
 	my $empty = $class->new;
 	is_deeply $empty->needed, [], 'needed defaults to empty';
 	is_deeply $empty->has,    [], 'has defaults to empty';
+	is $empty->message, 'MissingScope error', 'no scopes to add';
+
+	is $class->new( message => 'Resource not accessible', needed => [ 'repo', 'read:org' ] )->message,
+		'Resource not accessible (needs repo, read:org)', 'adds the needed scopes';
+	is $class->new( message => 'Needs the repo scope', needed => [ 'repo', 'read:org' ] )->message,
+		'Needs the repo scope (needs read:org)', 'adds only the scopes the message lacks';
+	is $class->new( message => 'Needs repo and read:org', needed => [ 'repo', 'read:org' ] )->message,
+		'Needs repo and read:org', 'adds nothing when the message names them all';
+	is $class->new( message => 'Not accessible by repository', needed => [ 'repo' ] )->message,
+		'Not accessible by repository (needs repo)', 'a longer word does not count as the scope';
 	};
 
 subtest 'RateLimited' => sub {

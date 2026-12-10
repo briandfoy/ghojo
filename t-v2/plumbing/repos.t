@@ -13,7 +13,8 @@ read the test repository from GitHub.
 
 The tests that read contact GitHub. They look at the real test
 repository that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see
-F<t-v2/.env>). They only read; nothing here changes a repository. The
+F<t-v2/.env>). Nothing here changes a repository: the tests that send
+a POST send it to a repository or organization that doesn't exist. The
 authenticated ones use the token from L<Local::TestUtils/api_token>,
 and fail if there is no token.
 
@@ -35,15 +36,43 @@ my $class = 'Ghojo::Plumbing::Repos';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 my $repo  = $ENV{GHOJO_TEST_REPO};
 
+my @no_repo = ( owner => 'briandfoy', repo => 'ghojo-no-such-repo' );
+my $no_org  = 'ghojo-no-such-org';
+
 my %implemented = (
-	'repos/create-for-authenticated-user'  => [ 'POST /user/repos',                                                 'Ghojo::Type::Repository' ],
-	'repos/create-in-org'                  => [ 'POST /orgs/{org}/repos',                                           'Ghojo::Type::Repository' ],
-	'repos/create-or-update-environment'   => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}',        'Ghojo::Type::Repository::Environment' ],
-	'repos/create-or-update-file-contents' => [ 'PUT /repos/{owner}/{repo}/contents/{path}',                        'Ghojo::Type::Repository::Content::FileCommit' ],
-	'repos/delete'                         => [ 'DELETE /repos/{owner}/{repo}',                                     undef ],
-	'repos/delete-an-environment'          => [ 'DELETE /repos/{owner}/{repo}/environments/{environment_name}',     undef ],
-	'repos/delete-file'                    => [ 'DELETE /repos/{owner}/{repo}/contents/{path}',                     'Ghojo::Type::Repository::Content::FileCommit' ],
-	'repos/get'                            => [ 'GET /repos/{owner}/{repo}',                                        'Ghojo::Type::Repository' ],
+	'repos/add-app-access-restrictions'          => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',                         'Ghojo::Type::App' ],
+	'repos/add-status-check-contexts'            => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',            'Ghojo::Type::Value::String' ],
+	'repos/add-team-access-restrictions'         => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',                        'Ghojo::Type::Organization::Team' ],
+	'repos/add-user-access-restrictions'         => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',                        'Ghojo::Type::User' ],
+	'repos/cancel-pages-deployment'              => [ 'POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel',                         undef ],
+	'repos/create-attestation'                   => [ 'POST /repos/{owner}/{repo}/attestations',                                                           'Ghojo::Type::Attestation::CreateResult' ],
+	'repos/create-autolink'                      => [ 'POST /repos/{owner}/{repo}/autolinks',                                                              'Ghojo::Type::Repository::Autolink' ],
+	'repos/create-commit-comment'                => [ 'POST /repos/{owner}/{repo}/commits/{commit_sha}/comments',                                          'Ghojo::Type::Repository::Commit::Comment' ],
+	'repos/create-commit-signature-protection'   => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures',                       'Ghojo::Type::Repository::Branch::Protection::AdminEnforced' ],
+	'repos/create-commit-status'                 => [ 'POST /repos/{owner}/{repo}/statuses/{sha}',                                                         'Ghojo::Type::Repository::Commit::Status' ],
+	'repos/create-deploy-key'                    => [ 'POST /repos/{owner}/{repo}/keys',                                                                   'Ghojo::Type::Repository::DeployKey' ],
+	'repos/create-deployment'                    => [ 'POST /repos/{owner}/{repo}/deployments',                                                            'Ghojo::Type::Repository::Deployment' ],
+	'repos/create-deployment-branch-policy'      => [ 'POST /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies',             'Ghojo::Type::Repository::Environment::BranchPolicy' ],
+	'repos/create-deployment-protection-rule'    => [ 'POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules',            'Ghojo::Type::Repository::Environment::DeploymentProtectionRule' ],
+	'repos/create-deployment-status'             => [ 'POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses',                                   'Ghojo::Type::Repository::Deployment::Status' ],
+	'repos/create-dispatch-event'                => [ 'POST /repos/{owner}/{repo}/dispatches',                                                             undef ],
+	'repos/create-for-authenticated-user'        => [ 'POST /user/repos',                                                                                  'Ghojo::Type::Repository' ],
+	'repos/create-fork'                          => [ 'POST /repos/{owner}/{repo}/forks',                                                                  'Ghojo::Type::Repository' ],
+	'repos/create-in-org'                        => [ 'POST /orgs/{org}/repos',                                                                            'Ghojo::Type::Repository' ],
+	'repos/create-or-update-environment'         => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}',                                         'Ghojo::Type::Repository::Environment' ],
+	'repos/create-or-update-file-contents'       => [ 'PUT /repos/{owner}/{repo}/contents/{path}',                                                         'Ghojo::Type::Repository::Content::FileCommit' ],
+	'repos/create-org-ruleset'                   => [ 'POST /orgs/{org}/rulesets',                                                                         'Ghojo::Type::Ruleset' ],
+	'repos/create-pages-deployment'              => [ 'POST /repos/{owner}/{repo}/pages/deployments',                                                      'Ghojo::Type::Repository::Pages::Deployment' ],
+	'repos/create-pages-site'                    => [ 'POST /repos/{owner}/{repo}/pages',                                                                  'Ghojo::Type::Repository::Pages' ],
+	'repos/create-release'                       => [ 'POST /repos/{owner}/{repo}/releases',                                                               'Ghojo::Type::Repository::Release' ],
+	'repos/create-repo-ruleset'                  => [ 'POST /repos/{owner}/{repo}/rulesets',                                                               'Ghojo::Type::Ruleset' ],
+	'repos/create-using-template'                => [ 'POST /repos/{template_owner}/{template_repo}/generate',                                              'Ghojo::Type::Repository' ],
+	'repos/create-webhook'                       => [ 'POST /repos/{owner}/{repo}/hooks',                                                                  'Ghojo::Type::Hook' ],
+	'repos/delete'                               => [ 'DELETE /repos/{owner}/{repo}',                                                                      undef ],
+	'repos/delete-an-environment'                => [ 'DELETE /repos/{owner}/{repo}/environments/{environment_name}',                                      undef ],
+	'repos/delete-file'                          => [ 'DELETE /repos/{owner}/{repo}/contents/{path}',                                                      'Ghojo::Type::Repository::Content::FileCommit' ],
+	'repos/generate-release-notes'               => [ 'POST /repos/{owner}/{repo}/releases/generate-notes',                                                'Ghojo::Type::Repository::Release::Notes' ],
+	'repos/get'                                  => [ 'GET /repos/{owner}/{repo}',                                                                         'Ghojo::Type::Repository' ],
 	'repos/get-all-environments'           => [ 'GET /repos/{owner}/{repo}/environments',                           'Ghojo::Type::Repository::Environment' ],
 	'repos/get-all-topics'                 => [ 'GET /repos/{owner}/{repo}/topics',                                 'Ghojo::Type::Repository::Topic' ],
 	'repos/get-commit'                     => [ 'GET /repos/{owner}/{repo}/commits/{ref}',                          'Ghojo::Type::Repository::Commit' ],
@@ -58,7 +87,16 @@ my %implemented = (
 	'repos/list-for-user'                  => [ 'GET /users/{username}/repos',                                      'Ghojo::Type::Repository' ],
 	'repos/list-languages'                 => [ 'GET /repos/{owner}/{repo}/languages',                              'Ghojo::Type::Repository::Language' ],
 	'repos/list-tags'                      => [ 'GET /repos/{owner}/{repo}/tags',                                   'Ghojo::Type::Repository::Tag' ],
+	'repos/merge'                          => [ 'POST /repos/{owner}/{repo}/merges',                                'Ghojo::Type::Repository::Commit' ],
+	'repos/merge-upstream'                 => [ 'POST /repos/{owner}/{repo}/merge-upstream',                        'Ghojo::Type::Repository::MergedUpstream' ],
+	'repos/ping-webhook'                   => [ 'POST /repos/{owner}/{repo}/hooks/{hook_id}/pings',                 undef ],
+	'repos/redeliver-webhook-delivery'     => [ 'POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts', 'empty_object' ],
+	'repos/rename-branch'                  => [ 'POST /repos/{owner}/{repo}/branches/{branch}/rename',              'Ghojo::Type::Repository::Branch' ],
 	'repos/replace-all-topics'             => [ 'PUT /repos/{owner}/{repo}/topics',                                 'Ghojo::Type::Repository::Topic' ],
+	'repos/request-pages-build'            => [ 'POST /repos/{owner}/{repo}/pages/builds',                          'Ghojo::Type::Repository::Pages::Build::Status' ],
+	'repos/set-admin-branch-protection'    => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins', 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced' ],
+	'repos/test-push-webhook'              => [ 'POST /repos/{owner}/{repo}/hooks/{hook_id}/tests',                 undef ],
+	'repos/transfer'                       => [ 'POST /repos/{owner}/{repo}/transfer',                              'Ghojo::Type::Repository' ],
 	'repos/update'                         => [ 'PATCH /repos/{owner}/{repo}',                                      'Ghojo::Type::Repository' ],
 	);
 
@@ -74,6 +112,35 @@ my %paged = map { $_ => 1 } qw(
 
 my %mapped = map { $_ => 1 } qw(
 	repos/list-languages
+	);
+
+my %listed = map { $_ => 1 } qw(
+	repos/add-status-check-contexts
+	repos/get-all-status-check-contexts
+	repos/remove-status-check-contexts
+	repos/set-status-check-contexts
+	);
+
+my %any_of = (
+	'repos/create-pages-deployment'             => [ [ 'artifact_id' ], [ 'artifact_url' ] ],
+	'repos/create-pages-site'                   => [ [ 'source' ], [ 'build_type' ] ],
+	'repos/update-information-about-pages-site' => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'public' ], [ 'https_enforced' ] ],
+	);
+
+my %private_scopes = (
+	'repos/create-for-authenticated-user'           => [ 'repo' ],
+	'repos/create-in-org'                           => [ 'repo' ],
+	'repos/create-using-template'                   => [ 'repo' ],
+	'repos/get-all-deployment-protection-rules'     => [ 'repo' ],
+	'repos/get-all-environments'                    => [ 'repo' ],
+	'repos/get-custom-deployment-protection-rule'   => [ 'repo' ],
+	'repos/get-deployment-branch-policy'            => [ 'repo' ],
+	'repos/get-environment'                         => [ 'repo' ],
+	'repos/get-pages-health-check'                  => [ 'repo' ],
+	'repos/list-custom-deployment-rule-integrations' => [ 'repo' ],
+	'repos/list-deployment-branch-policies'         => [ 'repo' ],
+	'repos/list-planning-statuses'                  => [ 'repo' ],
+	'repos/list-teams'                              => [ 'repo' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -109,22 +176,31 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 24 implemented operations has its method and path, every
+Each of the 58 implemented operations has its method and path, every
 key of a full entry, its return type, a doc link pinned to the API
 version, and each placeholder in its path as a required path
 parameter, in order. The list operations come in pages, only the
-environments list has a C<list_key>, and only the languages list is a
-C<map>, which adds that key to the entry.
+environments list has a C<list_key>, only the languages list is a
+C<map>, and only adding status check contexts is a C<list>, which adds
+that key to the entry. Creating a Pages site or a Pages deployment has
+C<any_of>. The operations that need more scopes for a private
+repository have C<private_scopes>.
 
 =cut
 
 subtest 'implemented' => sub {
+	is scalar keys %implemented, 58, 'has 58 implemented operations';
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		my( $method_path, $returns ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $mapped{$id} ? 'map' : () ) ], "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $mapped{$id} ? 'map' : () ), ( $listed{$id} ? 'list' : () ), ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ), ( defined $endpoint->{base_url} ? 'base_url' : () ) ], "$id has every key";
+		ok ! $endpoint->{stub}, "$id is not a stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
+		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		is $endpoint->{returns}, $returns, "$id return type";
 		is !! $endpoint->{map}, !! $mapped{$id}, "$id map";
 		ok scalar $endpoint->{success}->@*, "$id has a success status";
@@ -161,22 +237,205 @@ subtest 'statuses' => sub {
 	is_deeply $endpoints->{'repos/delete'}{scopes}, [ 'delete_repo' ], 'delete needs delete_repo';
 	};
 
+=item * success
+
+Each POST operation succeeds with the statuses GitHub lists for it. A
+fork, a transfer, and a webhook redelivery succeed with a 202, because
+GitHub does the work later. A merge succeeds with a 201, or with a 204
+when there is nothing to merge.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'repos/add-app-access-restrictions'        => [ 200 ],
+		'repos/add-status-check-contexts'          => [ 200 ],
+		'repos/add-team-access-restrictions'       => [ 200 ],
+		'repos/add-user-access-restrictions'       => [ 200 ],
+		'repos/cancel-pages-deployment'            => [ 204 ],
+		'repos/create-attestation'                 => [ 201 ],
+		'repos/create-autolink'                    => [ 201 ],
+		'repos/create-commit-comment'              => [ 201 ],
+		'repos/create-commit-signature-protection' => [ 200 ],
+		'repos/create-commit-status'               => [ 201 ],
+		'repos/create-deploy-key'                  => [ 201 ],
+		'repos/create-deployment'                  => [ 201, 202 ],
+		'repos/create-deployment-branch-policy'    => [ 200 ],
+		'repos/create-deployment-protection-rule'  => [ 201 ],
+		'repos/create-deployment-status'           => [ 201 ],
+		'repos/create-dispatch-event'              => [ 204 ],
+		'repos/create-fork'                        => [ 202 ],
+		'repos/create-org-ruleset'                 => [ 201 ],
+		'repos/create-pages-deployment'            => [ 200 ],
+		'repos/create-pages-site'                  => [ 201 ],
+		'repos/create-release'                     => [ 201 ],
+		'repos/create-repo-ruleset'                => [ 201 ],
+		'repos/create-using-template'              => [ 201 ],
+		'repos/create-webhook'                     => [ 201 ],
+		'repos/generate-release-notes'             => [ 200 ],
+		'repos/merge'                              => [ 201, 204 ],
+		'repos/merge-upstream'                     => [ 200 ],
+		'repos/ping-webhook'                       => [ 204 ],
+		'repos/redeliver-webhook-delivery'         => [ 202 ],
+		'repos/rename-branch'                      => [ 201 ],
+		'repos/request-pages-build'                => [ 201 ],
+		'repos/set-admin-branch-protection'        => [ 200 ],
+		'repos/test-push-webhook'                  => [ 204 ],
+		'repos/transfer'                           => [ 202 ],
+		);
+
+	foreach my $id ( sort keys %success ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id}, "$id success";
+		}
+
+	is_deeply $class->endpoints->{'repos/merge'}{media_types}, { 201 => [ 'application/json' ], 204 => [] }, 'a merge 204 has no body';
+	is_deeply $class->endpoints->{'repos/redeliver-webhook-delivery'}{media_types}, { 202 => [ 'application/json' ] }, 'a redelivery answers JSON';
+	};
+
+=item * body parameters
+
+The POST operations that send a body list what goes in it, in
+GitHub's order, and mark the values GitHub requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'repos/add-app-access-restrictions'        => [ qw(apps) ],
+		'repos/add-status-check-contexts'          => [ qw(contexts) ],
+		'repos/add-team-access-restrictions'       => [ qw(teams) ],
+		'repos/add-user-access-restrictions'       => [ qw(users) ],
+		'repos/cancel-pages-deployment'            => [],
+		'repos/create-attestation'                 => [ qw(bundle) ],
+		'repos/create-autolink'                    => [ qw(key_prefix url_template is_alphanumeric) ],
+		'repos/create-commit-comment'              => [ qw(body path position line) ],
+		'repos/create-commit-signature-protection' => [],
+		'repos/create-commit-status'               => [ qw(state target_url description context) ],
+		'repos/create-deploy-key'                  => [ qw(title key read_only) ],
+		'repos/create-deployment'                  => [ qw(ref task auto_merge required_contexts payload environment description transient_environment production_environment) ],
+		'repos/create-deployment-branch-policy'    => [ qw(name type) ],
+		'repos/create-deployment-protection-rule'  => [ qw(integration_id) ],
+		'repos/create-deployment-status'           => [ qw(state target_url log_url description environment environment_url auto_inactive) ],
+		'repos/create-dispatch-event'              => [ qw(event_type client_payload) ],
+		'repos/create-fork'                        => [ qw(organization name default_branch_only) ],
+		'repos/create-org-ruleset'                 => [ qw(name target enforcement bypass_actors conditions rules) ],
+		'repos/create-pages-deployment'            => [ qw(artifact_id artifact_url environment pages_build_version oidc_token) ],
+		'repos/create-pages-site'                  => [ qw(build_type source) ],
+		'repos/create-release'                     => [ qw(tag_name target_commitish name body draft prerelease discussion_category_name generate_release_notes make_latest) ],
+		'repos/create-repo-ruleset'                => [ qw(name target enforcement bypass_actors conditions rules) ],
+		'repos/create-using-template'              => [ qw(owner name description include_all_branches private custom_properties) ],
+		'repos/create-webhook'                     => [ qw(name config events active) ],
+		'repos/generate-release-notes'             => [ qw(tag_name target_commitish previous_tag_name configuration_file_path) ],
+		'repos/merge'                              => [ qw(base head commit_message) ],
+		'repos/merge-upstream'                     => [ qw(branch) ],
+		'repos/ping-webhook'                       => [],
+		'repos/redeliver-webhook-delivery'         => [],
+		'repos/rename-branch'                      => [ qw(new_name) ],
+		'repos/request-pages-build'                => [],
+		'repos/set-admin-branch-protection'        => [],
+		'repos/test-push-webhook'                  => [],
+		'repos/transfer'                           => [ qw(new_owner new_name team_ids) ],
+		);
+
+	my %required = (
+		'repos/add-app-access-restrictions'     => [ qw(apps) ],
+		'repos/add-status-check-contexts'       => [ qw(contexts) ],
+		'repos/add-team-access-restrictions'    => [ qw(teams) ],
+		'repos/add-user-access-restrictions'    => [ qw(users) ],
+		'repos/create-attestation'              => [ qw(bundle) ],
+		'repos/create-autolink'                 => [ qw(key_prefix url_template) ],
+		'repos/create-commit-comment'           => [ qw(body) ],
+		'repos/create-commit-status'            => [ qw(state) ],
+		'repos/create-deploy-key'               => [ qw(key) ],
+		'repos/create-deployment'               => [ qw(ref) ],
+		'repos/create-deployment-branch-policy' => [ qw(name) ],
+		'repos/create-deployment-status'        => [ qw(state) ],
+		'repos/create-dispatch-event'           => [ qw(event_type) ],
+		'repos/create-org-ruleset'              => [ qw(name enforcement) ],
+		'repos/create-pages-deployment'         => [ qw(pages_build_version oidc_token) ],
+		'repos/create-release'                  => [ qw(tag_name) ],
+		'repos/create-repo-ruleset'             => [ qw(name enforcement) ],
+		'repos/create-using-template'           => [ qw(name) ],
+		'repos/generate-release-notes'          => [ qw(tag_name) ],
+		'repos/merge'                           => [ qw(base head) ],
+		'repos/merge-upstream'                  => [ qw(branch) ],
+		'repos/rename-branch'                   => [ qw(new_name) ],
+		'repos/transfer'                        => [ qw(new_owner) ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+The POST operations whose GitHub docs name a classic token scope list
+it. Creating a deployment needs C<repo_deployment>, which C<repo>
+includes, and creating a repository from a template needs
+C<public_repo>, or C<repo> for a private one.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'repos/create-deployment'                 => [ 'repo_deployment' ],
+		'repos/create-deployment-branch-policy'   => [ 'repo' ],
+		'repos/create-deployment-protection-rule' => [ 'repo' ],
+		'repos/create-deployment-status'          => [ 'repo_deployment' ],
+		'repos/create-dispatch-event'             => [ 'repo' ],
+		'repos/create-for-authenticated-user'     => [ 'public_repo' ],
+		'repos/create-in-org'                     => [ 'public_repo' ],
+		'repos/create-pages-site'                 => [ 'repo' ],
+		'repos/create-using-template'             => [ 'public_repo' ],
+		);
+
+	foreach my $id ( sort grep { $implemented{$_}[0] =~ m/\APOST / } keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
+		}
+	};
+
+=item * base_url
+
+Uploading a release asset goes to C<https://uploads.github.com>, and no
+other operation has a C<base_url> of its own.
+
+=cut
+
+subtest 'base_url' => sub {
+	my $endpoints = $class->endpoints;
+	is $endpoints->{'repos/upload-release-asset'}{base_url}, 'https://uploads.github.com', 'upload-release-asset base_url';
+	ok $endpoints->{'repos/upload-release-asset'}{stub}, 'upload-release-asset is still a stub';
+
+	my @others = grep { $_ ne 'repos/upload-release-asset' and exists $endpoints->{$_}{base_url} } sort keys $endpoints->%*;
+	is_deeply \@others, [], 'no other entry has a base_url';
+	};
+
 =item * stubs
 
 Every other operation is a stub. It has every key of a full entry
 and C<stub>, and it lists each placeholder in its path as a required
-path parameter.
+path parameter. Only the other three status check context operations
+are a C<list>, and only updating a Pages site has C<any_of>, which adds
+that key to the entry. Uploading a release asset has a C<base_url>.
+The operations that need more scopes for a private repository have
+C<private_scopes>.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 180, 'has 180 stubs';
+	is scalar @stubs, 146, 'has 146 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $listed{$id} ? 'list' : () ), ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ), ( defined $endpoint->{base_url} ? 'base_url' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		ok $endpoint->{stub}, "$id is a stub";
+		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply
@@ -205,6 +464,50 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( repos_list_branches => owner => 'octocat', repo => 'Hello-World' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * required values
+
+Without a required body value, or without one of the C<any_of> sets,
+each POST operation returns a L<Ghojo::Error::Validation> and sends
+nothing. The operations with no required body value aren't here.
+
+=cut
+
+subtest 'required values' => sub {
+	my %missing = (
+		'repos/add-app-access-restrictions'     => [ @no_repo, branch => 'main' ],
+		'repos/add-status-check-contexts'       => [ @no_repo, branch => 'main' ],
+		'repos/add-team-access-restrictions'    => [ @no_repo, branch => 'main' ],
+		'repos/add-user-access-restrictions'    => [ @no_repo, branch => 'main' ],
+		'repos/create-attestation'              => [ @no_repo ],
+		'repos/create-autolink'                 => [ @no_repo, key_prefix => 'TICKET-' ],
+		'repos/create-commit-comment'           => [ @no_repo, commit_sha => 'abc123' ],
+		'repos/create-commit-status'            => [ @no_repo, sha => 'abc123' ],
+		'repos/create-deploy-key'               => [ @no_repo, title => 'ghojo' ],
+		'repos/create-deployment'               => [ @no_repo, task => 'deploy' ],
+		'repos/create-deployment-branch-policy' => [ @no_repo, environment_name => 'production' ],
+		'repos/create-deployment-status'        => [ @no_repo, deployment_id => 1 ],
+		'repos/create-dispatch-event'           => [ @no_repo ],
+		'repos/create-org-ruleset'              => [ org => $no_org, name => 'ghojo' ],
+		'repos/create-pages-deployment'         => [ @no_repo, pages_build_version => 'abc123', oidc_token => 'not-a-token' ],
+		'repos/create-pages-site'               => [ @no_repo ],
+		'repos/create-release'                  => [ @no_repo, name => 'ghojo' ],
+		'repos/create-repo-ruleset'             => [ @no_repo, enforcement => 'disabled' ],
+		'repos/create-using-template'           => [ template_owner => 'briandfoy', template_repo => 'ghojo-no-such-repo' ],
+		'repos/generate-release-notes'          => [ @no_repo ],
+		'repos/merge'                           => [ @no_repo, base => 'main' ],
+		'repos/merge-upstream'                  => [ @no_repo ],
+		'repos/rename-branch'                   => [ @no_repo, branch => 'main' ],
+		'repos/transfer'                        => [ @no_repo, new_name => 'ghojo' ],
+		);
+
+	my $test = Local::Test::Ghojo->new->ghojo_ok;
+	foreach my $id ( sort keys %missing ) {
+		my $name = $id =~ tr{/-}{__}r;
+		$test->call_ok( $name => $missing{$id}->@* )
+			->error_isa_ok( 'Ghojo::Error::Validation', "$id without a required value" );
+		}
 	};
 
 =item * unauthenticated
@@ -252,7 +555,10 @@ subtest 'unauthenticated' => sub {
 
 =item * authenticated
 
-With the token, Ghojo gets the test repository.
+With the token, Ghojo gets the test repository. Each POST operation,
+sent to a repository or organization that doesn't exist, gets a
+L<Ghojo::Error::NotFound>, so it reaches GitHub without changing
+anything.
 
 =cut
 
@@ -260,7 +566,7 @@ subtest 'authenticated' => sub {
 	my $token = api_token;
 	ok defined $token, 'has an API token' or return;
 
-	Local::Test::Ghojo->new( { token => $token } )
+	my $test = Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
 
 		->can_call_ok( 'repos_get' )
@@ -269,6 +575,50 @@ subtest 'authenticated' => sub {
 		->interstitial( sub ( $ghojo, $result ) {
 			$result->objects->first->name eq $repo;
 			}, 'got the test repository' );
+
+	my %calls = (
+		'repos/add-app-access-restrictions'        => [ @no_repo, branch => 'main', apps => [ 'ghojo' ] ],
+		'repos/add-status-check-contexts'          => [ @no_repo, branch => 'main', contexts => [ 'ghojo' ] ],
+		'repos/add-team-access-restrictions'       => [ @no_repo, branch => 'main', teams => [ 'ghojo' ] ],
+		'repos/add-user-access-restrictions'       => [ @no_repo, branch => 'main', users => [ 'ghojo' ] ],
+		'repos/cancel-pages-deployment'            => [ @no_repo, pages_deployment_id => 1 ],
+		'repos/create-attestation'                 => [ @no_repo, bundle => {} ],
+		'repos/create-autolink'                    => [ @no_repo, key_prefix => 'TICKET-', url_template => 'https://example.com/TICKET?query=<num>' ],
+		'repos/create-commit-comment'              => [ @no_repo, commit_sha => 'abc123', body => 'ghojo' ],
+		'repos/create-commit-signature-protection' => [ @no_repo, branch => 'main' ],
+		'repos/create-commit-status'               => [ @no_repo, sha => 'abc123', state => 'success' ],
+		'repos/create-deploy-key'                  => [ @no_repo, key => 'ssh-ed25519 AAAA' ],
+		'repos/create-deployment'                  => [ @no_repo, ref => 'main' ],
+		'repos/create-deployment-branch-policy'    => [ @no_repo, environment_name => 'production', name => 'main' ],
+		'repos/create-deployment-protection-rule'  => [ @no_repo, environment_name => 'production', integration_id => 1 ],
+		'repos/create-deployment-status'           => [ @no_repo, deployment_id => 1, state => 'success' ],
+		'repos/create-dispatch-event'              => [ @no_repo, event_type => 'ghojo' ],
+		'repos/create-fork'                        => [ @no_repo ],
+		'repos/create-org-ruleset'                 => [ org => $no_org, name => 'ghojo', enforcement => 'disabled' ],
+		'repos/create-pages-deployment'            => [ @no_repo, artifact_id => 1, pages_build_version => 'abc123', oidc_token => 'not-a-token' ],
+		'repos/create-pages-site'                  => [ @no_repo, build_type => 'workflow' ],
+		'repos/create-release'                     => [ @no_repo, tag_name => 'v0.0.0' ],
+		'repos/create-repo-ruleset'                => [ @no_repo, name => 'ghojo', enforcement => 'disabled' ],
+		'repos/create-using-template'              => [ template_owner => 'briandfoy', template_repo => 'ghojo-no-such-repo', name => 'ghojo-no-such-repo-copy' ],
+		'repos/create-webhook'                     => [ @no_repo, config => { url => 'https://example.com/hook' } ],
+		'repos/generate-release-notes'             => [ @no_repo, tag_name => 'v0.0.0' ],
+		'repos/merge'                              => [ @no_repo, base => 'main', head => 'ghojo' ],
+		'repos/merge-upstream'                     => [ @no_repo, branch => 'main' ],
+		'repos/ping-webhook'                       => [ @no_repo, hook_id => 1 ],
+		'repos/redeliver-webhook-delivery'         => [ @no_repo, hook_id => 1, delivery_id => 1 ],
+		'repos/rename-branch'                      => [ @no_repo, branch => 'main', new_name => 'ghojo' ],
+		'repos/request-pages-build'                => [ @no_repo ],
+		'repos/set-admin-branch-protection'        => [ @no_repo, branch => 'main' ],
+		'repos/test-push-webhook'                  => [ @no_repo, hook_id => 1 ],
+		'repos/transfer'                           => [ @no_repo, new_owner => 'ghojo-no-such-user' ],
+		);
+
+	foreach my $id ( sort keys %calls ) {
+		my $name = $id =~ tr{/-}{__}r;
+		$test->call_ok( $name => $calls{$id}->@* )
+			->error_isa_ok( 'Ghojo::Error::NotFound', "$id finds no repository" )
+			->http_status_is( 404, "$id gets a 404" );
+		}
 	};
 
 done_testing;

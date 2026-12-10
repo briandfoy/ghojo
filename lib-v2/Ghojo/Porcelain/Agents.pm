@@ -29,6 +29,20 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * agents_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
+
+Create an organization's agent variable. The result has no objects.
+
+=item * agents_create_repo_variable( owner => OWNER, repo => REPO, name => NAME, value => VALUE )
+
+Create a repository's agent variable. The result has no objects.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -51,14 +65,6 @@ Create or update an organization's agent secret.
 =item * agents_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID )
 
 Create or update a repository's agent secret.
-
-=item * agents_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
-
-Create an organization's agent variable.
-
-=item * agents_create_repo_variable( owner => OWNER, repo => REPO, name => NAME, value => VALUE )
-
-Create a repository's agent variable.
 
 =item * agents_delete_org_secret( org => ORG, secret_name => NAME )
 

@@ -29,6 +29,22 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * migrations_start_for_authenticated_user( repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
+
+Start a migration of the token user's repositories. GitHub makes the
+archive later.
+
+=item * migrations_start_for_org( org => ORG, repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
+
+Start a migration of an organization's repositories. GitHub makes the
+archive later.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -103,14 +119,6 @@ deprecated this.
 
 Choose whether a source import keeps large files in Git LFS. GitHub
 has deprecated this.
-
-=item * migrations_start_for_authenticated_user( repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
-
-Start a migration of the token user's repositories.
-
-=item * migrations_start_for_org( org => ORG, repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
-
-Start a migration of an organization's repositories.
 
 =item * migrations_start_import( owner => OWNER, repo => REPO, vcs_url => URL [, vcs => VCS, vcs_username => USERNAME, vcs_password => PASSWORD, tfvc_project => PROJECT ] )
 

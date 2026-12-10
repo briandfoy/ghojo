@@ -16,7 +16,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::TagMembership',
 		scopes      => [],
 		summary     => 'Attach an automation tag',
@@ -25,7 +25,6 @@ my %Endpoints = (
 	'agent-automations/create-repo-automation' => {
 		method      => 'POST',
 		path        => '/agents/repos/{owner}/{repo}/automations',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
@@ -43,7 +42,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation',
 		scopes      => [ 'repo' ],
 		summary     => 'Create an automation for a repository',
@@ -52,7 +51,6 @@ my %Endpoints = (
 	'agent-automations/create-repo-automation-tag' => {
 		method      => 'POST',
 		path        => '/agents/repos/{owner}/{repo}/automation-tags',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string', required => true  },
 			{ name => 'repo',            in => 'path', type => 'string', required => true  },
@@ -63,7 +61,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Tag',
 		scopes      => [],
 		summary     => 'Create an automation tag in a repository',
@@ -72,7 +70,6 @@ my %Endpoints = (
 	'agent-automations/create-repo-automation-task' => {
 		method      => 'POST',
 		path        => '/agents/repos/{owner}/{repo}/automations/{automation_id}/tasks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string', required => true  },
 			{ name => 'repo',          in => 'path', type => 'string', required => true  },
@@ -83,7 +80,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::RunResult',
 		scopes      => [ 'repo' ],
 		summary     => 'Run an automation',
@@ -101,7 +98,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete an automation',
@@ -120,7 +117,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an automation tag in a repository',
@@ -140,7 +137,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::TagMembership',
 		scopes      => [],
 		summary     => 'Detach an automation tag',
@@ -167,7 +164,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation',
 		scopes      => [ 'repo' ],
 		summary     => 'Update an automation',
@@ -186,7 +183,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Revision',
 		scopes      => [],
 		summary     => 'Get an automation revision',
@@ -205,7 +202,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation',
 		scopes      => [ 'repo' ],
 		summary     => 'Get an automation',
@@ -223,7 +220,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Tag',
 		scopes      => [],
 		summary     => 'Get an automation tag in a repository',
@@ -243,7 +240,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'revisions',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Revision',
 		scopes      => [],
 		summary     => 'List revisions for an automation',
@@ -261,7 +258,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation',
 		scopes      => [ 'repo' ],
 		summary     => 'List automations for user',
@@ -278,7 +275,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::ToolCatalog',
 		scopes      => [ 'repo' ],
 		summary     => 'List available automation tools for a repository',
@@ -295,7 +292,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Trigger',
 		scopes      => [ 'repo' ],
 		summary     => 'List available automation triggers for a repository',
@@ -314,7 +311,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'tags',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Tag',
 		scopes      => [],
 		summary     => 'List automation tags in a repository',
@@ -338,7 +335,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'tasks',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'List tasks for an automation in a repository',
@@ -360,7 +357,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'automations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation',
 		scopes      => [ 'repo' ],
 		summary     => 'List automations for a repository',
@@ -381,7 +378,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Automation::Tag',
 		scopes      => [],
 		summary     => 'Update an automation tag in a repository',
@@ -445,8 +442,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -456,7 +455,9 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 
@@ -507,39 +508,42 @@ L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=20
 =item * agent-automations/create-repo-automation
 
 C<POST /agents/repos/{owner}/{repo}/automations>. Create an automation
-for a repository. It takes a C<name> and a C<prompt>, and can also take
-C<triggers>, C<tools>, C<model>, C<reasoning_effort>, C<enabled>,
+for a repository. It requires a C<name> and a C<prompt>, and can also
+take C<triggers>, C<tools>, C<model>, C<reasoning_effort>, C<enabled>,
 C<type> (C<personal> or C<shared>, which can't change later),
-C<require_actor_write_permission>, and C<continuous_history>. It
-returns a L<Ghojo::Type::Repository::Automation>. Not implemented yet.
+C<require_actor_write_permission>, and C<continuous_history>. A
+success holds the new L<Ghojo::Type::Repository::Automation>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#create-an-automation-for-a-repository>
 
 =item * agent-automations/create-repo-automation-tag
 
 C<POST /agents/repos/{owner}/{repo}/automation-tags>. Create an
-automation tag in a repository. It takes a C<name>, an optional
-C<description>, and an C<idempotency_key>; repeating the request with
-the same key returns the tag the first request made. It returns a
-L<Ghojo::Type::Repository::Automation::Tag>. Not implemented yet.
+automation tag in a repository. It requires a C<name> and an
+C<idempotency_key>, and can also take a C<description>; repeating the
+request with the same key returns the tag the first request made. A
+success holds the L<Ghojo::Type::Repository::Automation::Tag>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#create-an-automation-tag-in-a-repository>
 
 =item * agent-automations/create-repo-automation-task
 
 C<POST /agents/repos/{owner}/{repo}/automations/{automation_id}/tasks>.
-Run an automation. It takes an C<event>, which must be C<manual>, and
-an optional C<context> to add to the automation's prompt. It returns a
+Run an automation. It requires an C<event>, which must be C<manual>,
+and can also take a C<context> to add to the automation's prompt.
+GitHub accepts the request and runs the task later, so a success means
+only that the run was accepted, not that it ran. A success holds a
 L<Ghojo::Type::Repository::Automation::RunResult> with the ID of the
-task GitHub will create; the task may not exist yet. Not implemented
-yet.
+task GitHub will create; the task may not exist yet, and may never
+exist if the run is skipped or fails.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#run-an-automation>
 
 =item * agent-automations/delete-repo-automation
 
 C<DELETE /agents/repos/{owner}/{repo}/automations/{automation_id}>.
-Delete an automation. Its response has no body. Not implemented yet.
+Delete an automation. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#delete-an-automation>
 
@@ -547,8 +551,8 @@ L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=20
 
 C<DELETE /agents/repos/{owner}/{repo}/automation-tags/{tag_id}>.
 Delete an automation tag, without deleting its automations. It takes
-the C<expected_tag_version> from the tag as last read. Its response
-has no body. Not implemented yet.
+the C<expected_tag_version> from the tag as last read. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#delete-an-automation-tag-in-a-repository>
 

@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Add selected repository to an organization secret',
@@ -33,7 +33,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create or update an organization secret',
@@ -52,7 +52,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
@@ -68,7 +68,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete an organization secret',
@@ -85,7 +85,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a repository secret',
@@ -103,7 +103,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::DependabotAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get a Dependabot alert',
@@ -118,7 +118,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get an organization public key',
@@ -134,7 +134,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get an organization secret',
@@ -150,9 +150,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
-		scopes      => [ 'repo' ],
+		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a repository public key',
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#get-a-repository-public-key',
 		},
@@ -167,7 +168,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a repository secret',
@@ -184,7 +185,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DependabotRunnerSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Get repository Dependabot runner settings',
@@ -215,7 +216,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::DependabotAlert',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'List Dependabot alerts for an enterprise',
@@ -249,7 +250,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::DependabotAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'List Dependabot alerts for an organization',
@@ -282,7 +283,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::DependabotAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'List Dependabot alerts for a repository',
@@ -299,7 +300,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List organization secrets',
@@ -317,7 +318,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository secrets',
@@ -336,7 +337,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List selected repositories for an organization secret',
@@ -353,7 +354,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Remove selected repository from an organization secret',
@@ -371,7 +372,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'accessible_repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Lists the repositories Dependabot can access in an enterprise',
@@ -389,7 +390,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'accessible_repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Lists the repositories Dependabot can access in an organization',
@@ -406,7 +407,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Set the default repository access level for Dependabot',
@@ -423,7 +424,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Set the default repository access level for Dependabot in an enterprise',
@@ -443,7 +444,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DependabotRunnerSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Set repository Dependabot runner settings',
@@ -460,7 +461,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
 		summary     => 'Set selected repositories for an organization secret',
@@ -480,10 +481,11 @@ my %Endpoints = (
 			{ name => 'assignees',         in => 'body', type => 'array',   required => false },
 			{ name => 'agent_assignment',  in => 'body', type => 'object',  required => false },
 			],
+		any_of      => [ [ 'state' ], [ 'assignees' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DependabotAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'Update a Dependabot alert',
@@ -501,7 +503,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => q(Updates Dependabot's repository access list for an enterprise),
@@ -519,7 +521,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => q(Updates Dependabot's repository access list for an organization),
@@ -562,6 +564,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<state> or
+C<assignees>. Only an entry whose body needs at least one of several
+sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -578,7 +588,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -587,7 +600,14 @@ successful response has nothing in it.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry that needs them has this
+key.
 
 =item * stub
 
@@ -632,35 +652,36 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * dependabot/add-selected-repo-to-org-secret
 
 C<PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}>.
-Add selected repository to an organization secret. It returns nothing.
+Add selected repository to an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret>
 
 =item * dependabot/create-or-update-org-secret
 
 C<PUT /orgs/{org}/dependabot/secrets/{secret_name}>. Create or update an
-organization secret. It returns nothing.
+organization secret. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * dependabot/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}>. Create or
-update a repository secret. It returns nothing.
+update a repository secret. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
 =item * dependabot/delete-org-secret
 
 C<DELETE /orgs/{org}/dependabot/secrets/{secret_name}>. Delete an
-organization secret. It returns nothing.
+organization secret. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#delete-an-organization-secret>
 
 =item * dependabot/delete-repo-secret
 
 C<DELETE /repos/{owner}/{repo}/dependabot/secrets/{secret_name}>. Delete a
-repository secret. It returns nothing.
+repository secret. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#delete-a-repository-secret>
 
@@ -777,8 +798,8 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-sel
 =item * dependabot/remove-selected-repo-from-org-secret
 
 C<DELETE /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}>.
-Remove selected repository from an organization secret. It returns
-nothing.
+Remove selected repository from an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret>
 
@@ -806,7 +827,7 @@ L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-1
 C<PUT /orgs/{org}/dependabot/repository-access/default-level>. Set the
 default repository access level for Dependabot. It takes the required
 C<org> and the required C<default_level>, either C<public> or
-C<internal>. It returns nothing. Not implemented yet.
+C<internal>. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot>
 
@@ -815,8 +836,8 @@ L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-1
 C<PUT /enterprises/{enterprise}/dependabot/repository-access/default-level>.
 Set the default repository access level for Dependabot in an
 enterprise. It takes the required C<enterprise> and the required
-C<default_level>, either C<public> or C<internal>. It returns nothing.
-Not implemented yet.
+C<default_level>, either C<public> or C<internal>. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot-in-an-enterprise>
 
@@ -836,7 +857,8 @@ L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#
 =item * dependabot/set-selected-repos-for-org-secret
 
 C<PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories>. Set
-selected repositories for an organization secret. It returns nothing.
+selected repositories for an organization secret. This response
+returns no message body.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret>
 
@@ -860,7 +882,7 @@ C<PATCH /enterprises/{enterprise}/dependabot/repository-access>. Updates
 Dependabot's repository access list for an enterprise. It takes the
 required C<enterprise>, and an optional C<repository_ids_to_add> and
 C<repository_ids_to_remove>, each an array reference of repository
-IDs. It returns nothing. Not implemented yet.
+IDs. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-enterprise>
 
@@ -870,7 +892,7 @@ C<PATCH /orgs/{org}/dependabot/repository-access>. Updates Dependabot's
 repository access list for an organization. It takes the required
 C<org>, and an optional C<repository_ids_to_add> and
 C<repository_ids_to_remove>, each an array reference of repository
-IDs. It returns nothing. Not implemented yet.
+IDs. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-organization>
 

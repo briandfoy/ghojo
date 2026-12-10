@@ -5,7 +5,6 @@ my %Endpoints = (
 	'reactions/create-for-commit-comment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/comments/{comment_id}/reactions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -15,7 +14,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'Create reaction for a commit comment',
@@ -24,7 +23,6 @@ my %Endpoints = (
 	'reactions/create-for-issue' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/reactions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -34,7 +32,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'Create reaction for an issue',
@@ -43,7 +41,6 @@ my %Endpoints = (
 	'reactions/create-for-issue-comment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -53,7 +50,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'Create reaction for an issue comment',
@@ -62,7 +59,6 @@ my %Endpoints = (
 	'reactions/create-for-pull-request-review-comment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -72,7 +68,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'Create reaction for a pull request review comment',
@@ -81,7 +77,6 @@ my %Endpoints = (
 	'reactions/create-for-release' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}/reactions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -91,7 +86,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'Create reaction for a release',
@@ -110,7 +105,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a commit comment reaction',
@@ -129,7 +124,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an issue reaction',
@@ -148,7 +143,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an issue comment reaction',
@@ -167,7 +162,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a pull request comment reaction',
@@ -186,7 +181,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a release reaction',
@@ -207,7 +202,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'List reactions for a commit comment',
@@ -228,7 +223,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'List reactions for an issue',
@@ -249,7 +244,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'List reactions for an issue comment',
@@ -270,7 +265,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'List reactions for a pull request review comment',
@@ -291,7 +286,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Reaction',
 		scopes      => [],
 		summary     => 'List reactions for a release',
@@ -355,8 +350,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -366,7 +363,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -406,89 +404,100 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * reactions/create-for-commit-comment
 
 C<POST /repos/{owner}/{repo}/comments/{comment_id}/reactions>. Create
-a reaction for a commit comment. It takes the C<content>, the reaction
-to add, and returns a L<Ghojo::Type::Reaction>, which is the existing
-one if the token user already added that reaction. Not implemented
-yet.
+a reaction for a commit comment. It requires C<owner>, C<repo>,
+C<comment_id>, and C<content>, the reaction to add: one of C<+1>,
+C<-1>, C<laugh>, C<confused>, C<heart>, C<hooray>, C<rocket> or
+C<eyes>. A 201 returns the new L<Ghojo::Type::Reaction>. A 200 means
+the token user had already added that reaction, and returns the
+existing L<Ghojo::Type::Reaction>.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-reaction-for-a-commit-comment>
 
 =item * reactions/create-for-issue
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/reactions>. Create
-a reaction for an issue. It takes the C<content>, the reaction to add,
-and returns a L<Ghojo::Type::Reaction>, which is the existing one if
-the token user already added that reaction. Not implemented yet.
+a reaction for an issue. It requires C<owner>, C<repo>,
+C<issue_number>, and C<content>, the reaction to add: one of C<+1>,
+C<-1>, C<laugh>, C<confused>, C<heart>, C<hooray>, C<rocket> or
+C<eyes>. A 201 returns the new L<Ghojo::Type::Reaction>. A 200 means
+the token user had already added that reaction, and returns the
+existing L<Ghojo::Type::Reaction>.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-reaction-for-an-issue>
 
 =item * reactions/create-for-issue-comment
 
 C<POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions>.
-Create a reaction for an issue comment. It takes the C<content>, the
-reaction to add, and returns a L<Ghojo::Type::Reaction>, which is the
-existing one if the token user already added that reaction. Not
-implemented yet.
+Create a reaction for an issue comment. It requires C<owner>,
+C<repo>, C<comment_id>, and C<content>, the reaction to add: one of
+C<+1>, C<-1>, C<laugh>, C<confused>, C<heart>, C<hooray>, C<rocket> or
+C<eyes>. A 201 returns the new L<Ghojo::Type::Reaction>. A 200 means
+the token user had already added that reaction, and returns the
+existing L<Ghojo::Type::Reaction>.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-reaction-for-an-issue-comment>
 
 =item * reactions/create-for-pull-request-review-comment
 
 C<POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions>.
-Create a reaction for a pull request review comment. It takes the
-C<content>, the reaction to add, and returns a
-L<Ghojo::Type::Reaction>, which is the existing one if the token user
-already added that reaction. Not implemented yet.
+Create a reaction for a pull request review comment. It requires
+C<owner>, C<repo>, C<comment_id>, and C<content>, the reaction to add:
+one of C<+1>, C<-1>, C<laugh>, C<confused>, C<heart>, C<hooray>,
+C<rocket> or C<eyes>. A 201 returns the new L<Ghojo::Type::Reaction>.
+A 200 means the token user had already added that reaction, and
+returns the existing L<Ghojo::Type::Reaction>.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-reaction-for-a-pull-request-review-comment>
 
 =item * reactions/create-for-release
 
 C<POST /repos/{owner}/{repo}/releases/{release_id}/reactions>. Create
-a reaction for a release. It takes the C<content>, one of C<+1>,
-C<laugh>, C<heart>, C<hooray>, C<rocket> or C<eyes>, and returns a
-L<Ghojo::Type::Reaction>, which is the existing one if the token user
-already added that reaction. Not implemented yet.
+a reaction for a release. It requires C<owner>, C<repo>,
+C<release_id>, and C<content>, the reaction to add: one of C<+1>,
+C<laugh>, C<heart>, C<hooray>, C<rocket> or C<eyes>. A 201 returns the
+new L<Ghojo::Type::Reaction>. A 200 means the token user had already
+added that reaction, and returns the existing
+L<Ghojo::Type::Reaction>.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-reaction-for-a-release>
 
 =item * reactions/delete-for-commit-comment
 
 C<DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}>.
-Delete a commit comment reaction. Its response has no body. Not
-implemented yet.
+Delete a commit comment reaction.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-commit-comment-reaction>
 
 =item * reactions/delete-for-issue
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}>.
-Delete an issue reaction. Its response has no body. Not implemented
-yet.
+Delete an issue reaction.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-an-issue-reaction>
 
 =item * reactions/delete-for-issue-comment
 
 C<DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}>.
-Delete an issue comment reaction. Its response has no body. Not
-implemented yet.
+Delete an issue comment reaction.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-an-issue-comment-reaction>
 
 =item * reactions/delete-for-pull-request-comment
 
 C<DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}>.
-Delete a reaction to a pull request review comment. Its response has
-no body. Not implemented yet.
+Delete a reaction to a pull request review comment.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-pull-request-comment-reaction>
 
 =item * reactions/delete-for-release
 
 C<DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}>.
-Delete a release reaction. Its response has no body. Not implemented
-yet.
+Delete a release reaction.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-release-reaction>
 

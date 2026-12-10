@@ -32,10 +32,25 @@ can have.
 
 =over 4
 
+=item * users_add_email_for_authenticated_user( emails => ARRAY_REF )
+
+Add those email addresses to the token user's account, and get a
+L<Ghojo::Type::User::Email> for each.
+
+=item * users_add_social_account_for_authenticated_user( account_urls => ARRAY_REF )
+
+Add the social accounts with those profile URLs to the token user's
+profile, and get a L<Ghojo::Type::User::SocialAccount> for each.
+
 =item * users_create_gpg_key_for_authenticated_user( armored_public_key => KEY [, name => NAME ] )
 
 Add a GPG key to the token user's account, and get it as a
 L<Ghojo::Type::User::GPGKey>.
+
+=item * users_create_issue_field_for_authenticated_user( name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
+
+Create an issue field for the token user, and get it as a
+L<Ghojo::Type::User::IssueField>.
 
 =item * users_create_issue_type_for_authenticated_user( name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
 
@@ -93,7 +108,8 @@ L<Ghojo::Type::Organization::IssueType>.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these answers with only a status.
+This response returns no message body.
 
 =over 4
 
@@ -159,8 +175,9 @@ The token user stops following USERNAME.
 
 =back
 
-Each of these answers yes or no. A success holds true for yes and false
-for no.
+Each of these answers yes or no with only a status.
+This response returns no message body. A success holds true for yes
+and false for no.
 
 =over 4
 
@@ -184,18 +201,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * users_add_email_for_authenticated_user( emails => ARRAY_REF )
-
-Add an email address for the token user.
-
-=item * users_add_social_account_for_authenticated_user( account_urls => ARRAY_REF )
-
-Add social accounts for the token user.
-
-=item * users_create_issue_field_for_authenticated_user( name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
-
-Create an issue field for the token user.
 
 =item * users_get_context_for_user( username => USERNAME [, subject_type => TYPE, subject_id => ID ] )
 

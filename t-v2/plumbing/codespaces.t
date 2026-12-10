@@ -8,11 +8,18 @@ codespaces.t - test Ghojo::Plumbing::Codespaces
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Codespaces>.
+These tests check the endpoint table in L<Ghojo::Plumbing::Codespaces>,
+check that calls with missing body values send nothing, then send
+each codespace POST that has a placeholder in its path to a target
+that doesn't exist.
 
-They don't contact GitHub. The read-only secret operations need a
-token with the C<codespace> scope or a repository admin, and the test
-token may have neither, so there are no live tests yet.
+The tests that ask GitHub change nothing: every target is a
+repository, organization, user, or codespace that doesn't exist, so
+nothing can be created, started, stopped, published, or exported.
+They use the token from L<Local::TestUtils/api_token>, and fail if
+there is no token. Creating a codespace with C<POST /user/codespaces>
+has no placeholder to aim at a missing target, so it has no live
+test.
 
 =head1 TESTS
 
@@ -25,22 +32,35 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Codespaces';
 
 my $secret     = 'Ghojo::Type::Secret';  # nosecret
 my $public_key = 'Ghojo::Type::Secret::PublicKey';
+my $codespace  = 'Ghojo::Type::Codespace';
+my $export     = 'Ghojo::Type::Codespace::ExportDetails';
+
+my $missing_owner     = 'briandfoy';
+my $missing_repo      = 'ghojo-no-such-repo';
+my $missing_org       = 'ghojo-no-such-org';
+my $missing_user      = 'ghojo-no-such-user';
+my $missing_codespace = 'ghojo-no-such-codespace-' . time;
 
 my %implemented = (
 	'codespaces/add-repository-for-secret-for-authenticated-user'    => [ 'PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'codespaces/add-selected-repo-to-org-secret'                     => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
+	'codespaces/create-for-authenticated-user'                       => [ 'POST /user/codespaces', $codespace, 201 ],
 	'codespaces/create-or-update-org-secret'                         => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}', undef, 201 ],
 	'codespaces/create-or-update-repo-secret'                        => [ 'PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}', undef, 201 ],
 	'codespaces/create-or-update-secret-for-authenticated-user'      => [ 'PUT /user/codespaces/secrets/{secret_name}', undef, 201 ],
+	'codespaces/create-with-pr-for-authenticated-user'               => [ 'POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces', $codespace, 201 ],
+	'codespaces/create-with-repo-for-authenticated-user'             => [ 'POST /repos/{owner}/{repo}/codespaces', $codespace, 201 ],
 	'codespaces/delete-org-secret'                                   => [ 'DELETE /orgs/{org}/codespaces/secrets/{secret_name}', undef, 204 ],
 	'codespaces/delete-repo-secret'                                  => [ 'DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}', undef, 204 ],
 	'codespaces/delete-secret-for-authenticated-user'                => [ 'DELETE /user/codespaces/secrets/{secret_name}', undef, 204 ],
+	'codespaces/export-for-authenticated-user'                       => [ 'POST /user/codespaces/{codespace_name}/exports', $export, 202 ],
 	'codespaces/get-org-public-key'                                  => [ 'GET /orgs/{org}/codespaces/secrets/public-key', $public_key, 200 ],
 	'codespaces/get-org-secret'                                      => [ 'GET /orgs/{org}/codespaces/secrets/{secret_name}', $secret, 200 ],
 	'codespaces/get-public-key-for-authenticated-user'               => [ 'GET /user/codespaces/secrets/public-key', $public_key, 200 ],
@@ -50,10 +70,73 @@ my %implemented = (
 	'codespaces/list-org-secrets'                                    => [ 'GET /orgs/{org}/codespaces/secrets', $secret, 200 ],
 	'codespaces/list-repo-secrets'                                   => [ 'GET /repos/{owner}/{repo}/codespaces/secrets', $secret, 200 ],
 	'codespaces/list-secrets-for-authenticated-user'                 => [ 'GET /user/codespaces/secrets', $secret, 200 ],
+	'codespaces/publish-for-authenticated-user'                      => [ 'POST /user/codespaces/{codespace_name}/publish', $codespace, 201 ],
 	'codespaces/remove-repository-for-secret-for-authenticated-user' => [ 'DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'codespaces/remove-selected-repo-from-org-secret'                => [ 'DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
+	'codespaces/set-codespaces-access-users'                         => [ 'POST /orgs/{org}/codespaces/access/selected_users', undef, 204 ],
 	'codespaces/set-repositories-for-secret-for-authenticated-user'  => [ 'PUT /user/codespaces/secrets/{secret_name}/repositories', undef, 204 ],
 	'codespaces/set-selected-repos-for-org-secret'                   => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories', undef, 204 ],
+	'codespaces/start-for-authenticated-user'                        => [ 'POST /user/codespaces/{codespace_name}/start', $codespace, 200 ],
+	'codespaces/stop-for-authenticated-user'                         => [ 'POST /user/codespaces/{codespace_name}/stop', $codespace, 200 ],
+	'codespaces/stop-in-organization'                                => [ 'POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop', $codespace, 200 ],
+	);
+
+my @create_codespace_body = qw(
+	location geo client_ip machine devcontainer_path
+	multi_repo_permissions_opt_out working_directory idle_timeout_minutes
+	display_name retention_period_minutes
+	);
+
+my %posts = (
+	'codespaces/create-for-authenticated-user' => {
+		success => [ 201, 202 ],
+		body    => [ 'repository_id', 'ref', @create_codespace_body, 'pull_request' ],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/create-with-pr-for-authenticated-user' => {
+		success => [ 201, 202 ],
+		body    => [ @create_codespace_body ],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/create-with-repo-for-authenticated-user' => {
+		success => [ 201, 202 ],
+		body    => [ 'ref', @create_codespace_body ],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/export-for-authenticated-user' => {
+		success => [ 202 ],
+		body    => [],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/publish-for-authenticated-user' => {
+		success => [ 201 ],
+		body    => [ qw(name private) ],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/set-codespaces-access-users' => {
+		success => [ 204, 304 ],
+		body    => [ qw(selected_usernames) ],
+		scopes  => [ 'admin:org' ],
+		},
+	'codespaces/start-for-authenticated-user' => {
+		success => [ 200, 304 ],
+		body    => [],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/stop-for-authenticated-user' => {
+		success => [ 200 ],
+		body    => [],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/stop-in-organization' => {
+		success => [ 200, 304 ],
+		body    => [],
+		scopes  => [ 'admin:org' ],
+		},
+	);
+
+my %one_of = (
+	'codespaces/create-for-authenticated-user' => [ [ 'repository_id' ], [ 'pull_request' ] ],
 	);
 
 my @lists = qw(
@@ -66,6 +149,10 @@ my @creates = qw(
 	codespaces/create-or-update-org-secret
 	codespaces/create-or-update-repo-secret
 	codespaces/create-or-update-secret-for-authenticated-user
+	);
+
+my %private_scopes = (
+	'codespaces/get-repo-public-key' => [ 'repo' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -98,10 +185,13 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 21 implemented operations has its method and path, every
+Each of the 30 implemented operations has its method and path, every
 key of a full entry, what it returns, one of its success statuses, and
-a C<codespaces> secrets doc link pinned to the API version. It lists
-each placeholder in its path as a required path parameter.
+a C<codespaces> doc link pinned to the API version. It lists each
+placeholder in its path as a required path parameter. Only getting a
+repository's public key has C<private_scopes>, the C<repo> scope a
+private repository needs, and only creating a codespace for the token
+user has C<one_of>.
 
 =cut
 
@@ -110,11 +200,15 @@ subtest 'implemented' => sub {
 		my( $route, $returns, $status ) = $implemented{$id}->@*;
 		my $endpoint = $class->endpoints->{$id};
 
+		my @keys = ( @entry_keys, ( $private_scopes{$id} ? 'private_scopes' : () ), ( $one_of{$id} ? 'one_of' : () ) );
+
 		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @keys ], "$id has every key";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
+		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok scalar( grep { $_ == $status } $endpoint->{success}->@* ), "$id succeeds with $status";
-		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/codespaces/[a-z-]*secrets\?apiVersion=2026-03-10#}, "$id docs";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/codespaces/[a-z-]+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply
@@ -172,7 +266,8 @@ subtest 'creates' => sub {
 
 =item * user scopes
 
-The user secret operations need the C<codespace> scope.
+The token user's secret and codespace operations need the
+C<codespace> scope.
 
 =cut
 
@@ -180,6 +275,81 @@ subtest 'user scopes' => sub {
 	foreach my $id ( grep { m/-authenticated-user\z/ } sort keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{scopes}, [ 'codespace' ], "$id scopes";
 		}
+	};
+
+=item * success
+
+Each codespace POST lists its success statuses. Creating a codespace
+succeeds with a 201, or a 202 when GitHub keeps working on it later,
+and an export always with a 202.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success statuses";
+		}
+	};
+
+=item * body parameters
+
+Each codespace POST lists what goes in its body, in GitHub's order.
+Adding users to an organization's Codespaces access requires
+C<selected_usernames>, and no other body value is required.
+
+=cut
+
+subtest 'body parameters' => sub {
+	foreach my $id ( sort keys %posts ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
+		is_deeply
+			[ map { $_->{name} } grep { $_->{required} } @body ],
+			( $id eq 'codespaces/set-codespaces-access-users' ? [ 'selected_usernames' ] : [] ),
+			"$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+The organization's codespace POSTs need the C<admin:org> scope, and
+the token user's need the C<codespace> scope.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+		}
+	};
+
+=item * validation
+
+Without a token or the network, a call missing a required body value,
+or giving neither or both of C<repository_id> and C<pull_request> when
+it creates a codespace, fails with L<Ghojo::Error::Validation> and
+sends nothing.
+
+=cut
+
+subtest 'validation' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( codespaces_set_codespaces_access_users => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( 'codespaces_create_for_authenticated_user' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( codespaces_create_for_authenticated_user => ref => 'main' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( codespaces_create_for_authenticated_user =>
+			repository_id => 1,
+			pull_request  => { pull_request_number => 1, repository_id => 1 },
+			)
+		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * stubs
@@ -192,7 +362,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 27, 'has 27 stubs';
+	is scalar @stubs, 18, 'has 18 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -225,6 +395,55 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( 'codespaces_list_for_authenticated_user' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * authenticated
+
+With the token, each codespace POST with a placeholder in its path
+goes to a repository, organization, user, or codespace that doesn't
+exist, and GitHub answers 404. None of them can create, start, stop,
+publish, or export a real codespace.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->call_ok( codespaces_create_with_repo_for_authenticated_user => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_create_with_pr_for_authenticated_user => owner => $missing_owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_export_for_authenticated_user => codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_publish_for_authenticated_user => codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_start_for_authenticated_user => codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_stop_for_authenticated_user => codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_stop_in_organization => org => $missing_org, username => $missing_user, codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_set_codespaces_access_users => org => $missing_org, selected_usernames => [ $missing_user ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

@@ -5,7 +5,6 @@ my %Endpoints = (
 	'security-advisories/create-fork' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true },
 			{ name => 'repo',    in => 'path', type => 'string', required => true },
@@ -14,7 +13,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Create a temporary private fork',
@@ -23,7 +22,6 @@ my %Endpoints = (
 	'security-advisories/create-private-vulnerability-report' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/security-advisories/reports',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true  },
@@ -38,7 +36,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
 		scopes      => [],
 		summary     => 'Privately report a security vulnerability',
@@ -47,7 +45,6 @@ my %Endpoints = (
 	'security-advisories/create-repository-advisory' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/security-advisories',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true  },
@@ -64,7 +61,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
 		scopes      => [ 'repo', 'repository_advisories:write' ],
 		summary     => 'Create a repository security advisory',
@@ -73,7 +70,6 @@ my %Endpoints = (
 	'security-advisories/create-repository-advisory-comment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true },
 			{ name => 'repo',    in => 'path', type => 'string', required => true },
@@ -83,7 +79,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory::Comment',
 		scopes      => [],
 		summary     => 'Create a repository advisory comment',
@@ -92,7 +88,6 @@ my %Endpoints = (
 	'security-advisories/create-repository-advisory-cve-request' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true },
 			{ name => 'repo',    in => 'path', type => 'string', required => true },
@@ -101,8 +96,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'repo', 'repository_advisories:write' ],
 		summary     => 'Request a CVE for a repository security advisory',
 		docs        => 'https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#request-a-cve-for-a-repository-security-advisory',
@@ -117,7 +112,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Advisory',
 		scopes      => [],
 		summary     => 'Get a global security advisory',
@@ -135,9 +130,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
-		scopes      => [ 'repo', 'repository_advisories:read' ],
+		scopes      => [],
+		private_scopes => [ 'repo', 'repository_advisories:read' ],
 		summary     => 'Get a repository security advisory',
 		docs        => 'https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#get-a-repository-security-advisory',
 		},
@@ -154,9 +150,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory::Comment',
-		scopes      => [ 'repo', 'repository_advisories:read' ],
+		scopes      => [],
+		private_scopes => [ 'repo', 'repository_advisories:read' ],
 		summary     => 'Get a repository advisory comment',
 		docs        => 'https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#get-a-repository-advisory-comment',
 		},
@@ -187,7 +184,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Advisory',
 		scopes      => [],
 		summary     => 'List global security advisories',
@@ -209,7 +206,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
 		scopes      => [ 'repo', 'repository_advisories:write' ],
 		summary     => 'List repository security advisories for an organization',
@@ -232,9 +229,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
-		scopes      => [ 'repo', 'repository_advisories:read' ],
+		scopes      => [],
+		private_scopes => [ 'repo', 'repository_advisories:read' ],
 		summary     => 'List repository security advisories',
 		docs        => 'https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#list-repository-security-advisories',
 		},
@@ -253,7 +251,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory::Comment',
 		scopes      => [],
 		summary     => 'List repository security advisory comments',
@@ -282,7 +280,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory',
 		scopes      => [ 'repo', 'repository_advisories:write' ],
 		summary     => 'Update a repository security advisory',
@@ -302,7 +300,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Advisory::Comment',
 		scopes      => [ 'repo', 'repository_advisories:write' ],
 		summary     => 'Update a repository advisory comment',
@@ -366,18 +364,29 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only the entries that need more for a
+private repository have it.
 
 =item * stub
 
@@ -418,9 +427,11 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks>.
 Create a temporary private fork to work on a fix for a repository
-security advisory. GitHub makes the fork in the background, and it
-can take up to five minutes to be ready. It returns the new fork as a
-L<Ghojo::Type::Repository>. Not implemented yet.
+security advisory. It needs C<owner>, C<repo> and C<ghsa_id>. GitHub
+answers with a 202 before it has made the fork: it makes the fork
+later, in the background, and the fork can take up to five minutes to
+be ready. A success holds the new fork as a
+L<Ghojo::Type::Repository>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#create-a-temporary-private-fork>
 
@@ -428,30 +439,31 @@ L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVers
 
 C<POST /repos/{owner}/{repo}/security-advisories/reports>. Privately
 report a security vulnerability to a repository's maintainers. It
-takes a C<summary> and a C<description>, and optionally the affected
-C<vulnerabilities>, C<cwe_ids>, and either a C<severity> or a
-C<cvss_vector_string>. It returns the new
-L<Ghojo::Type::Repository::Advisory>. Not implemented yet.
+needs C<owner>, C<repo>, a C<summary> and a C<description>, and
+optionally takes the affected C<vulnerabilities>, C<cwe_ids>, either a
+C<severity> or a C<cvss_vector_string>, and C<start_private_fork>. A
+success holds the new L<Ghojo::Type::Repository::Advisory>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#privately-report-a-security-vulnerability>
 
 =item * security-advisories/create-repository-advisory
 
 C<POST /repos/{owner}/{repo}/security-advisories>. Create a draft
-security advisory for a repository. It takes a C<summary>, a
-C<description> and the affected C<vulnerabilities>, and either a
+security advisory for a repository. It needs C<owner>, C<repo>, a
+C<summary>, a C<description> and the affected C<vulnerabilities>, and
+optionally takes C<cve_id>, C<cwe_ids>, C<credits>, and either a
 C<severity> or a C<cvss_vector_string>; C<start_private_fork> also
-makes a temporary private fork to work on a fix. It returns the new
-L<Ghojo::Type::Repository::Advisory>. Not implemented yet.
+makes a temporary private fork to work on a fix. A success holds the
+new L<Ghojo::Type::Repository::Advisory>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#create-a-repository-security-advisory>
 
 =item * security-advisories/create-repository-advisory-comment
 
 C<POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments>.
-Comment on a repository security advisory with C<body>. It returns the
-new L<Ghojo::Type::Repository::Advisory::Comment>. Not implemented
-yet.
+Comment on a repository security advisory. It needs C<owner>, C<repo>,
+C<ghsa_id> and the comment's C<body>. A success holds the new
+L<Ghojo::Type::Repository::Advisory::Comment>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#create-a-repository-advisory-comment>
 
@@ -459,8 +471,9 @@ L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVers
 
 C<POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve>.
 Request a CVE identification number from GitHub for a repository
-security advisory in a public repository. It returns nothing. Not
-implemented yet.
+security advisory in a public repository. It needs C<owner>, C<repo>
+and C<ghsa_id>. GitHub answers with a 202 before it has done the
+work: it handles the request later. A success holds no objects.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#request-a-cve-for-a-repository-security-advisory>
 

@@ -12,7 +12,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Accept a repository invitation',
@@ -21,7 +21,6 @@ my %Endpoints = (
 	'repos/add-app-access-restrictions' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -31,7 +30,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Add app access restrictions',
@@ -50,7 +49,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::Invitation',
 		scopes      => [],
 		summary     => 'Add a repository collaborator',
@@ -59,7 +58,6 @@ my %Endpoints = (
 	'repos/add-status-check-contexts' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -69,7 +67,8 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Value::String',
 		scopes      => [],
 		summary     => 'Add status check contexts',
@@ -78,7 +77,6 @@ my %Endpoints = (
 	'repos/add-team-access-restrictions' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -88,7 +86,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Add team access restrictions',
@@ -97,7 +95,6 @@ my %Endpoints = (
 	'repos/add-user-access-restrictions' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -107,7 +104,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Add user access restrictions',
@@ -116,7 +113,6 @@ my %Endpoints = (
 	'repos/cancel-pages-deployment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string', required => true },
 			{ name => 'repo',                in => 'path', type => 'string', required => true },
@@ -125,7 +121,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Cancel a GitHub Pages deployment',
@@ -142,7 +138,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AutomatedSecurityFixes',
 		scopes      => [],
 		summary     => 'Check if Dependabot security updates are enabled for a repository',
@@ -160,7 +156,7 @@ my %Endpoints = (
 		success     => [ 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [ 'read:org', 'repo' ],
 		summary     => 'Check if a user is a repository collaborator',
@@ -177,7 +173,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::ImmutableReleases',
 		scopes      => [],
 		summary     => 'Check if immutable releases are enabled for a repository',
@@ -194,7 +190,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PrivateVulnerabilityReporting',
 		scopes      => [],
 		summary     => 'Check if private vulnerability reporting is enabled for a repository',
@@ -211,7 +207,7 @@ my %Endpoints = (
 		success     => [ 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if vulnerability alerts are enabled for a repository',
@@ -229,7 +225,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeownersErrors',
 		scopes      => [],
 		summary     => 'List CODEOWNERS errors',
@@ -249,7 +245,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+		media_types => {
+			200 => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+			},
 		returns     => 'Ghojo::Type::Repository::Comparison',
 		scopes      => [],
 		summary     => 'Compare two commits',
@@ -258,7 +256,6 @@ my %Endpoints = (
 	'repos/create-attestation' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/attestations',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -267,7 +264,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Attestation::CreateResult',
 		scopes      => [],
 		summary     => 'Create an attestation',
@@ -276,7 +273,6 @@ my %Endpoints = (
 	'repos/create-autolink' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/autolinks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',            in => 'path', type => 'string',  required => true  },
@@ -287,7 +283,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Autolink',
 		scopes      => [],
 		summary     => 'Create an autolink reference for a repository',
@@ -296,7 +292,6 @@ my %Endpoints = (
 	'repos/create-commit-comment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/commits/{commit_sha}/comments',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true  },
@@ -309,7 +304,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Comment',
 		scopes      => [],
 		summary     => 'Create a commit comment',
@@ -318,7 +313,6 @@ my %Endpoints = (
 	'repos/create-commit-signature-protection' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -327,7 +321,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Create commit signature protection',
@@ -336,7 +330,6 @@ my %Endpoints = (
 	'repos/create-commit-status' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/statuses/{sha}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true  },
 			{ name => 'repo',        in => 'path', type => 'string', required => true  },
@@ -349,7 +342,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Status',
 		scopes      => [],
 		summary     => 'Create a commit status',
@@ -358,7 +351,6 @@ my %Endpoints = (
 	'repos/create-deploy-key' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/keys',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true  },
@@ -369,7 +361,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DeployKey',
 		scopes      => [],
 		summary     => 'Create a deploy key',
@@ -378,7 +370,6 @@ my %Endpoints = (
 	'repos/create-deployment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/deployments',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                   in => 'path', type => 'string',  required => true  },
@@ -395,16 +386,15 @@ my %Endpoints = (
 		success     => [ 201, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment',
-		scopes      => [ 'repo', 'repo_deployment' ],
+		scopes      => [ 'repo_deployment' ],
 		summary     => 'Create a deployment',
 		docs        => 'https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#create-a-deployment',
 		},
 	'repos/create-deployment-branch-policy' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string', required => true  },
 			{ name => 'repo',             in => 'path', type => 'string', required => true  },
@@ -415,7 +405,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::BranchPolicy',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a deployment branch policy',
@@ -424,7 +414,6 @@ my %Endpoints = (
 	'repos/create-deployment-protection-rule' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',             in => 'path', type => 'string',  required => true  },
@@ -434,7 +423,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a custom deployment protection rule on an environment',
@@ -443,7 +432,6 @@ my %Endpoints = (
 	'repos/create-deployment-status' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/deployments/{deployment_id}/statuses',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',            in => 'path', type => 'string',  required => true  },
@@ -459,7 +447,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment::Status',
 		scopes      => [ 'repo_deployment' ],
 		summary     => 'Create a deployment status',
@@ -468,7 +456,6 @@ my %Endpoints = (
 	'repos/create-dispatch-event' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/dispatches',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string', required => true  },
 			{ name => 'repo',           in => 'path', type => 'string', required => true  },
@@ -478,7 +465,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Create a repository dispatch event',
@@ -516,16 +503,16 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Create a repository for the authenticated user',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-a-repository-for-the-authenticated-user',
 		},
 	'repos/create-fork' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/forks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                in => 'path', type => 'string',  required => true  },
@@ -536,7 +523,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Create a fork',
@@ -577,9 +564,10 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Create an organization repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-an-organization-repository',
 		},
@@ -598,7 +586,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update an environment',
@@ -621,7 +609,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Content::FileCommit',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update file contents',
@@ -630,7 +618,6 @@ my %Endpoints = (
 	'repos/create-org-ruleset' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/rulesets',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string', required => true  },
 			{ name => 'name',          in => 'body', type => 'string', required => true  },
@@ -643,7 +630,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Create an organization repository ruleset',
@@ -652,7 +639,6 @@ my %Endpoints = (
 	'repos/create-pages-deployment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pages/deployments',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string', required => true  },
 			{ name => 'repo',                in => 'path', type => 'string', required => true  },
@@ -662,10 +648,11 @@ my %Endpoints = (
 			{ name => 'pages_build_version', in => 'body', type => 'string', required => true  },
 			{ name => 'oidc_token',          in => 'body', type => 'string', required => true  },
 			],
+		any_of      => [ [ 'artifact_id' ], [ 'artifact_url' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Deployment',
 		scopes      => [],
 		summary     => 'Create a GitHub Pages deployment',
@@ -674,17 +661,17 @@ my %Endpoints = (
 	'repos/create-pages-site' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pages',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string', required => true  },
 			{ name => 'repo',       in => 'path', type => 'string', required => true  },
 			{ name => 'build_type', in => 'body', type => 'string', required => false },
 			{ name => 'source',     in => 'body', type => 'object', required => false },
 			],
+		any_of      => [ [ 'source' ], [ 'build_type' ] ],
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a GitHub Pages site',
@@ -693,7 +680,6 @@ my %Endpoints = (
 	'repos/create-release' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/releases',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                     in => 'path', type => 'string',  required => true  },
@@ -710,7 +696,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'Create a release',
@@ -719,7 +705,6 @@ my %Endpoints = (
 	'repos/create-repo-ruleset' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/rulesets',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string', required => true  },
 			{ name => 'repo',          in => 'path', type => 'string', required => true  },
@@ -733,7 +718,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Create a repository ruleset',
@@ -742,7 +727,6 @@ my %Endpoints = (
 	'repos/create-using-template' => {
 		method      => 'POST',
 		path        => '/repos/{template_owner}/{template_repo}/generate',
-		stub        => true,
 		parameters  => [
 			{ name => 'template_owner',       in => 'path', type => 'string',  required => true  },
 			{ name => 'template_repo',        in => 'path', type => 'string',  required => true  },
@@ -756,16 +740,16 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Create a repository using a template',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-a-repository-using-a-template',
 		},
 	'repos/create-webhook' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/hooks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true  },
@@ -777,7 +761,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [],
 		summary     => 'Create a repository webhook',
@@ -795,7 +779,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Create or update custom property values for a repository',
@@ -812,7 +796,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::CustomProperty::Value',
 		scopes      => [],
 		summary     => 'Get all custom property values for a repository',
@@ -828,7 +812,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Decline a repository invitation',
@@ -844,7 +828,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'delete_repo' ],
 		summary     => 'Delete a repository',
@@ -862,7 +846,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete access restrictions',
@@ -880,7 +864,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete admin branch protection',
@@ -897,7 +881,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete an environment',
@@ -915,7 +899,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an autolink reference from a repository',
@@ -933,7 +917,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete branch protection',
@@ -951,7 +935,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a commit comment',
@@ -969,7 +953,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete commit signature protection',
@@ -987,7 +971,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a deploy key',
@@ -1005,7 +989,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo', 'repo_deployment' ],
 		summary     => 'Delete a deployment',
@@ -1024,7 +1008,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a deployment branch policy',
@@ -1046,9 +1030,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Content::FileCommit',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Delete a file',
 		docs        => 'https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#delete-a-file',
 		},
@@ -1064,7 +1048,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a repository invitation',
@@ -1081,7 +1065,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an organization repository ruleset',
@@ -1098,7 +1082,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a GitHub Pages site',
@@ -1116,7 +1100,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete pull request review protection',
@@ -1134,7 +1118,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a release',
@@ -1152,7 +1136,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a release asset',
@@ -1170,7 +1154,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a repository ruleset',
@@ -1188,7 +1172,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a repository webhook',
@@ -1205,7 +1189,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Disable Dependabot security updates',
@@ -1224,7 +1208,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Disable a custom protection rule for an environment',
@@ -1241,7 +1225,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Disable immutable releases',
@@ -1258,7 +1242,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Disable private vulnerability reporting for a repository',
@@ -1275,7 +1259,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Disable vulnerability alerts',
@@ -1293,8 +1277,8 @@ my %Endpoints = (
 		success     => [ 302 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
-		returns     => undef,
+		media_types => { 302 => [] },
+		returns     => 'Ghojo::Type::Download',
 		scopes      => [],
 		summary     => 'Download a repository archive (tar)',
 		docs        => 'https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-tar',
@@ -1311,8 +1295,8 @@ my %Endpoints = (
 		success     => [ 302 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
-		returns     => undef,
+		media_types => { 302 => [] },
+		returns     => 'Ghojo::Type::Download',
 		scopes      => [],
 		summary     => 'Download a repository archive (zip)',
 		docs        => 'https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-zip',
@@ -1328,7 +1312,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Enable Dependabot security updates',
@@ -1345,7 +1329,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Enable immutable releases',
@@ -1362,7 +1346,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Enable private vulnerability reporting for a repository',
@@ -1379,7 +1363,7 @@ my %Endpoints = (
 		success     => [ 202, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 202 => [], 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Enable vulnerability alerts',
@@ -1388,7 +1372,6 @@ my %Endpoints = (
 	'repos/generate-release-notes' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/releases/generate-notes',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                   in => 'path', type => 'string', required => true  },
 			{ name => 'repo',                    in => 'path', type => 'string', required => true  },
@@ -1400,7 +1383,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release::Notes',
 		scopes      => [],
 		summary     => 'Generate release notes content for a release',
@@ -1416,7 +1399,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Get a repository',
@@ -1434,7 +1417,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::Restrictions',
 		scopes      => [],
 		summary     => 'Get access restrictions',
@@ -1452,7 +1435,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Get admin branch protection',
@@ -1470,9 +1453,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'custom_deployment_protection_rules',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get all deployment protection rules for an environment',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-all-deployment-protection-rules-for-an-environment',
 		},
@@ -1488,9 +1472,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'environments',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List environments',
 		docs        => 'https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#list-environments',
 		},
@@ -1506,7 +1491,8 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Value::String',
 		scopes      => [],
 		summary     => 'Get all status check contexts',
@@ -1524,7 +1510,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Topic',
 		scopes      => [],
 		summary     => 'Get all repository topics',
@@ -1542,7 +1528,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Get apps with access to the protected branch',
@@ -1560,7 +1546,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Autolink',
 		scopes      => [],
 		summary     => 'Get an autolink reference of a repository',
@@ -1578,7 +1564,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch',
 		scopes      => [],
 		summary     => 'Get a branch',
@@ -1596,7 +1582,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection',
 		scopes      => [],
 		summary     => 'Get branch protection',
@@ -1616,7 +1602,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset::Rule',
 		scopes      => [],
 		summary     => 'Get rules for a branch',
@@ -1634,7 +1620,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Traffic',
 		scopes      => [],
 		summary     => 'Get repository clones',
@@ -1651,7 +1637,7 @@ my %Endpoints = (
 		success     => [ 200, 202, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::CodeFrequencyStat',
 		scopes      => [],
 		summary     => 'Get the weekly commit activity',
@@ -1669,7 +1655,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CollaboratorPermission',
 		scopes      => [],
 		summary     => 'Get repository permissions for a user',
@@ -1689,7 +1675,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::CombinedStatus',
 		scopes      => [],
 		summary     => 'Get the combined status for a specific reference',
@@ -1708,7 +1694,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch', 'application/vnd.github.sha' ],
+		media_types => {
+			200 => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch', 'application/vnd.github.sha' ],
+			},
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'Get a commit',
@@ -1725,7 +1713,7 @@ my %Endpoints = (
 		success     => [ 200, 202, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::CommitActivity',
 		scopes      => [],
 		summary     => 'Get the last year of commit activity',
@@ -1743,7 +1731,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Comment',
 		scopes      => [],
 		summary     => 'Get a commit comment',
@@ -1761,7 +1749,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Get commit signature protection',
@@ -1778,7 +1766,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CommunityProfile',
 		scopes      => [],
 		summary     => 'Get community profile metrics',
@@ -1796,7 +1784,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/vnd.github.object' ],
+		media_types => { 200 => [ 'application/json', 'application/vnd.github.object' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Content',
 		scopes      => [],
 		summary     => 'Get repository content',
@@ -1813,7 +1801,7 @@ my %Endpoints = (
 		success     => [ 200, 202, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::ContributorActivity',
 		scopes      => [],
 		summary     => 'Get all contributor commit activity',
@@ -1832,9 +1820,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a custom deployment protection rule',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-a-custom-deployment-protection-rule',
 		},
@@ -1850,7 +1839,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DeployKey',
 		scopes      => [],
 		summary     => 'Get a deploy key',
@@ -1868,7 +1857,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment',
 		scopes      => [],
 		summary     => 'Get a deployment',
@@ -1887,9 +1876,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::BranchPolicy',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a deployment branch policy',
 		docs        => 'https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#get-a-deployment-branch-policy',
 		},
@@ -1906,7 +1896,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment::Status',
 		scopes      => [],
 		summary     => 'Get a deployment status',
@@ -1923,9 +1913,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get an environment',
 		docs        => 'https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#get-an-environment',
 		},
@@ -1940,7 +1931,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::HashAlgorithm',
 		scopes      => [],
 		summary     => 'Get the hash algorithm for a repository',
@@ -1957,7 +1948,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Build',
 		scopes      => [ 'repo' ],
 		summary     => 'Get latest Pages build',
@@ -1974,7 +1965,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'Get the latest release',
@@ -1992,7 +1983,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'Get an organization rule suite',
@@ -2016,7 +2007,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'List organization rule suites',
@@ -2033,7 +2024,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Get an organization repository ruleset',
@@ -2052,7 +2043,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Get all organization repository rulesets',
@@ -2069,7 +2060,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a GitHub Pages site',
@@ -2087,7 +2078,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Build',
 		scopes      => [ 'repo' ],
 		summary     => 'Get GitHub Pages build',
@@ -2105,7 +2096,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Deployment::Status',
 		scopes      => [],
 		summary     => 'Get the status of a GitHub Pages deployment',
@@ -2122,9 +2113,10 @@ my %Endpoints = (
 		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::HealthCheck',
-		scopes      => [ 'repo' ],
+		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a DNS health check for GitHub Pages',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-health-check-for-github-pages',
 		},
@@ -2139,7 +2131,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::ParticipationStats',
 		scopes      => [],
 		summary     => 'Get the weekly commit count',
@@ -2157,7 +2149,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::PullRequestReview',
 		scopes      => [],
 		summary     => 'Get pull request review protection',
@@ -2174,7 +2166,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::CodeFrequencyStat',
 		scopes      => [],
 		summary     => 'Get the hourly commit count for each day',
@@ -2191,7 +2183,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Content::File',
 		scopes      => [],
 		summary     => 'Get a repository README',
@@ -2209,7 +2201,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Content::File',
 		scopes      => [],
 		summary     => 'Get a repository README for a directory',
@@ -2227,7 +2219,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'Get a release',
@@ -2245,7 +2237,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release::Asset',
 		scopes      => [],
 		summary     => 'Get a release asset',
@@ -2263,7 +2255,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'Get a release by tag name',
@@ -2282,7 +2274,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'Get a repository rule suite',
@@ -2306,7 +2298,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'List repository rule suites',
@@ -2325,7 +2317,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Get a repository ruleset',
@@ -2345,7 +2337,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get repository ruleset history',
@@ -2364,7 +2356,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get repository ruleset version',
@@ -2385,7 +2377,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Get all repository rulesets',
@@ -2403,7 +2395,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::StatusChecks',
 		scopes      => [],
 		summary     => 'Get status checks protection',
@@ -2421,7 +2413,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Get teams with access to the protected branch',
@@ -2438,7 +2430,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Traffic::Path',
 		scopes      => [],
 		summary     => 'Get top referral paths',
@@ -2455,7 +2447,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Traffic::Referrer',
 		scopes      => [],
 		summary     => 'Get top referral sources',
@@ -2473,7 +2465,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Get users with access to the protected branch',
@@ -2491,7 +2483,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Traffic',
 		scopes      => [],
 		summary     => 'Get page views',
@@ -2509,7 +2501,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [],
 		summary     => 'Get a repository webhook',
@@ -2527,9 +2519,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
-		scopes      => [],
+		scopes      => [ 'read:repo_hook', 'repo' ],
 		summary     => 'Get a webhook configuration for a repository',
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-a-repository',
 		},
@@ -2546,7 +2538,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [],
 		summary     => 'Get a delivery for a repository webhook',
@@ -2571,7 +2563,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Activity',
 		scopes      => [],
 		summary     => 'List repository activities',
@@ -2593,7 +2585,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'attestations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Attestation',
 		scopes      => [],
 		summary     => 'List attestations',
@@ -2610,7 +2602,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Autolink',
 		scopes      => [],
 		summary     => 'Get all autolinks of a repository',
@@ -2630,7 +2622,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch',
 		scopes      => [],
 		summary     => 'List branches',
@@ -2648,7 +2640,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch',
 		scopes      => [],
 		summary     => 'List branches for HEAD commit',
@@ -2669,7 +2661,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [ 'read:org', 'repo' ],
 		summary     => 'List repository collaborators',
@@ -2689,7 +2681,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Comment',
 		scopes      => [],
 		summary     => 'List commit comments',
@@ -2708,7 +2700,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Comment',
 		scopes      => [],
 		summary     => 'List commit comments for a repository',
@@ -2728,7 +2720,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Status',
 		scopes      => [],
 		summary     => 'List commit statuses for a reference',
@@ -2752,7 +2744,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'List commits',
@@ -2771,7 +2763,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::Contributor',
 		scopes      => [],
 		summary     => 'List repository contributors',
@@ -2791,9 +2783,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'available_custom_deployment_protection_rule_integrations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule::App',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List custom deployment rule integrations available for an environment',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#list-custom-deployment-rule-integrations-available-for-an-environment',
 		},
@@ -2810,7 +2803,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DeployKey',
 		scopes      => [],
 		summary     => 'List deploy keys',
@@ -2830,9 +2823,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'branch_policies',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::BranchPolicy',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List deployment branch policies',
 		docs        => 'https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#list-deployment-branch-policies',
 		},
@@ -2850,7 +2844,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment::Status',
 		scopes      => [],
 		summary     => 'List deployment statuses',
@@ -2873,7 +2867,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Deployment',
 		scopes      => [],
 		summary     => 'List deployments',
@@ -2896,7 +2890,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories for the authenticated user',
@@ -2916,7 +2910,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List organization repositories',
@@ -2936,7 +2930,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories for a user',
@@ -2956,7 +2950,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List forks',
@@ -2975,7 +2969,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Invitation',
 		scopes      => [],
 		summary     => 'List repository invitations',
@@ -2992,7 +2986,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Invitation',
 		scopes      => [],
 		summary     => 'List repository invitations for the authenticated user',
@@ -3009,7 +3003,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::IssueType',
 		scopes      => [ 'repo' ],
 		summary     => 'List issue types for a repository',
@@ -3026,7 +3020,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		map         => true,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Language',
 		scopes      => [],
 		summary     => 'List repository languages',
@@ -3045,7 +3039,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Build',
 		scopes      => [ 'repo' ],
 		summary     => 'List GitHub Pages builds',
@@ -3062,9 +3056,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PlanningStatus',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List planning statuses for a repository',
 		docs        => 'https://docs.github.com/rest/repos/planning-statuses?apiVersion=2026-03-10#list-planning-statuses-for-a-repository',
 		},
@@ -3078,7 +3073,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List public repositories',
@@ -3098,7 +3093,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'List pull requests associated with a commit',
@@ -3118,7 +3113,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release::Asset',
 		scopes      => [],
 		summary     => 'List release assets',
@@ -3137,7 +3132,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'List releases',
@@ -3155,7 +3150,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Tag',
 		scopes      => [],
 		summary     => 'List repository tags',
@@ -3174,9 +3169,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'List repository teams',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository-teams',
 		},
@@ -3195,7 +3191,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [],
 		summary     => 'List deliveries for a repository webhook',
@@ -3214,7 +3210,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [],
 		summary     => 'List repository webhooks',
@@ -3223,7 +3219,6 @@ my %Endpoints = (
 	'repos/merge' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/merges',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string', required => true  },
 			{ name => 'repo',           in => 'path', type => 'string', required => true  },
@@ -3234,7 +3229,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'Merge a branch',
@@ -3243,7 +3238,6 @@ my %Endpoints = (
 	'repos/merge-upstream' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/merge-upstream',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3252,7 +3246,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::MergedUpstream',
 		scopes      => [],
 		summary     => 'Sync a fork branch with the upstream repository',
@@ -3261,7 +3255,6 @@ my %Endpoints = (
 	'repos/ping-webhook' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/pings',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
@@ -3270,7 +3263,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Ping a repository webhook',
@@ -3279,7 +3272,6 @@ my %Endpoints = (
 	'repos/redeliver-webhook-delivery' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -3289,8 +3281,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Redeliver a delivery for a repository webhook',
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-a-repository-webhook',
@@ -3308,7 +3300,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Remove app access restrictions',
@@ -3326,7 +3318,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove a repository collaborator',
@@ -3345,7 +3337,8 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Value::String',
 		scopes      => [],
 		summary     => 'Remove status check contexts',
@@ -3363,7 +3356,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove status check protection',
@@ -3382,7 +3375,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Remove team access restrictions',
@@ -3401,7 +3394,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Remove user access restrictions',
@@ -3410,7 +3403,6 @@ my %Endpoints = (
 	'repos/rename-branch' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/rename',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -3420,7 +3412,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch',
 		scopes      => [],
 		summary     => 'Rename a branch',
@@ -3437,16 +3429,15 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Topic',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Replace all repository topics',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#replace-all-repository-topics',
 		},
 	'repos/request-pages-build' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pages/builds',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -3454,7 +3445,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::Build::Status',
 		scopes      => [],
 		summary     => 'Request a GitHub Pages build',
@@ -3463,7 +3454,6 @@ my %Endpoints = (
 	'repos/set-admin-branch-protection' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3472,7 +3462,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Set admin branch protection',
@@ -3491,7 +3481,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Set app access restrictions',
@@ -3510,7 +3500,8 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Value::String',
 		scopes      => [],
 		summary     => 'Set status check contexts',
@@ -3529,7 +3520,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Set team access restrictions',
@@ -3548,7 +3539,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'Set user access restrictions',
@@ -3557,7 +3548,6 @@ my %Endpoints = (
 	'repos/test-push-webhook' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/tests',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
@@ -3566,7 +3556,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Test the push repository webhook',
@@ -3575,7 +3565,6 @@ my %Endpoints = (
 	'repos/transfer' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/transfer',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string', required => true  },
 			{ name => 'repo',      in => 'path', type => 'string', required => true  },
@@ -3586,7 +3575,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'Transfer a repository',
@@ -3629,9 +3618,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Update a repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#update-a-repository',
 		},
@@ -3658,7 +3647,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection',
 		scopes      => [],
 		summary     => 'Update branch protection',
@@ -3677,7 +3666,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::Comment',
 		scopes      => [],
 		summary     => 'Update a commit comment',
@@ -3697,7 +3686,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Environment::BranchPolicy',
 		scopes      => [ 'repo' ],
 		summary     => 'Update a deployment branch policy',
@@ -3715,10 +3704,11 @@ my %Endpoints = (
 			{ name => 'build_type',     in => 'body', type => 'string',  required => false },
 			{ name => 'source',         in => 'body', type => 'object',  required => false },
 			],
+		any_of      => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'public' ], [ 'https_enforced' ] ],
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Update information about a GitHub Pages site',
@@ -3737,7 +3727,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Invitation',
 		scopes      => [],
 		summary     => 'Update a repository invitation',
@@ -3760,7 +3750,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Update an organization repository ruleset',
@@ -3784,7 +3774,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::PullRequestReview',
 		scopes      => [],
 		summary     => 'Update pull request review protection',
@@ -3810,7 +3800,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release',
 		scopes      => [],
 		summary     => 'Update a release',
@@ -3831,7 +3821,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release::Asset',
 		scopes      => [],
 		summary     => 'Update a release asset',
@@ -3855,7 +3845,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Ruleset',
 		scopes      => [],
 		summary     => 'Update a repository ruleset',
@@ -3876,7 +3866,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Branch::Protection::StatusChecks',
 		scopes      => [],
 		summary     => 'Update status check protection',
@@ -3899,7 +3889,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook',
 		scopes      => [],
 		summary     => 'Update a repository webhook',
@@ -3921,15 +3911,16 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
-		scopes      => [],
+		scopes      => [ 'repo', 'write:repo_hook' ],
 		summary     => 'Update a webhook configuration for a repository',
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-a-repository',
 		},
 	'repos/upload-release-asset' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}/assets',
+		base_url    => 'https://uploads.github.com',
 		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path',  type => 'string',  required => true  },
@@ -3941,7 +3932,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Release::Asset',
 		scopes      => [],
 		summary     => 'Upload a release asset',
@@ -3981,11 +3972,26 @@ The HTTP method, such as C<GET>.
 
 The path template, such as C</users/{username}>.
 
+=item * base_url
+
+The origin the request goes to, such as C<https://uploads.github.com>,
+for an operation that GitHub serves somewhere other than the
+C<base_url> the L<Ghojo> object was made with. Only an entry with its
+own server has this key.
+
 =item * parameters
 
 An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
+
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of a Pages site's
+C<source> or C<build_type>. Only an entry whose body needs at least
+one of several sets has this key.
 
 =item * success
 
@@ -4001,6 +4007,13 @@ True if the response is a list that comes in pages.
 For a paged list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
 
+=item * list
+
+True if the response is a list of plain values, such as the names of
+the status checks a protected branch requires. Each value becomes one
+C<returns> object, made from the value. Only an entry with such a
+response has this key.
+
 =item * map
 
 True if the response is an object that maps names to things, such as
@@ -4010,15 +4023,29 @@ with such a response has this key.
 
 =item * media_types
 
-An array reference of the media types the response can have.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
-The L<Ghojo::Type> class of a successful response.
+The L<Ghojo::Type> class of a successful response, C<boolean> for an
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry that needs them has this
+key.
 
 =item * stub
 
@@ -4059,16 +4086,17 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<PATCH /user/repository_invitations/{invitation_id}>. Accept a
 repository invitation. It takes the C<invitation_id> of an invitation
-to the token user. GitHub's answer has no body. Not implemented yet.
+to the token user. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#accept-a-repository-invitation>
 
 =item * repos/add-app-access-restrictions
 
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps>.
-Add app access restrictions, giving the apps in C<apps> push access to
-the protected branch. It returns the L<Ghojo::Type::App> objects that
-can push to the branch. Not implemented yet.
+Add app access restrictions, giving the apps whose slugs are in the
+required C<apps> push access to the protected branch. It returns the
+L<Ghojo::Type::App> objects that can push to the branch.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#add-app-access-restrictions>
 
@@ -4076,37 +4104,38 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/collaborators/{username}>. Add a repository
 collaborator, or change the C<permission> of one. When GitHub invites
-the user it returns a L<Ghojo::Type::Repository::Invitation>; when the
-user already has access, the answer has no body. Not implemented yet.
+the user it returns a L<Ghojo::Type::Repository::Invitation>. When the
+user already has access, GitHub answers 204. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#add-a-repository-collaborator>
 
 =item * repos/add-status-check-contexts
 
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
-Add the status checks in C<contexts> to the ones the protected branch
-requires. It returns a list of L<Ghojo::Type::Value::String>, the
-names of all the required checks. Not implemented yet.
+Add the status checks named in the required C<contexts> to the ones
+the protected branch requires. It returns a list of
+L<Ghojo::Type::Value::String>, one for the name of each check the
+branch now requires.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#add-status-check-contexts>
 
 =item * repos/add-team-access-restrictions
 
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams>.
-Add team access restrictions, giving the teams whose slugs are in
-C<teams> push access to the protected branch. It returns the
+Add team access restrictions, giving the teams whose slugs are in the
+required C<teams> push access to the protected branch. It returns the
 L<Ghojo::Type::Organization::Team> objects that can push to the
-branch. Not implemented yet.
+branch.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#add-team-access-restrictions>
 
 =item * repos/add-user-access-restrictions
 
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users>.
-Add user access restrictions, giving the users whose logins are in
-C<users> push access to the protected branch. It returns the
-L<Ghojo::Type::User> objects that can push to the branch. Not
-implemented yet.
+Add user access restrictions, giving the users whose logins are in the
+required C<users> push access to the protected branch. It returns the
+L<Ghojo::Type::User> objects that can push to the branch.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#add-user-access-restrictions>
 
@@ -4114,8 +4143,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel>.
 Cancel a GitHub Pages deployment. C<pages_deployment_id> is the
-deployment's ID or its commit SHA. GitHub's answer has no body. Not
-implemented yet.
+deployment's ID or its commit SHA. This response returns no message
+body.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#cancel-a-github-pages-deployment>
 
@@ -4187,9 +4216,9 @@ L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#compare-two
 =item * repos/create-attestation
 
 C<POST /repos/{owner}/{repo}/attestations>. Create an attestation from
-the Sigstore bundle in C<bundle>. It returns a
+the Sigstore bundle in the required C<bundle>. It returns a
 L<Ghojo::Type::Attestation::CreateResult> that has only the new
-attestation's ID. Not implemented yet.
+attestation's ID.
 
 L<https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#create-an-attestation>
 
@@ -4197,17 +4226,17 @@ L<https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#create-a
 
 C<POST /repos/{owner}/{repo}/autolinks>. Create an autolink reference
 for a repository, which links C<key_prefix> followed by a reference
-number to C<url_template>. It returns a
-L<Ghojo::Type::Repository::Autolink>. Not implemented yet.
+number to C<url_template>. Both are required. It returns a
+L<Ghojo::Type::Repository::Autolink>.
 
 L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#create-an-autolink-reference-for-a-repository>
 
 =item * repos/create-commit-comment
 
 C<POST /repos/{owner}/{repo}/commits/{commit_sha}/comments>. Create a
-commit comment on the commit C<commit_sha>. Give C<path> and
-C<position> to comment on a line of the diff. It returns a
-L<Ghojo::Type::Repository::Commit::Comment>. Not implemented yet.
+commit comment, the required C<body>, on the commit C<commit_sha>.
+Give C<path> and C<position> to comment on a line of the diff. It
+returns a L<Ghojo::Type::Repository::Commit::Comment>.
 
 L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#create-a-commit-comment>
 
@@ -4217,35 +4246,37 @@ C<POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Create commit signature protection, so the protected branch requires
 signed commits. It returns a
 L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced> that
-says whether the setting is enabled. Not implemented yet.
+says whether the setting is enabled.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#create-commit-signature-protection>
 
 =item * repos/create-commit-status
 
 C<POST /repos/{owner}/{repo}/statuses/{sha}>. Create a commit status
-for the commit C<sha>, with a C<state> of C<error>, C<failure>,
-C<pending>, or C<success>. It returns a
-L<Ghojo::Type::Repository::Commit::Status>. Not implemented yet.
+for the commit C<sha>, with the required C<state> of C<error>,
+C<failure>, C<pending>, or C<success>. It returns a
+L<Ghojo::Type::Repository::Commit::Status>.
 
 L<https://docs.github.com/rest/commits/statuses?apiVersion=2026-03-10#create-a-commit-status>
 
 =item * repos/create-deploy-key
 
 C<POST /repos/{owner}/{repo}/keys>. Create a deploy key from the public
-key in C<key>. Give C<read_only> to keep the key from writing to the
-repository. It returns a L<Ghojo::Type::Repository::DeployKey>. Not
-implemented yet.
+key in the required C<key>. Give C<read_only> to keep the key from
+writing to the repository. It returns a
+L<Ghojo::Type::Repository::DeployKey>.
 
 L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#create-a-deploy-key>
 
 =item * repos/create-deployment
 
-C<POST /repos/{owner}/{repo}/deployments>. Create a deployment of
-C<ref>, a branch, tag, or SHA. It returns a
+C<POST /repos/{owner}/{repo}/deployments>. Create a deployment of the
+required C<ref>, a branch, tag, or SHA. With a 201, it returns a
 L<Ghojo::Type::Repository::Deployment>. When GitHub merges the default
 branch into C<ref> instead of deploying, it answers 202 with only a
-message. Not implemented yet.
+message, and the success holds a
+L<Ghojo::Type::Repository::Deployment> with no fields; create the
+deployment again once the merge is done.
 
 L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#create-a-deployment>
 
@@ -4253,10 +4284,9 @@ L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#cre
 
 C<POST /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies>.
 Create a deployment branch policy, so the branches or tags whose names
-match the pattern C<name> can deploy to the environment. C<type> is
-C<branch> or C<tag>. It returns a
-L<Ghojo::Type::Repository::Environment::BranchPolicy>. Not implemented
-yet.
+match the required pattern C<name> can deploy to the environment.
+C<type> is C<branch> or C<tag>. It returns a
+L<Ghojo::Type::Repository::Environment::BranchPolicy>.
 
 L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#create-a-deployment-branch-policy>
 
@@ -4264,27 +4294,26 @@ L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10
 
 C<POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules>.
 Create a custom deployment protection rule on an environment, enabling
-the app C<integration_id>. It returns a
-L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>. Not
-implemented yet.
+the app C<integration_id>. No body value is required. It returns a
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#create-a-custom-deployment-protection-rule-on-an-environment>
 
 =item * repos/create-deployment-status
 
 C<POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses>.
-Create a deployment status with the C<state> of the deployment
-C<deployment_id>. It returns a
-L<Ghojo::Type::Repository::Deployment::Status>. Not implemented yet.
+Create a deployment status with the required C<state> of the
+deployment C<deployment_id>. It returns a
+L<Ghojo::Type::Repository::Deployment::Status>.
 
 L<https://docs.github.com/rest/deployments/statuses?apiVersion=2026-03-10#create-a-deployment-status>
 
 =item * repos/create-dispatch-event
 
 C<POST /repos/{owner}/{repo}/dispatches>. Create a repository dispatch
-event, which sends a C<repository_dispatch> webhook event named
-C<event_type> with the extra data in C<client_payload>. GitHub's answer
-has no body. Not implemented yet.
+event, which sends a C<repository_dispatch> webhook event named by the
+required C<event_type>, with the extra data in C<client_payload>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-a-repository-dispatch-event>
 
@@ -4299,9 +4328,10 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-a-reposi
 
 C<POST /repos/{owner}/{repo}/forks>. Create a fork of the repository for
 the token user, or in C<organization>. Give C<name> to name the fork
-and C<default_branch_only> to fork only the default branch. GitHub
-makes the fork after it answers. It returns a
-L<Ghojo::Type::Repository>. Not implemented yet.
+and C<default_branch_only> to fork only the default branch. No body
+value is required. GitHub answers 202 and makes the fork later, so the
+fork's git objects may not be there yet. It returns the new fork as a
+L<Ghojo::Type::Repository>.
 
 L<https://docs.github.com/rest/repos/forks?apiVersion=2026-03-10#create-a-fork>
 
@@ -4332,8 +4362,7 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#create-or-up
 C<POST /orgs/{org}/rulesets>. Create an organization repository
 ruleset. It takes the required C<name> and C<enforcement> and the
 optional C<target>, C<bypass_actors>, C<conditions> and C<rules>, and
-returns the new ruleset as a L<Ghojo::Type::Ruleset>. Not implemented
-yet.
+returns the new ruleset as a L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset>
 
@@ -4341,8 +4370,9 @@ L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organi
 
 C<POST /repos/{owner}/{repo}/pages/deployments>. Create a GitHub Pages
 deployment of the artifact that C<artifact_id> or C<artifact_url>
-names. It returns a L<Ghojo::Type::Repository::Pages::Deployment>. Not
-implemented yet.
+names; give at least one of them. C<pages_build_version> and
+C<oidc_token> are required. It returns a
+L<Ghojo::Type::Repository::Pages::Deployment>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#create-a-github-pages-deployment>
 
@@ -4350,17 +4380,18 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#create-a-github
 
 C<POST /repos/{owner}/{repo}/pages>. Create a GitHub Pages site. Give
 C<build_type> (C<legacy> or C<workflow>), C<source> (the branch and
-path to publish), or both. It returns a
-L<Ghojo::Type::Repository::Pages>. Not implemented yet.
+path to publish), or both; it needs at least one. It returns a
+L<Ghojo::Type::Repository::Pages>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#create-a-apiname-pages-site>
 
 =item * repos/create-release
 
-C<POST /repos/{owner}/{repo}/releases>. Create a release for the tag
-C<tag_name>, which GitHub creates from C<target_commitish> if it
-doesn't exist. It returns a L<Ghojo::Type::Repository::Release>. Not
-implemented yet.
+C<POST /repos/{owner}/{repo}/releases>. Create a release for the
+required tag C<tag_name>, which GitHub creates from
+C<target_commitish> if it doesn't exist. When that commit changes a
+workflow file, a classic token also needs the C<workflow> scope. It
+returns a L<Ghojo::Type::Repository::Release>.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#create-a-release>
 
@@ -4368,8 +4399,8 @@ L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#create-a-
 
 C<POST /repos/{owner}/{repo}/rulesets>. Create a repository ruleset
 named C<name> with the C<enforcement> C<disabled>, C<active>, or
-C<evaluate>. C<target> is C<branch>, C<tag>, or C<push>. It returns a
-L<Ghojo::Type::Ruleset>. Not implemented yet.
+C<evaluate>; both are required. C<target> is C<branch>, C<tag>, or
+C<push>. It returns a L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#create-a-repository-ruleset>
 
@@ -4377,17 +4408,17 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#create-a-reposi
 
 C<POST /repos/{template_owner}/{template_repo}/generate>. Create a
 repository using a template, the repository C<template_repo> of
-C<template_owner>. The new repository is C<name>, owned by C<owner> or
-the token user. It returns a L<Ghojo::Type::Repository>. Not
-implemented yet.
+C<template_owner>. The new repository is the required C<name>, owned
+by C<owner> or the token user. It returns a
+L<Ghojo::Type::Repository>.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#create-a-repository-using-a-template>
 
 =item * repos/create-webhook
 
 C<POST /repos/{owner}/{repo}/hooks>. Create a repository webhook that
-sends the C<events> to the URL in C<config>. It returns a
-L<Ghojo::Type::Hook>. Not implemented yet.
+sends the C<events> to the URL in C<config>. No body value is
+required. It returns a L<Ghojo::Type::Hook>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#create-a-repository-webhook>
 
@@ -4396,7 +4427,7 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#create-a-rep
 C<PATCH /repos/{owner}/{repo}/properties/values>. Create or update
 custom property values for a repository. C<properties> is an array of
 property names and values; a C<null> value unsets the property.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#create-or-update-custom-property-values-for-a-repository>
 
@@ -4413,14 +4444,15 @@ L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#get
 
 C<DELETE /user/repository_invitations/{invitation_id}>. Decline a
 repository invitation. It takes the C<invitation_id> of an invitation
-to the token user. GitHub's answer has no body. Not implemented yet.
+to the token user. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#decline-a-repository-invitation>
 
 =item * repos/delete
 
-C<DELETE /repos/{owner}/{repo}>. Delete a repository. GitHub's answer has
-no body.
+C<DELETE /repos/{owner}/{repo}>. Delete a repository. This response
+returns no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#delete-a-repository>
 
@@ -4428,7 +4460,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#delete-a-reposi
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions>.
 Delete access restrictions, so the protected branch no longer limits
-who can push to it. GitHub's answer has no body. Not implemented yet.
+who can push to it. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-access-restrictions>
 
@@ -4436,38 +4469,38 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Delete admin branch protection, so the protected branch's rules no
-longer apply to administrators. GitHub's answer has no body. Not
-implemented yet.
+longer apply to administrators. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-admin-branch-protection>
 
 =item * repos/delete-an-environment
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}>. Delete an
-environment. GitHub's answer has no body.
+environment. This response returns no message body.
 
 L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#delete-an-environment>
 
 =item * repos/delete-autolink
 
 C<DELETE /repos/{owner}/{repo}/autolinks/{autolink_id}>. Delete an
-autolink reference from a repository. GitHub's answer has no body. Not
-implemented yet.
+autolink reference from a repository. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#delete-an-autolink-reference-from-a-repository>
 
 =item * repos/delete-branch-protection
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection>. Delete
-branch protection, so the branch is no longer protected. GitHub's
-answer has no body. Not implemented yet.
+branch protection, so the branch is no longer protected. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-branch-protection>
 
 =item * repos/delete-commit-comment
 
 C<DELETE /repos/{owner}/{repo}/comments/{comment_id}>. Delete a commit
-comment. GitHub's answer has no body. Not implemented yet.
+comment. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#delete-a-commit-comment>
 
@@ -4475,15 +4508,15 @@ L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#delete-a-c
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Delete commit signature protection, so the protected branch no longer
-requires signed commits. GitHub's answer has no body. Not implemented
-yet.
+requires signed commits. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-commit-signature-protection>
 
 =item * repos/delete-deploy-key
 
 C<DELETE /repos/{owner}/{repo}/keys/{key_id}>. Delete a deploy key.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#delete-a-deploy-key>
 
@@ -4491,16 +4524,16 @@ L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#del
 
 C<DELETE /repos/{owner}/{repo}/deployments/{deployment_id}>. Delete a
 deployment. When the repository has more than one deployment, only an
-inactive one can be deleted. GitHub's answer has no body. Not
-implemented yet.
+inactive one can be deleted. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#delete-a-deployment>
 
 =item * repos/delete-deployment-branch-policy
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}>.
-Delete a deployment branch policy from the environment. GitHub's
-answer has no body. Not implemented yet.
+Delete a deployment branch policy from the environment. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#delete-a-deployment-branch-policy>
 
@@ -4514,22 +4547,23 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#delete-a-fil
 =item * repos/delete-invitation
 
 C<DELETE /repos/{owner}/{repo}/invitations/{invitation_id}>. Delete a
-repository invitation. GitHub's answer has no body. Not implemented
-yet.
+repository invitation. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#delete-a-repository-invitation>
 
 =item * repos/delete-org-ruleset
 
 C<DELETE /orgs/{org}/rulesets/{ruleset_id}>. Delete an organization
-repository ruleset. It returns no body. Not implemented yet.
+repository ruleset. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset>
 
 =item * repos/delete-pages-site
 
 C<DELETE /repos/{owner}/{repo}/pages>. Delete a GitHub Pages site.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#delete-a-apiname-pages-site>
 
@@ -4537,68 +4571,70 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#delete-a-apinam
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Delete pull request review protection, so the protected branch no
-longer requires pull request reviews. GitHub's answer has no body. Not
-implemented yet.
+longer requires pull request reviews. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-pull-request-review-protection>
 
 =item * repos/delete-release
 
 C<DELETE /repos/{owner}/{repo}/releases/{release_id}>. Delete a
-release. GitHub's answer has no body. Not implemented yet.
+release. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#delete-a-release>
 
 =item * repos/delete-release-asset
 
 C<DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}>. Delete a
-release asset. GitHub's answer has no body. Not implemented yet.
+release asset. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#delete-a-release-asset>
 
 =item * repos/delete-repo-ruleset
 
 C<DELETE /repos/{owner}/{repo}/rulesets/{ruleset_id}>. Delete a
-repository ruleset. GitHub's answer has no body. Not implemented yet.
+repository ruleset. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#delete-a-repository-ruleset>
 
 =item * repos/delete-webhook
 
 C<DELETE /repos/{owner}/{repo}/hooks/{hook_id}>. Delete a repository
-webhook. GitHub's answer has no body. Not implemented yet.
+webhook. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#delete-a-repository-webhook>
 
 =item * repos/disable-automated-security-fixes
 
 C<DELETE /repos/{owner}/{repo}/automated-security-fixes>. Disable
-Dependabot security updates for the repository. GitHub's answer has no
-body. Not implemented yet.
+Dependabot security updates for the repository. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-dependabot-security-updates>
 
 =item * repos/disable-deployment-protection-rule
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}>.
-Disable a custom protection rule for an environment. GitHub's answer
-has no body. Not implemented yet.
+Disable a custom protection rule for an environment. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#disable-a-custom-protection-rule-for-an-environment>
 
 =item * repos/disable-immutable-releases
 
 C<DELETE /repos/{owner}/{repo}/immutable-releases>. Disable immutable
-releases for the repository. GitHub's answer has no body. Not
-implemented yet.
+releases for the repository. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-immutable-releases>
 
 =item * repos/disable-private-vulnerability-reporting
 
 C<DELETE /repos/{owner}/{repo}/private-vulnerability-reporting>. Disable
-private vulnerability reporting for a repository. GitHub's answer has
-no body. Not implemented yet.
+private vulnerability reporting for a repository. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-private-vulnerability-reporting-for-a-repository>
 
@@ -4606,49 +4642,49 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-private
 
 C<DELETE /repos/{owner}/{repo}/vulnerability-alerts>. Disable
 vulnerability alerts and the dependency graph for the repository.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-vulnerability-alerts>
 
 =item * repos/download-tarball-archive
 
 C<GET /repos/{owner}/{repo}/tarball/{ref}>. Download a repository
-archive (tar) of C<ref>. GitHub answers with a redirect whose
-C<Location> is a temporary URL for the archive, and no body. Not
-implemented yet.
+archive (tar) of C<ref>. GitHub answers with a temporary URL for the
+archive, and Ghojo fetches the archive from it. It returns a
+L<Ghojo::Type::Download>. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-tar>
 
 =item * repos/download-zipball-archive
 
 C<GET /repos/{owner}/{repo}/zipball/{ref}>. Download a repository
-archive (zip) of C<ref>. GitHub answers with a redirect whose
-C<Location> is a temporary URL for the archive, and no body. Not
-implemented yet.
+archive (zip) of C<ref>. GitHub answers with a temporary URL for the
+archive, and Ghojo fetches the archive from it. It returns a
+L<Ghojo::Type::Download>. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-zip>
 
 =item * repos/enable-automated-security-fixes
 
 C<PUT /repos/{owner}/{repo}/automated-security-fixes>. Enable Dependabot
-security updates for the repository. GitHub's answer has no body. Not
-implemented yet.
+security updates for the repository. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-dependabot-security-updates>
 
 =item * repos/enable-immutable-releases
 
 C<PUT /repos/{owner}/{repo}/immutable-releases>. Enable immutable
-releases for the repository. GitHub's answer has no body. Not
-implemented yet.
+releases for the repository. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-immutable-releases>
 
 =item * repos/enable-private-vulnerability-reporting
 
 C<PUT /repos/{owner}/{repo}/private-vulnerability-reporting>. Enable
-private vulnerability reporting for a repository. GitHub's answer has
-no body. Not implemented yet.
+private vulnerability reporting for a repository. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-private-vulnerability-reporting-for-a-repository>
 
@@ -4656,18 +4692,18 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-private-
 
 C<PUT /repos/{owner}/{repo}/vulnerability-alerts>. Enable vulnerability
 alerts and the dependency graph for the repository. GitHub answers 202
-when it is still restoring earlier Dependabot alerts. GitHub's answer
-has no body. Not implemented yet.
+when it is still restoring earlier Dependabot alerts. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-vulnerability-alerts>
 
 =item * repos/generate-release-notes
 
 C<POST /repos/{owner}/{repo}/releases/generate-notes>. Generate release
-notes content for a release of C<tag_name>, without saving them. Give
-C<previous_tag_name> to choose where the changes start. It returns a
-L<Ghojo::Type::Repository::Release::Notes> with a name and a Markdown
-body. Not implemented yet.
+notes content for a release of the required C<tag_name>, without
+saving them. Give C<previous_tag_name> to choose where the changes
+start. It returns a L<Ghojo::Type::Repository::Release::Notes> with a
+name and a Markdown body.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#generate-release-notes-content-for-a-release>
 
@@ -4720,7 +4756,8 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#li
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
 Get all status check contexts, the names of the checks a protected
-branch requires. It returns them as strings. Not implemented yet.
+branch requires. It returns a list of L<Ghojo::Type::Value::String>,
+one for the name of each check. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-all-status-check-contexts>
 
@@ -4786,8 +4823,8 @@ L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-reposit
 C<GET /repos/{owner}/{repo}/stats/code_frequency>. Get the weekly
 commit activity, the additions and deletions for each week. It returns
 L<Ghojo::Type::Repository::CodeFrequencyStat> objects. GitHub answers
-202 with no body while it computes the statistics, and 204 when there
-are none. Not implemented yet.
+202 while it computes the statistics, and 204 when there are none.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-activity>
 
@@ -4822,8 +4859,8 @@ L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#get-a-commi
 C<GET /repos/{owner}/{repo}/stats/commit_activity>. Get the last year
 of commit activity, the commits for each day grouped by week. It
 returns L<Ghojo::Type::Repository::CommitActivity> objects. GitHub
-answers 202 with no body while it computes the statistics, and 204
-when there are none. Not implemented yet.
+answers 202 while it computes the statistics, and 204 when there are
+none. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-last-year-of-commit-activity>
 
@@ -4867,8 +4904,8 @@ C<GET /repos/{owner}/{repo}/stats/contributors>. Get all contributor
 commit activity, each contributor's total commits and weekly additions,
 deletions and commits. It returns
 L<Ghojo::Type::Repository::ContributorActivity> objects. GitHub
-answers 202 with no body while it computes the statistics, and 204
-when there are none. Not implemented yet.
+answers 202 while it computes the statistics, and 204 when there are
+none. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-all-contributor-commit-activity>
 
@@ -5037,7 +5074,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 C<GET /repos/{owner}/{repo}/stats/punch_card>. Get the hourly commit
 count for each day, as day, hour and count triples. It returns
 L<Ghojo::Type::Repository::CodeFrequencyStat> objects. GitHub answers
-204 when there are no statistics. Not implemented yet.
+204 when there are no statistics. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-hourly-commit-count-for-each-day>
 
@@ -5504,26 +5542,28 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#list-reposit
 =item * repos/merge
 
 C<POST /repos/{owner}/{repo}/merges>. Merge a branch or commit C<head>
-into the branch C<base>. It returns the merge commit as a
-L<Ghojo::Type::Repository::Commit>. GitHub answers 204 with no body
-when C<base> already has C<head>. Not implemented yet.
+into the branch C<base>; both are required. With a 201, it returns the
+merge commit as a L<Ghojo::Type::Repository::Commit>. GitHub answers
+204 when C<base> already has C<head>, so there was nothing to merge,
+and that success holds no objects. This response returns no message
+body.
 
 L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#merge-a-branch>
 
 =item * repos/merge-upstream
 
 C<POST /repos/{owner}/{repo}/merge-upstream>. Sync a fork branch with
-the upstream repository, updating C<branch> to match it. It returns a
-L<Ghojo::Type::Repository::MergedUpstream> that says how GitHub
-merged. Not implemented yet.
+the upstream repository, updating the required C<branch> to match it.
+It returns a L<Ghojo::Type::Repository::MergedUpstream> that says how
+GitHub merged.
 
 L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#sync-a-fork-branch-with-the-upstream-repository>
 
 =item * repos/ping-webhook
 
 C<POST /repos/{owner}/{repo}/hooks/{hook_id}/pings>. Ping a repository
-webhook, sending it a C<ping> event. GitHub's answer has no body. Not
-implemented yet.
+webhook, sending it a C<ping> event. This response returns no message
+body.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#ping-a-repository-webhook>
 
@@ -5531,8 +5571,8 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#ping-a-repos
 
 C<POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts>.
 Redeliver a delivery for a repository webhook. GitHub answers 202 when
-it has queued the delivery, and its answer has nothing the caller
-needs. Not implemented yet.
+it has queued the delivery, and redelivers it later. The response is
+an empty JSON object, and the success holds no objects.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-a-repository-webhook>
 
@@ -5548,8 +5588,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 =item * repos/remove-collaborator
 
 C<DELETE /repos/{owner}/{repo}/collaborators/{username}>. Remove a
-repository collaborator, or cancel the user's open invitation. GitHub's
-answer has no body. Not implemented yet.
+repository collaborator, or cancel the user's open invitation. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#remove-a-repository-collaborator>
 
@@ -5557,8 +5597,9 @@ L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
 Remove status check contexts, taking the C<contexts> off the checks a
-protected branch requires. It returns the names of the checks still
-required, as strings. Not implemented yet.
+protected branch requires. It returns a list of
+L<Ghojo::Type::Value::String>, one for the name of each check still
+required. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-status-check-contexts>
 
@@ -5566,7 +5607,7 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Remove status check protection, so the branch requires no status checks.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-status-check-protection>
 
@@ -5592,9 +5633,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 =item * repos/rename-branch
 
 C<POST /repos/{owner}/{repo}/branches/{branch}/rename>. Rename a branch
-to C<new_name>. GitHub may finish the rename after it answers. It
-returns the renamed L<Ghojo::Type::Repository::Branch>. Not implemented
-yet.
+to the required C<new_name>. GitHub may finish the rename after it
+answers. It returns the renamed L<Ghojo::Type::Repository::Branch>.
 
 L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#rename-a-branch>
 
@@ -5610,7 +5650,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#replace-all-rep
 C<POST /repos/{owner}/{repo}/pages/builds>. Request a GitHub Pages
 build from the latest commit on the default branch. GitHub queues it
 behind any build already running. It returns a
-L<Ghojo::Type::Repository::Pages::Build::Status>. Not implemented yet.
+L<Ghojo::Type::Repository::Pages::Build::Status>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#request-a-apiname-pages-build>
 
@@ -5619,8 +5659,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#request-a-apina
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Set admin branch protection, so the branch's protection applies to
 administrators too. It returns a
-L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-admin-branch-protection>
 
@@ -5637,8 +5676,9 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
 Set status check contexts, replacing the checks a protected branch
-requires with the C<contexts>. It returns the names of the required
-checks, as strings. Not implemented yet.
+requires with the C<contexts>. It returns a list of
+L<Ghojo::Type::Value::String>, one for the name of each required
+check. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-status-check-contexts>
 
@@ -5665,16 +5705,18 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<POST /repos/{owner}/{repo}/hooks/{hook_id}/tests>. Test the push
 repository webhook, sending it the latest push if it subscribes to
-C<push> events. GitHub's answer has no body. Not implemented yet.
+C<push> events. This response returns no message body.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#test-the-push-repository-webhook>
 
 =item * repos/transfer
 
 C<POST /repos/{owner}/{repo}/transfer>. Transfer a repository to
-C<new_owner>, a user or an organization, optionally renaming it and
-adding C<team_ids>. GitHub finishes the transfer after it answers. It
-returns a L<Ghojo::Type::Repository>. Not implemented yet.
+the required C<new_owner>, a user or an organization, optionally
+renaming it and adding C<team_ids>. GitHub answers 202 and does the
+transfer later; a transfer to another user waits until that user
+accepts it. It returns the repository as a L<Ghojo::Type::Repository>,
+which still shows the original owner.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#transfer-a-repository>
 
@@ -5717,7 +5759,7 @@ L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10
 
 C<PUT /repos/{owner}/{repo}/pages>. Update information about a GitHub
 Pages site: its custom domain, HTTPS setting, build type or source.
-GitHub's answer has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#update-information-about-a-apiname-pages-site>
 
@@ -5803,9 +5845,10 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-web
 
 C<POST /repos/{owner}/{repo}/releases/{release_id}/assets>. Upload a
 release asset named C<name>. The request body is the asset's raw bytes,
-and GitHub takes it at C<uploads.github.com>, not the API host. It
-returns a L<Ghojo::Type::Repository::Release::Asset>. Not implemented
-yet.
+and GitHub takes it at C<uploads.github.com>, not the API host, which
+is the entry's C<base_url>. It returns a
+L<Ghojo::Type::Repository::Release::Asset>. Not implemented yet: Ghojo
+sends only JSON bodies.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#upload-a-release-asset>
 

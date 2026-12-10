@@ -9,7 +9,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Meta',
 		scopes      => [],
 		summary     => 'Get GitHub meta information',
@@ -18,12 +18,12 @@ my %Endpoints = (
 	'meta/get-all-versions' => {
 		method      => 'GET',
 		path        => '/versions',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		list        => true,
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Value::Date',
 		scopes      => [],
 		summary     => 'Get all API versions',
@@ -38,7 +38,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/octocat-stream' ],
+		media_types => { 200 => [ 'application/octocat-stream' ] },
 		returns     => 'Ghojo::Type::Value::Raw',
 		scopes      => [],
 		summary     => 'Get Octocat',
@@ -51,7 +51,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'text/plain' ],
+		media_types => { 200 => [ 'text/plain' ] },
 		returns     => 'Ghojo::Type::Value::Raw',
 		scopes      => [],
 		summary     => 'Get the Zen of GitHub',
@@ -64,7 +64,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Meta::Root',
 		scopes      => [],
 		summary     => 'GitHub API Root',
@@ -121,9 +121,18 @@ True if the response is a list that comes in pages.
 For a paged list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
 
+=item * list
+
+True if the response is a list of plain values, such as the dates of
+the API versions. Each value becomes one C<returns> object, made from
+the value. Only an entry with such a response has this key.
+
 =item * media_types
 
-An array reference of the media types the response can have.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -131,7 +140,8 @@ The L<Ghojo::Type> class of a successful response.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -179,7 +189,7 @@ L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-apiname-meta-
 
 C<GET /versions>. Get all API versions, the REST API versions that
 GitHub supports. It returns a list of L<Ghojo::Type::Value::Date>, one
-for each version. Not implemented yet.
+for each version, such as C<2022-11-28>.
 
 L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-all-api-versions>
 

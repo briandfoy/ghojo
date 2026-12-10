@@ -5,7 +5,6 @@ my %Endpoints = (
 	'checks/create' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/check-runs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -23,7 +22,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run',
 		scopes      => [],
 		summary     => 'Create a check run',
@@ -32,7 +31,6 @@ my %Endpoints = (
 	'checks/create-suite' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/check-suites',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -41,7 +39,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite',
 		scopes      => [],
 		summary     => 'Create a check suite',
@@ -59,9 +57,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a check run',
 		docs        => 'https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#get-a-check-run',
 		},
@@ -77,9 +76,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a check suite',
 		docs        => 'https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#get-a-check-suite',
 		},
@@ -97,9 +97,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run::Annotation',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List check run annotations',
 		docs        => 'https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#list-check-run-annotations',
 		},
@@ -121,9 +122,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'check_runs',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List check runs for a Git reference',
 		docs        => 'https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#list-check-runs-for-a-git-reference',
 		},
@@ -144,9 +146,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'check_runs',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List check runs in a check suite',
 		docs        => 'https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#list-check-runs-in-a-check-suite',
 		},
@@ -166,16 +169,16 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'check_suites',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite',
 		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'List check suites for a Git reference',
 		docs        => 'https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#list-check-suites-for-a-git-reference',
 		},
 	'checks/rerequest-run' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -184,8 +187,8 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 201 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Rerequest a check run',
 		docs        => 'https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#rerequest-a-check-run',
@@ -193,7 +196,6 @@ my %Endpoints = (
 	'checks/rerequest-suite' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true },
@@ -202,8 +204,8 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 201 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Rerequest a check suite',
 		docs        => 'https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#rerequest-a-check-suite',
@@ -220,7 +222,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Preference',
 		scopes      => [],
 		summary     => 'Update repository preferences for check suites',
@@ -247,7 +249,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CheckSuite::Run',
 		scopes      => [],
 		summary     => 'Update a check run',
@@ -310,18 +312,30 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry with such scopes has
+this key.
 
 =item * stub
 
@@ -362,9 +376,11 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<POST /repos/{owner}/{repo}/check-runs>. Create a check run on the
 commit C<head_sha> with the name C<name>, and optionally its
-C<status>, C<conclusion>, times, C<output> and C<actions>. Only a
-GitHub App can create a check run. It returns a
-L<Ghojo::Type::Repository::CheckSuite::Run>. Not implemented yet.
+C<status>, C<conclusion>, times, C<output> and C<actions>. C<owner>,
+C<repo>, C<name> and C<head_sha> are required. A C<status> of
+C<completed>, or a C<completed_at>, needs a C<conclusion> too; GitHub,
+not Ghojo, checks that. Only a GitHub App can create a check run. A
+success holds the new L<Ghojo::Type::Repository::CheckSuite::Run>.
 
 L<https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#create-a-check-run>
 
@@ -372,9 +388,10 @@ L<https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#create-a-check-
 
 C<POST /repos/{owner}/{repo}/check-suites>. Create a check suite for
 the commit C<head_sha>, for a repository that doesn't create them
-automatically. Only a GitHub App can create a check suite. It returns
-a L<Ghojo::Type::Repository::CheckSuite>, which is the existing suite
-if there already is one. Not implemented yet.
+automatically. C<owner>, C<repo> and C<head_sha> are required. Only a
+GitHub App can create a check suite. A success holds a
+L<Ghojo::Type::Repository::CheckSuite>: the new suite with a 201, or
+the existing suite with a 200 if there already is one.
 
 L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#create-a-check-suite>
 
@@ -435,16 +452,21 @@ L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#list-check-su
 =item * checks/rerequest-run
 
 C<POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest>.
-Ask GitHub to run a check run again without a new push. It returns
-nothing. Not implemented yet.
+Ask GitHub to run a check run again without a new push. C<owner>,
+C<repo> and C<check_run_id> are required. GitHub resets the check
+suite's C<status> and tells the GitHub App, which decides later
+whether to run the check again. GitHub answers with an empty JSON
+object, so a success holds nothing.
 
 L<https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#rerequest-a-check-run>
 
 =item * checks/rerequest-suite
 
 C<POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest>.
-Ask GitHub to run a check suite again without a new push. It returns
-nothing. Not implemented yet.
+Ask GitHub to run a check suite again without a new push. C<owner>,
+C<repo> and C<check_suite_id> are required. GitHub resets the suite's
+C<status> and tells the GitHub App, which runs the checks later.
+GitHub answers with an empty JSON object, so a success holds nothing.
 
 L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#rerequest-a-check-suite>
 

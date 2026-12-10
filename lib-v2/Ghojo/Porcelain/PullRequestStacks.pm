@@ -29,10 +29,7 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
@@ -44,6 +41,21 @@ Add pull requests to the top of a stack.
 
 Make a stack from pull requests, listed from the bottom up.
 
+=item * pull_request_stacks_unstack( owner => OWNER, repo => REPO, stack_number => NUMBER )
+
+Take the unmerged pull requests out of a stack. If some pull requests
+stay, the result holds the updated stack; if none do, the stack is
+gone and the result has no objects.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
+
 =item * pull_request_stacks_get( owner => OWNER, repo => REPO, stack_number => NUMBER )
 
 Get a pull request stack.
@@ -51,10 +63,6 @@ Get a pull request stack.
 =item * pull_request_stacks_list( owner => OWNER, repo => REPO [, pull_request => NUMBER, per_page => N, page => N ] )
 
 List the repository's pull request stacks.
-
-=item * pull_request_stacks_unstack( owner => OWNER, repo => REPO, stack_number => NUMBER )
-
-Take the unmerged pull requests out of a stack.
 
 =back
 

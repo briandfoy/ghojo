@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a pull request has been merged',
@@ -37,7 +37,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Create a pull request',
@@ -56,7 +56,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'Create a reply for a review comment',
@@ -77,7 +77,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Create a review for a pull request',
@@ -104,7 +104,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'Create a review comment for a pull request',
@@ -122,7 +122,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Delete a pending review for a pull request',
@@ -139,7 +139,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a review comment for a pull request',
@@ -159,7 +159,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Dismiss a review for a pull request',
@@ -176,7 +176,10 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+		media_types => {
+			200 => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+			304 => [],
+			},
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Get a pull request',
@@ -195,7 +198,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::MergeAsyncResult',
 		scopes      => [],
 		summary     => 'Get the result of an asynchronous merge',
@@ -213,7 +216,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Get a review for a pull request',
@@ -230,7 +233,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'Get a review comment for a pull request',
@@ -253,7 +256,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'List pull requests',
@@ -273,7 +276,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'List comments for a pull request review',
@@ -292,7 +295,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'List commits on a pull request',
@@ -311,7 +314,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit::File',
 		scopes      => [],
 		summary     => 'List pull requests files',
@@ -329,7 +332,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewRequest',
 		scopes      => [],
 		summary     => 'Get all requested reviewers for a pull request',
@@ -351,7 +354,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'List review comments on a pull request',
@@ -372,7 +375,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'List review comments in a repository',
@@ -391,7 +394,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'List reviews for a pull request',
@@ -412,7 +415,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::MergeResult',
 		scopes      => [],
 		summary     => 'Merge a pull request',
@@ -436,7 +439,7 @@ my %Endpoints = (
 		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::MergeAsyncResult',
 		scopes      => [],
 		summary     => 'Merge a pull request asynchronously',
@@ -455,7 +458,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Remove requested reviewers from a pull request',
@@ -464,7 +467,6 @@ my %Endpoints = (
 	'pulls/request-copilot-code-review' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true  },
@@ -474,7 +476,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest',
 		scopes      => [],
 		summary     => 'Request a Copilot code review for a pull request',
@@ -490,10 +492,11 @@ my %Endpoints = (
 			{ name => 'reviewers',      in => 'body', type => 'array',   required => false },
 			{ name => 'team_reviewers', in => 'body', type => 'array',   required => false },
 			],
+		any_of      => [ [ 'reviewers' ], [ 'team_reviewers' ] ],
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Request reviewers for a pull request',
@@ -509,10 +512,11 @@ my %Endpoints = (
 			{ name => 'reviewers',      in => 'body', type => 'array',   required => false },
 			{ name => 'team_reviewers', in => 'body', type => 'array',   required => false },
 			],
+		any_of      => [ [ 'reviewers' ], [ 'team_reviewers' ] ],
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Rerequest reviewers for a pull request',
@@ -532,7 +536,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Submit a review for a pull request',
@@ -554,7 +558,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest',
 		scopes      => [],
 		summary     => 'Update a pull request',
@@ -573,7 +577,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::UpdateBranchResult',
 		scopes      => [],
 		summary     => 'Update a pull request branch',
@@ -592,7 +596,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Review',
 		scopes      => [],
 		summary     => 'Update a review for a pull request',
@@ -610,7 +614,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewComment',
 		scopes      => [],
 		summary     => 'Update a review comment for a pull request',
@@ -654,6 +658,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>: C<path>,
 C<query>, or C<body>), its C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<reviewers>
+or C<team_reviewers>. Only an entry whose body needs at least one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -670,8 +682,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation whose response has no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -681,7 +695,8 @@ response has no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -723,6 +738,7 @@ sub endpoints ( $class ) { \%Endpoints }
 C<GET /repos/{owner}/{repo}/pulls/{pull_number}/merge>. Check if a pull
 request has been merged. It returns true if the pull request has been
 merged and false if it hasn't.
+This response returns no message body.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#check-if-a-pull-request-has-been-merged>
 
@@ -768,7 +784,8 @@ L<https://docs.github.com/rest/pulls/reviews?apiVersion=2026-03-10#delete-a-pend
 =item * pulls/delete-review-comment
 
 C<DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}>. Delete a
-review comment for a pull request. Its response has no body.
+review comment for a pull request.
+This response returns no message body.
 
 L<https://docs.github.com/rest/pulls/comments?apiVersion=2026-03-10#delete-a-review-comment-for-a-pull-request>
 
@@ -913,10 +930,12 @@ L<https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#remov
 =item * pulls/request-copilot-code-review
 
 C<POST /repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review>.
-Request a Copilot code review for a pull request, with an optional
-C<review_effort>. It returns a
-L<Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest>. Not
-implemented yet.
+Request a Copilot code review for a pull request. It requires the
+C<owner>, C<repo> and C<pull_number>, and takes an optional
+C<review_effort>. A success holds the new, pending request as a
+L<Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest>; the
+review itself happens later. If a Copilot review is already pending,
+GitHub answers 409 and makes no new request.
 
 L<https://docs.github.com/rest/pulls/copilot-code-review?apiVersion=2026-03-10#request-a-copilot-code-review-for-a-pull-request>
 

@@ -5,7 +5,6 @@ my %Endpoints = (
 	'hosted-compute/create-network-configuration-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/settings/network-configurations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                           in => 'path', type => 'string',  required => true  },
 			{ name => 'name',                          in => 'body', type => 'string',  required => true  },
@@ -17,7 +16,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'write:network_configurations' ],
 		summary     => 'Create a hosted compute network configuration for an organization',
@@ -34,7 +33,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:network_configurations' ],
 		summary     => 'Delete a hosted compute network configuration from an organization',
@@ -51,7 +50,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'Get a hosted compute network configuration for an organization',
@@ -68,7 +67,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::NetworkSettings',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'Get a hosted compute network settings resource for an organization',
@@ -86,7 +85,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'network_configurations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'List hosted compute network configurations for an organization',
@@ -108,7 +107,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'write:network_configurations' ],
 		summary     => 'Update a hosted compute network configuration for an organization',
@@ -172,8 +171,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -183,7 +184,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -226,16 +228,19 @@ C<POST /orgs/{org}/settings/network-configurations>. Create a hosted
 compute network configuration for an organization. It takes the
 required C<name> and C<network_settings_ids> and the optional
 C<compute_service>, C<failover_network_settings_ids> and
-C<failover_network_enabled>, and returns the new configuration as a
-L<Ghojo::Type::Organization::NetworkConfiguration>. Not implemented yet.
+C<failover_network_enabled>. C<network_settings_ids> is an array
+reference of exactly one network settings ID; Ghojo doesn't check how
+many IDs you pass. A success is a 201 and
+holds the new configuration as a
+L<Ghojo::Type::Organization::NetworkConfiguration>.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization>
 
 =item * hosted-compute/delete-network-configuration-from-org
 
 C<DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
-Delete a hosted compute network configuration from an organization. It
-returns no body. Not implemented yet.
+Delete a hosted compute network configuration from an organization.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#delete-a-hosted-compute-network-configuration-from-an-organization>
 

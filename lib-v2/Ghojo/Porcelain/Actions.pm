@@ -32,6 +32,112 @@ can have.
 
 =over 4
 
+=item * actions_add_custom_labels_to_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
+
+Add the custom labels in ARRAY_REF to an organization's self-hosted
+runner. The success holds all of the runner's labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_add_custom_labels_to_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
+
+Add the custom labels in ARRAY_REF to a repository's self-hosted
+runner. The success holds all of the runner's labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_approve_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Approve a workflow run for a pull request from a fork. It succeeds
+with no object.
+
+=item * actions_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Cancel a workflow run. It succeeds with no object. GitHub cancels the
+run later, so the run may still be going when this returns.
+
+=item * actions_create_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME, value => VALUE )
+
+Create the environment's variable NAME with VALUE. It succeeds with no
+object.
+
+=item * actions_create_hosted_runner_for_org( org => ORG, name => NAME, image => HASH_REF, size => SIZE, runner_group_id => RUNNER_GROUP_ID [, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, image_gen => BOOLEAN ] )
+
+Create a GitHub-hosted runner for an organization, as a
+L<Ghojo::Type::Organization::HostedRunner>.
+
+=item * actions_create_org_actions_policy( org => ORG, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Create an Actions policy for an organization, as a
+L<Ghojo::Type::Actions::Policy>.
+
+=item * actions_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
+
+Create the organization's variable NAME with VALUE. VISIBILITY says
+which of the organization's repositories can use it. It succeeds with
+no object.
+
+=item * actions_create_registration_token_for_org( org => ORG )
+
+Create a token to register a self-hosted runner with an organization,
+as a L<Ghojo::Type::App::Installation::Token>. The token expires after
+an hour.
+
+=item * actions_create_registration_token_for_repo( owner => OWNER, repo => REPO )
+
+Create a token to register a self-hosted runner with a repository, as
+a L<Ghojo::Type::App::Installation::Token>. The token expires after an
+hour.
+
+=item * actions_create_remove_token_for_org( org => ORG )
+
+Create a token to remove a self-hosted runner from an organization, as
+a L<Ghojo::Type::App::Installation::Token>. The token expires after an
+hour.
+
+=item * actions_create_remove_token_for_repo( owner => OWNER, repo => REPO )
+
+Create a token to remove a self-hosted runner from a repository, as a
+L<Ghojo::Type::App::Installation::Token>. The token expires after an
+hour.
+
+=item * actions_create_repo_actions_policy( owner => OWNER, repo => REPO, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Create an Actions policy for a repository, as a
+L<Ghojo::Type::Actions::Policy>.
+
+=item * actions_create_repo_variable( owner => OWNER, repo => REPO, name => NAME, value => VALUE )
+
+Create the repository's variable NAME with VALUE. It succeeds with no
+object.
+
+=item * actions_create_self_hosted_runner_group_for_org( org => ORG, name => NAME [, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF, runners => ARRAY_REF, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
+
+Create a self-hosted runner group for an organization, as a
+L<Ghojo::Type::Organization::RunnerGroup>.
+
+=item * actions_create_workflow_dispatch( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID, ref => REF [, inputs => HASH_REF ] )
+
+Start a workflow on REF with a workflow dispatch event. WORKFLOW_ID is
+the workflow's ID or its file name. The success holds a
+L<Ghojo::Type::Repository::Workflow::DispatchResponse> with the new
+run's ID and URLs.
+
+=item * actions_force_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Force a workflow run to cancel, for a run that
+C<actions_cancel_workflow_run> doesn't stop. It succeeds with no
+object. GitHub cancels the run later, so the run may still be going
+when this returns.
+
+=item * actions_generate_runner_jitconfig_for_org( org => ORG, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
+
+Create the configuration for a just-in-time runner for an
+organization, as a L<Ghojo::Type::Runner::JitConfig>.
+
+=item * actions_generate_runner_jitconfig_for_repo( owner => OWNER, repo => REPO, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
+
+Create the configuration for a just-in-time runner for a repository,
+as a L<Ghojo::Type::Runner::JitConfig>.
+
 =item * actions_get_environment_public_key( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT )
 
 Get the key that encrypts the environment's Actions secrets, as a
@@ -82,9 +188,30 @@ their values, as a list of L<Ghojo::Type::Secret> objects.
 List the repository's Actions secrets, without their values, as a
 list of L<Ghojo::Type::Secret> objects.
 
+=item * actions_re_run_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID [, enable_debug_logging => BOOLEAN, enable_debugger => BOOLEAN ] )
+
+Re-run a job, and the jobs that depend on it, in a workflow run. It
+succeeds with no object.
+
+=item * actions_re_run_workflow( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
+
+Re-run a workflow run. It succeeds with no object.
+
+=item * actions_re_run_workflow_failed_jobs( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
+
+Re-run the failed jobs, and the jobs that depend on them, in a
+workflow run. It succeeds with no object.
+
+=item * actions_review_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_ids => ARRAY_REF, state => STATE, comment => COMMENT )
+
+Approve or reject the deployments a workflow run is waiting on. STATE
+is C<approved> or C<rejected>. The success holds the deployments, as
+L<Ghojo::Type::Repository::Deployment> objects.
+
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these succeeds with no object. This response returns no
+message body.
 
 =over 4
 
@@ -129,6 +256,12 @@ Delete the repository's Actions secret NAME.
 Take away the repository's access to the organization's Actions
 secret NAME.
 
+=item * actions_review_custom_gates_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_name => ENVIRONMENT [, state => STATE, comment => COMMENT ] )
+
+Review the custom deployment protection rules for a workflow run in
+ENVIRONMENT. It needs at least one of STATE, C<approved> or
+C<rejected>, and COMMENT.
+
 =item * actions_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use the organization's
@@ -143,14 +276,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * actions_add_custom_labels_to_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
-
-Add custom labels to an organization's self-hosted runner.
-
-=item * actions_add_custom_labels_to_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
-
-Add custom labels to a repository's self-hosted runner.
-
 =item * actions_add_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
 
 Give a repository access to an organization's self-hosted runner
@@ -163,62 +288,6 @@ Give a repository access to an organization variable.
 =item * actions_add_self_hosted_runner_to_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
 
 Add a self-hosted runner to an organization's runner group.
-
-=item * actions_approve_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Approve a workflow run for a pull request from a fork.
-
-=item * actions_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Cancel a workflow run.
-
-=item * actions_create_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME, value => VALUE )
-
-Create an environment variable.
-
-=item * actions_create_hosted_runner_for_org( org => ORG, name => NAME, image => HASH_REF, size => SIZE, runner_group_id => RUNNER_GROUP_ID [, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, image_gen => BOOLEAN ] )
-
-Create a GitHub-hosted runner for an organization.
-
-=item * actions_create_org_actions_policy( org => ORG, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Create an Actions policy for an organization.
-
-=item * actions_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
-
-Create an organization variable.
-
-=item * actions_create_registration_token_for_org( org => ORG )
-
-Create a token to register a self-hosted runner with an organization.
-
-=item * actions_create_registration_token_for_repo( owner => OWNER, repo => REPO )
-
-Create a token to register a self-hosted runner with a repository.
-
-=item * actions_create_remove_token_for_org( org => ORG )
-
-Create a token to remove a self-hosted runner from an organization.
-
-=item * actions_create_remove_token_for_repo( owner => OWNER, repo => REPO )
-
-Create a token to remove a self-hosted runner from a repository.
-
-=item * actions_create_repo_actions_policy( owner => OWNER, repo => REPO, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Create an Actions policy for a repository.
-
-=item * actions_create_repo_variable( owner => OWNER, repo => REPO, name => NAME, value => VALUE )
-
-Create a repository variable.
-
-=item * actions_create_self_hosted_runner_group_for_org( org => ORG, name => NAME [, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF, runners => ARRAY_REF, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
-
-Create a self-hosted runner group for an organization.
-
-=item * actions_create_workflow_dispatch( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID, ref => REF [, inputs => HASH_REF ] )
-
-Start a workflow with a workflow dispatch event.
 
 =item * actions_delete_actions_cache_by_id( owner => OWNER, repo => REPO, cache_id => CACHE_ID )
 
@@ -331,19 +400,6 @@ self-hosted runners.
 =item * actions_enable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
 Enable a workflow.
-
-=item * actions_force_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Force a workflow run to cancel.
-
-=item * actions_generate_runner_jitconfig_for_org( org => ORG, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
-
-Create the configuration for a just-in-time runner for an
-organization.
-
-=item * actions_generate_runner_jitconfig_for_repo( owner => OWNER, repo => REPO, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
-
-Create the configuration for a just-in-time runner for a repository.
 
 =item * actions_get_actions_cache_list( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, ref => REF, key => KEY, sort => SORT, direction => DIRECTION ] )
 
@@ -691,18 +747,6 @@ List a workflow's runs.
 
 List a repository's workflow runs.
 
-=item * actions_re_run_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID [, enable_debug_logging => BOOLEAN, enable_debugger => BOOLEAN ] )
-
-Re-run a job in a workflow run.
-
-=item * actions_re_run_workflow( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
-
-Re-run a workflow run.
-
-=item * actions_re_run_workflow_failed_jobs( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
-
-Re-run the failed jobs in a workflow run.
-
 =item * actions_remove_all_custom_labels_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
 
 Remove all custom labels from an organization's self-hosted runner.
@@ -731,14 +775,6 @@ Take away a repository's access to an organization variable.
 =item * actions_remove_self_hosted_runner_from_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
 
 Remove a self-hosted runner from an organization's runner group.
-
-=item * actions_review_custom_gates_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_name => ENVIRONMENT [, state => STATE, comment => COMMENT ] )
-
-Review the custom deployment protection rules for a workflow run.
-
-=item * actions_review_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_ids => ARRAY_REF, state => STATE, comment => COMMENT )
-
-Approve or reject the deployments a workflow run is waiting on.
 
 =item * actions_set_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
 

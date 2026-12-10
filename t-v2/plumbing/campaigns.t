@@ -9,8 +9,12 @@ campaigns.t - test Ghojo::Plumbing::Campaigns
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::Campaigns>. Every operation is a stub, so nothing
-contacts GitHub.
+L<Ghojo::Plumbing::Campaigns>, then send the implemented operation to
+an organization that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,11 +27,31 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Campaigns';
 
+my $missing_org = 'ghojo-no-such-org';
+
+my %implemented = (
+	'campaigns/create-campaign' => [ 'POST /orgs/{org}/campaigns', 'Ghojo::Type::Organization::Campaign' ],
+	);
+
+my %campaign = (
+	org         => $missing_org,
+	name        => 'Ghojo test',
+	description => 'A campaign that Ghojo never creates',
+	ends_at     => '2099-01-01T00:00:00Z',
+	);
+
+my $alerts = [ { repository_id => 1, alert_numbers => [ 1 ] } ];
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %one_of = (
+	'campaigns/create-campaign' => [ [ 'code_scanning_alerts' ], [ 'secret_scanning_alerts' ] ],
+	);
 
 =item * sanity
 
@@ -56,16 +80,90 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Acampaigns/} } @operations ), 0, 'every one is a campaigns operation';
 	};
 
+=item * implemented
+
+The implemented operation has its method and path, every key of a full
+entry and C<one_of>, what it returns, and a C<campaigns> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/campaigns/campaigns\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Creating a campaign succeeds with a 200.
+
+=cut
+
+subtest 'success' => sub {
+	is_deeply $class->endpoints->{'campaigns/create-campaign'}{success}, [ 200 ], 'campaigns/create-campaign success statuses';
+	};
+
+=item * body parameters
+
+Creating a campaign requires C<name>, C<description> and C<ends_at> in
+the body, and can send the managers, a contact link, the alerts, and
+C<generate_issues>. Every value in its C<one_of> is a body parameter.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my $endpoint = $class->endpoints->{'campaigns/create-campaign'};
+	my @body     = grep { $_->{in} eq 'body' } $endpoint->{parameters}->@*;
+	my %body     = map { $_->{name} => true } @body;
+
+	is_deeply
+		[ map { $_->{name} } @body ],
+		[ qw(name description managers team_managers ends_at contact_link code_scanning_alerts generate_issues secret_scanning_alerts) ],
+		'campaigns/create-campaign body parameters';
+	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(name description ends_at) ], 'campaigns/create-campaign required body parameters';
+	is scalar( grep { ! $body{$_} } map { $_->@* } $endpoint->{one_of}->@* ), 0, 'campaigns/create-campaign one_of names only body parameters';
+	};
+
+=item * scopes
+
+Creating a campaign needs the C<security_events> scope.
+
+=cut
+
+subtest 'scopes' => sub {
+	is_deeply $class->endpoints->{'campaigns/create-campaign'}{scopes}, [ 'security_events' ], 'campaigns/create-campaign scopes';
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<campaigns> doc link pinned to the API version, and it
-lists each placeholder in its path as a required path parameter.
+lists each placeholder in its path as a required path parameter. None
+has C<one_of>.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 4, 'has 4 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -98,6 +196,50 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( campaigns_list_org_campaigns => org => 'github' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Creating a campaign without C<ends_at>, with neither
+C<code_scanning_alerts> nor C<secret_scanning_alerts>, or with both,
+returns a L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	my %no_end = %campaign;
+	delete $no_end{ends_at};
+
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( campaigns_create_campaign => %no_end, code_scanning_alerts => $alerts )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( campaigns_create_campaign => %campaign )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( campaigns_create_campaign => %campaign, code_scanning_alerts => $alerts, secret_scanning_alerts => $alerts )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, creating a campaign for an organization that doesn't
+exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+		->can_call_ok( 'campaigns_create_campaign' )
+		->call_ok( campaigns_create_campaign => %campaign, code_scanning_alerts => $alerts )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

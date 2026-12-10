@@ -9,8 +9,13 @@ code_scanning.t - test Ghojo::Plumbing::CodeScanning
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::CodeScanning>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::CodeScanning>, check that Ghojo refuses calls that
+leave out what an operation needs, then ask GitHub to do code
+scanning work in a repository that doesn't exist.
+
+The tests that ask GitHub change nothing, since their target doesn't
+exist. They use the token from L<Local::TestUtils/api_token>, and fail
+if there is no token.
 
 =head1 TESTS
 
@@ -23,11 +28,30 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::CodeScanning';
 
+my $owner        = 'briandfoy';
+my $missing_repo = 'ghojo-no-such-repo';
+
+my %implemented = (
+	'code-scanning/commit-autofix'          => [ 'POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits', 'Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits' ],
+	'code-scanning/create-autofix'          => [ 'POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix',         'Ghojo::Type::Repository::CodeScanningAlert::Autofix' ],
+	'code-scanning/create-variant-analysis' => [ 'POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses',               'Ghojo::Type::Repository::VariantAnalysis' ],
+	'code-scanning/upload-sarif'            => [ 'POST /repos/{owner}/{repo}/code-scanning/sarifs',                                'Ghojo::Type::Repository::CodeScanningSarifsReceipt' ],
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %any_of = (
+	'code-scanning/update-alert' => [ [ 'state' ], [ 'assignees' ] ],
+	);
+
+my %one_of = (
+	'code-scanning/create-variant-analysis' => [ [ 'repositories' ], [ 'repository_lists' ], [ 'repository_owners' ] ],
+	);
 
 =item * sanity
 
@@ -56,18 +80,59 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Acode-scanning/} } @operations ), 0, 'every one is a code-scanning operation';
 	};
 
+=item * implemented
+
+Each of the four implemented operations has its method and path,
+every key of a full entry, the type it returns, and a
+C<code-scanning> doc link pinned to the API version. It lists each
+placeholder in its path as a required path parameter, and every
+parameter goes in the path or the body. Only creating a variant
+analysis has C<one_of>, which adds that key to the entry.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		my( $method_path, $returns ) = $implemented{$id}->@*;
+
+		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
+		is $endpoint->{returns}, $returns, "$id returns $returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		is $endpoint->{list_key}, undef, "$id list_key";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/code-scanning/code-scanning\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
+			"$id parameters go in the path or the body";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<code-scanning> doc link pinned to the API version, and
 it lists each placeholder in its path as a required path parameter.
+Only updating an alert has C<any_of>, which adds that key to the
+entry.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 21, 'has 21 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ), ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
+		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/code-scanning/code-scanning\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -76,6 +141,79 @@ subtest 'stubs' => sub {
 			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
 			\@placeholders,
 			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Committing an autofix and creating a variant analysis succeed with a
+201. Creating an autofix succeeds with a 200 when the alert already
+has one, or a 202 when GitHub makes it later. Uploading SARIF succeeds
+with a 202, since GitHub processes it later. Every success holds JSON.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'code-scanning/commit-autofix'          => [ 201 ],
+		'code-scanning/create-autofix'          => [ 200, 202 ],
+		'code-scanning/create-variant-analysis' => [ 201 ],
+		'code-scanning/upload-sarif'            => [ 202 ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, $success{$id}, "$id success";
+		is_deeply $endpoint->{media_types}, { map { $_ => [ 'application/json' ] } $success{$id}->@* }, "$id media types";
+		}
+	};
+
+=item * body parameters
+
+Each implemented operation lists what goes in its body, and requires
+the values GitHub requires. Creating an autofix sends no body.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'code-scanning/commit-autofix'          => [ qw(target_ref message) ],
+		'code-scanning/create-autofix'          => [],
+		'code-scanning/create-variant-analysis' => [ qw(language query_pack repositories repository_lists repository_owners) ],
+		'code-scanning/upload-sarif'            => [ qw(commit_sha ref sarif checkout_uri started_at tool_name validate) ],
+		);
+
+	my %required = (
+		'code-scanning/commit-autofix'          => [],
+		'code-scanning/create-autofix'          => [],
+		'code-scanning/create-variant-analysis' => [ qw(language query_pack) ],
+		'code-scanning/upload-sarif'            => [ qw(commit_sha ref sarif) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Committing an autofix and creating a variant analysis need C<repo>.
+Creating an autofix and uploading SARIF need C<security_events>.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'code-scanning/commit-autofix'          => [ 'repo' ],
+		'code-scanning/create-autofix'          => [ 'security_events' ],
+		'code-scanning/create-variant-analysis' => [ 'repo' ],
+		'code-scanning/upload-sarif'            => [ 'security_events' ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
 		}
 	};
 
@@ -98,6 +236,76 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( code_scanning_get_alert => owner => 'briandfoy', repo => 'ghojo', alert_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * validation
+
+Without sending anything, Ghojo refuses a call to an implemented
+operation that leaves out a required path or body value, or that
+gives none or more than one of the sets in its C<one_of>.
+
+=cut
+
+subtest 'validation' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( code_scanning_commit_autofix => owner => $owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'commit-autofix without alert_number' )
+
+		->call_ok( code_scanning_create_autofix => owner => $owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-autofix without alert_number' )
+
+		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, query_pack => 'aGVsbG8=', repositories => [ 'octocat/Hello-World' ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-variant-analysis without language' )
+		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, language => 'csharp', repositories => [ 'octocat/Hello-World' ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-variant-analysis without query_pack' )
+		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, language => 'csharp', query_pack => 'aGVsbG8=' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-variant-analysis with no set' )
+		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, language => 'csharp', query_pack => 'aGVsbG8=', repositories => [ 'octocat/Hello-World' ], repository_owners => [ 'octocat' ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-variant-analysis with two sets' )
+
+		->call_ok( code_scanning_upload_sarif => owner => $owner, repo => $missing_repo, ref => 'refs/heads/master', sarif => 'H4sI' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'upload-sarif without commit_sha' )
+		->call_ok( code_scanning_upload_sarif => owner => $owner, repo => $missing_repo, commit_sha => '4b6472266afd7b471e86085a6659e8c7f2b119da', sarif => 'H4sI' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'upload-sarif without ref' )
+		->call_ok( code_scanning_upload_sarif => owner => $owner, repo => $missing_repo, commit_sha => '4b6472266afd7b471e86085a6659e8c7f2b119da', ref => 'refs/heads/master' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'upload-sarif without sarif' );
+	};
+
+=item * authenticated
+
+With the token, Ghojo can't commit or create an autofix, create a
+variant analysis, or upload SARIF in a repository that doesn't exist.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'code_scanning_commit_autofix' )
+		->call_ok( code_scanning_commit_autofix => owner => $owner, repo => $missing_repo, alert_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'code_scanning_create_autofix' )
+		->call_ok( code_scanning_create_autofix => owner => $owner, repo => $missing_repo, alert_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'code_scanning_create_variant_analysis' )
+		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, language => 'csharp', query_pack => 'aGVsbG8=', repositories => [ 'octocat/Hello-World' ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'code_scanning_upload_sarif' )
+		->call_ok( code_scanning_upload_sarif => owner => $owner, repo => $missing_repo, commit_sha => '4b6472266afd7b471e86085a6659e8c7f2b119da', ref => 'refs/heads/master', sarif => 'H4sI' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

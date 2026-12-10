@@ -14,9 +14,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Disable Agent Merge for a pull request',
 		docs        => 'https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#disable-agent-merge-for-a-pull-request',
 		},
@@ -32,9 +33,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::AgentMerge',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get Agent Merge configuration for a pull request',
 		docs        => 'https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#get-agent-merge-configuration-for-a-pull-request',
 		},
@@ -51,9 +53,10 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::AgentMerge',
-		scopes      => [ 'repo' ],
+		scopes      => [ 'public_repo' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Update Agent Merge configuration for a pull request',
 		docs        => 'https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#update-agent-merge-configuration-for-a-pull-request',
 		},
@@ -115,8 +118,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -126,7 +131,15 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry with such scopes has
+this key.
 
 =item * stub
 
@@ -168,8 +181,8 @@ sub endpoints ( $class ) { \%Endpoints }
 C<DELETE /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge>.
 Disable Agent Merge for a pull request. The token user needs write
 access to the repository, but doesn't need a Copilot subscription, and
-the pull request's state doesn't matter. Its response has no body. Not
-implemented yet.
+the pull request's state doesn't matter. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#disable-agent-merge-for-a-pull-request>
 

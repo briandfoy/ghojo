@@ -14,26 +14,25 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Add assignees to an issue',
 		docs        => 'https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#add-assignees-to-an-issue',
 		},
 	'issues/add-blocked-by-dependency' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'issue_id',     in => 'body', type => 'integer', required => true },
 			],
-		success     => [ 201 ],
+		success     => [ 201, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Add a dependency an issue is blocked by',
@@ -42,7 +41,6 @@ my %Endpoints = (
 	'issues/add-issue-field-values' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true },
@@ -52,7 +50,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
 		scopes      => [],
 		summary     => 'Add issue field values to an issue',
@@ -67,29 +65,28 @@ my %Endpoints = (
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'labels',       in => 'body', type => 'array',   required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Add labels to an issue',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#add-labels-to-an-issue',
 		},
 	'issues/add-relates-to' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'issue_id',     in => 'body', type => 'integer', required => true },
 			],
-		success     => [ 201 ],
+		success     => [ 201, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Add a related issue',
@@ -98,7 +95,6 @@ my %Endpoints = (
 	'issues/add-sub-issue' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true },
@@ -109,7 +105,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Add sub-issue',
@@ -118,7 +114,6 @@ my %Endpoints = (
 	'issues/approve-suggestion' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -128,7 +123,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
 		scopes      => [],
 		summary     => 'Approve an issue suggestion',
@@ -145,7 +140,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a user can be assigned',
@@ -163,7 +158,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check if a user can be assigned to a issue',
@@ -188,9 +183,9 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Create an issue',
 		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#create-an-issue',
 		},
@@ -206,16 +201,15 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Create an issue comment',
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#create-an-issue-comment',
 		},
 	'issues/create-issue-artifact' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -227,7 +221,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
 		scopes      => [],
 		summary     => 'Create an issue artifact',
@@ -246,9 +240,9 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Create a label',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#create-a-label',
 		},
@@ -266,9 +260,9 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Milestone',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Create a milestone',
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#create-a-milestone',
 		},
@@ -283,9 +277,9 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Delete an issue comment',
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#delete-an-issue-comment',
 		},
@@ -302,7 +296,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an issue artifact',
@@ -321,7 +315,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an issue field value from an issue',
@@ -338,9 +332,9 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Delete a label',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#delete-a-label',
 		},
@@ -355,16 +349,15 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Delete a milestone',
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#delete-a-milestone',
 		},
 	'issues/dismiss-suggestion' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -374,7 +367,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
 		scopes      => [],
 		summary     => 'Dismiss an issue suggestion',
@@ -388,10 +381,10 @@ my %Endpoints = (
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			],
-		success     => [ 200, 304 ],
+		success     => [ 200, 301, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Get an issue',
@@ -408,7 +401,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
 		scopes      => [],
 		summary     => 'Get an issue comment',
@@ -425,7 +418,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Event',
 		scopes      => [],
 		summary     => 'Get an issue event',
@@ -443,10 +436,10 @@ my %Endpoints = (
 			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
 			{ name => 'page',            in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
 		scopes      => [],
 		summary     => 'Get an issue artifact',
@@ -463,7 +456,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
 		scopes      => [],
 		summary     => 'Get a label',
@@ -480,7 +473,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Milestone',
 		scopes      => [],
 		summary     => 'Get a milestone',
@@ -495,10 +488,10 @@ my %Endpoints = (
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Get parent issue',
@@ -525,7 +518,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List issues assigned to the authenticated user',
@@ -543,7 +536,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User',
 		scopes      => [],
 		summary     => 'List assignees',
@@ -563,7 +556,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
 		scopes      => [],
 		summary     => 'List issue comments',
@@ -584,7 +577,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
 		scopes      => [],
 		summary     => 'List issue comments for a repository',
@@ -601,10 +594,10 @@ my %Endpoints = (
 			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
 			{ name => 'page',         in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List dependencies an issue is blocked by',
@@ -621,10 +614,10 @@ my %Endpoints = (
 			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
 			{ name => 'page',         in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List dependencies an issue is blocking',
@@ -643,7 +636,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Event',
 		scopes      => [],
 		summary     => 'List issue events',
@@ -661,7 +654,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Event',
 		scopes      => [],
 		summary     => 'List issue events for a repository',
@@ -681,7 +674,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::TimelineEvent',
 		scopes      => [],
 		summary     => 'List timeline events for an issue',
@@ -704,7 +697,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List user account issues assigned to the authenticated user',
@@ -729,7 +722,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List organization issues assigned to the authenticated user',
@@ -755,10 +748,10 @@ my %Endpoints = (
 			{ name => 'per_page',           in => 'query', type => 'integer', required => false },
 			{ name => 'page',               in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List repository issues',
@@ -779,7 +772,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
 		scopes      => [],
 		summary     => 'List issue artifacts',
@@ -796,10 +789,10 @@ my %Endpoints = (
 			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
 			{ name => 'page',         in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
 		scopes      => [],
 		summary     => 'List issue field values for an issue',
@@ -818,7 +811,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
 		scopes      => [],
 		summary     => 'List labels for issues in a milestone',
@@ -836,7 +829,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
 		scopes      => [],
 		summary     => 'List labels for a repository',
@@ -852,10 +845,10 @@ my %Endpoints = (
 			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
 			{ name => 'page',         in => 'query', type => 'integer', required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
 		scopes      => [],
 		summary     => 'List labels for an issue',
@@ -876,7 +869,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Milestone',
 		scopes      => [],
 		summary     => 'List milestones',
@@ -896,7 +889,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List issues related to an issue',
@@ -916,7 +909,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'List sub-issues',
@@ -938,7 +931,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
 		scopes      => [],
 		summary     => 'List issue suggestions',
@@ -956,9 +949,9 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Lock an issue',
 		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#lock-an-issue',
 		},
@@ -973,9 +966,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Pin an issue comment',
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#pin-an-issue-comment',
 		},
@@ -987,12 +980,12 @@ my %Endpoints = (
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			],
-		success     => [ 204 ],
+		success     => [ 204, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [], 301 => [ 'application/json' ] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Remove all labels from an issue',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-all-labels-from-an-issue',
 		},
@@ -1008,9 +1001,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Remove assignees from an issue',
 		docs        => 'https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#remove-assignees-from-an-issue',
 		},
@@ -1024,10 +1017,10 @@ my %Endpoints = (
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'issue_id',     in => 'path', type => 'integer', required => true },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Remove dependency an issue is blocked by',
@@ -1042,12 +1035,12 @@ my %Endpoints = (
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'name',         in => 'path', type => 'string',  required => true },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Remove a label from an issue',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-a-label-from-an-issue',
 		},
@@ -1061,10 +1054,10 @@ my %Endpoints = (
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'issue_id',     in => 'path', type => 'integer', required => true },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Remove a related issue',
@@ -1083,7 +1076,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Remove sub-issue',
@@ -1104,7 +1097,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
 		scopes      => [],
 		summary     => 'Reprioritize sub-issue',
@@ -1123,7 +1116,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
 		scopes      => [],
 		summary     => 'Set issue field values for an issue',
@@ -1138,12 +1131,12 @@ my %Endpoints = (
 			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
 			{ name => 'labels',       in => 'body', type => 'array',   required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Set labels for an issue',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#set-labels-for-an-issue',
 		},
@@ -1158,9 +1151,9 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Unlock an issue',
 		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#unlock-an-issue',
 		},
@@ -1175,9 +1168,9 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Unpin an issue comment',
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#unpin-an-issue-comment',
 		},
@@ -1200,12 +1193,12 @@ my %Endpoints = (
 			{ name => 'issue_field_values', in => 'body', type => 'array',   required => false },
 			{ name => 'type',               in => 'body', type => 'string',  required => false },
 			],
-		success     => [ 200 ],
+		success     => [ 200, 301 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Update an issue',
 		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#update-an-issue',
 		},
@@ -1221,9 +1214,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Comment',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Update an issue comment',
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#update-an-issue-comment',
 		},
@@ -1239,10 +1232,11 @@ my %Endpoints = (
 			{ name => 'name',            in => 'body', type => 'string',  required => false },
 			{ name => 'body',            in => 'body', type => 'string',  required => false },
 			],
+		any_of      => [ [ 'name' ], [ 'body' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
 		scopes      => [],
 		summary     => 'Update an issue artifact',
@@ -1263,9 +1257,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Label',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Update a label',
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#update-a-label',
 		},
@@ -1284,9 +1278,9 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Milestone',
-		scopes      => [ 'repo' ],
+		scopes      => [],
 		summary     => 'Update a milestone',
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#update-a-milestone',
 		},
@@ -1329,6 +1323,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>: C<path>,
 C<query>, or C<body>), its C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of an artifact's
+new C<name> or C<body>. Only an entry whose body needs at least one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -1345,7 +1347,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -1355,7 +1360,8 @@ the answer is the status itself, yes or no.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -1403,18 +1409,19 @@ L<https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#add-assign
 =item * issues/add-blocked-by-dependency
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by>.
-Add a dependency an issue is blocked by. It takes the C<issue_id> of
-the blocking issue, and returns the blocked issue as a
-L<Ghojo::Type::Repository::Issue>. Not implemented yet.
+Add a dependency an issue is blocked by. It requires C<owner>,
+C<repo>, C<issue_number>, and the C<issue_id> of the blocking issue,
+and returns the blocked issue as a L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#add-a-dependency-an-issue-is-blocked-by>
 
 =item * issues/add-issue-field-values
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>.
-Add issue field values to an issue. It takes C<issue_field_values>, and
-returns every field value now on the issue, each a
-L<Ghojo::Type::Repository::Issue::FieldValue>. Not implemented yet.
+Add issue field values to an issue. It requires C<owner>, C<repo>, and
+C<issue_number>, and can take C<issue_field_values>; an empty list
+clears the issue's field values. It returns every field value now on
+the issue, each a L<Ghojo::Type::Repository::Issue::FieldValue>.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#add-issue-field-values-to-an-issue>
 
@@ -1429,26 +1436,28 @@ L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#add-labels-to
 =item * issues/add-relates-to
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/relates_to>. Add a
-related issue. It takes the C<issue_id> of the related issue, and
-returns the issue as a L<Ghojo::Type::Repository::Issue>. Not
-implemented yet.
+related issue. It requires C<owner>, C<repo>, C<issue_number>, and the
+C<issue_id> of the related issue, and returns the issue as a
+L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#add-a-related-issue>
 
 =item * issues/add-sub-issue
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues>. Add
-sub-issue. It takes the C<sub_issue_id> to add and an optional
-C<replace_parent>, and returns the parent issue as a
-L<Ghojo::Type::Repository::Issue>. Not implemented yet.
+sub-issue. It requires C<owner>, C<repo>, C<issue_number>, and the
+C<sub_issue_id> to add, and can take C<replace_parent>. It returns the
+parent issue as a L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#add-sub-issue>
 
 =item * issues/approve-suggestion
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve>.
-Approve an issue suggestion. It returns the suggestion as a
-L<Ghojo::Type::Repository::Issue::Suggestion>. Not implemented yet.
+Approve an issue suggestion, which makes the change it suggests. It
+requires C<owner>, C<repo>, C<issue_number>, and C<suggestion_id>, and
+returns the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#approve-an-issue-suggestion>
 
@@ -1486,9 +1495,9 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#create-an-i
 =item * issues/create-issue-artifact
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/artifacts>. Create
-an issue artifact. It takes a C<name>, a C<body>, and an optional
-C<type>, and returns the new artifact as a
-L<Ghojo::Type::Repository::Issue::Artifact>. Not implemented yet.
+an issue artifact. It requires C<owner>, C<repo>, C<issue_number>,
+C<name>, and C<body>, and can take C<type>. It returns the new artifact
+as a L<Ghojo::Type::Repository::Issue::Artifact>.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#create-an-issue-artifact>
 
@@ -1509,44 +1518,47 @@ L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#create-a-
 =item * issues/delete-comment
 
 C<DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}>. Delete an
-issue comment. A success has no body.
+issue comment. This response returns no message body.
 
 L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#delete-an-issue-comment>
 
 =item * issues/delete-issue-artifact
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
-Delete an issue artifact. A success has no body. Not implemented yet.
+Delete an issue artifact. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#delete-an-issue-artifact>
 
 =item * issues/delete-issue-field-value
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}>.
-Delete an issue field value from an issue. A success has no body. Not
-implemented yet.
+Delete an issue field value from an issue. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#delete-an-issue-field-value-from-an-issue>
 
 =item * issues/delete-label
 
-C<DELETE /repos/{owner}/{repo}/labels/{name}>. Delete a label. A
-success has no body.
+C<DELETE /repos/{owner}/{repo}/labels/{name}>. Delete a label. This
+response returns no message body.
 
 L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#delete-a-label>
 
 =item * issues/delete-milestone
 
 C<DELETE /repos/{owner}/{repo}/milestones/{milestone_number}>. Delete a
-milestone. A success has no body.
+milestone. This response returns no message body.
 
 L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#delete-a-milestone>
 
 =item * issues/dismiss-suggestion
 
 C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss>.
-Dismiss an issue suggestion. It returns the suggestion as a
-L<Ghojo::Type::Repository::Issue::Suggestion>. Not implemented yet.
+Dismiss an issue suggestion without making the change it suggests. It
+requires C<owner>, C<repo>, C<issue_number>, and C<suggestion_id>, and
+returns the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#dismiss-an-issue-suggestion>
 
@@ -1782,7 +1794,7 @@ L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issue-su
 =item * issues/lock
 
 C<PUT /repos/{owner}/{repo}/issues/{issue_number}/lock>. Lock an issue.
-A success has no body.
+This response returns no message body.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#lock-an-issue>
 
@@ -1797,7 +1809,7 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#pin-an-issu
 =item * issues/remove-all-labels
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels>. Remove
-all labels from an issue. A success has no body.
+all labels from an issue. This response returns no message body.
 
 L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-all-labels-from-an-issue>
 
@@ -1873,14 +1885,14 @@ L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#set-labels-fo
 =item * issues/unlock
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock>. Unlock an
-issue. A success has no body.
+issue. This response returns no message body.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#unlock-an-issue>
 
 =item * issues/unpin-comment
 
 C<DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/pin>. Unpin
-an issue comment. A success has no body.
+an issue comment. This response returns no message body.
 
 L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#unpin-an-issue-comment>
 

@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add a repository to an app installation',
@@ -22,7 +22,6 @@ my %Endpoints = (
 	'apps/check-token' => {
 		method      => 'POST',
 		path        => '/applications/{client_id}/token',
-		stub        => true,
 		parameters  => [
 			{ name => 'client_id',    in => 'path', type => 'string', required => true },
 			{ name => 'access_token', in => 'body', type => 'string', required => true },
@@ -30,7 +29,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Authorization',
 		scopes      => [],
 		summary     => 'Check a token',
@@ -39,14 +38,13 @@ my %Endpoints = (
 	'apps/create-from-manifest' => {
 		method      => 'POST',
 		path        => '/app-manifests/{code}/conversions',
-		stub        => true,
 		parameters  => [
 			{ name => 'code', in => 'path', type => 'string', required => true },
 			],
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::FromManifest',
 		scopes      => [],
 		summary     => 'Create a GitHub App from a manifest',
@@ -55,7 +53,6 @@ my %Endpoints = (
 	'apps/create-installation-access-token' => {
 		method      => 'POST',
 		path        => '/app/installations/{installation_id}/access_tokens',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true  },
 			{ name => 'repositories',    in => 'body', type => 'array',   required => false },
@@ -65,7 +62,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation::Token',
 		scopes      => [],
 		summary     => 'Create an installation access token for an app',
@@ -82,7 +79,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an app authorization',
@@ -98,7 +95,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 202 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an installation for the authenticated app',
@@ -115,7 +112,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an app token',
@@ -129,7 +126,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Get the authenticated app',
@@ -145,7 +142,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App',
 		scopes      => [],
 		summary     => 'Get an app',
@@ -161,7 +158,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'Get an installation for the authenticated app',
@@ -177,7 +174,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'Get an organization installation for the authenticated app',
@@ -194,7 +191,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'Get a repository installation for the authenticated app',
@@ -210,7 +207,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'Get a subscription plan for an account',
@@ -226,7 +223,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'Get a subscription plan for an account (stubbed)',
@@ -242,7 +239,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'Get a user installation for the authenticated app',
@@ -256,7 +253,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [],
 		summary     => 'Get a webhook configuration for an app',
@@ -272,7 +269,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [],
 		summary     => 'Get a delivery for an app webhook',
@@ -292,7 +289,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'List accounts for a plan',
@@ -312,7 +309,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'List accounts for a plan (stubbed)',
@@ -330,7 +327,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories accessible to the user access token',
@@ -347,7 +344,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::App::InstallationRequest',
 		scopes      => [],
 		summary     => 'List installation requests for the authenticated app',
@@ -366,7 +363,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'List installations for the authenticated app',
@@ -383,7 +380,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'installations',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::App::Installation',
 		scopes      => [],
 		summary     => 'List app installations accessible to the user access token',
@@ -400,7 +397,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::MarketplaceListingPlan',
 		scopes      => [],
 		summary     => 'List plans',
@@ -417,7 +414,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::MarketplaceListingPlan',
 		scopes      => [],
 		summary     => 'List plans (stubbed)',
@@ -434,7 +431,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories accessible to the app installation',
@@ -451,7 +448,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'List subscriptions for the authenticated user',
@@ -468,7 +465,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::MarketplacePurchase',
 		scopes      => [],
 		summary     => 'List subscriptions for the authenticated user (stubbed)',
@@ -486,7 +483,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Delivery',
 		scopes      => [],
 		summary     => 'List deliveries for an app webhook',
@@ -495,15 +492,14 @@ my %Endpoints = (
 	'apps/redeliver-webhook-delivery' => {
 		method      => 'POST',
 		path        => '/app/hook/deliveries/{delivery_id}/attempts',
-		stub        => true,
 		parameters  => [
 			{ name => 'delivery_id', in => 'path', type => 'integer', required => true },
 			],
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Redeliver a delivery for an app webhook',
 		docs        => 'https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-app-webhook',
@@ -519,7 +515,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Remove a repository from an app installation',
@@ -536,7 +532,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Authorization',
 		scopes      => [],
 		summary     => 'Reset a token',
@@ -550,7 +546,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Revoke an installation access token',
@@ -559,7 +555,6 @@ my %Endpoints = (
 	'apps/scope-token' => {
 		method      => 'POST',
 		path        => '/applications/{client_id}/token/scoped',
-		stub        => true,
 		parameters  => [
 			{ name => 'client_id',      in => 'path', type => 'string',  required => true  },
 			{ name => 'access_token',   in => 'body', type => 'string',  required => true  },
@@ -569,10 +564,11 @@ my %Endpoints = (
 			{ name => 'repository_ids', in => 'body', type => 'array',   required => false },
 			{ name => 'permissions',    in => 'body', type => 'object',  required => false },
 			],
+		any_of      => [ [ 'target' ], [ 'target_id' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::App::Authorization',
 		scopes      => [],
 		summary     => 'Create a scoped access token',
@@ -588,7 +584,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Suspend an app installation',
@@ -604,7 +600,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unsuspend an app installation',
@@ -623,7 +619,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [],
 		summary     => 'Update a webhook configuration for an app',
@@ -670,6 +666,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<target> or
+C<target_id>. Only an entry whose body needs at least one of several
+sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -686,18 +690,24 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 
@@ -738,27 +748,29 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<PUT /user/installations/{installation_id}/repositories/{repository_id}>.
 Add a repository to an installation. The token user must have admin
-access to the repository. It returns no body. Not implemented yet.
+access to the repository. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#add-a-repository-to-an-app-installation>
 
 =item * apps/check-token
 
 C<POST /applications/{client_id}/token>. Check that the required
-C<access_token> is valid for the application. It returns a
+C<access_token> is valid for the application. A success holds a
 L<Ghojo::Type::App::Authorization>. An invalid token is a not-found
-failure. Not implemented yet.
+failure. GitHub wants the application's client ID and secret as basic
+authentication, which Ghojo doesn't send.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#check-a-token>
 
 =item * apps/create-from-manifest
 
 C<POST /app-manifests/{code}/conversions>. Create a GitHub App from a
-manifest, finishing the manifest flow with the temporary C<code>
-GitHub gave. It returns a
+manifest, finishing the manifest flow with the required temporary
+C<code> GitHub gave. A success holds a
 L<Ghojo::Type::App::FromManifest>: the app, with its
 C<client_id>, C<client_secret>, C<webhook_secret> and private key
-(C<pem>). Not implemented yet.
+(C<pem>). A code that GitHub doesn't know is a not-found failure.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-a-github-app-from-a-manifest>
 
@@ -769,9 +781,10 @@ access token for one of the app's installations; it expires in an
 hour. It takes the optional C<repositories>, an array reference of
 repository names, or C<repository_ids>, an array reference of
 repository IDs, to limit the repositories the token can reach, and
-C<permissions>, a hash reference, to limit what it can do. It returns
-a L<Ghojo::Type::App::Installation::Token>. It needs the app's JWT.
-Not implemented yet.
+C<permissions>, a hash reference, to limit what it can do. Only
+C<installation_id> is required. A success holds a
+L<Ghojo::Type::App::Installation::Token>. It needs the app's JWT,
+which Ghojo doesn't make.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-an-installation-access-token-for-an-app>
 
@@ -779,24 +792,24 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-an-install
 
 C<DELETE /applications/{client_id}/grant>. Delete the grant that the
 owner of the required C<access_token> gave the application, along
-with all of that user's tokens for it. It returns no body. Not
-implemented yet.
+with all of that user's tokens for it. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#delete-an-app-authorization>
 
 =item * apps/delete-installation
 
 C<DELETE /app/installations/{installation_id}>. Uninstall the app from
-a user, organization or enterprise account. It returns no body. It
-needs the app's JWT. Not implemented yet.
+a user, organization or enterprise account. This response returns no
+message body. It needs the app's JWT. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#delete-an-installation-for-the-authenticated-app>
 
 =item * apps/delete-token
 
 C<DELETE /applications/{client_id}/token>. Revoke the required
-C<access_token> for the application. It returns no body. Not
-implemented yet.
+C<access_token> for the application. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#delete-an-app-token>
 
@@ -1000,9 +1013,11 @@ L<https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#list-deliveri
 
 =item * apps/redeliver-webhook-delivery
 
-C<POST /app/hook/deliveries/{delivery_id}/attempts>. Redeliver a
-delivery for the app's webhook. It returns no body. It needs the app's
-JWT. Not implemented yet.
+C<POST /app/hook/deliveries/{delivery_id}/attempts>. Ask GitHub to
+redeliver the delivery C<delivery_id>, which is required, for the
+app's webhook. GitHub accepts the request and redelivers it later, so
+a success means only that GitHub will try; it holds nothing. It needs
+the app's JWT, which Ghojo doesn't make.
 
 L<https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-app-webhook>
 
@@ -1011,8 +1026,8 @@ L<https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#redeliver-a-d
 C<DELETE /user/installations/{installation_id}/repositories/{repository_id}>.
 Remove a repository from an installation that has selected
 repositories. The token user must have admin access to the
-repository. It returns no body. A classic token needs the C<repo>
-scope. Not implemented yet.
+repository. This response returns no message body. A classic token
+needs the C<repo> scope. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#remove-a-repository-from-an-app-installation>
 
@@ -1028,8 +1043,8 @@ L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#res
 =item * apps/revoke-installation-access-token
 
 C<DELETE /installation/token>. Revoke the installation token used to
-make the request; it can't be used again. It returns no body. Not
-implemented yet.
+make the request; it can't be used again. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#revoke-an-installation-access-token>
 
@@ -1037,11 +1052,14 @@ L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#revoke-a
 
 C<POST /applications/{client_id}/token/scoped>. Create a user access
 token limited to some repositories or permissions from the required
-C<access_token>. It takes either C<target>, the login of a user or
-organization, or C<target_id>, its ID; either C<repositories>, an
-array reference of names, or C<repository_ids>, an array reference of
-IDs, but not both; and the optional C<permissions>, a hash reference.
-It returns a L<Ghojo::Type::App::Authorization>. Not implemented yet.
+C<access_token>. It needs C<target>, the login of a user or
+organization, or C<target_id>, its ID. It takes the optional
+C<repositories>, an array reference of names, or C<repository_ids>, an
+array reference of IDs, but not both, and the optional
+C<permissions>, a hash reference. A success holds a
+L<Ghojo::Type::App::Authorization>. An invalid token is a not-found
+failure. GitHub wants the application's client ID and secret as basic
+authentication, which Ghojo doesn't send.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-a-scoped-access-token>
 
@@ -1049,16 +1067,16 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-a-scoped-a
 
 C<PUT /app/installations/{installation_id}/suspended>. Suspend one of
 the app's installations, which blocks the app from that account's
-resources and webhook events. It returns no body. It needs the app's
-JWT. Not implemented yet.
+resources and webhook events. This response returns no message body.
+It needs the app's JWT. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#suspend-an-app-installation>
 
 =item * apps/unsuspend-installation
 
 C<DELETE /app/installations/{installation_id}/suspended>. Lift the
-suspension of one of the app's installations. It returns no body. It
-needs the app's JWT. Not implemented yet.
+suspension of one of the app's installations. This response returns
+no message body. It needs the app's JWT. Not implemented yet.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#unsuspend-an-app-installation>
 

@@ -32,6 +32,33 @@ can have.
 
 =over 4
 
+=item * codespaces_create_for_authenticated_user( [ repository_id => ID, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES, pull_request => HASH_REF ] )
+
+Create a codespace for the token user, as a
+L<Ghojo::Type::Codespace>. Give exactly one of C<repository_id> or
+C<pull_request>, a hash reference with C<pull_request_number> and
+C<repository_id>; without one, or with both, nothing is sent. With a
+202, GitHub hasn't finished making the codespace and keeps trying
+later.
+
+=item * codespaces_create_with_pr_for_authenticated_user( owner => OWNER, repo => REPO, pull_number => NUMBER [, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
+
+Create a codespace for the token user from the pull request NUMBER,
+as a L<Ghojo::Type::Codespace>. With a 202, GitHub hasn't finished
+making the codespace and keeps trying later.
+
+=item * codespaces_create_with_repo_for_authenticated_user( owner => OWNER, repo => REPO [, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
+
+Create a codespace for the token user in the repository, as a
+L<Ghojo::Type::Codespace>. With a 202, GitHub hasn't finished making
+the codespace and keeps trying later.
+
+=item * codespaces_export_for_authenticated_user( codespace_name => CODESPACE )
+
+Start an export of the token user's codespace CODESPACE, and get a
+L<Ghojo::Type::Codespace::ExportDetails> that says where to check on
+it. GitHub finishes the export later.
+
 =item * codespaces_get_org_public_key( org => ORG )
 
 Get the key that encrypts the organization's Codespaces secrets, as a
@@ -77,9 +104,37 @@ L<Ghojo::Type::Secret> objects.
 List the token user's Codespaces secrets, as a list of
 L<Ghojo::Type::Secret> objects.
 
+=item * codespaces_publish_for_authenticated_user( codespace_name => CODESPACE [, name => NAME, private => BOOLEAN ] )
+
+Create a repository from the token user's unpublished codespace
+CODESPACE, and get the L<Ghojo::Type::Codespace> with its new
+repository.
+
+=item * codespaces_set_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
+
+Add users to the organization's Codespaces access, so the
+organization pays for their codespaces. This response returns no
+message body.
+
+=item * codespaces_start_for_authenticated_user( codespace_name => CODESPACE )
+
+Start the token user's codespace CODESPACE, and get it as a
+L<Ghojo::Type::Codespace>.
+
+=item * codespaces_stop_for_authenticated_user( codespace_name => CODESPACE )
+
+Stop the token user's codespace CODESPACE, and get it as a
+L<Ghojo::Type::Codespace>.
+
+=item * codespaces_stop_in_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
+
+Stop the organization member's codespace CODESPACE, and get it as a
+L<Ghojo::Type::Codespace>.
+
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these succeeds with a 201 or a 204. This response returns no
+message body.
 
 =over 4
 
@@ -161,18 +216,6 @@ devcontainer asks for.
 
 List the machine types a codespace can use.
 
-=item * codespaces_create_for_authenticated_user( [ repository_id => ID, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES, pull_request => HASH_REF ] )
-
-Create a codespace for the token user.
-
-=item * codespaces_create_with_pr_for_authenticated_user( owner => OWNER, repo => REPO, pull_number => NUMBER [, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
-
-Create a codespace from a pull request.
-
-=item * codespaces_create_with_repo_for_authenticated_user( owner => OWNER, repo => REPO [, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
-
-Create a codespace in a repository.
-
 =item * codespaces_delete_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
 
 Take users away from an organization's Codespaces access.
@@ -184,10 +227,6 @@ Delete one of the token user's codespaces.
 =item * codespaces_delete_from_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
 
 Delete an organization member's codespace.
-
-=item * codespaces_export_for_authenticated_user( codespace_name => CODESPACE )
-
-Export one of the token user's codespaces.
 
 =item * codespaces_get_codespaces_for_user_in_org( org => ORG, username => USERNAME [, per_page => COUNT, page => PAGE ] )
 
@@ -231,10 +270,6 @@ secret.
 
 Get the default attributes for a new codespace in a repository.
 
-=item * codespaces_publish_for_authenticated_user( codespace_name => CODESPACE [, name => NAME, private => BOOLEAN ] )
-
-Create a repository from an unpublished codespace.
-
 =item * codespaces_repo_machines_for_authenticated_user( owner => OWNER, repo => REPO [, location => LOCATION, client_ip => IP, ref => REF ] )
 
 List the machine types available for a repository.
@@ -242,22 +277,6 @@ List the machine types available for a repository.
 =item * codespaces_set_codespaces_access( org => ORG, visibility => VISIBILITY [, selected_usernames => ARRAY_REF ] )
 
 Set who in an organization can use Codespaces.
-
-=item * codespaces_set_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
-
-Add users to an organization's Codespaces access.
-
-=item * codespaces_start_for_authenticated_user( codespace_name => CODESPACE )
-
-Start one of the token user's codespaces.
-
-=item * codespaces_stop_for_authenticated_user( codespace_name => CODESPACE )
-
-Stop one of the token user's codespaces.
-
-=item * codespaces_stop_in_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
-
-Stop an organization member's codespace.
 
 =item * codespaces_update_for_authenticated_user( codespace_name => CODESPACE [, machine => MACHINE, display_name => NAME, recent_folders => ARRAY_REF ] )
 

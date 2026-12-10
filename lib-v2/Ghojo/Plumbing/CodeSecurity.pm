@@ -5,7 +5,6 @@ my %Endpoints = (
 	'code-security/attach-configuration' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/code-security/configurations/{configuration_id}/attach',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string',  required => true  },
 			{ name => 'configuration_id',        in => 'path', type => 'integer', required => true  },
@@ -15,8 +14,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'write:org' ],
 		summary     => 'Attach a configuration to repositories',
 		docs        => 'https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#attach-a-configuration-to-repositories',
@@ -24,7 +23,6 @@ my %Endpoints = (
 	'code-security/attach-enterprise-configuration' => {
 		method      => 'POST',
 		path        => '/enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',       in => 'path', type => 'string',  required => true },
 			{ name => 'configuration_id', in => 'path', type => 'integer', required => true },
@@ -33,8 +31,8 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Attach an enterprise configuration to repositories',
 		docs        => 'https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#attach-an-enterprise-configuration-to-repositories',
@@ -42,7 +40,6 @@ my %Endpoints = (
 	'code-security/create-configuration' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/code-security/configurations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                                             in => 'path', type => 'string', required => true  },
 			{ name => 'name',                                            in => 'body', type => 'string', required => true  },
@@ -77,7 +74,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'write:org' ],
 		summary     => 'Create a code security configuration',
@@ -86,7 +83,6 @@ my %Endpoints = (
 	'code-security/create-configuration-for-enterprise' => {
 		method      => 'POST',
 		path        => '/enterprises/{enterprise}/code-security/configurations',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',                                      in => 'path', type => 'string', required => true  },
 			{ name => 'name',                                            in => 'body', type => 'string', required => true  },
@@ -118,7 +114,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Create a code security configuration for an enterprise',
@@ -135,7 +131,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Delete a code security configuration',
@@ -152,7 +148,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Delete a code security configuration for an enterprise',
@@ -169,7 +165,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Detach configurations from repositories',
@@ -186,7 +182,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'write:org' ],
 		summary     => 'Get a code security configuration',
@@ -203,7 +199,7 @@ my %Endpoints = (
 		success     => [ 200, 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::CodeSecurityConfiguration',
 		scopes      => [ 'repo' ],
 		summary     => 'Get the code security configuration associated with a repository',
@@ -222,7 +218,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'read:enterprise' ],
 		summary     => 'Get code security configurations for an enterprise',
@@ -242,7 +238,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get code security configurations for an organization',
@@ -258,7 +254,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::CodeSecurity::DefaultConfiguration',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get default code security configurations',
@@ -274,7 +270,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::DefaultConfiguration',
 		scopes      => [ 'read:enterprise' ],
 		summary     => 'Get default code security configurations for an enterprise',
@@ -295,7 +291,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration::Repository',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get repositories associated with a code security configuration',
@@ -316,7 +312,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration::Repository',
 		scopes      => [ 'read:enterprise' ],
 		summary     => 'Get repositories associated with an enterprise code security configuration',
@@ -333,7 +329,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'read:enterprise' ],
 		summary     => 'Retrieve a code security configuration of an enterprise',
@@ -351,7 +347,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::DefaultConfiguration',
 		scopes      => [ 'write:org' ],
 		summary     => 'Set a code security configuration as a default for an organization',
@@ -369,7 +365,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeSecurity::DefaultConfiguration',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Set a code security configuration as a default for an enterprise',
@@ -414,7 +410,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'write:org' ],
 		summary     => 'Update a code security configuration',
@@ -456,7 +452,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::CodeSecurity::Configuration',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Update a custom code security configuration for an enterprise',
@@ -523,18 +519,22 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose success body is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -574,17 +574,18 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * code-security/attach-configuration
 
 C<POST /orgs/{org}/code-security/configurations/{configuration_id}/attach>.
-Attach a code security configuration to repositories. It takes the
-C<scope>: C<all>, C<all_without_configurations>, C<public>,
-C<private_or_internal>, or C<selected> with the repository IDs in
-C<selected_repository_ids>. A repository that already has a
-configuration gets this one instead, and without enough GitHub
-Advanced Security licenses a repository gets only the free features.
-The token user must be an administrator or security manager of the
-organization, and must also be able to manage the enterprise's code
-security settings to attach an enterprise-enforced configuration.
-GitHub accepts the request and does the work later, so it returns
-nothing. Not implemented yet.
+Attach a code security configuration to repositories. It requires the
+C<org>, the C<configuration_id> and the C<scope>: C<all>,
+C<all_without_configurations>, C<public>, C<private_or_internal>, or
+C<selected> with the repository IDs in C<selected_repository_ids>. A
+repository that already has a configuration gets this one instead, and
+without enough GitHub Advanced Security licenses a repository gets
+only the free features. The token user must be an administrator or
+security manager of the organization, and must also be able to manage
+the enterprise's code security settings to attach an
+enterprise-enforced configuration. GitHub answers 202: it has accepted
+the request and attaches the configuration later, so a success holds
+nothing and doesn't mean the repositories have the configuration yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#attach-a-configuration-to-repositories>
 
@@ -592,38 +593,40 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 
 C<POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach>.
 Attach an enterprise code security configuration to repositories. It
-takes the C<scope>, C<all> or C<all_without_configurations>, which
-says which repositories get it; a repository that already has a
-configuration gets this one instead. Without enough GitHub Advanced
-Security licenses, a repository gets only the free features. The token
-user must be an administrator of the enterprise. GitHub accepts the
-request and does the work later, so it returns nothing. Not
-implemented yet.
+requires the C<enterprise>, the C<configuration_id> and the C<scope>,
+C<all> or C<all_without_configurations>, which says which repositories
+get it; a repository that already has a configuration gets this one
+instead. Without enough GitHub Advanced Security licenses, a
+repository gets only the free features. The token user must be an
+administrator of the enterprise. GitHub answers 202: it has accepted
+the request and attaches the configuration later, so a success holds
+nothing and doesn't mean the repositories have the configuration yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#attach-an-enterprise-configuration-to-repositories>
 
 =item * code-security/create-configuration
 
 C<POST /orgs/{org}/code-security/configurations>. Create a code
-security configuration in an organization. It takes a C<name>, unique
-in the organization, and optionally a C<description>, the
-C<enforcement>, and the status of each security feature, such as
-C<advanced_security>, C<dependabot_alerts> or C<secret_scanning>. The
-token user must be an administrator or security manager of the
-organization. It returns the new
-L<Ghojo::Type::CodeSecurity::Configuration>. Not implemented yet.
+security configuration in an organization. It requires the C<org> and
+a C<name>, unique in the organization, and optionally takes a
+C<description>, the C<enforcement>, and the status of each security
+feature, such as C<advanced_security>, C<dependabot_alerts> or
+C<secret_scanning>. The token user must be an administrator or
+security manager of the organization. A success holds the new
+L<Ghojo::Type::CodeSecurity::Configuration>.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#create-a-code-security-configuration>
 
 =item * code-security/create-configuration-for-enterprise
 
 C<POST /enterprises/{enterprise}/code-security/configurations>. Create
-a code security configuration in an enterprise. It takes a C<name>,
-unique in the enterprise, and optionally a C<description>, the
-C<enforcement>, and the status of each security feature, such as
-C<advanced_security>, C<dependabot_alerts> or C<secret_scanning>. The
-token user must be an administrator of the enterprise. It returns the
-new L<Ghojo::Type::CodeSecurity::Configuration>. Not implemented yet.
+a code security configuration in an enterprise. It requires the
+C<enterprise> and a C<name>, unique in the enterprise, and optionally
+takes a C<description>, the C<enforcement>, and the status of each
+security feature, such as C<advanced_security>, C<dependabot_alerts>
+or C<secret_scanning>. The token user must be an administrator of the
+enterprise. A success holds the new
+L<Ghojo::Type::CodeSecurity::Configuration>.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#create-a-code-security-configuration-for-an-enterprise>
 
@@ -633,8 +636,8 @@ C<DELETE /orgs/{org}/code-security/configurations/{configuration_id}>.
 Delete a code security configuration from an organization. The
 repositories it was attached to keep their settings but no longer have
 a configuration. The token user must be an administrator or security
-manager of the organization. Its response has no body. Not implemented
-yet.
+manager of the organization. This response returns no message body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#delete-a-code-security-configuration>
 
@@ -644,7 +647,8 @@ C<DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_i
 Delete a code security configuration from an enterprise. The
 repositories it was attached to keep their settings but no longer have
 a configuration. The token user must be an administrator of the
-enterprise. Its response has no body. Not implemented yet.
+enterprise. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#delete-a-code-security-configuration-for-an-enterprise>
 
@@ -657,8 +661,8 @@ repositories keep their settings but no longer have a configuration.
 A repository with an active enterprise-enforced configuration is
 skipped unless the token user can manage the enterprise's code
 security settings. The token user must be an administrator or
-security manager of the organization. Its response has no body. Not
-implemented yet.
+security manager of the organization. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#detach-configurations-from-repositories>
 
@@ -679,9 +683,9 @@ security configuration that manages a repository's security settings.
 The token user must be an administrator or security manager of the
 organization. It returns a
 L<Ghojo::Type::Repository::CodeSecurityConfiguration> with the
-attachment status and the configuration, or nothing when GitHub
-answers 204 because the repository has no configuration. Not
-implemented yet.
+attachment status and the configuration. GitHub answers 204 when the
+repository has no configuration. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#get-the-code-security-configuration-associated-with-a-repository>
 
@@ -798,8 +802,9 @@ Update a code security configuration in an organization. It takes any
 of the settings that L</code-security/create-configuration> takes,
 and changes only the ones given. The token user must be an
 administrator or security manager of the organization. It returns the
-updated L<Ghojo::Type::CodeSecurity::Configuration>, or nothing when
-GitHub answers 204 because nothing changed. Not implemented yet.
+updated L<Ghojo::Type::CodeSecurity::Configuration>. GitHub answers
+204 when nothing changed. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#update-a-code-security-configuration>
 

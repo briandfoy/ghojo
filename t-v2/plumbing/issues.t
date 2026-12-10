@@ -15,7 +15,8 @@ The tests that read contact GitHub. They look in the real test
 repository that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see
 F<t-v2/.env>), using the token from L<Local::TestUtils/api_token>, and
 fail if there is no token. They only read; nothing here changes the
-repository.
+repository. The tests that send a POST send it to a repository that
+doesn't exist, so they change nothing either.
 
 =head1 TESTS
 
@@ -35,18 +36,28 @@ my $class = 'Ghojo::Plumbing::Issues';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 my $repo  = $ENV{GHOJO_TEST_REPO};
 
+my $missing_owner = 'briandfoy';
+my $missing_repo  = 'ghojo-no-such-repo';
+
 my %implemented = (
 	'issues/add-assignees'                       => 'POST /repos/{owner}/{repo}/issues/{issue_number}/assignees',
+	'issues/add-blocked-by-dependency'           => 'POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
+	'issues/add-issue-field-values'              => 'POST /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
 	'issues/add-labels'                          => 'POST /repos/{owner}/{repo}/issues/{issue_number}/labels',
+	'issues/add-relates-to'                      => 'POST /repos/{owner}/{repo}/issues/{issue_number}/relates_to',
+	'issues/add-sub-issue'                       => 'POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
+	'issues/approve-suggestion'                  => 'POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve',
 	'issues/check-user-can-be-assigned'          => 'GET /repos/{owner}/{repo}/assignees/{assignee}',
 	'issues/check-user-can-be-assigned-to-issue' => 'GET /repos/{owner}/{repo}/issues/{issue_number}/assignees/{assignee}',
 	'issues/create'                              => 'POST /repos/{owner}/{repo}/issues',
 	'issues/create-comment'                      => 'POST /repos/{owner}/{repo}/issues/{issue_number}/comments',
+	'issues/create-issue-artifact'               => 'POST /repos/{owner}/{repo}/issues/{issue_number}/artifacts',
 	'issues/create-label'                        => 'POST /repos/{owner}/{repo}/labels',
 	'issues/create-milestone'                    => 'POST /repos/{owner}/{repo}/milestones',
 	'issues/delete-comment'                      => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}',
 	'issues/delete-label'                        => 'DELETE /repos/{owner}/{repo}/labels/{name}',
 	'issues/delete-milestone'                    => 'DELETE /repos/{owner}/{repo}/milestones/{milestone_number}',
+	'issues/dismiss-suggestion'                  => 'POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss',
 	'issues/get'                                 => 'GET /repos/{owner}/{repo}/issues/{issue_number}',
 	'issues/get-comment'                         => 'GET /repos/{owner}/{repo}/issues/comments/{comment_id}',
 	'issues/get-event'                           => 'GET /repos/{owner}/{repo}/issues/events/{event_id}',
@@ -79,6 +90,10 @@ my %implemented = (
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
+my %any_of = (
+	'issues/update-issue-artifact' => [ [ 'name' ], [ 'body' ] ],
+	);
+
 =item * sanity
 
 The module loads.
@@ -107,7 +122,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 39 implemented operations has its method and path, every
+Each of the 46 implemented operations has its method and path, every
 key of a full entry, and an C<issues> doc link pinned to the API
 version. Each parameter goes in the path, the query, or the body, and
 each placeholder in its path is a required path parameter.
@@ -115,7 +130,7 @@ each placeholder in its path is a required path parameter.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 39, 'has 39 implemented operations';
+	is scalar keys %implemented, 46, 'has 46 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -181,14 +196,22 @@ subtest 'labels' => sub {
 =item * returns
 
 Each implemented operation returns the type for what it handles: an
-issue, a comment, an event, a timeline entry, a label, a milestone, or
-a user. A delete, lock, or unlock returns nothing, and a check returns
-a boolean.
+issue, a comment, an event, a timeline entry, a label, a milestone, an
+artifact, a field value, a suggestion, or a user. A delete, lock, or
+unlock returns nothing, and a check returns a boolean. Adding field
+values returns a plain list, not one wrapped in an object.
 
 =cut
 
 subtest 'returns' => sub {
 	my %returns = (
+		'issues/add-blocked-by-dependency'    => 'Ghojo::Type::Repository::Issue',
+		'issues/add-issue-field-values'       => 'Ghojo::Type::Repository::Issue::FieldValue',
+		'issues/add-relates-to'               => 'Ghojo::Type::Repository::Issue',
+		'issues/add-sub-issue'                => 'Ghojo::Type::Repository::Issue',
+		'issues/approve-suggestion'           => 'Ghojo::Type::Repository::Issue::Suggestion',
+		'issues/create-issue-artifact'        => 'Ghojo::Type::Repository::Issue::Artifact',
+		'issues/dismiss-suggestion'           => 'Ghojo::Type::Repository::Issue::Suggestion',
 		'issues/get'                          => 'Ghojo::Type::Repository::Issue',
 		'issues/get-comment'                  => 'Ghojo::Type::Repository::Issue::Comment',
 		'issues/get-event'                    => 'Ghojo::Type::Repository::Issue::Event',
@@ -203,7 +226,143 @@ subtest 'returns' => sub {
 
 	foreach my $id ( qw(issues/delete-comment issues/delete-milestone issues/lock issues/unlock issues/remove-all-labels issues/unpin-comment) ) {
 		ok ! defined $class->endpoints->{$id}{returns}, "$id returns nothing";
-		is_deeply $class->endpoints->{$id}{success}, [ 204 ], "$id succeeds with 204";
+		is $class->endpoints->{$id}{success}[0], 204, "$id succeeds with 204";
+		}
+
+	my $field_values = $class->endpoints->{'issues/add-issue-field-values'};
+	ok ! $field_values->{pages}, 'issues/add-issue-field-values does not page';
+	ok ! defined $field_values->{list_key}, 'issues/add-issue-field-values has no list_key';
+	};
+
+=item * success
+
+Operations that answer with no body succeed with a 204, those that
+create or add something with a 201, and the rest with a 200.
+
+=cut
+
+subtest 'success' => sub {
+	my %first = (
+		'issues/add-assignees'                       => 201,
+		'issues/add-blocked-by-dependency'           => 201,
+		'issues/add-relates-to'                      => 201,
+		'issues/add-sub-issue'                       => 201,
+		'issues/check-user-can-be-assigned'          => 204,
+		'issues/check-user-can-be-assigned-to-issue' => 204,
+		'issues/create'                              => 201,
+		'issues/create-comment'                      => 201,
+		'issues/create-issue-artifact'               => 201,
+		'issues/create-label'                        => 201,
+		'issues/create-milestone'                    => 201,
+		'issues/delete-comment'                      => 204,
+		'issues/delete-label'                        => 204,
+		'issues/delete-milestone'                    => 204,
+		'issues/lock'                                => 204,
+		'issues/remove-all-labels'                   => 204,
+		'issues/unlock'                              => 204,
+		'issues/unpin-comment'                       => 204,
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my $expected = $first{$id} // 200;
+		is $class->endpoints->{$id}{success}[0], $expected, "$id succeeds with $expected";
+		}
+	};
+
+=item * moved issues
+
+The operations on one issue that GitHub may answer with a 301, when
+the issue has moved to another repository, list 301 as a success with
+a JSON body.
+
+=cut
+
+subtest 'moved issues' => sub {
+	my @ids = qw(
+		issues/add-blocked-by-dependency
+		issues/add-labels
+		issues/add-relates-to
+		issues/get
+		issues/get-issue-artifact
+		issues/get-parent
+		issues/list-dependencies-blocked-by
+		issues/list-dependencies-blocking
+		issues/list-for-repo
+		issues/list-issue-field-values-for-issue
+		issues/list-labels-on-issue
+		issues/remove-all-labels
+		issues/remove-dependency-blocked-by
+		issues/remove-label
+		issues/remove-relates-to
+		issues/set-labels
+		issues/update
+		);
+
+	foreach my $id ( @ids ) {
+		my $endpoint = $class->endpoints->{$id};
+		ok( ( grep { $_ == 301 } $endpoint->{success}->@* ), "$id succeeds with 301" );
+		is_deeply $endpoint->{media_types}{301}, [ 'application/json' ], "$id 301 is JSON";
+		}
+	};
+
+=item * body parameters
+
+The implemented operations that send a body list what goes in it, and
+mark the values GitHub requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'issues/add-assignees'             => [ qw(assignees) ],
+		'issues/add-blocked-by-dependency' => [ qw(issue_id) ],
+		'issues/add-issue-field-values'    => [ qw(issue_field_values) ],
+		'issues/add-labels'                => [ qw(labels) ],
+		'issues/add-relates-to'            => [ qw(issue_id) ],
+		'issues/add-sub-issue'             => [ qw(sub_issue_id replace_parent) ],
+		'issues/create'                    => [ qw(title body status milestone labels assignees issue_field_values type parent_issue_id) ],
+		'issues/create-comment'            => [ qw(body) ],
+		'issues/create-issue-artifact'     => [ qw(type name body) ],
+		'issues/create-label'              => [ qw(name color description) ],
+		'issues/create-milestone'          => [ qw(title state description due_on) ],
+		'issues/lock'                      => [ qw(lock_reason) ],
+		'issues/remove-assignees'          => [ qw(assignees) ],
+		'issues/set-labels'                => [ qw(labels) ],
+		'issues/update'                    => [ qw(title body state status state_reason duplicate_issue_id milestone labels assignees issue_field_values type) ],
+		'issues/update-comment'            => [ qw(body) ],
+		'issues/update-label'              => [ qw(new_name color description archived) ],
+		'issues/update-milestone'          => [ qw(title state description due_on) ],
+		);
+
+	my %required = (
+		'issues/add-blocked-by-dependency' => [ qw(issue_id) ],
+		'issues/add-relates-to'            => [ qw(issue_id) ],
+		'issues/add-sub-issue'             => [ qw(sub_issue_id) ],
+		'issues/create'                    => [ qw(title) ],
+		'issues/create-comment'            => [ qw(body) ],
+		'issues/create-issue-artifact'     => [ qw(name body) ],
+		'issues/create-label'              => [ qw(name) ],
+		'issues/create-milestone'          => [ qw(title) ],
+		'issues/update-comment'            => [ qw(body) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+GitHub names no scope for any implemented issues operation, so none
+lists one.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
 		}
 	};
 
@@ -211,17 +370,19 @@ subtest 'returns' => sub {
 
 Every other operation is a stub. It has every key of a full entry
 and C<stub>, and it lists each placeholder in its path as a required
-path parameter.
+path parameter. Only updating an issue artifact has C<any_of>, which
+adds that key to the entry.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 27, 'has 27 stubs';
+	is scalar @stubs, 20, 'has 20 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		ok $endpoint->{stub}, "$id is a stub";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -251,6 +412,35 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( 'issues_list' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing body values
+
+Without a body value GitHub requires, a POST fails with
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing body values' => sub {
+	my %where = ( owner => $missing_owner, repo => $missing_repo, issue_number => 1 );
+
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( issues_add_blocked_by_dependency => %where )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_add_relates_to => %where )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_add_sub_issue => %where, replace_parent => true )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_create_issue_artifact => %where, body => 'Notes' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_create_issue_artifact => %where, name => 'Notes' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * labels live
@@ -301,6 +491,58 @@ subtest 'issues live' => sub {
 
 		->can_call_ok( 'issues_get_milestone' )
 		->call_ok( issues_get_milestone => owner => $owner, repo => $repo, milestone_number => 999_999_999 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
+	};
+
+=item * authenticated
+
+With the token, each POST sent to a repository that doesn't exist gets
+a L<Ghojo::Error::NotFound>, so it reaches GitHub and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	my %where = ( owner => $missing_owner, repo => $missing_repo, issue_number => 1 );
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'issues_add_blocked_by_dependency' )
+		->call_ok( issues_add_blocked_by_dependency => %where, issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_add_issue_field_values' )
+		->call_ok( issues_add_issue_field_values => %where, issue_field_values => [ { field_id => 1, value => 'ghojo' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_add_relates_to' )
+		->call_ok( issues_add_relates_to => %where, issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_add_sub_issue' )
+		->call_ok( issues_add_sub_issue => %where, sub_issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_approve_suggestion' )
+		->call_ok( issues_approve_suggestion => %where, suggestion_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_create_issue_artifact' )
+		->call_ok( issues_create_issue_artifact => %where, name => 'Ghojo test', body => 'Ghojo test' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_dismiss_suggestion' )
+		->call_ok( issues_dismiss_suggestion => %where, suggestion_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

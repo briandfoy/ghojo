@@ -5,7 +5,6 @@ my %Endpoints = (
 	'copilot-spaces/add-collaborator-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/collaborators',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -16,7 +15,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'write:org' ],
 		summary     => 'Add a collaborator to an organization Copilot Space',
@@ -25,7 +24,6 @@ my %Endpoints = (
 	'copilot-spaces/add-collaborator-for-user' => {
 		method      => 'POST',
 		path        => '/users/{username}/copilot-spaces/{space_number}/collaborators',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',         in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -36,7 +34,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'user' ],
 		summary     => 'Add a collaborator to a Copilot Space for a user',
@@ -45,7 +43,6 @@ my %Endpoints = (
 	'copilot-spaces/create-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/copilot-spaces',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true  },
 			{ name => 'name',                 in => 'body', type => 'string', required => true  },
@@ -57,7 +54,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:org' ],
 		summary     => 'Create an organization Copilot Space',
@@ -66,7 +63,6 @@ my %Endpoints = (
 	'copilot-spaces/create-for-user' => {
 		method      => 'POST',
 		path        => '/users/{username}/copilot-spaces',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',             in => 'path', type => 'string', required => true  },
 			{ name => 'name',                 in => 'body', type => 'string', required => true  },
@@ -78,7 +74,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:user' ],
 		summary     => 'Create a Copilot Space for a user',
@@ -87,7 +83,6 @@ my %Endpoints = (
 	'copilot-spaces/create-resource-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/resources',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',  in => 'path', type => 'integer', required => true },
@@ -97,7 +92,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'write:org' ],
 		summary     => 'Create a resource for an organization Copilot Space',
@@ -106,7 +101,6 @@ my %Endpoints = (
 	'copilot-spaces/create-resource-for-user' => {
 		method      => 'POST',
 		path        => '/users/{username}/copilot-spaces/{space_number}/resources',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',      in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',  in => 'path', type => 'integer', required => true },
@@ -116,7 +110,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'write:user' ],
 		summary     => 'Create a resource for a Copilot Space for a user',
@@ -133,7 +127,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'read:org', 'repo' ],
 		summary     => 'Delete an organization Copilot Space',
@@ -150,7 +144,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Delete a Copilot Space for a user',
@@ -168,7 +162,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Delete a resource from an organization Copilot Space',
@@ -186,7 +180,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:user' ],
 		summary     => 'Delete a resource from a Copilot Space for a user',
@@ -203,7 +197,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get an organization Copilot Space',
@@ -220,7 +214,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a Copilot Space for a user',
@@ -238,7 +232,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get a resource for an organization Copilot Space',
@@ -256,7 +250,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'read:user' ],
 		summary     => 'Get a resource for a Copilot Space for a user',
@@ -273,7 +267,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'collaborators',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'read:org' ],
 		summary     => 'List collaborators for an organization Copilot Space',
@@ -290,7 +284,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'collaborators',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'user' ],
 		summary     => 'List collaborators for a Copilot Space for a user',
@@ -309,7 +303,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'spaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:org' ],
 		summary     => 'List organization Copilot Spaces',
@@ -328,7 +322,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'spaces',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:user' ],
 		summary     => 'List Copilot Spaces for a user',
@@ -345,7 +339,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'resources',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'read:org' ],
 		summary     => 'List resources for an organization Copilot Space',
@@ -362,7 +356,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => 'resources',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'read:user' ],
 		summary     => 'List resources for a Copilot Space for a user',
@@ -381,7 +375,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Remove a collaborator from an organization Copilot Space',
@@ -400,7 +394,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'user' ],
 		summary     => 'Remove a collaborator from a Copilot Space for a user',
@@ -420,7 +414,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'write:org' ],
 		summary     => 'Set a collaborator role for an organization Copilot Space',
@@ -440,7 +434,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::CopilotSpace::Collaborator',
 		scopes      => [ 'user' ],
 		summary     => 'Set a collaborator role for a Copilot Space for a user',
@@ -462,7 +456,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:org' ],
 		summary     => 'Set an organization Copilot Space',
@@ -484,7 +478,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace',
 		scopes      => [ 'read:user' ],
 		summary     => 'Set a Copilot Space for a user',
@@ -503,7 +497,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'write:org' ],
 		summary     => 'Set a resource for an organization Copilot Space',
@@ -522,7 +516,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CopilotSpace::Resource',
 		scopes      => [ 'write:user' ],
 		summary     => 'Set a resource for a Copilot Space for a user',
@@ -587,8 +581,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -598,7 +594,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -638,71 +635,68 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * copilot-spaces/add-collaborator-for-org
 
 C<POST /orgs/{org}/copilot-spaces/{space_number}/collaborators>. Add a
-user or team to an organization Copilot Space. It takes the
+user or team to an organization Copilot Space. It requires the
 C<actor_type> (C<User> or C<Team>), the C<actor_identifier> (a login,
 a team slug, or either's numeric ID), and the C<role> (C<reader>,
 C<writer> or C<admin>). A user must already be a member of the
 organization, and a team must belong to it. It returns the new
-L<Ghojo::Type::CopilotSpace::Collaborator>. Not implemented yet.
+L<Ghojo::Type::CopilotSpace::Collaborator>.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#add-a-collaborator-to-an-organization-copilot-space>
 
 =item * copilot-spaces/add-collaborator-for-user
 
 C<POST /users/{username}/copilot-spaces/{space_number}/collaborators>.
-Add a user to a user's Copilot Space. It takes the C<actor_type>, which
-must be C<User>, the C<actor_identifier> (a login or a numeric user
-ID), and the C<role> (C<reader>, C<writer> or C<admin>). It returns
-the new L<Ghojo::Type::CopilotSpace::Collaborator>. Not implemented
-yet.
+Add a user to a user's Copilot Space. It requires the C<actor_type>,
+which must be C<User>, the C<actor_identifier> (a login or a numeric
+user ID), and the C<role> (C<reader>, C<writer> or C<admin>). It
+returns the new L<Ghojo::Type::CopilotSpace::Collaborator>.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#add-a-collaborator-to-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/create-for-org
 
 C<POST /orgs/{org}/copilot-spaces>. Create a Copilot Space owned by the
-organization. It takes a C<name>, and optionally a C<description>,
-C<general_instructions>, a C<base_role> for the organization's members
-(C<no_access>, C<reader>, C<writer> or C<admin>), and
-C<resources_attributes>, the resources to attach. It returns the new
-L<Ghojo::Type::CopilotSpace>. Not implemented yet.
+organization. It requires a C<name>, and optionally takes a
+C<description>, C<general_instructions>, a C<base_role> for the
+organization's members (C<no_access>, C<reader>, C<writer> or
+C<admin>), and C<resources_attributes>, the resources to attach. It
+returns the new L<Ghojo::Type::CopilotSpace>.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#create-an-organization-copilot-space>
 
 =item * copilot-spaces/create-for-user
 
 C<POST /users/{username}/copilot-spaces>. Create a Copilot Space owned
-by the token user, who must be C<username>. It takes a C<name>, and
-optionally a C<description>, C<general_instructions>, a C<base_role>
-(C<no_access>, or C<reader> to make the space public), and
-C<resources_attributes>, the resources to attach. It returns the new
-L<Ghojo::Type::CopilotSpace>. Not implemented yet.
+by the token user, who must be C<username>. It requires a C<name>, and
+optionally takes a C<description>, C<general_instructions>, a
+C<base_role> (C<no_access>, or C<reader> to make the space public),
+and C<resources_attributes>, the resources to attach. It returns the
+new L<Ghojo::Type::CopilotSpace>.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#create-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/create-resource-for-org
 
 C<POST /orgs/{org}/copilot-spaces/{space_number}/resources>. Attach a
-resource to an organization Copilot Space. It takes the
+resource to an organization Copilot Space. It requires the
 C<resource_type> (C<repository>, C<github_file>, C<free_text>,
 C<github_issue> or C<github_pull_request>) and a C<metadata> hash
 reference whose keys depend on that type. It returns the
 L<Ghojo::Type::CopilotSpace::Resource>; for a C<github_file> the space
 already has, at the same path and SHA, that is the existing resource.
-Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#create-a-resource-for-an-organization-copilot-space>
 
 =item * copilot-spaces/create-resource-for-user
 
 C<POST /users/{username}/copilot-spaces/{space_number}/resources>.
-Attach a resource to a user's Copilot Space. It takes the
+Attach a resource to a user's Copilot Space. It requires the
 C<resource_type> (C<repository>, C<github_file>, C<free_text>,
 C<github_issue> or C<github_pull_request>) and a C<metadata> hash
 reference whose keys depend on that type. It returns the
 L<Ghojo::Type::CopilotSpace::Resource>; for a C<github_file> the space
 already has, at the same path and SHA, that is the existing resource.
-Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#create-a-resource-for-a-copilot-space-for-a-user>
 
@@ -710,7 +704,7 @@ L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#cr
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}>. Delete one of the
 organization's Copilot Spaces and everything attached to it, for good.
-Its response has no body. Not implemented yet.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#delete-an-organization-copilot-space>
 
@@ -718,23 +712,23 @@ L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}>. Delete one
 of the token user's Copilot Spaces and everything attached to it, for
-good. Its response has no body. Not implemented yet.
+good. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#delete-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/delete-resource-for-org
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Remove a resource from an organization Copilot Space. Its response has
-no body. Not implemented yet.
+Remove a resource from an organization Copilot Space. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#delete-a-resource-from-an-organization-copilot-space>
 
 =item * copilot-spaces/delete-resource-for-user
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Remove a resource from a user's Copilot Space. Its response has no
-body. Not implemented yet.
+Remove a resource from a user's Copilot Space. This response returns
+no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#delete-a-resource-from-a-copilot-space-for-a-user>
 
@@ -826,16 +820,16 @@ L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#li
 =item * copilot-spaces/remove-collaborator-for-org
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Remove a user or team from an organization Copilot Space. Its response
-has no body. Not implemented yet.
+Remove a user or team from an organization Copilot Space. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#remove-a-collaborator-from-an-organization-copilot-space>
 
 =item * copilot-spaces/remove-collaborator-for-user
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Remove a user from a user's Copilot Space. Its response has no body.
-Not implemented yet.
+Remove a user from a user's Copilot Space. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#remove-a-collaborator-from-a-copilot-space-for-a-user>
 
@@ -845,8 +839,8 @@ C<PUT /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{acto
 Change a collaborator's C<role> on an organization Copilot Space to
 C<reader>, C<writer> or C<admin>. It returns the updated
 L<Ghojo::Type::CopilotSpace::Collaborator>. A C<role> of C<no_access>
-removes the collaborator instead, and that response has no body. Not
-implemented yet.
+removes the collaborator instead, and GitHub answers 204. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#set-a-collaborator-role-for-an-organization-copilot-space>
 
@@ -856,8 +850,8 @@ C<PUT /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}
 Change a collaborator's C<role> on a user's Copilot Space to
 C<reader>, C<writer> or C<admin>. It returns the updated
 L<Ghojo::Type::CopilotSpace::Collaborator>. A C<role> of C<no_access>
-removes the collaborator instead, and that response has no body. Not
-implemented yet.
+removes the collaborator instead, and GitHub answers 204. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#set-a-collaborator-role-for-a-copilot-space-for-a-user>
 

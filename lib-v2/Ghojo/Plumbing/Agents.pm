@@ -14,9 +14,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Add selected repository to an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret',
 		},
@@ -32,9 +33,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Add selected repository to an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#add-selected-repository-to-an-organization-variable',
 		},
@@ -53,9 +55,10 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Create or update an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret',
 		},
@@ -73,7 +76,7 @@ my %Endpoints = (
 		success     => [ 201, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
@@ -82,7 +85,6 @@ my %Endpoints = (
 	'agents/create-org-variable' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/agents/variables',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
 			{ name => 'name',                    in => 'body', type => 'string', required => true  },
@@ -93,16 +95,16 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 201 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Create an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#create-an-organization-variable',
 		},
 	'agents/create-repo-variable' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/agents/variables',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -112,8 +114,8 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
+		media_types => { 201 => [ 'application/json' ] },
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a repository variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#create-a-repository-variable',
@@ -129,9 +131,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Delete an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#delete-an-organization-secret',
 		},
@@ -146,9 +149,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Delete an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#delete-an-organization-variable',
 		},
@@ -164,7 +168,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a repository secret',
@@ -182,7 +186,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a repository variable',
@@ -198,9 +202,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get an organization public key',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#get-an-organization-public-key',
 		},
@@ -215,9 +220,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#get-an-organization-secret',
 		},
@@ -232,9 +238,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Variable',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#get-an-organization-variable',
 		},
@@ -249,9 +256,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret::PublicKey',
-		scopes      => [ 'repo' ],
+		scopes      => [],
+		private_scopes => [ 'repo' ],
 		summary     => 'Get a repository public key',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#get-a-repository-public-key',
 		},
@@ -267,7 +275,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a repository secret',
@@ -285,7 +293,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Variable',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a repository variable',
@@ -303,9 +311,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'List organization secrets',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#list-organization-secrets',
 		},
@@ -321,9 +330,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'variables',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Variable',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'List organization variables',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#list-organization-variables',
 		},
@@ -340,7 +350,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository organization secrets',
@@ -359,7 +369,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'variables',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Variable',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository organization variables',
@@ -378,7 +388,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'secrets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Secret',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository secrets',
@@ -397,7 +407,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'variables',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Variable',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository variables',
@@ -416,9 +426,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'List selected repositories for an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret',
 		},
@@ -435,9 +446,10 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'repositories',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'List selected repositories for an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-variable',
 		},
@@ -453,9 +465,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Remove selected repository from an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret',
 		},
@@ -471,9 +484,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Remove selected repository from an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-variable',
 		},
@@ -489,9 +503,10 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Set selected repositories for an organization secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret',
 		},
@@ -507,20 +522,21 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Set selected repositories for an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-variable',
 		},
 	'agents/update-org-variable' => {
 		method      => 'PATCH',
-		path        => '/orgs/{org}/agents/variables/{name}',
+		path        => '/orgs/{org}/agents/variables/{current_name}',
 		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
-			{ name => 'name',                    in => 'path', type => 'string', required => true  },
-			{ name => 'name',                    in => 'body', type => 'string', required => false },
+			{ name => 'current_name',            in => 'path', type => 'string', required => true  },
+			{ name => 'new_name',                in => 'body', type => 'string', required => false, field => 'name' },
 			{ name => 'value',                   in => 'body', type => 'string', required => false },
 			{ name => 'visibility',              in => 'body', type => 'string', required => false },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => false },
@@ -528,27 +544,28 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'admin:org' ],
+		private_scopes => [ 'repo' ],
 		summary     => 'Update an organization variable',
 		docs        => 'https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#update-an-organization-variable',
 		},
 	'agents/update-repo-variable' => {
 		method      => 'PATCH',
-		path        => '/repos/{owner}/{repo}/agents/variables/{name}',
+		path        => '/repos/{owner}/{repo}/agents/variables/{current_name}',
 		stub        => true,
 		parameters  => [
-			{ name => 'owner', in => 'path', type => 'string', required => true  },
-			{ name => 'repo',  in => 'path', type => 'string', required => true  },
-			{ name => 'name',  in => 'path', type => 'string', required => true  },
-			{ name => 'name',  in => 'body', type => 'string', required => false },
-			{ name => 'value', in => 'body', type => 'string', required => false },
+			{ name => 'owner',        in => 'path', type => 'string', required => true  },
+			{ name => 'repo',         in => 'path', type => 'string', required => true  },
+			{ name => 'current_name', in => 'path', type => 'string', required => true  },
+			{ name => 'new_name',     in => 'body', type => 'string', required => false, field => 'name' },
+			{ name => 'value',        in => 'body', type => 'string', required => false },
 			],
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Update a repository variable',
@@ -595,7 +612,9 @@ The path template, such as C</repos/{owner}/{repo}/agents/secrets>.
 
 An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
-C<type>, and whether it is C<required>.
+C<type>, and whether it is C<required>. A parameter with a C<field>
+goes to GitHub under that name instead: the caller gives C<new_name>,
+and GitHub gets C<name>.
 
 =item * success
 
@@ -613,18 +632,30 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only an entry with such scopes has
+this key.
 
 =item * stub
 
@@ -665,7 +696,8 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<PUT /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}>.
 Add selected repository to an organization secret whose visibility is
-C<selected>. It returns nothing. Not implemented yet.
+C<selected>. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret>
 
@@ -673,7 +705,8 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#add-selected
 
 C<PUT /orgs/{org}/agents/variables/{name}/repositories/{repository_id}>.
 Add selected repository to an organization variable whose visibility
-is C<selected>. It returns nothing. Not implemented yet.
+is C<selected>. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#add-selected-repository-to-an-organization-variable>
 
@@ -699,45 +732,49 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#create-or-up
 =item * agents/create-org-variable
 
 C<POST /orgs/{org}/agents/variables>. Create an organization variable.
-It takes C<name>, C<value> and C<visibility> (C<all>, C<private> or
-C<selected>), and optionally C<selected_repository_ids>. It returns
-nothing. Not implemented yet.
+It requires C<org>, C<name>, C<value> and C<visibility> (C<all>,
+C<private> or C<selected>), and optionally takes
+C<selected_repository_ids>. GitHub answers with an empty JSON object,
+so a success holds nothing.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#create-an-organization-variable>
 
 =item * agents/create-repo-variable
 
 C<POST /repos/{owner}/{repo}/agents/variables>. Create a repository
-variable. It takes C<name> and C<value>. It returns nothing. Not
-implemented yet.
+variable. It requires C<owner>, C<repo>, C<name> and C<value>. GitHub
+answers with an empty JSON object, so a success holds nothing.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#create-a-repository-variable>
 
 =item * agents/delete-org-secret
 
 C<DELETE /orgs/{org}/agents/secrets/{secret_name}>. Delete an
-organization secret. It returns nothing. Not implemented yet.
+organization secret. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#delete-an-organization-secret>
 
 =item * agents/delete-org-variable
 
 C<DELETE /orgs/{org}/agents/variables/{name}>. Delete an organization
-variable. It returns nothing. Not implemented yet.
+variable. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#delete-an-organization-variable>
 
 =item * agents/delete-repo-secret
 
 C<DELETE /repos/{owner}/{repo}/agents/secrets/{secret_name}>. Delete a
-repository secret. It returns nothing. Not implemented yet.
+repository secret. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#delete-a-repository-secret>
 
 =item * agents/delete-repo-variable
 
 C<DELETE /repos/{owner}/{repo}/agents/variables/{name}>. Delete a
-repository variable. It returns nothing. Not implemented yet.
+repository variable. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#delete-a-repository-variable>
 
@@ -860,7 +897,8 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#list-selec
 
 C<DELETE /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}>.
 Remove selected repository from an organization secret whose
-visibility is C<selected>. It returns nothing. Not implemented yet.
+visibility is C<selected>. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret>
 
@@ -868,7 +906,8 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#remove-selec
 
 C<DELETE /orgs/{org}/agents/variables/{name}/repositories/{repository_id}>.
 Remove selected repository from an organization variable whose
-visibility is C<selected>. It returns nothing. Not implemented yet.
+visibility is C<selected>. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-variable>
 
@@ -876,8 +915,8 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#remove-sel
 
 C<PUT /orgs/{org}/agents/secrets/{secret_name}/repositories>. Set
 selected repositories for an organization secret. It takes
-C<selected_repository_ids>, which replaces the whole list. It returns
-nothing. Not implemented yet.
+C<selected_repository_ids>, which replaces the whole list. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret>
 
@@ -885,25 +924,27 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#set-selected
 
 C<PUT /orgs/{org}/agents/variables/{name}/repositories>. Set selected
 repositories for an organization variable. It takes
-C<selected_repository_ids>, which replaces the whole list. It returns
-nothing. Not implemented yet.
+C<selected_repository_ids>, which replaces the whole list. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-variable>
 
 =item * agents/update-org-variable
 
-C<PATCH /orgs/{org}/agents/variables/{name}>. Update an organization
-variable. It optionally takes a new C<name>, C<value>, C<visibility>
-and C<selected_repository_ids>. It returns nothing. Not implemented
-yet.
+C<PATCH /orgs/{org}/agents/variables/{current_name}>. Update an
+organization variable. C<current_name> is the variable's name now. It
+optionally takes C<new_name>, sent as GitHub's C<name>, C<value>,
+C<visibility> and C<selected_repository_ids>. This response returns no
+message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#update-an-organization-variable>
 
 =item * agents/update-repo-variable
 
-C<PATCH /repos/{owner}/{repo}/agents/variables/{name}>. Update a
-repository variable. It optionally takes a new C<name> and C<value>.
-It returns nothing. Not implemented yet.
+C<PATCH /repos/{owner}/{repo}/agents/variables/{current_name}>.
+Update a repository variable. C<current_name> is the variable's name
+now. It optionally takes C<new_name>, sent as GitHub's C<name>, and
+C<value>. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#update-a-repository-variable>
 

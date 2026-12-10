@@ -125,6 +125,12 @@ Take back the review requests for the users in C<reviewers> and the
 teams in C<team_reviewers>, and get the pull request as a
 L<Ghojo::Type::Repository::PullRequest>.
 
+=item * pulls_request_copilot_code_review( owner => OWNER, repo => REPO, pull_number => NUMBER [, review_effort => EFFORT ] )
+
+Ask Copilot to review a pull request, and get the pending request as a
+L<Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest>. The
+review itself happens later.
+
 =item * pulls_request_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER [, reviewers => ARRAY_REF, team_reviewers => ARRAY_REF ] )
 
 Ask the users in C<reviewers> and the teams in C<team_reviewers> to
@@ -160,7 +166,8 @@ L<Ghojo::Type::Repository::PullRequest::ReviewComment>.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these answers with only a status.
+This response returns no message body.
 
 =over 4
 
@@ -170,8 +177,9 @@ Delete a review comment.
 
 =back
 
-Each of these answers yes or no. A success holds true for yes and false
-for no.
+Each of these answers yes or no with only a status.
+This response returns no message body. A success holds true for yes
+and false for no.
 
 =over 4
 
@@ -200,10 +208,6 @@ List the users and teams asked to review a pull request.
 =item * pulls_merge_async( owner => OWNER, repo => REPO, pull_number => NUMBER [, commit_title => TITLE, commit_message => TEXT, sha => SHA, merge_method => METHOD, merge_action => ACTION, bypass_rules => BOOLEAN ] )
 
 Merge a pull request asynchronously.
-
-=item * pulls_request_copilot_code_review( owner => OWNER, repo => REPO, pull_number => NUMBER [, review_effort => EFFORT ] )
-
-Ask Copilot to review a pull request.
 
 =item * pulls_update_branch( owner => OWNER, repo => REPO, pull_number => NUMBER [, expected_head_sha => SHA ] )
 

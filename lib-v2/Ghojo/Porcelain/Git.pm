@@ -29,32 +29,44 @@ L<Mojo::Promise> that resolves to the same result. Every method
 returns a result; see L<Ghojo::Engine> for the errors a result can
 have.
 
+=head2 Methods
+
+=over 4
+
+=item * git_create_blob( owner => OWNER, repo => REPO, content => TEXT [, encoding => ENCODING ] )
+
+Store content as a blob in the repository's Git database. A success
+holds a L<Ghojo::Type::Repository::Blob> with the new blob's C<sha>
+and C<url>.
+
+=item * git_create_commit( owner => OWNER, repo => REPO, message => TEXT, tree => SHA [, parents => ARRAY_REF, author => HASH_REF, committer => HASH_REF, signature => TEXT ] )
+
+Create a commit object without moving any branch. A success holds the
+new L<Ghojo::Type::Repository::Commit>.
+
+=item * git_create_ref( owner => OWNER, repo => REPO, ref => REF, sha => SHA )
+
+Create a reference, such as a branch or a tag, pointing at a SHA. A
+success holds the new L<Ghojo::Type::Repository::GitRef>.
+
+=item * git_create_tag( owner => OWNER, repo => REPO, tag => NAME, message => TEXT, object => SHA, type => TYPE [, tagger => HASH_REF ] )
+
+Create an annotated tag object. A success holds the new
+L<Ghojo::Type::Repository::GitTag>.
+
+=item * git_create_tree( owner => OWNER, repo => REPO, tree => ARRAY_REF [, base_tree => SHA ] )
+
+Create a tree object. A success holds the new
+L<Ghojo::Type::Repository::Tree>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * git_create_blob( owner => OWNER, repo => REPO, content => TEXT [, encoding => ENCODING ] )
-
-Store content as a blob in the repository's Git database.
-
-=item * git_create_commit( owner => OWNER, repo => REPO, message => TEXT, tree => SHA [, parents => ARRAY_REF, author => HASH_REF, committer => HASH_REF, signature => TEXT ] )
-
-Create a commit object without moving any branch.
-
-=item * git_create_ref( owner => OWNER, repo => REPO, ref => REF, sha => SHA )
-
-Create a reference, such as a branch or a tag, pointing at a SHA.
-
-=item * git_create_tag( owner => OWNER, repo => REPO, tag => NAME, message => TEXT, object => SHA, type => TYPE [, tagger => HASH_REF ] )
-
-Create an annotated tag object.
-
-=item * git_create_tree( owner => OWNER, repo => REPO, tree => ARRAY_REF [, base_tree => SHA ] )
-
-Create a tree object.
 
 =item * git_delete_ref( owner => OWNER, repo => REPO, ref => REF )
 

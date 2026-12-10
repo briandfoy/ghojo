@@ -29,16 +29,15 @@ a L<Mojo::Promise> that resolves to the same result. Every method
 returns a result; see L<Ghojo::Engine> for the errors a result can
 have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * credentials_revoke( credentials => ARRAY_REF )
 
-Revoke a list of credentials.
+Revoke a list of credentials. GitHub accepts the list and revokes the
+tokens later. Make this call from a Ghojo without a token: GitHub
+refuses an authenticated one.
 
 =back
 

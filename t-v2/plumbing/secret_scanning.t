@@ -9,8 +9,12 @@ secret_scanning.t - test Ghojo::Plumbing::SecretScanning
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::SecretScanning>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::SecretScanning>, then send each implemented
+operation to an organization or repository that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,11 +27,32 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::SecretScanning';
 
+my $owner        = 'briandfoy';
+my $missing_repo = 'ghojo-no-such-repo';
+my $missing_org  = 'ghojo-no-such-org';
+
+my $patterns = [ { name => 'Ghojo test pattern', pattern => 'ghojo_[a-z]{8}' } ];
+
+my $custom_pattern = 'Ghojo::Type::SecretScanning::CustomPattern';
+
+my %implemented = (
+	'secret-scanning/bulk-create-org-custom-patterns'  => [ 'POST /orgs/{org}/secret-scanning/custom-patterns', $custom_pattern ],
+	'secret-scanning/bulk-create-repo-custom-patterns' => [ 'POST /repos/{owner}/{repo}/secret-scanning/custom-patterns', $custom_pattern ],
+	'secret-scanning/create-push-protection-bypass'    => [ 'POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses', 'Ghojo::Type::Repository::SecretScanningPushProtectionBypass' ],
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %any_of = (
+	'secret-scanning/update-alert'               => [ [ 'state' ], [ 'assignee' ], [ 'validity' ] ],
+	'secret-scanning/update-org-custom-pattern'  => [ [ 'pattern' ], [ 'start_delimiter' ], [ 'end_delimiter' ], [ 'must_match' ], [ 'must_not_match' ] ],
+	'secret-scanning/update-repo-custom-pattern' => [ [ 'pattern' ], [ 'start_delimiter' ], [ 'end_delimiter' ], [ 'must_match' ], [ 'must_not_match' ] ],
+	);
 
 =item * sanity
 
@@ -56,18 +81,117 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Asecret-scanning/} } @operations ), 0, 'every one is a secret-scanning operation';
 	};
 
+=item * implemented
+
+Each of the 3 implemented operations has its method and path, every
+key of a full entry, what it returns, and a C<secret-scanning> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/secret-scanning/\S+\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+The two bulk creates succeed with a 201, and creating a push
+protection bypass with a 200.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'secret-scanning/bulk-create-org-custom-patterns'  => [ 201 ],
+		'secret-scanning/bulk-create-repo-custom-patterns' => [ 201 ],
+		'secret-scanning/create-push-protection-bypass'    => [ 200 ],
+		);
+
+	foreach my $id ( sort keys %success ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id}, "$id success statuses";
+		}
+	};
+
+=item * body parameters
+
+Each implemented operation lists what goes in its body, and which of
+those it requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'secret-scanning/bulk-create-org-custom-patterns'  => [ qw(patterns) ],
+		'secret-scanning/bulk-create-repo-custom-patterns' => [ qw(patterns) ],
+		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
+		);
+
+	my %required = (
+		'secret-scanning/bulk-create-org-custom-patterns'  => [ qw(patterns) ],
+		'secret-scanning/bulk-create-repo-custom-patterns' => [ qw(patterns) ],
+		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Each implemented operation needs the classic scope GitHub names for
+it.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'secret-scanning/bulk-create-org-custom-patterns'  => [ 'write:org' ],
+		'secret-scanning/bulk-create-repo-custom-patterns' => [ 'repo' ],
+		'secret-scanning/create-push-protection-bypass'    => [ 'repo' ],
+		);
+
+	foreach my $id ( sort keys %scopes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<secret-scanning> doc link pinned to the API version, and
 it lists each placeholder in its path as a required path parameter.
+Only updating an alert and updating a custom pattern have C<any_of>,
+which adds that key to the entry.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 14, 'has 14 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/secret-scanning/\S+\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -118,6 +242,60 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( secret_scanning_get_alert => owner => 'briandfoy', repo => 'ghojo', alert_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Each implemented operation called without one of its required body
+values returns a L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( secret_scanning_bulk_create_org_custom_patterns => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_bulk_create_repo_custom_patterns => owner => $owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, placeholder_id => 'ghojo0no0such0placeholder' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, reason => 'used_in_tests' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, each implemented operation sent to an organization or
+repository that doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'secret_scanning_bulk_create_org_custom_patterns' )
+		->call_ok( secret_scanning_bulk_create_org_custom_patterns => org => $missing_org, patterns => $patterns )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_bulk_create_repo_custom_patterns' )
+		->call_ok( secret_scanning_bulk_create_repo_custom_patterns => owner => $owner, repo => $missing_repo, patterns => $patterns )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_create_push_protection_bypass' )
+		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, reason => 'used_in_tests', placeholder_id => 'ghojo0no0such0placeholder' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

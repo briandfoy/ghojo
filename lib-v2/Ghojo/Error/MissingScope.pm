@@ -31,6 +31,30 @@ scopes the request needs and which ones the token has.
 It has everything L<Ghojo::Error::Base> has, and C<new> also takes
 C<needed> and C<has>, each an array reference of scope names.
 
+=head2 Class methods
+
+=over 4
+
+=item * new( ARGS )
+
+Create a new error, as L<Ghojo::Error::Base> does. If the message
+doesn't already name each scope in C<needed>, the scopes it doesn't
+name are added to its end, so the message says what the token is
+missing:
+
+	Resource not accessible (needs repo, read:org)
+
+=cut
+
+sub new ( $class, %args ) {
+	my $self    = $class->SUPER::new( %args );
+	my @missing = grep { $self->{message} !~ m/(?<![\w:])\Q$_\E(?![\w:])/a } $self->needed->@*;
+	$self->{message} .= ' (needs ' . join( ', ', @missing ) . ')' if @missing;
+	return $self;
+	}
+
+=back
+
 =head2 Instance methods
 
 =over 4

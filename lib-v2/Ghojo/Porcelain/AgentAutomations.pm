@@ -29,6 +29,28 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * agent_automations_create_repo_automation( owner => OWNER, repo => REPO, name => NAME, prompt => TEXT [, triggers => HASH_REF, model => MODEL, reasoning_effort => EFFORT, tools => ARRAY_REF, enabled => BOOLEAN, type => TYPE, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN ] )
+
+Create an automation in a repository, and get it as a
+L<Ghojo::Type::Repository::Automation>.
+
+=item * agent_automations_create_repo_automation_tag( owner => OWNER, repo => REPO, name => NAME, idempotency_key => KEY [, description => TEXT ] )
+
+Create an automation tag in a repository, and get it as a
+L<Ghojo::Type::Repository::Automation::Tag>.
+
+=item * agent_automations_create_repo_automation_task( owner => OWNER, repo => REPO, automation_id => ID, event => EVENT [, context => TEXT ] )
+
+Ask GitHub to run an automation. GitHub runs it later; the success
+holds a L<Ghojo::Type::Repository::Automation::RunResult> with the ID
+of the task GitHub will create, which may not exist yet.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -39,18 +61,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * agent_automations_attach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
 
 Add an automation to a tag.
-
-=item * agent_automations_create_repo_automation( owner => OWNER, repo => REPO, name => NAME, prompt => TEXT [, triggers => HASH_REF, model => MODEL, reasoning_effort => EFFORT, tools => ARRAY_REF, enabled => BOOLEAN, type => TYPE, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN ] )
-
-Create an automation in a repository.
-
-=item * agent_automations_create_repo_automation_tag( owner => OWNER, repo => REPO, name => NAME, idempotency_key => KEY [, description => TEXT ] )
-
-Create an automation tag in a repository.
-
-=item * agent_automations_create_repo_automation_task( owner => OWNER, repo => REPO, automation_id => ID, event => EVENT [, context => TEXT ] )
-
-Run an automation.
 
 =item * agent_automations_delete_repo_automation( owner => OWNER, repo => REPO, automation_id => ID )
 

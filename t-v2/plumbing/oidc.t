@@ -8,8 +8,12 @@ oidc.t - test Ghojo::Plumbing::Oidc
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Oidc>.
-Every operation is a stub, so nothing contacts GitHub.
+These tests check the endpoint table in L<Ghojo::Plumbing::Oidc>, then
+send each implemented operation to an enterprise or organization that
+doesn't exist.
+
+The tests that contact GitHub change nothing. They use the token from
+L<Local::TestUtils/api_token>, and fail if there is no token.
 
 =head1 TESTS
 
@@ -22,9 +26,18 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Oidc';
+
+my $missing_enterprise = 'ghojo-no-such-enterprise';
+my $missing_org        = 'ghojo-no-such-org';
+
+my %implemented = (
+	'oidc/create-oidc-custom-property-inclusion-for-enterprise' => 'POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo',
+	'oidc/create-oidc-custom-property-inclusion-for-org'        => 'POST /orgs/{org}/actions/oidc/customization/properties/repo',
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -55,16 +68,93 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Aoidc/} } @operations ), 0, 'every one is an oidc operation';
 	};
 
+=item * implemented
+
+Each of the 2 implemented operations has its method and path, every
+key of a full entry, and an C<actions/oidc> doc link pinned to the API
+version. It returns a L<Ghojo::Type::Oidc::CustomPropertyInclusion>,
+doesn't come in pages, and lists each placeholder in its path as a
+required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, 'Ghojo::Type::Oidc::CustomPropertyInclusion', "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/actions/oidc\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Each implemented operation succeeds with a 201 and a JSON body.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{success}, [ 201 ], "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}{201}, [ 'application/json' ], "$id 201 media type";
+		}
+	};
+
+=item * body parameters
+
+Each implemented operation requires C<custom_property_name> in the
+body.
+
+=cut
+
+subtest 'body parameters' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], [ qw(custom_property_name) ], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(custom_property_name) ], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+The enterprise operation needs C<admin:enterprise>, and the
+organization one needs C<admin:org>.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'oidc/create-oidc-custom-property-inclusion-for-enterprise' => [ 'admin:enterprise' ],
+		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ 'admin:org' ],
+		);
+
+	foreach my $id ( sort keys %scopes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, an C<actions/oidc> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 6, 'has 6 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -97,6 +187,49 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( oidc_get_oidc_custom_sub_template_for_org => org => 'github' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Creating an inclusion without C<custom_property_name> returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( oidc_create_oidc_custom_property_inclusion_for_enterprise => enterprise => $missing_enterprise )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( oidc_create_oidc_custom_property_inclusion_for_org => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, creating an inclusion for an enterprise or an
+organization that doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'oidc_create_oidc_custom_property_inclusion_for_enterprise' )
+		->call_ok( oidc_create_oidc_custom_property_inclusion_for_enterprise => enterprise => $missing_enterprise, custom_property_name => 'environment' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'oidc_create_oidc_custom_property_inclusion_for_org' )
+		->call_ok( oidc_create_oidc_custom_property_inclusion_for_org => org => $missing_org, custom_property_name => 'environment' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

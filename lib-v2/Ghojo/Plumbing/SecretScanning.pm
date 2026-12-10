@@ -5,7 +5,6 @@ my %Endpoints = (
 	'secret-scanning/bulk-create-org-custom-patterns' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/secret-scanning/custom-patterns',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',      in => 'path', type => 'string', required => true },
 			{ name => 'patterns', in => 'body', type => 'array',  required => true },
@@ -13,7 +12,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => 'created_patterns',
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'write:org' ],
 		summary     => 'Bulk create organization custom patterns',
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'secret-scanning/bulk-create-repo-custom-patterns' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/secret-scanning/custom-patterns',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -31,7 +29,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => 'created_patterns',
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'repo' ],
 		summary     => 'Bulk create repository custom patterns',
@@ -49,7 +47,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'write:org' ],
 		summary     => 'Bulk delete organization custom patterns',
@@ -68,7 +66,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Bulk delete repository custom patterns',
@@ -77,7 +75,6 @@ my %Endpoints = (
 	'secret-scanning/create-push-protection-bypass' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/secret-scanning/push-protection-bypasses',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string', required => true },
 			{ name => 'repo',           in => 'path', type => 'string', required => true },
@@ -87,7 +84,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningPushProtectionBypass',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a push protection bypass',
@@ -106,7 +103,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningAlert',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'Get a secret scanning alert',
@@ -123,7 +120,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningScanHistory',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'Get secret scanning scan history for a repository',
@@ -159,7 +156,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningAlert',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'List secret scanning alerts for an organization',
@@ -196,7 +193,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningAlert',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'List secret scanning alerts for a repository',
@@ -216,7 +213,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningAlert::Location',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'List locations for a secret scanning alert',
@@ -238,7 +235,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'read:org' ],
 		summary     => 'List organization custom patterns',
@@ -254,7 +251,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::SecretScanningPatternConfiguration',
 		scopes      => [ 'read:org' ],
 		summary     => 'List organization pattern configurations',
@@ -277,7 +274,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'repo' ],
 		summary     => 'List repository custom patterns',
@@ -297,10 +294,11 @@ my %Endpoints = (
 			{ name => 'assignee',           in => 'body', type => 'string',  required => false },
 			{ name => 'validity',           in => 'body', type => 'string',  required => false },
 			],
+		any_of      => [ [ 'state' ], [ 'assignee' ], [ 'validity' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::SecretScanningAlert',
 		scopes      => [ 'repo', 'security_events' ],
 		summary     => 'Update a secret scanning alert',
@@ -320,10 +318,11 @@ my %Endpoints = (
 			{ name => 'must_not_match',         in => 'body', type => 'array',   required => false },
 			{ name => 'custom_pattern_version', in => 'body', type => 'string',  required => true  },
 			],
+		any_of      => [ [ 'pattern' ], [ 'start_delimiter' ], [ 'end_delimiter' ], [ 'must_match' ], [ 'must_not_match' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'write:org' ],
 		summary     => 'Update an organization custom pattern',
@@ -342,7 +341,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::SecretScanningPatternConfiguration',
 		scopes      => [ 'write:org' ],
 		summary     => 'Update organization pattern configurations',
@@ -363,10 +362,11 @@ my %Endpoints = (
 			{ name => 'must_not_match',         in => 'body', type => 'array',   required => false },
 			{ name => 'custom_pattern_version', in => 'body', type => 'string',  required => true  },
 			],
+		any_of      => [ [ 'pattern' ], [ 'start_delimiter' ], [ 'end_delimiter' ], [ 'must_match' ], [ 'must_not_match' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::SecretScanning::CustomPattern',
 		scopes      => [ 'repo' ],
 		summary     => 'Update a repository custom pattern',
@@ -415,6 +415,14 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<state>,
+C<assignee> or C<validity>. Only an entry whose body needs at least
+one of several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -431,8 +439,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -442,7 +452,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -482,21 +493,21 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * secret-scanning/bulk-create-org-custom-patterns
 
 C<POST /orgs/{org}/secret-scanning/custom-patterns>. Create up to 100
-custom patterns for an organization at once. It takes C<patterns>, an
-array reference of hash references, each with a C<name> and a
-C<pattern> and optionally C<start_delimiter>, C<end_delimiter>,
-C<must_match> and C<must_not_match>. It returns a list of the created
-L<Ghojo::Type::SecretScanning::CustomPattern>. Not implemented yet.
+custom patterns for an organization at once. It requires C<org> and
+C<patterns>, an array reference of hash references, each with a
+C<name> and a C<pattern> and optionally C<start_delimiter>,
+C<end_delimiter>, C<must_match> and C<must_not_match>. A success holds
+a list of the created L<Ghojo::Type::SecretScanning::CustomPattern>.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-create-organization-custom-patterns>
 
 =item * secret-scanning/bulk-create-repo-custom-patterns
 
 C<POST /repos/{owner}/{repo}/secret-scanning/custom-patterns>. Create
-up to 100 custom patterns for a repository at once. It takes
-C<patterns>, like C<secret-scanning/bulk-create-org-custom-patterns>.
-It returns a list of the created
-L<Ghojo::Type::SecretScanning::CustomPattern>. Not implemented yet.
+up to 100 custom patterns for a repository at once. It requires
+C<owner>, C<repo> and C<patterns>, like
+C<secret-scanning/bulk-create-org-custom-patterns>. A success holds a
+list of the created L<Ghojo::Type::SecretScanning::CustomPattern>.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-create-repository-custom-patterns>
 
@@ -507,8 +518,8 @@ C<DELETE /orgs/{org}/secret-scanning/custom-patterns>. Delete up to
 C<patterns>, an array reference of hash references, each with a
 C<pattern_id> and optionally its C<custom_pattern_version>, and an
 optional C<post_delete_action>: C<delete_alerts> (the default) to
-remove the patterns' alerts, or C<resolve_alerts> to resolve them. Its
-response has no body. Not implemented yet.
+remove the patterns' alerts, or C<resolve_alerts> to resolve them.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-delete-organization-custom-patterns>
 
@@ -517,20 +528,20 @@ L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-0
 C<DELETE /repos/{owner}/{repo}/secret-scanning/custom-patterns>.
 Delete up to 500 of a repository's custom patterns at once. It takes
 C<patterns> and an optional C<post_delete_action>, like
-C<secret-scanning/bulk-delete-org-custom-patterns>. Its response has no
-body. Not implemented yet.
+C<secret-scanning/bulk-delete-org-custom-patterns>.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-delete-repository-custom-patterns>
 
 =item * secret-scanning/create-push-protection-bypass
 
 C<POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses>.
-Let a secret that push protection blocked be pushed. It takes the
-C<placeholder_id> GitHub gave when it blocked the push and a
-C<reason> (C<false_positive>, C<used_in_tests> or C<will_fix_later>).
-The token user must be the one who committed the secret. It returns a
-L<Ghojo::Type::Repository::SecretScanningPushProtectionBypass>. Not
-implemented yet.
+Let a secret that push protection blocked be pushed. It requires
+C<owner>, C<repo>, the C<placeholder_id> GitHub gave when it blocked
+the push, and a C<reason> (C<false_positive>, C<used_in_tests> or
+C<will_fix_later>). The token user must be the one who committed the
+secret. A success holds one
+L<Ghojo::Type::Repository::SecretScanningPushProtectionBypass>.
 
 L<https://docs.github.com/rest/secret-scanning/secret-scanning?apiVersion=2026-03-10#create-a-push-protection-bypass>
 

@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add team member (Legacy)',
@@ -32,7 +32,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Membership',
 		scopes      => [],
 		summary     => 'Add or update team membership for a user',
@@ -50,7 +50,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Membership',
 		scopes      => [],
 		summary     => 'Add or update team membership for a user (Legacy)',
@@ -70,7 +70,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add or update team repository permissions',
@@ -89,7 +89,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Add or update team repository permissions (Legacy)',
@@ -105,12 +105,14 @@ my %Endpoints = (
 			{ name => 'owner',     in => 'path', type => 'string', required => true },
 			{ name => 'repo',      in => 'path', type => 'string', required => true },
 			],
-		success     => [ 204, 404 ],
+		success     => [ 200, 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [ 'application/json' ], 204 => [], 404 => [] },
 		returns     => 'boolean',
-		scopes      => [ 'repo', 'admin:org' ],
+		scopes      => [],
+		private_scopes => [ 'repo', 'admin:org' ],
+		accept      => [ 'application/vnd.github.v3.repository+json' ],
 		summary     => 'Check team permissions for a repository',
 		docs        => 'https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#check-team-permissions-for-a-repository',
 		},
@@ -123,10 +125,10 @@ my %Endpoints = (
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
 			],
-		success     => [ 204, 404 ],
+		success     => [ 200, 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 200 => [ 'application/json' ], 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Check team permissions for a repository (Legacy)',
@@ -135,7 +137,6 @@ my %Endpoints = (
 	'teams/create' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'name',                 in => 'body', type => 'string',  required => true  },
@@ -150,7 +151,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Create a team',
@@ -167,7 +168,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a team',
@@ -183,7 +184,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a team (Legacy)',
@@ -200,7 +201,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Get a team by name',
@@ -216,7 +217,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Get a team (Legacy)',
@@ -233,7 +234,7 @@ my %Endpoints = (
 		success     => [ 204, 404 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 404 => [] },
 		returns     => 'boolean',
 		scopes      => [],
 		summary     => 'Get team member (Legacy)',
@@ -251,7 +252,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Membership',
 		scopes      => [],
 		summary     => 'Get team membership for a user',
@@ -268,7 +269,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Membership',
 		scopes      => [],
 		summary     => 'Get team membership for a user (Legacy)',
@@ -287,7 +288,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'List teams',
@@ -306,7 +307,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'List child teams',
@@ -324,7 +325,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'List child teams (Legacy)',
@@ -341,7 +342,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [ 'user', 'repo', 'read:org' ],
 		summary     => 'List teams for the authenticated user',
@@ -361,7 +362,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Member',
 		scopes      => [],
 		summary     => 'List team members',
@@ -380,7 +381,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team::Member',
 		scopes      => [],
 		summary     => 'List team members (Legacy)',
@@ -399,7 +400,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Invitation',
 		scopes      => [],
 		summary     => 'List pending team invitations',
@@ -417,7 +418,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Invitation',
 		scopes      => [],
 		summary     => 'List pending team invitations (Legacy)',
@@ -436,7 +437,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [ 'read:org', 'repo' ],
 		summary     => 'List team repositories',
@@ -454,7 +455,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List team repositories (Legacy)',
@@ -471,7 +472,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove team member (Legacy)',
@@ -489,7 +490,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove team membership for a user',
@@ -506,7 +507,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove team membership for a user (Legacy)',
@@ -525,7 +526,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove a repository from a team',
@@ -543,7 +544,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Remove a repository from a team (Legacy)',
@@ -567,7 +568,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Update a team',
@@ -590,7 +591,7 @@ my %Endpoints = (
 		success     => [ 200, 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Team',
 		scopes      => [],
 		summary     => 'Update a team (Legacy)',
@@ -654,8 +655,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -665,7 +668,20 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
+
+=item * private_scopes
+
+An array reference of the classic token scopes a call needs as well
+when the repository is private. Only the entries that need more for a
+private repository have it.
+
+=item * accept
+
+An array reference of the media types a request can name in its
+C<Accept> header to change what GitHub sends back. Only the entries
+that have such media types have it. Ghojo doesn't send them yet.
 
 =item * stub
 
@@ -706,8 +722,8 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<PUT /teams/{team_id}/members/{username}>. Add an organization member
 to a team. GitHub is closing this route down;
-C<teams/add-or-update-membership-for-user-in-org> replaces it. Its
-response has no body. Not implemented yet.
+C<teams/add-or-update-membership-for-user-in-org> replaces it.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-team-member-legacy>
 
@@ -737,7 +753,8 @@ L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-or-update
 C<PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}>. Give a team
 access to a repository, or change its access, with an optional
 C<permission> (C<pull>, C<triage>, C<push>, C<maintain>, C<admin>, or a
-custom role's name). Its response has no body. Not implemented yet.
+custom role's name).
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#add-or-update-team-repository-permissions>
 
@@ -747,7 +764,7 @@ C<PUT /teams/{team_id}/repos/{owner}/{repo}>. Give a team, by its
 C<team_id>, access to a repository, with an optional C<permission>
 (C<pull>, C<moderate>, C<push> or C<admin>). GitHub is closing this
 route down; C<teams/add-or-update-repo-permissions-in-org> replaces
-it. Its response has no body. Not implemented yet.
+it. This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#add-or-update-team-repository-permissions-legacy>
 
@@ -755,8 +772,10 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#add-or-update-t
 
 C<GET /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}>. Check
 whether a team has any permission on a repository, including through a
-parent team. It returns true if it does and false if it doesn't. Not
-implemented yet.
+parent team. It returns true if it does and false if it doesn't.
+This response returns no message body. A request that accepts
+C<application/vnd.github.v3.repository+json> gets the repository
+instead, with the permissions the team has on it. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#check-team-permissions-for-a-repository>
 
@@ -765,36 +784,36 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#check-team-perm
 C<GET /teams/{team_id}/repos/{owner}/{repo}>. Check whether a team, by
 its C<team_id>, has any permission on a repository. GitHub is closing
 this route down; C<teams/check-permissions-for-repo-in-org> replaces
-it. It returns true if it does and false if it doesn't. Not
-implemented yet.
+it. It returns true if it does and false if it doesn't.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#check-team-permissions-for-a-repository-legacy>
 
 =item * teams/create
 
-C<POST /orgs/{org}/teams>. Create a team in the organization. It takes
-the team's C<name>, and optionally its C<description>, C<maintainers>,
-C<repo_names>, C<privacy> (C<secret> or C<closed>),
-C<notification_setting>, and a parent team as C<parent_team_id> or
-C<parent_team_slug>. The token user becomes a maintainer of the new
-team. It returns a L<Ghojo::Type::Organization::Team>. Not implemented
-yet.
+C<POST /orgs/{org}/teams>. Create a team in the organization. It
+requires the C<org> and the team's C<name>, and optionally takes its
+C<description>, C<maintainers>, C<repo_names>, C<privacy> (C<secret> or
+C<closed>), C<notification_setting>, and a parent team as
+C<parent_team_id> or C<parent_team_slug>. The token user becomes a
+maintainer of the new team. A success holds the new team as a
+L<Ghojo::Type::Organization::Team>.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#create-a-team>
 
 =item * teams/delete-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}>. Delete a team, and its child
-teams too when the token user is an organization owner. Its response
-has no body. Not implemented yet.
+teams too when the token user is an organization owner.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#delete-a-team>
 
 =item * teams/delete-legacy
 
 C<DELETE /teams/{team_id}>. Delete a team by its C<team_id>. GitHub is
-closing this route down; C<teams/delete-in-org> replaces it. Its
-response has no body. Not implemented yet.
+closing this route down; C<teams/delete-in-org> replaces it.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#delete-a-team-legacy>
 
@@ -818,7 +837,8 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#get-a-team-lega
 C<GET /teams/{team_id}/members/{username}>. Check whether a user is a
 member of a team. GitHub is closing this route down;
 C<teams/get-membership-for-user-in-org> replaces it. It returns true
-if the user is a member and false if not. Not implemented yet.
+if the user is a member and false if not.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#get-team-member-legacy>
 
@@ -932,15 +952,16 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#list-team-repos
 
 C<DELETE /teams/{team_id}/members/{username}>. Remove a user from a
 team. GitHub is closing this route down;
-C<teams/remove-membership-for-user-in-org> replaces it. Its response
-has no body. Not implemented yet.
+C<teams/remove-membership-for-user-in-org> replaces it.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-member-legacy>
 
 =item * teams/remove-membership-for-user-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}>. Remove
-a user from a team. Its response has no body. Not implemented yet.
+a user from a team.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-membership-for-a-user>
 
@@ -948,16 +969,16 @@ L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-m
 
 C<DELETE /teams/{team_id}/memberships/{username}>. Remove a user from a
 team by the team's C<team_id>. GitHub is closing this route down;
-C<teams/remove-membership-for-user-in-org> replaces it. Its response
-has no body. Not implemented yet.
+C<teams/remove-membership-for-user-in-org> replaces it.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-membership-for-a-user-legacy>
 
 =item * teams/remove-repo-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}>. Remove a
-repository from a team; the repository itself stays. Its response has
-no body. Not implemented yet.
+repository from a team; the repository itself stays.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-repository-from-a-team>
 
@@ -965,8 +986,8 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-reposi
 
 C<DELETE /teams/{team_id}/repos/{owner}/{repo}>. Remove a repository
 from a team by the team's C<team_id>. GitHub is closing this route
-down; C<teams/remove-repo-in-org> replaces it. Its response has no
-body. Not implemented yet.
+down; C<teams/remove-repo-in-org> replaces it.
+This response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-repository-from-a-team-legacy>
 

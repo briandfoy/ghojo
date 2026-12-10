@@ -29,6 +29,10 @@ my $class = 'Ghojo::Plumbing::CodeQuality';
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
+my %any_of = (
+	'code-quality/update-setup' => [ [ 'state' ], [ 'runner_type' ], [ 'runner_label' ], [ 'languages' ], [ 'ai_findings_option' ] ],
+	);
+
 =item * sanity
 
 The module loads.
@@ -61,13 +65,16 @@ subtest 'operations' => sub {
 Every operation is a stub. It has every key of a full entry and
 C<stub>, a C<code-quality> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
+Only updating the setup has C<any_of>, which adds that key to the
+entry.
 
 =cut
 
 subtest 'stubs' => sub {
 	foreach my $id ( sort keys $class->endpoints->%* ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/code-quality/code-quality\?apiVersion=2026-03-10#}, "$id docs";
 

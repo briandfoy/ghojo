@@ -5,7 +5,6 @@ my %Endpoints = (
 	'code-scanning/commit-autofix' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true  },
@@ -16,7 +15,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits',
 		scopes      => [ 'repo' ],
 		summary     => 'Commit an autofix for a code scanning alert',
@@ -25,7 +24,6 @@ my %Endpoints = (
 	'code-scanning/create-autofix' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -34,7 +32,7 @@ my %Endpoints = (
 		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert::Autofix',
 		scopes      => [ 'security_events' ],
 		summary     => 'Create an autofix for a code scanning alert',
@@ -43,7 +41,6 @@ my %Endpoints = (
 	'code-scanning/create-variant-analysis' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/code-scanning/codeql/variant-analyses',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',             in => 'path', type => 'string', required => true  },
 			{ name => 'repo',              in => 'path', type => 'string', required => true  },
@@ -53,10 +50,11 @@ my %Endpoints = (
 			{ name => 'repository_lists',  in => 'body', type => 'array',  required => false },
 			{ name => 'repository_owners', in => 'body', type => 'array',  required => false },
 			],
+		one_of      => [ [ 'repositories' ], [ 'repository_lists' ], [ 'repository_owners' ] ],
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::VariantAnalysis',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a CodeQL variant analysis',
@@ -75,7 +73,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAnalysis::Deletion',
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a code scanning analysis from a repository',
@@ -93,7 +91,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [ 'repo' ],
 		summary     => 'Delete a CodeQL database',
@@ -110,7 +108,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeScanning::AiScanEnablement',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get AI Scan enablement for a repository',
@@ -126,7 +124,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeScanning::AiScanOrgSettings',
 		scopes      => [ 'admin:org', 'repo', 'write:org' ],
 		summary     => 'Get the AI Scan setting for an organization',
@@ -144,7 +142,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get a code scanning alert',
@@ -162,7 +160,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json', 'application/sarif+json' ],
+		media_types => { 200 => [ 'application/json', 'application/sarif+json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAnalysis',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get a code scanning analysis for a repository',
@@ -180,7 +178,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert::Autofix',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get the status of an autofix for a code scanning alert',
@@ -198,7 +196,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeqlDatabase',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a CodeQL database for a repository',
@@ -215,7 +213,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningDefaultSetup',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a code scanning default setup configuration',
@@ -233,7 +231,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningSarifsStatus',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get information about a SARIF upload',
@@ -251,7 +249,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::VariantAnalysis',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get the summary of a CodeQL variant analysis',
@@ -271,7 +269,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::VariantAnalysis::RepoTask',
 		scopes      => [ 'security_events' ],
 		summary     => 'Get the analysis status of a repository in a CodeQL variant analysis',
@@ -293,7 +291,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert::Instance',
 		scopes      => [ 'security_events' ],
 		summary     => 'List instances of a code scanning alert',
@@ -320,7 +318,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert',
 		scopes      => [ 'security_events', 'repo' ],
 		summary     => 'List code scanning alerts for an organization',
@@ -350,7 +348,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'List code scanning alerts for a repository',
@@ -367,7 +365,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeqlDatabase',
 		scopes      => [ 'repo' ],
 		summary     => 'List CodeQL databases for a repository',
@@ -393,7 +391,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAnalysis',
 		scopes      => [ 'security_events' ],
 		summary     => 'List code scanning analyses for a repository',
@@ -412,7 +410,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeScanning::AiScanEnablement',
 		scopes      => [ 'repo' ],
 		summary     => 'Update AI Scan enablement for a repository',
@@ -430,7 +428,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::CodeScanning::AiScanOrgSettings',
 		scopes      => [ 'admin:org', 'repo', 'write:org' ],
 		summary     => 'Update the AI Scan setting for an organization',
@@ -450,10 +448,11 @@ my %Endpoints = (
 			{ name => 'create_request',    in => 'body', type => 'boolean', required => false },
 			{ name => 'assignees',         in => 'body', type => 'array',   required => false },
 			],
+		any_of      => [ [ 'state' ], [ 'assignees' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningAlert',
 		scopes      => [ 'security_events' ],
 		summary     => 'Update a code scanning alert',
@@ -476,7 +475,7 @@ my %Endpoints = (
 		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningDefaultSetup::UpdateResponse',
 		scopes      => [ 'repo' ],
 		summary     => 'Update a code scanning default setup configuration',
@@ -485,7 +484,6 @@ my %Endpoints = (
 	'code-scanning/upload-sarif' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/code-scanning/sarifs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true  },
@@ -500,7 +498,7 @@ my %Endpoints = (
 		success     => [ 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeScanningSarifsReceipt',
 		scopes      => [ 'security_events' ],
 		summary     => 'Upload an analysis as SARIF data',
@@ -549,6 +547,21 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<state> or
+C<assignees>. Only an entry whose body needs at least one of several
+sets has this key.
+
+=item * one_of
+
+An array reference of field sets, like C<any_of>. The call must give
+every parameter of exactly one set, such as exactly one of
+C<repositories>, C<repository_lists> or C<repository_owners>. Only an
+entry whose body takes one of several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -565,8 +578,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -576,7 +591,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -617,9 +633,10 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits>.
 Commit the autofix for a code scanning alert, optionally to the
-existing branch C<target_ref> and with a commit C<message>. It returns
-a L<Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits> with
-the branch and the new commit's SHA. Not implemented yet.
+existing branch C<target_ref> and with a commit C<message>. It
+requires C<owner>, C<repo> and C<alert_number>. It returns a
+L<Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits> with
+the branch and the new commit's SHA.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#commit-an-autofix-for-a-code-scanning-alert>
 
@@ -627,9 +644,13 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 
 C<POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix>.
 Create an autofix for a code scanning alert on the default branch. It
+requires C<owner>, C<repo> and C<alert_number>, and sends no body. It
 returns a L<Ghojo::Type::Repository::CodeScanningAlert::Autofix>:
-with status 202 while GitHub is still making it, or 200 if the alert
-already has one. Not implemented yet.
+with status 200 if the alert already has one, or with status 202 when
+GitHub has only accepted the request. After a 202, GitHub makes the
+autofix later, so the autofix's status is C<pending> and it has no
+description yet; use C<code-scanning/get-autofix> to see when it's
+done.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#create-an-autofix-for-a-code-scanning-alert>
 
@@ -638,11 +659,11 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 C<POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses>.
 Run a CodeQL query against many repositories, using this repository
 as the controller that runs the workflows and stores the results. It
-takes the query's C<language> and C<query_pack>, a Base64-encoded
-tarball of the query and its dependencies, and exactly one of
-C<repositories> (a list of C<owner/repo> names), C<repository_lists>
-or C<repository_owners>. It returns the new
-L<Ghojo::Type::Repository::VariantAnalysis>. Not implemented yet.
+requires C<owner>, C<repo>, the query's C<language>, C<query_pack>, a
+Base64-encoded tarball of the query and its dependencies, and exactly
+one of C<repositories> (a list of C<owner/repo> names),
+C<repository_lists> or C<repository_owners>. It returns the new
+L<Ghojo::Type::Repository::VariantAnalysis>.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#create-a-codeql-variant-analysis>
 
@@ -661,8 +682,8 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 =item * code-scanning/delete-codeql-database
 
 C<DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}>.
-Delete the CodeQL database for one C<language> in a repository. Its
-response has no body. Not implemented yet.
+Delete the CodeQL database for one C<language> in a repository. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#delete-a-codeql-database>
 
@@ -873,13 +894,16 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 =item * code-scanning/upload-sarif
 
 C<POST /repos/{owner}/{repo}/code-scanning/sarifs>. Upload the results
-of a code scanning analysis as SARIF. It takes the C<commit_sha> and
-the full C<ref> the analysis is for, and C<sarif>, the SARIF file
-compressed with gzip and then Base64-encoded; and optionally the
-C<checkout_uri> the analysis ran in, its C<started_at> time, the
-C<tool_name>, and C<validate>, to have GitHub check the file. It
-returns a L<Ghojo::Type::Repository::CodeScanningSarifsReceipt> with
-the upload's ID. Not implemented yet.
+of a code scanning analysis as SARIF. It requires C<owner>, C<repo>,
+the C<commit_sha> and the full C<ref> the analysis is for, and
+C<sarif>, the SARIF file compressed with gzip and then Base64-encoded.
+It optionally takes the C<checkout_uri> the analysis ran in, its
+C<started_at> time, the C<tool_name>, and C<validate>, to have GitHub
+check the file. GitHub answers with a 202 once it has
+accepted the upload, and processes the SARIF later. It returns a
+L<Ghojo::Type::Repository::CodeScanningSarifsReceipt> with the
+upload's ID, which C<code-scanning/get-sarif> takes to report how the
+processing is going.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#upload-an-analysis-as-sarif-data>
 

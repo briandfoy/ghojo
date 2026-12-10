@@ -5,7 +5,6 @@ my %Endpoints = (
 	'dependency-graph/create-repository-snapshot' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/dependency-graph/snapshots',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true  },
@@ -21,7 +20,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DependencySnapshotResult',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a snapshot of dependencies for a repository',
@@ -40,7 +39,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::DependencyDiff',
 		scopes      => [],
 		summary     => 'Get a diff of the dependencies between commits',
@@ -57,7 +56,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Sbom',
 		scopes      => [],
 		summary     => 'Export a software bill of materials (SBOM) for a repository.',
@@ -75,7 +74,7 @@ my %Endpoints = (
 		success     => [ 202, 302 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 202 => [], 302 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Fetch a software bill of materials (SBOM) for a repository.',
@@ -92,7 +91,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Sbom::ReportRequest',
 		scopes      => [],
 		summary     => 'Request generation of a software bill of materials (SBOM) for a repository.',
@@ -155,8 +154,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -166,7 +167,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 
@@ -206,14 +208,14 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * dependency-graph/create-repository-snapshot
 
 C<POST /repos/{owner}/{repo}/dependency-graph/snapshots>. Create a
-snapshot of a repository's dependencies. It takes the snapshot's
+snapshot of a repository's dependencies. It requires the snapshot's
 C<version>, C<job> (a hash with C<id>, C<correlator> and an optional
 C<html_url>), C<sha>, C<ref>, C<detector> (a hash with C<name>,
-C<version> and C<url>), and C<scanned> time, and optional C<metadata>
-and C<manifests>. The token user must have access to the repository.
-It returns a L<Ghojo::Type::Repository::DependencySnapshotResult>, which
-says whether GitHub updated the repository's dependencies. Not
-implemented yet.
+C<version> and C<url>), and C<scanned> time, and takes optional
+C<metadata> and C<manifests>. The token user must have access to the
+repository. A success is a 201 and holds a
+L<Ghojo::Type::Repository::DependencySnapshotResult>, which says
+whether GitHub updated the repository's dependencies.
 
 L<https://docs.github.com/rest/dependency-graph/dependency-submission?apiVersion=2026-03-10#create-a-snapshot-of-dependencies-for-a-repository>
 
@@ -247,8 +249,8 @@ Fetch a software bill of materials (SBOM) that
 C<dependency-graph/generate-sbom-report> asked for. It takes the
 C<sbom_uuid> of that request. When the SBOM is ready, GitHub redirects
 to a temporary URL to download it in SPDX JSON format; while it is
-still being made, the response is 202 with no body. GitHub keeps a
-report for up to a week. Not implemented yet.
+still being made, GitHub answers 202. This response returns no message
+body. GitHub keeps a report for up to a week. Not implemented yet.
 
 L<https://docs.github.com/rest/dependency-graph/sboms?apiVersion=2026-03-10#fetch-a-software-bill-of-materials-sbom-for-a-repository>
 

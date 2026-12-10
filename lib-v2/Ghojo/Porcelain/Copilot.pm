@@ -30,10 +30,7 @@ and returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
@@ -48,6 +45,15 @@ Buy Copilot seats for some organization members.
 =item * copilot_add_organizations_to_enterprise_coding_agent_policy( enterprise => ENTERPRISE [, organizations => ARRAY_REF, custom_properties => ARRAY_REF ] )
 
 Turn on the Copilot cloud agent for some of an enterprise's organizations.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * copilot_cancel_copilot_seat_assignment_for_teams( org => ORG, selected_teams => ARRAY_REF )
 

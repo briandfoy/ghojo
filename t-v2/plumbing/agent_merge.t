@@ -29,6 +29,12 @@ my $class = 'Ghojo::Plumbing::AgentMerge';
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
+my %private_scopes = map { $_ => [ 'repo' ] } qw(
+	agent-merge/delete-agent-merge-enrollment
+	agent-merge/get-agent-merge-enrollment
+	agent-merge/put-agent-merge-enrollment
+	);
+
 =item * sanity
 
 The module loads.
@@ -61,14 +67,17 @@ subtest 'operations' => sub {
 Every operation is a stub. It has every key of a full entry and
 C<stub>, a C<pulls/agent-merge> doc link pinned to the API version,
 and it lists each placeholder in its path as a required path
-parameter.
+parameter. Every operation needs C<public_repo>, and C<repo> as well
+for a private repository.
 
 =cut
 
 subtest 'stubs' => sub {
 	foreach my $id ( sort keys $class->endpoints->%* ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{scopes}, [ 'public_repo' ], "$id scopes";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/pulls/agent-merge\?apiVersion=2026-03-10#}, "$id docs";
 

@@ -12,7 +12,8 @@ These tests check the endpoint table in L<Ghojo::Plumbing::Pulls>, then
 get a pull request from GitHub.
 
 The tests that fetch contact GitHub. They read a pull request in the
-public C<octocat/Hello-World> repository and change nothing. The
+public C<octocat/Hello-World> repository, or send a request to a
+repository that doesn't exist, and change nothing. The
 authenticated ones use the token from L<Local::TestUtils/api_token>,
 and fail if there is no token.
 
@@ -41,9 +42,13 @@ my $pull    = "$pulls/{pull_number}";
 my $review  = "$pull/reviews/{review_id}";
 my $comment = "$pulls/comments/{comment_id}";
 
-my $merge_type = 'Ghojo::Type::Repository::PullRequest::MergeResult';
-my $commit     = 'Ghojo::Type::Repository::Commit';
-my $file       = 'Ghojo::Type::Repository::Commit::File';
+my $merge_type   = 'Ghojo::Type::Repository::PullRequest::MergeResult';
+my $commit       = 'Ghojo::Type::Repository::Commit';
+my $file         = 'Ghojo::Type::Repository::Commit::File';
+my $copilot_type = 'Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest';
+
+my $owner        = 'briandfoy';
+my $missing_repo = 'ghojo-no-such-repo';
 
 my %implemented = (
 	'pulls/check-if-merged'                 => [ "GET $pull/merge",                          'boolean',     204 ],
@@ -66,7 +71,8 @@ my %implemented = (
 	'pulls/list-reviews'                    => [ "GET $pull/reviews",                        $review_type,  200 ],
 	'pulls/merge'                           => [ "PUT $pull/merge",                          $merge_type,   200 ],
 	'pulls/remove-requested-reviewers'      => [ "DELETE $pull/requested_reviewers",         $pull_type,    200 ],
-	'pulls/request-reviewers'               => [ "POST $pull/requested_reviewers",           $pull_type,    201 ],
+	'pulls/request-copilot-code-review'     => [ "POST $pull/copilot-code-review",           $copilot_type, 201 ],
+	'pulls/request-reviewers'              => [ "POST $pull/requested_reviewers",           $pull_type,    201 ],
 	'pulls/rerequest-reviewers'             => [ "POST $pull/requested_reviewers/rerequest", $pull_type,    201 ],
 	'pulls/submit-review'                   => [ "POST $review/events",                      $review_type,  200 ],
 	'pulls/update'                          => [ "PATCH $pull",                              $pull_type,    200 ],
@@ -85,6 +91,11 @@ my @paged = qw(
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %any_of = (
+	'pulls/request-reviewers'   => [ [ 'reviewers' ], [ 'team_reviewers' ] ],
+	'pulls/rerequest-reviewers' => [ [ 'reviewers' ], [ 'team_reviewers' ] ],
+	);
 
 =item * sanity
 
@@ -114,22 +125,24 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 26 implemented operations has its method and path, every
+Each of the 27 implemented operations has its method and path, every
 key of a full entry, what it returns, a success status, and a C<pulls>
 doc link pinned to the API version. It lists each placeholder in its
-path as a required path parameter.
+path as a required path parameter. Only requesting and rerequesting
+reviewers have C<any_of>, which adds that key to the entry.
 
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 26, 'has 26 implemented operations';
+	is scalar keys %implemented, 27, 'has 27 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		my( $route, $returns, $status ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok scalar( grep { $_ == $status } $endpoint->{success}->@* ), "$id succeeds with $status";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/pulls/\S+\?apiVersion=2026-03-10#}, "$id docs";
@@ -203,7 +216,7 @@ subtest 'check-if-merged' => sub {
 	my $endpoint = $class->endpoints->{'pulls/check-if-merged'};
 	is $endpoint->{returns}, 'boolean', 'returns boolean';
 	is_deeply $endpoint->{success}, [ 204, 404 ], 'succeeds with 204 or 404';
-	is_deeply $endpoint->{media_types}, [], 'has no media types';
+	is_deeply $endpoint->{media_types}, { 204 => [], 404 => [] }, 'has no media types';
 	};
 
 =item * media types
@@ -215,13 +228,52 @@ C<pulls/get> can send JSON, a diff, or a patch.
 subtest 'media types' => sub {
 	is_deeply
 		$class->endpoints->{'pulls/get'}{media_types},
-		[ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+		{
+			200 => [ 'application/json', 'application/vnd.github.diff', 'application/vnd.github.patch' ],
+			304 => [],
+			},
 		'pulls/get media types';
+	};
+
+=item * success
+
+Requesting a Copilot code review succeeds only with a 201 and a JSON
+body.
+
+=cut
+
+subtest 'success' => sub {
+	my $endpoint = $class->endpoints->{'pulls/request-copilot-code-review'};
+	is_deeply $endpoint->{success}, [ 201 ], 'pulls/request-copilot-code-review success statuses';
+	is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, 'pulls/request-copilot-code-review media types';
+	};
+
+=item * body parameters
+
+Requesting a Copilot code review can send C<review_effort> in the
+body, and requires nothing there.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'pulls/request-copilot-code-review'}{parameters}->@*;
+	is_deeply [ map { $_->{name} } @body ], [ qw(review_effort) ], 'pulls/request-copilot-code-review body parameters';
+	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], 'pulls/request-copilot-code-review requires no body parameters';
+	};
+
+=item * scopes
+
+GitHub names no scope for requesting a Copilot code review.
+
+=cut
+
+subtest 'scopes' => sub {
+	is_deeply $class->endpoints->{'pulls/request-copilot-code-review'}{scopes}, [], 'pulls/request-copilot-code-review scopes';
 	};
 
 =item * stubs
 
-The five other operations are stubs. Each has every key of a full
+The four other operations are stubs. Each has every key of a full
 entry and C<stub>, and it lists each placeholder in its path as a
 required path parameter.
 
@@ -233,9 +285,8 @@ subtest 'stubs' => sub {
 		pulls/get-merge-async-result
 		pulls/list-requested-reviewers
 		pulls/merge-async
-		pulls/request-copilot-code-review
 		pulls/update-branch
-		) ], 'has the five stubs';
+		) ], 'has the four stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -270,6 +321,20 @@ subtest 'Ghojo methods' => sub {
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
+=item * missing values
+
+Requesting a Copilot code review without a C<pull_number> returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+		->call_ok( pulls_request_copilot_code_review => owner => $owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
 =item * unauthenticated
 
 Without a token, Ghojo gets pull request 1347 in C<octocat/Hello-World>,
@@ -296,6 +361,8 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets pull request 1347 in C<octocat/Hello-World>.
+Requesting a Copilot code review in a repository that doesn't exist
+gets a 404, and changes nothing.
 
 =cut
 
@@ -311,7 +378,12 @@ subtest 'authenticated' => sub {
 		->success_isa_ok( $pull_type )
 		->interstitial( sub ( $ghojo, $result ) {
 			$result->objects->first->base->{repo}->full_name eq 'octocat/Hello-World';
-			}, 'base repo is octocat/Hello-World' );
+			}, 'base repo is octocat/Hello-World' )
+
+		->can_call_ok( 'pulls_request_copilot_code_review' )
+		->call_ok( pulls_request_copilot_code_review => owner => $owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

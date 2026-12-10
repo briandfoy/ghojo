@@ -29,16 +29,22 @@ same arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * private_registries_create_org_private_registry( org => ORG, registry_type => TYPE, url => URL, visibility => VISIBILITY [, username => USERNAME, replaces_base => BOOLEAN, encrypted_value => VALUE, key_id => KEY_ID, selected_repository_ids => ARRAY_REF, auth_type => AUTH_TYPE, tenant_id => ID, client_id => ID, aws_region => REGION, account_id => ID, role_name => NAME, domain => DOMAIN, domain_owner => ID, jfrog_oidc_provider_name => NAME, audience => AUDIENCE, identity_mapping_name => NAME, namespace => NAMESPACE, service_slug => SLUG, api_host => HOST, workload_identity_provider => NAME, service_account => EMAIL ] )
 
 Create a private registry for an organization.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * private_registries_delete_org_private_registry( org => ORG, secret_name => NAME )
 

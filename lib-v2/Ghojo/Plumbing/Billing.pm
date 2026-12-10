@@ -5,7 +5,6 @@ my %Endpoints = (
 	'billing/create-organization-budget' => {
 		method      => 'POST',
 		path        => '/organizations/{org}/settings/billing/budgets',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                   in => 'path', type => 'string',  required => true  },
 			{ name => 'budget_amount',         in => 'body', type => 'integer', required => false },
@@ -21,7 +20,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Billing::CreateBudget',
 		scopes      => [],
 		summary     => 'Create a budget for an organization',
@@ -38,7 +37,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Billing::DeleteBudget',
 		scopes      => [],
 		summary     => 'Delete a budget for an organization',
@@ -58,7 +57,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'budgets',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Budget',
 		scopes      => [],
 		summary     => 'Get all budgets for an organization',
@@ -75,7 +74,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::Budget',
 		scopes      => [],
 		summary     => 'Get a budget by ID for an organization',
@@ -97,7 +96,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::AiCreditUsageReport',
 		scopes      => [],
 		summary     => 'Get billing AI credit usage report for an organization',
@@ -118,7 +117,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::AiCreditUsageReport',
 		scopes      => [],
 		summary     => 'Get billing AI credit usage report for a user',
@@ -140,7 +139,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::PremiumRequestUsageReport',
 		scopes      => [],
 		summary     => 'Get billing premium request usage report for an organization',
@@ -161,7 +160,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::PremiumRequestUsageReport',
 		scopes      => [],
 		summary     => 'Get billing premium request usage report for a user',
@@ -180,7 +179,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::UsageReport',
 		scopes      => [],
 		summary     => 'Get billing usage report for an organization',
@@ -199,7 +198,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::UsageReport',
 		scopes      => [],
 		summary     => 'Get billing usage report for a user',
@@ -221,7 +220,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Organization::UsageSummaryReport',
 		scopes      => [],
 		summary     => 'Get billing usage summary for an organization',
@@ -243,7 +242,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::User::UsageSummaryReport',
 		scopes      => [],
 		summary     => 'Get billing usage summary for a user',
@@ -264,7 +263,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Billing::UpdateBudget',
 		scopes      => [],
 		summary     => 'Update a budget for an organization',
@@ -327,8 +326,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -338,7 +339,9 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 
@@ -379,7 +382,8 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<POST /organizations/{org}/settings/billing/budgets>. Create a budget
 for an organization. The token user must be an organization owner or
-billing manager. It takes these optional arguments: C<budget_amount>
+billing manager. It requires the C<org>, and takes these optional
+arguments: C<budget_amount>
 in whole dollars, or licenses for a license-based product;
 C<prevent_further_usage>, to stop spending once the budget is used up;
 C<budget_alerting>, a hash reference of C<will_alert> and
@@ -389,9 +393,9 @@ C<budget_entity_name>, the repository for a C<repository> budget;
 C<budget_type> (C<BundlePricing>, C<ProductPricing> or
 C<SkuPricing>) and C<budget_product_sku>, the product or SKU it
 covers; C<user>, the login for a C<user> budget; and C<expires_at>, a
-C<YYYY-MM-DD> date for a C<user> budget. It returns a
+C<YYYY-MM-DD> date for a C<user> budget. A success holds a
 L<Ghojo::Type::Billing::CreateBudget> with a message and the new
-budget. Not implemented yet.
+budget.
 
 L<https://docs.github.com/rest/billing/budgets?apiVersion=2026-03-10#create-a-budget-for-an-organization>
 

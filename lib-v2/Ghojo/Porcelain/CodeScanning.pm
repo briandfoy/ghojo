@@ -30,24 +30,42 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * code_scanning_commit_autofix( owner => OWNER, repo => REPO, alert_number => NUMBER [, target_ref => REF, message => TEXT ] )
+
+Commit a code scanning alert's autofix to a branch, and get a
+L<Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits>.
+
+=item * code_scanning_create_autofix( owner => OWNER, repo => REPO, alert_number => NUMBER )
+
+Ask GitHub to make an autofix for a code scanning alert, and get a
+L<Ghojo::Type::Repository::CodeScanningAlert::Autofix>. If the alert
+has no autofix yet, GitHub makes it later, and the autofix's status is
+C<pending>.
+
+=item * code_scanning_create_variant_analysis( owner => OWNER, repo => REPO, language => LANGUAGE, query_pack => BASE64 [, repositories => [ FULL_NAME ], repository_lists => [ LIST ], repository_owners => [ OWNER ] ] )
+
+Run a CodeQL query against many repositories, and get a
+L<Ghojo::Type::Repository::VariantAnalysis>. Give exactly one of
+C<repositories>, C<repository_lists> or C<repository_owners>.
+
+=item * code_scanning_upload_sarif( owner => OWNER, repo => REPO, commit_sha => SHA, ref => REF, sarif => BASE64 [, checkout_uri => URI, started_at => DATETIME, tool_name => NAME, validate => BOOLEAN ] )
+
+Upload code scanning results as SARIF, and get a
+L<Ghojo::Type::Repository::CodeScanningSarifsReceipt>. GitHub
+processes the upload later.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * code_scanning_commit_autofix( owner => OWNER, repo => REPO, alert_number => NUMBER [, target_ref => REF, message => TEXT ] )
-
-Commit a code scanning alert's autofix to a branch.
-
-=item * code_scanning_create_autofix( owner => OWNER, repo => REPO, alert_number => NUMBER )
-
-Ask GitHub to make an autofix for a code scanning alert.
-
-=item * code_scanning_create_variant_analysis( owner => OWNER, repo => REPO, language => LANGUAGE, query_pack => BASE64 [, repositories => [ FULL_NAME ], repository_lists => [ LIST ], repository_owners => [ OWNER ] ] )
-
-Run a CodeQL query against many repositories.
 
 =item * code_scanning_delete_analysis( owner => OWNER, repo => REPO, analysis_id => ID [, confirm_delete => CONFIRM ] )
 
@@ -132,10 +150,6 @@ Dismiss or reopen a code scanning alert, or change who it's assigned to.
 =item * code_scanning_update_default_setup( owner => OWNER, repo => REPO [, state => STATE, runner_type => TYPE, runner_label => LABEL, query_suite => SUITE, threat_model => MODEL, languages => [ LANGUAGE ] ] )
 
 Change a repository's code scanning default setup.
-
-=item * code_scanning_upload_sarif( owner => OWNER, repo => REPO, commit_sha => SHA, ref => REF, sarif => BASE64 [, checkout_uri => URI, started_at => DATETIME, tool_name => NAME, validate => BOOLEAN ] )
-
-Upload code scanning results as SARIF.
 
 =back
 

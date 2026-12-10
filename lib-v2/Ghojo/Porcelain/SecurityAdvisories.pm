@@ -30,16 +30,15 @@ the same arguments and returns a L<Mojo::Promise> that resolves to the
 same result. Every method returns a result; see L<Ghojo::Engine> for
 the errors a result can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * security_advisories_create_fork( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID )
 
 Make a temporary private fork to fix a repository security advisory.
+GitHub makes the fork later, and it can take a few minutes to be
+ready.
 
 =item * security_advisories_create_private_vulnerability_report( owner => OWNER, repo => REPO, summary => TEXT, description => TEXT [, vulnerabilities => ARRAY_REF, cwe_ids => ARRAY_REF, severity => SEVERITY, cvss_vector_string => VECTOR, start_private_fork => BOOLEAN ] )
 
@@ -56,6 +55,16 @@ Comment on a repository security advisory.
 =item * security_advisories_create_repository_advisory_cve_request( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID )
 
 Ask GitHub for a CVE number for a repository security advisory.
+GitHub handles the request later.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * security_advisories_get_global_advisory( ghsa_id => GHSA_ID )
 

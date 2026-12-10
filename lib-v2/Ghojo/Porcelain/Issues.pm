@@ -36,10 +36,39 @@ a result; see L<Ghojo::Engine> for the errors a result can have.
 Add the people in ARRAY_REF to the issue's assignees, and get the issue
 as a L<Ghojo::Type::Repository::Issue>.
 
+=item * issues_add_blocked_by_dependency( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
+
+Mark the issue as blocked by the issue whose id is ID, and get the
+blocked issue as a L<Ghojo::Type::Repository::Issue>.
+
+=item * issues_add_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
+
+Add the field values in ARRAY_REF to the issue, and get every field
+value now on the issue, as a list of
+L<Ghojo::Type::Repository::Issue::FieldValue> objects. An empty
+ARRAY_REF clears the issue's field values.
+
 =item * issues_add_labels( owner => OWNER, repo => REPO, issue_number => NUMBER [, labels => ARRAY_REF ] )
 
 Add the labels in ARRAY_REF to the issue, and get every label now on
 the issue, as a list of L<Ghojo::Type::Repository::Label> objects.
+
+=item * issues_add_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
+
+Mark the issue whose id is ID as related to the issue, and get the
+issue as a L<Ghojo::Type::Repository::Issue>.
+
+=item * issues_add_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, replace_parent => BOOLEAN ] )
+
+Make the issue whose id is ID a sub-issue of the issue, and get the
+parent issue as a L<Ghojo::Type::Repository::Issue>. With a true
+C<replace_parent>, the sub-issue leaves the parent it had.
+
+=item * issues_approve_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
+
+Approve a suggestion on the issue, which makes the change it suggests,
+and get the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>.
 
 =item * issues_create( owner => OWNER, repo => REPO, title => TITLE [, body => TEXT, ... ] )
 
@@ -52,6 +81,11 @@ C<assignees>, C<issue_field_values>, C<type>, and C<parent_issue_id>.
 Comment on the issue, and get the comment as a
 L<Ghojo::Type::Repository::Issue::Comment>.
 
+=item * issues_create_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, name => NAME, body => TEXT [, type => TYPE ] )
+
+Create an artifact on the issue, and get it as a
+L<Ghojo::Type::Repository::Issue::Artifact>.
+
 =item * issues_create_label( owner => OWNER, repo => REPO, name => NAME [, color => COLOR, description => TEXT ] )
 
 Create a label in the repository, and get it as a
@@ -61,6 +95,12 @@ L<Ghojo::Type::Repository::Label>.
 
 Create a milestone in the repository, and get it as a
 L<Ghojo::Type::Repository::Milestone>.
+
+=item * issues_dismiss_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
+
+Dismiss a suggestion on the issue without making the change it
+suggests, and get the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>.
 
 =item * issues_get( owner => OWNER, repo => REPO, issue_number => NUMBER )
 
@@ -182,39 +222,35 @@ C<archived>, and get the updated L<Ghojo::Type::Repository::Label>.
 Update any of the milestone's C<title>, C<state>, C<description>, and
 C<due_on>, and get the updated L<Ghojo::Type::Repository::Milestone>.
 
-=back
-
-Each of these answers with no body, so a success holds no object.
-
-=over 4
-
 =item * issues_delete_comment( owner => OWNER, repo => REPO, comment_id => ID )
 
-Delete an issue comment.
+Delete an issue comment. This response returns no message body.
 
 =item * issues_delete_label( owner => OWNER, repo => REPO, name => NAME )
 
-Delete the repository's label NAME.
+Delete the repository's label NAME. This response returns no message
+body.
 
 =item * issues_delete_milestone( owner => OWNER, repo => REPO, milestone_number => NUMBER )
 
-Delete a milestone.
+Delete a milestone. This response returns no message body.
 
 =item * issues_lock( owner => OWNER, repo => REPO, issue_number => NUMBER [, lock_reason => REASON ] )
 
-Lock the issue's conversation.
+Lock the issue's conversation. This response returns no message body.
 
 =item * issues_remove_all_labels( owner => OWNER, repo => REPO, issue_number => NUMBER )
 
-Take every label off the issue.
+Take every label off the issue. This response returns no message body.
 
 =item * issues_unlock( owner => OWNER, repo => REPO, issue_number => NUMBER )
 
-Unlock the issue's conversation.
+Unlock the issue's conversation. This response returns no message
+body.
 
 =item * issues_unpin_comment( owner => OWNER, repo => REPO, comment_id => ID )
 
-Unpin a comment from its issue.
+Unpin a comment from its issue. This response returns no message body.
 
 =back
 
@@ -240,30 +276,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * issues_add_blocked_by_dependency( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
-
-Mark an issue as blocked by another issue.
-
-=item * issues_add_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
-
-Add issue field values to an issue.
-
-=item * issues_add_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
-
-Mark another issue as related to an issue.
-
-=item * issues_add_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, replace_parent => BOOLEAN ] )
-
-Add a sub-issue to an issue.
-
-=item * issues_approve_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
-
-Approve a suggestion on an issue.
-
-=item * issues_create_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, name => NAME, body => TEXT [, type => TYPE ] )
-
-Create an artifact on an issue.
-
 =item * issues_delete_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER )
 
 Delete an artifact from an issue.
@@ -271,10 +283,6 @@ Delete an artifact from an issue.
 =item * issues_delete_issue_field_value( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_field_id => ID )
 
 Delete an issue field value from an issue.
-
-=item * issues_dismiss_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
-
-Dismiss a suggestion on an issue.
 
 =item * issues_get_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 

@@ -34,11 +34,14 @@ my $class = 'Ghojo::Plumbing::Users';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 
 my %implemented = (
+	'users/add-email-for-authenticated-user'              => [ 'POST /user/emails',                                             'Ghojo::Type::User::Email' ],
+	'users/add-social-account-for-authenticated-user'     => [ 'POST /user/social_accounts',                                    'Ghojo::Type::User::SocialAccount' ],
 	'users/block'                                         => [ 'PUT /user/blocks/{username}',                                   undef ],
 	'users/check-blocked'                                 => [ 'GET /user/blocks/{username}',                                   'boolean' ],
 	'users/check-following-for-user'                      => [ 'GET /users/{username}/following/{target_user}',                 'boolean' ],
 	'users/check-person-is-followed-by-authenticated'     => [ 'GET /user/following/{username}',                                'boolean' ],
 	'users/create-gpg-key-for-authenticated-user'         => [ 'POST /user/gpg_keys',                                           'Ghojo::Type::User::GPGKey' ],
+	'users/create-issue-field-for-authenticated-user'     => [ 'POST /user/issue-fields',                                       'Ghojo::Type::User::IssueField' ],
 	'users/create-issue-type-for-authenticated-user'      => [ 'POST /user/issue-types',                                        'Ghojo::Type::Organization::IssueType' ],
 	'users/create-public-ssh-key-for-authenticated-user'  => [ 'POST /user/keys',                                               'Ghojo::Type::User::SSHKey' ],
 	'users/create-ssh-signing-key-for-authenticated-user' => [ 'POST /user/ssh_signing_keys',                                   'Ghojo::Type::User::SSHSigningKey' ],
@@ -66,6 +69,10 @@ my %implemented = (
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %one_of = (
+	'users/delete-attestations-bulk' => [ [ 'subject_digests' ], [ 'attestation_ids' ] ],
+	);
 
 =item * sanity
 
@@ -95,13 +102,14 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 29 implemented operations has its method and path, every
+Each of the 32 implemented operations has its method and path, every
 key of a full entry, and a C<users> doc link pinned to the API version.
 It returns its type, C<undef> when it answers with no body, or
 C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
 204, a yes-or-no operation also succeeds with a 404, it lists each
 placeholder in its path as a required path parameter, and every
-parameter goes in the path or the body.
+parameter goes in the path or the body. Only deleting attestations in
+bulk has C<one_of>, which adds that key to the entry.
 
 =cut
 
@@ -111,7 +119,8 @@ subtest 'implemented' => sub {
 		my( $method_path, $returns ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
 		is $endpoint->{returns}, $returns, "$id returns " . ( $returns // 'nothing' );
 		ok scalar( grep { $_ == 200 or $_ == 201 or $_ == 204 } $endpoint->{success}->@* ), "$id succeeds with 200, 201, or 204";
 		ok scalar( grep { $_ == 404 } $endpoint->{success}->@* ), "$id succeeds with 404"
@@ -138,7 +147,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 26, 'has 26 stubs';
+	is scalar @stubs, 23, 'has 23 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -153,10 +162,134 @@ subtest 'stubs' => sub {
 		}
 	};
 
+=item * success
+
+Each implemented operation lists the statuses that mean it worked.
+Unless listed here, that is only a 200.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'users/add-email-for-authenticated-user'              => [ 201, 304 ],
+		'users/add-social-account-for-authenticated-user'     => [ 201, 304 ],
+		'users/block'                                         => [ 204, 304 ],
+		'users/check-blocked'                                 => [ 204, 304, 404 ],
+		'users/check-following-for-user'                      => [ 204, 404 ],
+		'users/check-person-is-followed-by-authenticated'     => [ 204, 304, 404 ],
+		'users/create-gpg-key-for-authenticated-user'         => [ 201, 304 ],
+		'users/create-public-ssh-key-for-authenticated-user'  => [ 201, 304 ],
+		'users/create-ssh-signing-key-for-authenticated-user' => [ 201, 304 ],
+		'users/delete-attestations-by-id'                     => [ 200, 204 ],
+		'users/delete-attestations-by-subject-digest'         => [ 200, 204 ],
+		'users/delete-email-for-authenticated-user'           => [ 204, 304 ],
+		'users/delete-gpg-key-for-authenticated-user'         => [ 204, 304 ],
+		'users/delete-issue-field-for-authenticated-user'     => [ 204 ],
+		'users/delete-issue-type-for-authenticated-user'      => [ 204 ],
+		'users/delete-public-ssh-key-for-authenticated-user'  => [ 204, 304 ],
+		'users/delete-social-account-for-authenticated-user'  => [ 204, 304 ],
+		'users/delete-ssh-signing-key-for-authenticated-user' => [ 204, 304 ],
+		'users/follow'                                        => [ 204, 304 ],
+		'users/get-authenticated'                             => [ 200, 304 ],
+		'users/get-gpg-key-for-authenticated-user'            => [ 200, 304 ],
+		'users/get-public-ssh-key-for-authenticated-user'     => [ 200, 304 ],
+		'users/get-ssh-signing-key-for-authenticated-user'    => [ 200, 304 ],
+		'users/unblock'                                       => [ 204, 304 ],
+		'users/unfollow'                                      => [ 204, 304 ],
+		'users/update-authenticated'                          => [ 200, 304 ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id} // [ 200 ], "$id success";
+		}
+	};
+
+=item * body parameters
+
+The implemented operations that send a body list what goes in it, and
+which of those are required.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'users/add-email-for-authenticated-user'              => [ qw(emails) ],
+		'users/add-social-account-for-authenticated-user'     => [ qw(account_urls) ],
+		'users/create-gpg-key-for-authenticated-user'         => [ qw(armored_public_key name) ],
+		'users/create-issue-field-for-authenticated-user'     => [ qw(name description data_type visibility options) ],
+		'users/create-issue-type-for-authenticated-user'      => [ qw(name is_enabled description color) ],
+		'users/create-public-ssh-key-for-authenticated-user'  => [ qw(key title) ],
+		'users/create-ssh-signing-key-for-authenticated-user' => [ qw(key title) ],
+		'users/delete-attestations-bulk'                      => [ qw(subject_digests attestation_ids) ],
+		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
+		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
+		'users/update-authenticated'                          => [ qw(name email blog twitter_username company location hireable bio) ],
+		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled description color) ],
+		);
+
+	my %required = (
+		'users/add-email-for-authenticated-user'              => [ qw(emails) ],
+		'users/add-social-account-for-authenticated-user'     => [ qw(account_urls) ],
+		'users/create-gpg-key-for-authenticated-user'         => [ qw(armored_public_key) ],
+		'users/create-issue-field-for-authenticated-user'     => [ qw(name data_type) ],
+		'users/create-issue-type-for-authenticated-user'      => [ qw(name is_enabled) ],
+		'users/create-public-ssh-key-for-authenticated-user'  => [ qw(key) ],
+		'users/create-ssh-signing-key-for-authenticated-user' => [ qw(key) ],
+		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
+		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
+		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Each implemented operation lists the classic token scopes it needs.
+Unless listed here, it needs none.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'users/add-email-for-authenticated-user'              => [ 'user' ],
+		'users/add-social-account-for-authenticated-user'     => [ 'user' ],
+		'users/create-gpg-key-for-authenticated-user'         => [ 'write:gpg_key' ],
+		'users/create-issue-field-for-authenticated-user'     => [ 'user' ],
+		'users/create-issue-type-for-authenticated-user'      => [ 'user' ],
+		'users/create-public-ssh-key-for-authenticated-user'  => [ 'write:public_key' ],
+		'users/create-ssh-signing-key-for-authenticated-user' => [ 'write:ssh_signing_key' ],
+		'users/delete-email-for-authenticated-user'           => [ 'user' ],
+		'users/delete-gpg-key-for-authenticated-user'         => [ 'admin:gpg_key' ],
+		'users/delete-issue-field-for-authenticated-user'     => [ 'user' ],
+		'users/delete-issue-type-for-authenticated-user'      => [ 'user' ],
+		'users/delete-public-ssh-key-for-authenticated-user'  => [ 'admin:public_key' ],
+		'users/delete-social-account-for-authenticated-user'  => [ 'user' ],
+		'users/delete-ssh-signing-key-for-authenticated-user' => [ 'admin:ssh_signing_key' ],
+		'users/follow'                                        => [ 'user:follow' ],
+		'users/get-gpg-key-for-authenticated-user'            => [ 'read:gpg_key' ],
+		'users/get-public-ssh-key-for-authenticated-user'     => [ 'read:public_key' ],
+		'users/get-ssh-signing-key-for-authenticated-user'    => [ 'read:ssh_signing_key' ],
+		'users/unfollow'                                      => [ 'user:follow' ],
+		'users/update-issue-type-for-authenticated-user'      => [ 'user' ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
+		}
+	};
+
 =item * Ghojo methods
 
 L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
-method returns a failure with L<Ghojo::Error::NoMethod>.
+method returns a failure with L<Ghojo::Error::NoMethod>. Adding email
+addresses, adding social accounts, or creating an issue field without a
+required body value is a failure with L<Ghojo::Error::Validation>, and
+sends nothing.
 
 =cut
 
@@ -171,7 +304,19 @@ subtest 'Ghojo methods' => sub {
 	Local::Test::Ghojo->new
 		->ghojo_ok
 		->call_ok( users_get_context_for_user => username => 'octocat' )
-		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+		->error_isa_ok( 'Ghojo::Error::NoMethod' )
+
+		->can_call_ok( 'users_add_email_for_authenticated_user' )
+		->call_ok( 'users_add_email_for_authenticated_user' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->can_call_ok( 'users_add_social_account_for_authenticated_user' )
+		->call_ok( 'users_add_social_account_for_authenticated_user' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->can_call_ok( 'users_create_issue_field_for_authenticated_user' )
+		->call_ok( users_create_issue_field_for_authenticated_user => name => 'Priority' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * unauthenticated

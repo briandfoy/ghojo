@@ -29,28 +29,40 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * code_security_attach_configuration( org => ORG, configuration_id => ID, scope => SCOPE [, selected_repository_ids => ARRAY_REF ] )
+
+Attach a code security configuration to repositories. GitHub does the
+work later, so a success holds nothing and doesn't mean the
+repositories have the configuration yet.
+
+=item * code_security_attach_enterprise_configuration( enterprise => ENTERPRISE, configuration_id => ID, scope => SCOPE )
+
+Attach an enterprise code security configuration to repositories.
+GitHub does the work later, so a success holds nothing and doesn't
+mean the repositories have the configuration yet.
+
+=item * code_security_create_configuration( org => ORG, name => NAME [, description => TEXT, advanced_security => STATUS, dependabot_alerts => STATUS, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
+
+Create a code security configuration in an organization, and get the
+new L<Ghojo::Type::CodeSecurity::Configuration>.
+
+=item * code_security_create_configuration_for_enterprise( enterprise => ENTERPRISE, name => NAME [, description => TEXT, advanced_security => STATUS, dependabot_alerts => STATUS, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
+
+Create a code security configuration in an enterprise, and get the new
+L<Ghojo::Type::CodeSecurity::Configuration>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * code_security_attach_configuration( org => ORG, configuration_id => ID, scope => SCOPE [, selected_repository_ids => ARRAY_REF ] )
-
-Attach a code security configuration to repositories.
-
-=item * code_security_attach_enterprise_configuration( enterprise => ENTERPRISE, configuration_id => ID, scope => SCOPE )
-
-Attach an enterprise code security configuration to repositories.
-
-=item * code_security_create_configuration( org => ORG, name => NAME [, description => TEXT, advanced_security => STATUS, dependabot_alerts => STATUS, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
-
-Create a code security configuration in an organization.
-
-=item * code_security_create_configuration_for_enterprise( enterprise => ENTERPRISE, name => NAME [, description => TEXT, advanced_security => STATUS, dependabot_alerts => STATUS, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
-
-Create a code security configuration in an enterprise.
 
 =item * code_security_delete_configuration( org => ORG, configuration_id => ID )
 

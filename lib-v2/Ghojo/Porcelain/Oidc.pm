@@ -29,10 +29,7 @@ same arguments and returns a L<Mojo::Promise> that resolves to the
 same result. Every method returns a result; see L<Ghojo::Engine> for
 the errors a result can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
@@ -43,6 +40,15 @@ Include a custom property in an enterprise's OIDC tokens.
 =item * oidc_create_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
 
 Include a custom property in an organization's OIDC tokens.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * oidc_delete_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
 

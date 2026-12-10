@@ -14,7 +14,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeQualityFinding',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a code quality finding',
@@ -31,7 +31,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeQualitySetup',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a code quality setup configuration',
@@ -53,7 +53,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeQualityFinding',
 		scopes      => [ 'repo' ],
 		summary     => 'List code quality findings for a repository',
@@ -72,10 +72,11 @@ my %Endpoints = (
 			{ name => 'languages',          in => 'body', type => 'array',  required => false },
 			{ name => 'ai_findings_option', in => 'body', type => 'string', required => false },
 			],
+		any_of      => [ [ 'state' ], [ 'runner_type' ], [ 'runner_label' ], [ 'languages' ], [ 'ai_findings_option' ] ],
 		success     => [ 200, 202 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::CodeQualitySetup::UpdateResponse',
 		scopes      => [ 'repo' ],
 		summary     => 'Update a code quality setup configuration',
@@ -123,6 +124,15 @@ An array reference of the operation's parameters. Each is a hash
 reference with the parameter's C<name>, where it goes (C<in>), its
 C<type>, and whether it is C<required>.
 
+=item * any_of
+
+An array reference of field sets. Each set is an array reference of
+the body parameters that go together. The call must give every
+parameter of at least one set, such as at least one of C<state>,
+C<runner_type>, C<runner_label>, C<languages> or
+C<ai_findings_option>. Only an entry whose body needs at least one of
+several sets has this key.
+
 =item * success
 
 An array reference of the HTTP statuses that mean the operation
@@ -139,8 +149,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -150,7 +162,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call needs.
+When it lists several, the call needs every one of them.
 
 =item * stub
 

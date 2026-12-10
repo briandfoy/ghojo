@@ -222,16 +222,13 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-The operations that change a gist need the C<gist> scope, and the ones
-that only read need none.
+GitHub names no scope for any gist operation, so none lists one.
 
 =cut
 
 subtest 'scopes' => sub {
 	foreach my $id ( sort keys %operations ) {
-		my $endpoint = $class->endpoints->{$id};
-		my $expected = $endpoint->{method} eq 'GET' ? [] : [ 'gist' ];
-		is_deeply $endpoint->{scopes}, $expected, "$id scopes";
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
 		}
 	};
 

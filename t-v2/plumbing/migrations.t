@@ -8,8 +8,12 @@ migrations.t - test Ghojo::Plumbing::Migrations
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Migrations>.
-Every operation is a stub, so nothing contacts GitHub.
+These tests check the endpoint table in L<Ghojo::Plumbing::Migrations>,
+then start a migration for an organization that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -22,9 +26,21 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Migrations';
+
+my $missing_org = 'ghojo-no-such-org';
+
+my $migration = 'Ghojo::Type::Migration';
+
+my %implemented = (
+	'migrations/start-for-authenticated-user' => [ 'POST /user/migrations', $migration ],
+	'migrations/start-for-org'                => [ 'POST /orgs/{org}/migrations', $migration ],
+	);
+
+my @start_body = qw(lock_repositories exclude_metadata exclude_git_data exclude_attachments exclude_releases exclude_owner_projects org_metadata_only exclude);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -55,16 +71,101 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Amigrations/} } @operations ), 0, 'every one is a migrations operation';
 	};
 
+=item * implemented
+
+Each of the 2 implemented operations has its method and path, every
+key of a full entry, what it returns, and a C<migrations> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/migrations/\S+\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Starting a migration succeeds with a 201. Starting one for the token
+user may also answer 304 with no body.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'migrations/start-for-authenticated-user' => [ 201, 304 ],
+		'migrations/start-for-org'                => [ 201 ],
+		);
+
+	foreach my $id ( sort keys %success ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id}, "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}{201}, [ 'application/json' ], "$id 201 is JSON";
+		}
+
+	is_deeply $class->endpoints->{'migrations/start-for-authenticated-user'}{media_types}{304}, [], 'migrations/start-for-authenticated-user 304 has no media type';
+	};
+
+=item * body parameters
+
+Starting a migration requires C<repositories> in the body and takes
+eight optional settings.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'migrations/start-for-authenticated-user' => [ @start_body, 'repositories' ],
+		'migrations/start-for-org'                => [ 'repositories', @start_body ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ 'repositories' ], "$id requires repositories";
+		}
+	};
+
+=item * scopes
+
+GitHub names no scope for either implemented operation, so neither
+lists one.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a doc link pinned to the API version, and it lists each
 placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 20, 'has 20 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -81,7 +182,7 @@ subtest 'stubs' => sub {
 =item * archive downloads
 
 Downloading a migration archive answers with a redirect to the
-archive and no body.
+archive and no body, and returns a L<Ghojo::Type::Download>.
 
 =cut
 
@@ -91,11 +192,16 @@ subtest 'archive downloads' => sub {
 		'migrations/get-archive-for-authenticated-user' => [ 302, 304 ],
 		);
 
+	my %media_types = (
+		'migrations/download-archive-for-org'           => { 302 => [] },
+		'migrations/get-archive-for-authenticated-user' => { 302 => [], 304 => [] },
+		);
+
 	foreach my $id ( sort keys %success ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply $endpoint->{success}, $success{$id}, "$id success statuses";
-		is_deeply $endpoint->{media_types}, [], "$id has no media types";
-		is $endpoint->{returns}, undef, "$id returns nothing";
+		is_deeply $endpoint->{media_types}, $media_types{$id}, "$id has no media types";
+		is $endpoint->{returns}, 'Ghojo::Type::Download', "$id returns a download";
 		}
 	};
 
@@ -118,6 +224,45 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( migrations_list_for_org => org => 'briandfoy' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Starting a migration without C<repositories> returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( migrations_start_for_authenticated_user => lock_repositories => false )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( migrations_start_for_org => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, starting a migration for an organization that doesn't
+exist gets a 404, and changes nothing. Starting one for the token user
+has no target that doesn't exist, so it isn't sent.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'migrations_start_for_org' )
+		->call_ok( migrations_start_for_org => org => $missing_org, repositories => [ "$missing_org/ghojo-no-such-repo" ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

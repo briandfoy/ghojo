@@ -101,11 +101,22 @@ can have a value for any of the endpoint's query parameters, such as
 C<per_page>, which go in the URL's query string, and for any of its
 body parameters, such as C<title>. Body values go to GitHub as a JSON
 object; Perl's C<true> and C<false> go as JSON booleans. An endpoint
-without body parameters sends no body.
+without body parameters sends no body. A query or body parameter with a
+C<field> goes to GitHub under that name instead of its own, so an
+argument such as C<new_name> can be sent as C<name>. The request goes
+to the engine's C<base_url>, unless ENDPOINT has a C<base_url> of its
+own, such as C<https://uploads.github.com>; then it goes there, with the
+same token.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or holding nothing for an endpoint whose response has
-no body. When the response is a list, the success holds one of the
+no body. A 204 always holds nothing, even for an endpoint that has a
+type for its other statuses. An endpoint's C<media_types> is either a
+hash that maps each status to its list of media types, or one list for
+every status. When none of the media types for the status is JSON,
+such as C<text/html>, the success holds one of the endpoint's type,
+made from the whole response as its C<content>.
+When the response is a list, the success holds one of the
 endpoint's type for each thing in it, in GitHub's order. For an
 endpoint with a C<list_key>, the response is an object with the list
 under that key, and the success holds one of the endpoint's type for
@@ -114,8 +125,19 @@ other fields, such as Search's C<total_count>. For an endpoint whose
 C<map> is true, the response is an
 object that maps names to things, and the success holds one of the
 endpoint's type for each name, made from C<key>, the name, and
-C<value>, what it maps to. For an endpoint that answers yes or no,
-the success holds true, or false when GitHub answered 404. Otherwise,
+C<value>, what it maps to. For an endpoint whose C<list> is true, the
+response is a list of plain values, such as strings, or an object with
+that list under its C<list_key>, and the success holds one of the
+endpoint's type for each value, made from the value, in GitHub's
+order. For an endpoint that lists 302 as its success, GitHub answers
+with a short-lived URL for a file, such as a tarball or a run's logs;
+the engine fetches the file from that URL, without sending the token,
+and the success holds one of the endpoint's type, made from the
+C<url>, the file's C<content>, and its C<content_type>. For an
+endpoint that answers yes or no,
+the success holds true, or false when GitHub answered 404. For an
+endpoint whose C<returns> is C<empty_object>, GitHub answers with an
+empty JSON object, C<{}>, and the success holds nothing. Otherwise,
 it returns a L<Ghojo::Result::Failure> holding the error:
 
 =over 4
@@ -128,8 +150,11 @@ ENDPOINT is a stub that Ghojo doesn't implement yet. Nothing is sent.
 
 ARGS is missing a path value or a required query or body value, or has
 a value that is not one of the endpoint's path, query, or body
-parameters, and nothing is sent. Or GitHub answered 422 because it didn't accept what
-the request sent.
+parameters, and nothing is sent. An endpoint with C<any_of> or
+C<one_of> lists sets of body values that go together; ARGS must give
+every value of at least one set for C<any_of>, or of exactly one set
+for C<one_of>, or nothing is sent. Or GitHub answered 422 because it
+didn't accept what the request sent.
 
 =item * L<Ghojo::Error::NeedsAuth>
 
@@ -151,14 +176,23 @@ GitHub answered 404, and the endpoint doesn't list 404 as a success.
 
 =item * L<Ghojo::Error::ServerError>
 
-GitHub answered with a 5xx status, or it couldn't be reached.
+GitHub answered with a 5xx status, or it couldn't be reached. For a
+302 download, the same errors also come from the URL's host: a
+ServerError if it couldn't be reached, and the error for its status
+if it didn't send the file.
 
 =item * L<Ghojo::Error::Mismatch>
 
 GitHub answered with a status the endpoint doesn't expect, with a
 body that isn't the endpoint's type or a list of it, or with a body
-when the endpoint expects none. A list of anything but JSON objects,
-such as plain strings, is a mismatch.
+when the endpoint expects none or the status is 204. For an endpoint
+whose C<returns> is C<empty_object>, anything but C<{}>, including no
+body, a C<null>, or an object with fields, is a mismatch. A list of anything but JSON objects,
+such as plain strings, is a mismatch, except for an endpoint whose
+C<list> is true; for that endpoint, a body that isn't a list, or a
+list with anything but plain values, such as JSON objects, nulls, or
+booleans, is a mismatch. A 302 with no C<Location> header is a
+mismatch too.
 
 =item * L<Ghojo::Error::Unclassified>
 
@@ -196,6 +230,7 @@ sub request_p ( $self, $endpoint, %args ) {
 		}gaer;
 
 	my @body_parameters = grep { $_->{in} eq 'body' } $endpoint->{parameters}->@*;
+	my %given_body      = map { $_->{name} => true } grep { exists $args{ $_->{name} } } @body_parameters;
 	my %query;
 	my %body;
 	foreach my $parameter ( $endpoint->{parameters}->@* ) {
@@ -207,27 +242,35 @@ sub request_p ( $self, $endpoint, %args ) {
 			next;
 			}
 
+		my $field = $parameter->{field} // $name;
 		if( $parameter->{in} eq 'query' ) {
-			$query{$name} = delete $args{$name};
+			$query{$field} = delete $args{$name};
 			}
 		elsif( $parameter->{in} eq 'body' ) {
-			$body{$name} = delete $args{$name};
+			$body{$field} = delete $args{$name};
 			}
 		}
 
 	push @errors, map { "Unknown argument <$_>" } sort keys %args;
+	push @errors, _alternatives( $endpoint, \%given_body );
 
 	if( @errors ) {
 		my @validation = map { Ghojo::Error::Validation->new( message => $_ ) } @errors;
 		return Mojo::Promise->resolve( Ghojo::Result::Base->new( errors => \@validation ) );
 		}
 
-	my $url  = $self->{base_url}->clone->path( $path )->query( \%query );
+	my $base = defined $endpoint->{base_url} ? Mojo::URL->new( $endpoint->{base_url} ) : $self->{base_url}->clone;
+	my $url  = $base->path( $path )->query( \%query );
 	my @body = @body_parameters ? ( json => \%body ) : ();
 	my $tx   = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers => @body );
 
 	$self->{ua}->start_p( $tx )
-		->then( sub ( $tx ) { $self->_result( $endpoint, $tx->res ) } )
+		->then( sub ( $tx ) {
+			my $code = $tx->res->code;
+			return $self->_download_p( $endpoint, $tx )
+				if $code == 302 and grep { $_ == $code } $endpoint->{success}->@*;
+			$self->_result( $endpoint, $tx->res );
+			} )
 		->catch( sub ( $error ) {
 			_failure( 'ServerError', message => "Could not reach GitHub: $error" );
 			} );
@@ -236,6 +279,58 @@ sub request_p ( $self, $endpoint, %args ) {
 =back
 
 =cut
+
+sub _alternatives ( $endpoint, $given ) {
+	my @errors;
+
+	foreach my $key ( qw(any_of one_of) ) {
+		next unless defined $endpoint->{$key};
+		my @sets     = $endpoint->{$key}->@*;
+		my $complete = grep { my $set = $_; ! grep { ! exists $given->{$_} } $set->@* } @sets;
+		my $choices  = join '; ', map { join ' and ', map { "<$_>" } $_->@* } @sets;
+
+		if( $key eq 'any_of' and $complete == 0 ) {
+			push @errors, "Needs at least one of: $choices";
+			}
+		elsif( $key eq 'one_of' and $complete != 1 ) {
+			push @errors, "Needs exactly one of: $choices";
+			}
+		}
+
+	return @errors;
+	}
+
+sub _download_p ( $self, $endpoint, $tx ) {
+	my $location = $tx->res->headers->location;
+	unless( defined $location and length $location ) {
+		return Mojo::Promise->resolve( _failure( 'Mismatch',
+			code     => 302,
+			message  => 'The redirect has no Location header',
+			expected => 'a Location header',
+			got      => undef,
+			) );
+		}
+
+	# The URL is already signed and is on another host, so it gets no token
+	my $url = Mojo::URL->new( $location )->to_abs( $tx->req->url );
+	$self->{ua}->get_p( $url => { 'User-Agent' => 'Ghojo' } )
+		->then( sub ( $download ) {
+			my $res = $download->res;
+			return $self->_error( $endpoint, $res ) unless $res->is_success;
+
+			my $type = load_module( $endpoint->{returns} );
+			Ghojo::Result::Base->new( objects => [
+				$type->new( {
+					url          => $url->to_string,
+					content      => $res->body,
+					content_type => scalar $res->headers->content_type,
+					} ),
+				] );
+			} )
+		->catch( sub ( $error ) {
+			_failure( 'ServerError', message => "Could not fetch <$url>: $error" );
+			} );
+	}
 
 sub _headers ( $self ) {
 	my %headers = (
@@ -259,7 +354,12 @@ sub _result ( $self, $endpoint, $res ) {
 	# Not Modified has no body
 	return Ghojo::Result::Base->simple_success if $code == 304;
 
-	unless( defined $endpoint->{returns} ) {
+	if( defined $endpoint->{returns} and $endpoint->{returns} eq 'boolean' ) {
+		return Ghojo::Result::Base->new( objects => [ $code == 404 ? false : true ] );
+		}
+
+	# No Content has no body, even for an endpoint with a type
+	if( $code == 204 or ! defined $endpoint->{returns} ) {
 		return Ghojo::Result::Base->simple_success unless length $res->body;
 		return _failure( 'Mismatch',
 			code     => $code,
@@ -269,13 +369,36 @@ sub _result ( $self, $endpoint, $res ) {
 			);
 		}
 
-	if( $endpoint->{returns} eq 'boolean' ) {
-		return Ghojo::Result::Base->new( objects => [ $code == 404 ? false : true ] );
+	if( $endpoint->{returns} eq 'empty_object' ) {
+		my $json = $res->json;
+		return Ghojo::Result::Base->simple_success if ref $json eq ref {} and ! keys $json->%*;
+		return _failure( 'Mismatch',
+			code     => $code,
+			message  => 'The response is not an empty JSON object',
+			expected => 'an empty JSON object',
+			got      => $res->body,
+			);
+		}
+
+	my $media_types = $endpoint->{media_types} // [];
+	$media_types = $media_types->{$code} // [] if ref $media_types eq ref {};
+	my @media_types = $media_types->@*;
+	if( @media_types and ! grep { /json/ } @media_types ) {
+		my $object = load_module( $endpoint->{returns} )->new( { content => $res->body } );
+		unless( defined $object ) {
+			return _failure( 'Mismatch',
+				code     => $code,
+				message  => "The response is not a $endpoint->{returns}",
+				expected => $endpoint->{returns},
+				got      => $res->body,
+				);
+			}
+		return Ghojo::Result::Base->new( objects => [ $object ] );
 		}
 
 	my $json = $res->json;
 	my $key  = $endpoint->{list_key};
-	my @hashes;
+	my @elements;
 	my %extras;
 
 	if( defined $key ) {
@@ -287,15 +410,23 @@ sub _result ( $self, $endpoint, $res ) {
 				got      => $res->body,
 				);
 			}
-		@hashes = $json->{$key}->@*;
-		%extras = $json->%*;
+		@elements = $json->{$key}->@*;
+		%extras   = $json->%*;
 		delete $extras{$key};
 		}
 	elsif( ref $json eq ref [] ) {
-		@hashes = $json->@*;
+		@elements = $json->@*;
+		}
+	elsif( $endpoint->{list} ) {
+		return _failure( 'Mismatch',
+			code     => $code,
+			message  => 'The response is not a JSON array',
+			expected => 'a JSON array',
+			got      => $res->body,
+			);
 		}
 	elsif( ref $json eq ref {} ) {
-		@hashes = $endpoint->{map}
+		@elements = $endpoint->{map}
 			? map { +{ key => $_, value => $json->{$_} } } sort keys $json->%*
 			: $json;
 		}
@@ -311,23 +442,33 @@ sub _result ( $self, $endpoint, $res ) {
 	my $type = load_module( $endpoint->{returns} );
 
 	my @objects;
-	foreach my $hash ( @hashes ) {
-		unless( ref $hash eq ref {} ) {
+	foreach my $element ( @elements ) {
+		if( $endpoint->{list} ) {
+			unless( defined $element and ! ref $element ) {
+				return _failure( 'Mismatch',
+					code     => $code,
+					message  => 'An element of the response is not a plain value',
+					expected => 'a plain value',
+					got      => $element,
+					);
+				}
+			}
+		elsif( ref $element ne ref {} ) {
 			return _failure( 'Mismatch',
 				code     => $code,
 				message  => 'An element of the response is not a JSON object',
 				expected => 'a JSON object',
-				got      => $hash,
+				got      => $element,
 				);
 			}
 
-		my $object = $type->new( $hash );
+		my $object = $type->new( $element );
 		unless( defined $object ) {
 			return _failure( 'Mismatch',
 				code     => $code,
 				message  => "The response is not a $endpoint->{returns}",
 				expected => $endpoint->{returns},
-				got      => $hash,
+				got      => $element,
 				);
 			}
 		push @objects, $object;

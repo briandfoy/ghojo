@@ -8,8 +8,13 @@ agents.t - test Ghojo::Plumbing::Agents
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Agents>.
-Every operation is a stub, so nothing contacts GitHub.
+These tests check the endpoint table in L<Ghojo::Plumbing::Agents>,
+then send each implemented operation to an organization or a
+repository that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -22,11 +27,43 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Agents';
 
+my $owner        = 'briandfoy';
+my $missing_repo = 'ghojo-no-such-repo';
+my $missing_org  = 'ghojo-no-such-org';
+
+my %implemented = (
+	'agents/create-org-variable'  => [ 'POST /orgs/{org}/agents/variables', 'empty_object' ],
+	'agents/create-repo-variable' => [ 'POST /repos/{owner}/{repo}/agents/variables', 'empty_object' ],
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %private_scopes = map { $_ => [ 'repo' ] } qw(
+	agents/add-selected-repo-to-org-secret
+	agents/add-selected-repo-to-org-variable
+	agents/create-or-update-org-secret
+	agents/create-org-variable
+	agents/delete-org-secret
+	agents/delete-org-variable
+	agents/get-org-public-key
+	agents/get-org-secret
+	agents/get-org-variable
+	agents/get-repo-public-key
+	agents/list-org-secrets
+	agents/list-org-variables
+	agents/list-selected-repos-for-org-secret
+	agents/list-selected-repos-for-org-variable
+	agents/remove-selected-repo-from-org-secret
+	agents/remove-selected-repo-from-org-variable
+	agents/set-selected-repos-for-org-secret
+	agents/set-selected-repos-for-org-variable
+	agents/update-org-variable
+	);
 
 =item * sanity
 
@@ -55,18 +92,113 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Aagents/} } @operations ), 0, 'every one is an agents operation';
 	};
 
+=item * implemented
+
+Each of the 2 implemented operations has its method and path, every
+key of a full entry, what it returns, and an C<agents> doc link pinned
+to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter. An operation
+that needs C<repo> only for a private repository has
+C<private_scopes>.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/agents/variables\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Creating a variable succeeds with a 201 whose body is an empty JSON
+object.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{success}, [ 201 ], "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}, { 201 => [ 'application/json' ] }, "$id media types";
+		}
+	};
+
+=item * body parameters
+
+Creating an organization variable requires C<name>, C<value> and
+C<visibility>, and takes C<selected_repository_ids>. Creating a
+repository variable requires C<name> and C<value>.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'agents/create-org-variable'  => [ qw(name value visibility selected_repository_ids) ],
+		'agents/create-repo-variable' => [ qw(name value) ],
+		);
+
+	my %required = (
+		'agents/create-org-variable'  => [ qw(name value visibility) ],
+		'agents/create-repo-variable' => [ qw(name value) ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+Creating an organization variable needs C<admin:org>, and creating a
+repository variable needs C<repo>.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'agents/create-org-variable'  => [ 'admin:org' ],
+		'agents/create-repo-variable' => [ 'repo' ],
+		);
+
+	foreach my $id ( sort keys %scopes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, an C<agents> doc link pinned to the API version, and it lists
-each placeholder in its path as a required path parameter.
+each placeholder in its path as a required path parameter. An
+operation that needs C<repo> only for a private repository has
+C<private_scopes>.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 28, 'has 28 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/agents/\w+\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -104,6 +236,29 @@ subtest 'list keys' => sub {
 		}
 	};
 
+=item * argument names
+
+No operation has two parameters with the same name. The update-variable
+operations take C<current_name> for the path and C<new_name>, sent to
+GitHub as C<name>, for the body.
+
+=cut
+
+subtest 'argument names' => sub {
+	foreach my $id ( sort keys $class->endpoints->%* ) {
+		my %seen;
+		my @repeated = grep { $seen{$_}++ } map { $_->{name} } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply \@repeated, [], "$id has no repeated parameter name";
+		}
+
+	foreach my $id ( qw(agents/update-org-variable agents/update-repo-variable) ) {
+		my %parameters = map { $_->{name} => $_ } $class->endpoints->{$id}{parameters}->@*;
+		is $parameters{current_name}{in}, 'path', "$id current_name is in the path";
+		is $parameters{new_name}{in}, 'body', "$id new_name is in the body";
+		is $parameters{new_name}{field}, 'name', "$id new_name goes as name";
+		}
+	};
+
 =item * Ghojo methods
 
 L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
@@ -123,6 +278,50 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( agents_list_repo_secrets => owner => 'briandfoy', repo => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Creating an organization variable without C<visibility>, or a
+repository variable without C<value>, returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( agents_create_org_variable => org => $missing_org, name => 'GHOJO_TEST', value => 'ghojo' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agents_create_repo_variable => owner => $owner, repo => $missing_repo, name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, each implemented operation sent to an organization or
+a repository that doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'agents_create_org_variable' )
+		->call_ok( agents_create_org_variable => org => $missing_org, name => 'GHOJO_TEST', value => 'ghojo', visibility => 'private' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_create_repo_variable' )
+		->call_ok( agents_create_repo_variable => owner => $owner, repo => $missing_repo, name => 'GHOJO_TEST', value => 'ghojo' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

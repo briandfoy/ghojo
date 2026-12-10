@@ -9,8 +9,13 @@ code_security.t - test Ghojo::Plumbing::CodeSecurity
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::CodeSecurity>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::CodeSecurity>, then send each implemented operation
+to an organization or enterprise that doesn't exist.
+
+The authenticated tests use the token from
+L<Local::TestUtils/api_token>, and fail if there is no token. They
+change nothing on GitHub: every request goes to a missing target, and
+GitHub answers 404.
 
 =head1 TESTS
 
@@ -23,9 +28,83 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::CodeSecurity';
+
+my $configuration = 'Ghojo::Type::CodeSecurity::Configuration';
+
+my $missing_org        = 'ghojo-no-such-org';
+my $missing_enterprise = 'ghojo-no-such-enterprise';
+
+my %implemented = (
+	'code-security/attach-configuration'                => [ 'POST /orgs/{org}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
+	'code-security/attach-enterprise-configuration'     => [ 'POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
+	'code-security/create-configuration'                => [ 'POST /orgs/{org}/code-security/configurations', $configuration ],
+	'code-security/create-configuration-for-enterprise' => [ 'POST /enterprises/{enterprise}/code-security/configurations', $configuration ],
+	);
+
+my %posts = (
+	'code-security/attach-configuration' => {
+		success  => [ 202 ],
+		body     => [ qw(scope selected_repository_ids) ],
+		required => [ qw(scope) ],
+		scopes   => [ 'write:org' ],
+		},
+	'code-security/attach-enterprise-configuration' => {
+		success  => [ 202 ],
+		body     => [ qw(scope) ],
+		required => [ qw(scope) ],
+		scopes   => [ 'admin:enterprise' ],
+		},
+	'code-security/create-configuration' => {
+		success  => [ 201 ],
+		body     => [ qw(
+			name description advanced_security code_security
+			dependency_graph dependency_graph_autosubmit_action
+			dependency_graph_autosubmit_action_options dependabot_alerts
+			dependabot_reachability dependabot_security_updates
+			dependabot_delegated_alert_dismissal code_scanning_options
+			code_scanning_default_setup code_scanning_default_setup_options
+			code_scanning_delegated_alert_dismissal secret_protection
+			secret_scanning secret_scanning_push_protection
+			secret_scanning_delegated_bypass
+			secret_scanning_delegated_bypass_options
+			secret_scanning_validity_checks
+			secret_scanning_non_provider_patterns
+			secret_scanning_generic_secrets
+			secret_scanning_generic_secrets_push_protection
+			secret_scanning_delegated_alert_dismissal
+			secret_scanning_extended_metadata
+			private_vulnerability_reporting enforcement
+			) ],
+		required => [ qw(name) ],
+		scopes   => [ 'write:org' ],
+		},
+	'code-security/create-configuration-for-enterprise' => {
+		success  => [ 201 ],
+		body     => [ qw(
+			name description advanced_security code_security
+			dependency_graph dependency_graph_autosubmit_action
+			dependency_graph_autosubmit_action_options dependabot_alerts
+			dependabot_reachability dependabot_security_updates
+			code_scanning_options code_scanning_default_setup
+			code_scanning_default_setup_options
+			code_scanning_delegated_alert_dismissal secret_protection
+			secret_scanning secret_scanning_push_protection
+			secret_scanning_validity_checks
+			secret_scanning_non_provider_patterns
+			secret_scanning_generic_secrets
+			secret_scanning_generic_secrets_push_protection
+			secret_scanning_delegated_alert_dismissal
+			secret_scanning_extended_metadata
+			private_vulnerability_reporting enforcement
+			) ],
+		required => [ qw(name) ],
+		scopes   => [ 'admin:enterprise' ],
+		},
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -56,16 +135,116 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Acode-security/} } @operations ), 0, 'every one is a code-security operation';
 	};
 
+=item * implemented
+
+Each of the four implemented operations has its method and path, every
+key of a full entry, the type it returns, and a C<code-security> doc
+link pinned to the API version. It lists each placeholder in its path
+as a required path parameter. The two that attach a configuration
+return C<empty_object>, since GitHub's 202 body is C<{}>, and the two
+that create one return a
+L<Ghojo::Type::CodeSecurity::Configuration>.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		my( $route, $returns ) = $implemented{$id}->@*;
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/code-security/configurations\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Attaching a configuration succeeds with a 202, because GitHub does
+the work later, and creating one succeeds with a 201.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success";
+		}
+	};
+
+=item * body parameters
+
+Each implemented operation lists what goes in its body, in GitHub's
+order, and which of those values it requires.
+
+=cut
+
+subtest 'body parameters' => sub {
+	foreach my $id ( sort keys %posts ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $posts{$id}{required}, "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+The organization operations need C<write:org>, and the enterprise
+operations need C<admin:enterprise>.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %posts ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+		}
+	};
+
+=item * validation
+
+Without a token or the network, a call missing its required body
+value, the C<scope> to attach or the C<name> to create, fails with
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'validation' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( code_security_attach_configuration => org => $missing_org, configuration_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( code_security_attach_enterprise_configuration => enterprise => $missing_enterprise, configuration_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( code_security_create_configuration => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( code_security_create_configuration_for_enterprise => enterprise => $missing_enterprise )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<code-security> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 16, 'has 16 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -124,6 +303,38 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( code_security_get_configuration => org => 'octo-org', configuration_id => 1325 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * authenticated
+
+With the token, each implemented operation goes to an organization or
+enterprise that doesn't exist, and GitHub answers 404. None of them
+can attach or create a real configuration.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->call_ok( code_security_attach_configuration => org => $missing_org, configuration_id => 1, scope => 'all' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_attach_enterprise_configuration => enterprise => $missing_enterprise, configuration_id => 1, scope => 'all' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_create_configuration => org => $missing_org, name => 'ghojo-no-such-configuration' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_create_configuration_for_enterprise => enterprise => $missing_enterprise, name => 'ghojo-no-such-configuration' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

@@ -29,6 +29,16 @@ L<Mojo::Promise> that resolves to the same result. Every method
 returns a result; see L<Ghojo::Engine> for the errors a result can
 have.
 
+=head2 Methods
+
+=over 4
+
+=item * teams_create( org => ORG, name => NAME [, description => TEXT, maintainers => ARRAY_REF, repo_names => ARRAY_REF, privacy => PRIVACY, notification_setting => SETTING, parent_team_id => ID, parent_team_slug => SLUG ] )
+
+Create a team, and get it as a L<Ghojo::Type::Organization::Team>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -65,10 +75,6 @@ Whether a team has any permission on a repository.
 
 Whether a team, by its ID, has any permission on a repository (closing
 down).
-
-=item * teams_create( org => ORG, name => NAME [, description => TEXT, maintainers => ARRAY_REF, repo_names => ARRAY_REF, privacy => PRIVACY, notification_setting => SETTING, parent_team_id => ID, parent_team_slug => SLUG ] )
-
-Create a team.
 
 =item * teams_delete_in_org( org => ORG, team_slug => SLUG )
 

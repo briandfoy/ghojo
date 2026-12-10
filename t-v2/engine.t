@@ -23,6 +23,7 @@ use Test::More 1;
 use lib qw(lib-v2);
 
 use Mojolicious;
+use Mojo::Message::Response;
 use Mojo::UserAgent;
 
 my $class = 'Ghojo::Engine';
@@ -59,7 +60,7 @@ my %rate_limit = (
 	success     => [ 200, 304 ],
 	pages       => false,
 	list_key    => undef,
-	media_types => [ 'application/json' ],
+	media_types => { 200 => [ 'application/json' ], 304 => [] },
 	returns     => 'Ghojo::Type::RateLimit',
 	scopes      => [],
 	);
@@ -170,7 +171,7 @@ subtest 'no body' => sub {
 		method      => 'PUT',
 		path        => '/user/following/{username}',
 		success     => [ 204, 304 ],
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		);
 
@@ -188,6 +189,162 @@ subtest 'no body' => sub {
 	is $error->got, 'surprise', 'got the body';
 	};
 
+=item * empty json
+
+For an endpoint whose C<returns> is C<empty_object>, an empty JSON
+object is a success with no objects, and anything else, including no
+body, a C<null>, or an object with fields, is a mismatch. For an
+endpoint without a type, an empty JSON object is a mismatch.
+
+=cut
+
+subtest 'empty json' => sub {
+	my %approve = (
+		%rate_limit,
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/approve',
+		success     => [ 201, 202 ],
+		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
+		returns     => 'empty_object',
+		);
+	my @args = ( owner => 'octocat', repo => 'Hello-World', run_id => 42 );
+
+	%response = ( code => 201, body => '{}' );
+	my $result = engine()->request( \%approve, @args );
+	ok $result->is_success, '{} is a success';
+	ok ! $result->has_objects, '{} has no objects';
+
+	my %bodies = (
+		'no body'       => '',
+		'a null'        => 'null',
+		'a full object' => '{"a":1}',
+		);
+	foreach my $label ( sort keys %bodies ) {
+		%response = ( code => 201, body => $bodies{$label} );
+		my $error = error_of( engine()->request( \%approve, @args ) );
+		isa_ok $error, 'Ghojo::Error::Mismatch', $label;
+		is $error->expected, 'an empty JSON object', "$label expected an empty JSON object";
+		is $error->got, $bodies{$label}, "$label got the body";
+		}
+
+	%response = ( code => 201, body => '{}' );
+	my $error = error_of( engine()->request( { %approve, returns => undef }, @args ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', '{} without a type';
+	is $error->expected, 'no body', 'without a type expected no body';
+	is $error->got, '{}', 'without a type got the body';
+	};
+
+my %merge = (
+	%rate_limit,
+	method      => 'POST',
+	path        => '/repos/{owner}/{repo}/merges',
+	success     => [ 201, 204 ],
+	media_types => { 201 => [ 'application/json' ], 204 => [] },
+	);
+
+=item * no content alternative
+
+For an endpoint with a type whose other success is a 204, a 204 with
+no body is a success with no objects and no errors.
+
+=cut
+
+subtest 'no content alternative' => sub {
+	%response = ( code => 204 );
+	my $result = engine()->request( \%merge, owner => 'octocat', repo => 'Hello-World' );
+	ok $result->is_success, 'is a success';
+	ok ! $result->has_objects, 'has no objects';
+	ok ! $result->has_errors, 'has no errors';
+
+	%response = ( code => 201, json => \%overview );
+	$result = engine()->request( \%merge, owner => 'octocat', repo => 'Hello-World' );
+	ok $result->is_success, '201 is a success';
+	isa_ok $result->objects->first, 'Ghojo::Type::RateLimit';
+	};
+
+=item * no content with a body
+
+For the same endpoint, a 204 with a body is a mismatch. Mojolicious
+drops the body of a 204 on the wire, so this test hands the engine the
+response itself.
+
+=cut
+
+subtest 'no content with a body' => sub {
+	my $res = Mojo::Message::Response->new;
+	$res->code( 204 );
+	$res->body( 'surprise' );
+
+	my $error = error_of( engine()->_result( \%merge, $res ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'a body';
+	is $error->expected, 'no body', 'expected no body';
+	is $error->got, 'surprise', 'got the body';
+	};
+
+=item * not json
+
+For an endpoint whose media type isn't JSON, the success holds one of
+the endpoint's type made from the whole response. A response that isn't
+the type is a mismatch.
+
+=cut
+
+subtest 'not json' => sub {
+	my %render = (
+		%rate_limit,
+		method      => 'POST',
+		path        => '/markdown',
+		media_types => { 200 => [ 'text/html' ], 304 => [] },
+		returns     => 'Ghojo::Type::Value::HTML',
+		);
+
+	%response = ( code => 200, body => '<p>Hello</p>', headers => { 'Content-Type' => 'text/html' } );
+	my $result = engine()->request( \%render );
+	ok $result->is_success, 'is a success';
+	is $result->objects->size, 1, 'one object';
+	isa_ok $result->objects->first, 'Ghojo::Type::Value::HTML';
+	is $result->objects->first->content, '<p>Hello</p>', 'content is the body';
+
+	no warnings qw(redefine);
+	local *Ghojo::Type::Value::HTML::_validate = sub ( $self ) { false };
+	my $error = error_of( engine()->request( \%render ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'not the type';
+	is $error->expected, 'Ghojo::Type::Value::HTML', 'expected the type';
+	is $error->got, '<p>Hello</p>', 'got the body';
+	};
+
+=item * media types list
+
+An endpoint whose C<media_types> is one list, not a hash by status,
+uses that list for every status. With a JSON type, the success holds
+the endpoint's type made from the JSON; with C<text/html>, it holds one
+of the endpoint's type made from the whole response.
+
+=cut
+
+subtest 'media types list' => sub {
+	my %json = ( %rate_limit, media_types => [ 'application/json' ] );
+	%response = ( code => 200, json => \%overview );
+	my $result = engine()->request( \%json );
+	ok $result->is_success, 'JSON list is a success';
+	isa_ok $result->objects->first, 'Ghojo::Type::RateLimit';
+	is $result->objects->first->resources->{core}->remaining, 4999, 'core remaining';
+
+	my %html = (
+		%rate_limit,
+		method      => 'POST',
+		path        => '/markdown',
+		media_types => [ 'text/html' ],
+		returns     => 'Ghojo::Type::Value::HTML',
+		);
+	%response = ( code => 200, body => '<p>Hello</p>', headers => { 'Content-Type' => 'text/html' } );
+	$result = engine()->request( \%html );
+	ok $result->is_success, 'HTML list is a success';
+	is $result->objects->size, 1, 'one object';
+	isa_ok $result->objects->first, 'Ghojo::Type::Value::HTML';
+	is $result->objects->first->content, '<p>Hello</p>', 'content is the body';
+	};
+
 =item * yes or no
 
 For an endpoint that answers yes or no, a 204 is a success holding
@@ -200,7 +357,7 @@ subtest 'yes or no' => sub {
 		%rate_limit,
 		path        => '/user/following/{username}',
 		success     => [ 204, 304, 404 ],
-		media_types => [],
+		media_types => { 204 => [], 304 => [], 404 => [] },
 		returns     => 'boolean',
 		);
 
@@ -259,6 +416,82 @@ subtest 'map' => sub {
 	is_deeply $error->got,
 		{ key => '+1', value => 'https://github.githubassets.com/images/icons/emoji/unicode/1f44d.png?v8' },
 		'got the pair';
+	};
+
+=item * list of values
+
+For an endpoint whose C<list> is true, the success holds one of the
+endpoint's type for each value in the JSON array, in order, made from
+the value, and has no extras. With a C<list_key>, the values come from
+the array under that key, and C<extras> has the other fields. An empty
+array is a success with no objects. A body that isn't an array, an
+element that isn't a plain value, such as an object, a null, or a
+boolean, and a value that isn't the type are mismatches.
+
+=cut
+
+subtest 'list of values' => sub {
+	my %templates = (
+		%rate_limit,
+		path    => '/gitignore/templates',
+		list    => true,
+		returns => 'Ghojo::Type::Value::String',
+		);
+
+	%response = ( code => 200, json => [ 'Perl', 'C++', 'Actionscript' ] );
+	my $result = engine()->request( \%templates );
+	ok $result->is_success, 'is a success';
+	is $result->objects->size, 3, 'one object for each value';
+	isa_ok $result->objects->first, 'Ghojo::Type::Value::String';
+	is_deeply [ $result->objects->map( 'string' )->each ], [ 'Perl', 'C++', 'Actionscript' ], 'values, in order';
+	is_deeply $result->extras, {}, 'no extras';
+
+	%response = ( code => 200, json => [] );
+	$result = engine()->request( \%templates );
+	ok $result->is_success, 'empty array is a success';
+	ok ! $result->has_objects, 'empty array has no objects';
+
+	my %platforms = ( %templates, path => '/orgs/{org}/actions/hosted-runners/platforms', list_key => 'platforms' );
+	%response = ( code => 200, json => { total_count => 2, platforms => [ 'linux-x64', 'win-x64' ] } );
+	$result = engine()->request( \%platforms, org => 'github' );
+	ok $result->is_success, 'list key is a success';
+	is_deeply [ $result->objects->map( 'string' )->each ], [ 'linux-x64', 'win-x64' ], 'list key values, in order';
+	is_deeply $result->extras, { total_count => 2 }, 'list key extras has the other fields';
+
+	%response = ( code => 200, json => { name => 'Perl' } );
+	my $error = error_of( engine()->request( \%templates ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'a JSON object';
+	is $error->expected, 'a JSON array', 'expected a JSON array';
+
+	my %elements = (
+		'an object' => { name => 'Perl' },
+		'an array'  => [ 'Perl' ],
+		'a null'    => undef,
+		'a boolean' => true,
+		);
+
+	foreach my $label ( sort keys %elements ) {
+		%response = ( code => 200, json => [ 'Perl', $elements{$label} ] );
+		$error = error_of( engine()->request( \%templates ) );
+		isa_ok $error, 'Ghojo::Error::Mismatch', $label;
+		is $error->expected, 'a plain value', "$label expected a plain value";
+		}
+
+	my %versions = ( %templates, path => '/versions', returns => 'Ghojo::Type::Value::Date' );
+	%response = ( code => 200, json => [ '2022-11-28', '2026-03-10' ] );
+	$result = engine()->request( \%versions );
+	ok $result->is_success, 'dates are a success';
+	isa_ok $result->objects->first, 'Ghojo::Type::Value::Date';
+	is_deeply [ $result->objects->map( 'as_string' )->each ], [ '2022-11-28', '2026-03-10' ], 'dates, in order';
+
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+	%response = ( code => 200, json => [ '2022-11-28', 'Perl' ] );
+	$error = error_of( engine()->request( \%versions ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'value not the type';
+	is $error->expected, 'Ghojo::Type::Value::Date', 'expected the type';
+	is $error->got, 'Perl', 'got the value';
+	is scalar @warnings, 1, 'the type warns once';
 	};
 
 =item * list
@@ -385,6 +618,119 @@ subtest 'body' => sub {
 
 	engine()->request( \%rate_limit );
 	is $request->body, '', 'no body without body parameters';
+	};
+
+=item * boolean body
+
+Perl's C<true> and C<false> go to GitHub as the JSON booleans C<true>
+and C<false>, not as C<1> and C<0>.
+
+=cut
+
+subtest 'boolean body' => sub {
+	my %update = (
+		%repo,
+		method     => 'PATCH',
+		parameters => [
+			{ name => 'private',  in => 'body', type => 'boolean', required => false },
+			{ name => 'has_wiki', in => 'body', type => 'boolean', required => false },
+			],
+		);
+
+	%response = ( code => 200, json => \%overview );
+	engine()->request( \%update, owner => 'octocat', repo => 'Hello-World', private => builtin::true, has_wiki => builtin::false );
+	is $request->body, '{"has_wiki":false,"private":true}', 'JSON booleans';
+	};
+
+=item * field
+
+A query or body parameter with a C<field> goes to GitHub under that
+name, and the argument keeps the parameter's own name.
+
+=cut
+
+subtest 'field' => sub {
+	my %update = (
+		%rate_limit,
+		method     => 'PATCH',
+		path       => '/orgs/{org}/actions/variables/{current_name}',
+		parameters => [
+			{ name => 'org',          in => 'path',  type => 'string', required => true  },
+			{ name => 'current_name', in => 'path',  type => 'string', required => true  },
+			{ name => 'new_name',     in => 'body',  type => 'string', required => false, field => 'name' },
+			{ name => 'value',        in => 'body',  type => 'string', required => false },
+			{ name => 'new_page',     in => 'query', type => 'string', required => false, field => 'page' },
+			],
+		);
+
+	%response = ( code => 200, json => \%overview );
+	engine()->request( \%update, org => 'octo-org', current_name => 'OLD', new_name => 'NEW', value => 'x', new_page => 2 );
+	is $request->url->path->to_string, '/orgs/octo-org/actions/variables/OLD', 'path has the current name';
+	is_deeply $request->json, { name => 'NEW', value => 'x' }, 'body has the new name as name';
+	is $request->url->query->param( 'page' ), 2, 'query value goes under its field';
+	ok ! defined $request->url->query->param( 'new_page' ), 'not under the argument name';
+
+	undef $request;
+	my $result = engine()->request( \%update, org => 'octo-org', current_name => 'OLD', name => 'NEW' );
+	ok $result->is_failure, 'the field name is not an argument';
+	is_deeply
+		[ map { $_->message } $result->errors->each ],
+		[ 'Unknown argument <name>' ],
+		'message names the argument';
+	ok ! defined $request, 'sends nothing';
+	};
+
+=item * alternatives
+
+An endpoint with C<any_of> needs every value of at least one set, and
+one with C<one_of> needs every value of exactly one set. Otherwise it is
+a validation failure that names the sets, and nothing is sent.
+
+=cut
+
+subtest 'alternatives' => sub {
+	my @parameters = map { { name => $_, in => 'body', type => 'string', required => false } } qw(state resolution assignee);
+	my $sets       = [ [ 'state', 'resolution' ], [ 'assignee' ] ];
+	my %any        = ( %rate_limit, method => 'PATCH', parameters => \@parameters, any_of => $sets );
+	my %one        = ( %rate_limit, method => 'PATCH', parameters => \@parameters, one_of => $sets );
+	%response = ( code => 200, json => \%overview );
+
+	my $messages = sub ( $result ) { [ map { $_->message } $result->errors->each ] };
+
+	foreach my $args ( [ assignee => 'octocat' ], [ state => 'resolved', resolution => 'wont_fix' ] ) {
+		undef $request;
+		engine()->request( \%any, $args->@* );
+		ok defined $request, "any_of sends with <$args->[0]>";
+		undef $request;
+		engine()->request( \%one, $args->@* );
+		ok defined $request, "one_of sends with <$args->[0]>";
+		}
+
+	undef $request;
+	ok engine()->request( \%any, state => 'resolved', resolution => 'wont_fix', assignee => 'octocat' )->is_success,
+		'any_of allows more than one set';
+
+	undef $request;
+	my $result = engine()->request( \%any, state => 'resolved' );
+	ok $result->is_failure, 'any_of with no complete set is a failure';
+	is_deeply $messages->( $result ),
+		[ 'Needs at least one of: <state> and <resolution>; <assignee>' ],
+		'any_of message names the sets';
+	ok ! defined $request, 'any_of sends nothing';
+
+	my %one_of_failures = (
+		'no set'   => [],
+		'two sets' => [ state => 'resolved', resolution => 'wont_fix', assignee => 'octocat' ],
+		);
+	foreach my $label ( sort keys %one_of_failures ) {
+		undef $request;
+		$result = engine()->request( \%one, $one_of_failures{$label}->@* );
+		ok $result->is_failure, "one_of with $label is a failure";
+		is_deeply $messages->( $result ),
+			[ 'Needs exactly one of: <state> and <resolution>; <assignee>' ],
+			'one_of message names the sets';
+		ok ! defined $request, 'one_of sends nothing';
+		}
 	};
 
 =item * path values
@@ -563,6 +909,108 @@ subtest 'mismatch' => sub {
 	$error = error_of( engine()->request( \%rate_limit ) );
 	isa_ok( $error, 'Ghojo::Error::Mismatch', 'not the type' );
 	is( $error->expected, 'Ghojo::Type::RateLimit', 'expected the type' );
+	};
+
+=item * download
+
+For an endpoint whose success is a 302, the engine fetches the file
+from the C<Location> URL without the token, and the success holds one
+download with the URL, the file and its media type. A 302 with no
+C<Location> is a mismatch; a file host that doesn't send the file gives
+the error for its status, and one that can't be reached gives a server
+error.
+
+=cut
+
+subtest 'download' => sub {
+	my @requests;
+	my $files = Mojolicious->new;
+	$files->log->level( 'fatal' );
+	$files->routes->get( '/redirect/:to' => sub ( $c ) {
+		push @requests, $c->req;
+		my $to = $c->param( 'to' );
+		$c->res->headers->location( $to eq 'unreachable' ? 'http://127.0.0.1:1/file' : "/files/$to" ) unless $to eq 'nowhere';
+		$c->rendered( 302 );
+		} );
+	$files->routes->get( '/files/hello' => sub ( $c ) {
+		push @requests, $c->req;
+		$c->res->headers->content_type( 'application/x-gzip' );
+		$c->render( data => "\x1f\x8b\x08\x00" );
+		} );
+
+	my $files_ua = Mojo::UserAgent->new;
+	$files_ua->server->app( $files );
+	my $engine = engine( token => 'not-a-real-token', ua => $files_ua, base_url => $files_ua->server->nb_url );
+
+	my %download = (
+		%rate_limit,
+		path        => '/redirect/{to}',
+		success     => [ 302 ],
+		media_types => { 302 => [] },
+		returns     => 'Ghojo::Type::Download',
+		);
+
+	my $result = $engine->request( \%download, to => 'hello' );
+	ok $result->is_success, 'is a success';
+	my $file = $result->objects->first;
+	isa_ok $file, 'Ghojo::Type::Download';
+	like $file->url, qr{/files/hello\z}, 'url is the Location';
+	is $file->content, "\x1f\x8b\x08\x00", 'content is the file';
+	is $file->content_type, 'application/x-gzip', 'content_type';
+
+	is scalar @requests, 2, 'two requests';
+	is $requests[0]->headers->authorization, 'Bearer not-a-real-token', 'GitHub gets the token';
+	ok ! defined $requests[1]->headers->authorization, 'the file host does not';
+
+	my $error = error_of( $engine->request( \%download, to => 'nowhere' ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'no Location';
+	is $error->expected, 'a Location header', 'expected a Location';
+
+	$error = error_of( $engine->request( \%download, to => 'missing' ) );
+	isa_ok $error, 'Ghojo::Error::NotFound', 'file host answers 404';
+
+	$error = error_of( $engine->request( \%download, to => 'unreachable' ) );
+	isa_ok $error, 'Ghojo::Error::ServerError', 'file host unreachable';
+	like $error->message, qr{\ACould not fetch <http://127\.0\.0\.1:1/file>: }, 'message names the URL';
+	};
+
+=item * endpoint base url
+
+An endpoint with its own C<base_url> goes to that origin, with the
+token, and not to the engine's. The same endpoint without a
+C<base_url> goes to the engine's.
+
+=cut
+
+subtest 'endpoint base url' => sub {
+	my $uploaded;
+	my $uploads = Mojolicious->new;
+	$uploads->log->level( 'fatal' );
+	$uploads->routes->any( '/*anything' => sub ( $c ) {
+		$uploaded = $c->req;
+		$c->render( json => \%overview );
+		} );
+
+	my $uploads_ua = Mojo::UserAgent->new;
+	$uploads_ua->server->app( $uploads );
+
+	my %asset = ( %repo, method => 'POST', base_url => $uploads_ua->server->nb_url->to_string );
+	%response = ( code => 200, json => \%overview );
+
+	undef $request;
+	my $result = engine( token => 'abc123' )->request( \%asset, owner => 'octocat', repo => 'Hello-World' );
+	ok $result->is_success, 'is a success';
+	ok defined $uploaded, 'reaches the endpoint base url';
+	ok ! defined $request, 'does not reach the engine base url';
+	is $uploaded->url->path->to_string, '/repos/octocat/Hello-World', 'path';
+	is $uploaded->headers->authorization, 'Bearer abc123', 'sends the token';
+
+	undef $uploaded;
+	delete $asset{base_url};
+	$result = engine()->request( \%asset, owner => 'octocat', repo => 'Hello-World' );
+	ok $result->is_success, 'without a base url is a success';
+	ok defined $request, 'without a base url reaches the engine base url';
+	ok ! defined $uploaded, 'without a base url does not reach the endpoint base url';
 	};
 
 =item * unreachable

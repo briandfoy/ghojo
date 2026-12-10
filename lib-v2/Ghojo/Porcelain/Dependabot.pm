@@ -64,7 +64,8 @@ L<Ghojo::Type::Secret> objects.
 
 =back
 
-Each of these answers with no body, so a success holds no object.
+Each of these succeeds with a 201 or a 204. This response returns no
+message body.
 
 =over 4
 

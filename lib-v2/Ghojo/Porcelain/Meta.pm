@@ -37,6 +37,11 @@ have.
 
 Get GitHub's meta information, as a L<Ghojo::Type::Meta>.
 
+=item * meta_get_all_versions
+
+Get the REST API versions that GitHub supports, such as C<2022-11-28>,
+as a list of L<Ghojo::Type::Value::Date> objects.
+
 =item * meta_get_octocat( [ s => TEXT ] )
 
 Get the octocat as ASCII art, as a L<Ghojo::Type::Value::Raw>. With
@@ -51,20 +56,6 @@ L<Ghojo::Type::Value::Raw>.
 
 Get the URL templates at the root of the API, as a
 L<Ghojo::Type::Meta::Root>.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
-=item * meta_get_all_versions
-
-Get the REST API versions that GitHub supports, as a list of
-L<Ghojo::Type::Value::Date>.
 
 =back
 

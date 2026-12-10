@@ -5,7 +5,6 @@ my %Endpoints = (
 	'pull-request-stacks/add' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/stacks/{stack_number}/add',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -15,7 +14,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Stack',
 		scopes      => [],
 		summary     => 'Add pull requests to a pull request stack',
@@ -24,7 +23,6 @@ my %Endpoints = (
 	'pull-request-stacks/create' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/stacks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string', required => true },
 			{ name => 'repo',          in => 'path', type => 'string', required => true },
@@ -33,7 +31,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Stack',
 		scopes      => [],
 		summary     => 'Create a pull request stack',
@@ -51,7 +49,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Stack',
 		scopes      => [],
 		summary     => 'Get a pull request stack',
@@ -71,7 +69,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Stack',
 		scopes      => [],
 		summary     => 'List pull request stacks',
@@ -80,7 +78,6 @@ my %Endpoints = (
 	'pull-request-stacks/unstack' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/stacks/{stack_number}/unstack',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -89,7 +86,7 @@ my %Endpoints = (
 		success     => [ 200, 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 204 => [] },
 		returns     => 'Ghojo::Type::Repository::PullRequest::Stack',
 		scopes      => [],
 		summary     => 'Remove pull requests from a pull request stack',
@@ -154,8 +151,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -165,7 +164,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -205,22 +205,23 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * pull-request-stacks/add
 
 C<POST /repos/{owner}/{repo}/stacks/{stack_number}/add>. Add pull
-requests to the top of a pull request stack. It takes
-C<pull_requests>, an array reference of one to 100 pull request numbers
-from the current top upward; the first one's base branch must be the
-head branch of the stack's top pull request. It returns the updated
-L<Ghojo::Type::Repository::PullRequest::Stack>. Not implemented yet.
+requests to the top of a pull request stack. It requires C<owner>,
+C<repo>, C<stack_number>, and C<pull_requests>, an array reference of
+one to 100 pull request numbers from the current top upward; the first
+one's base branch must be the head branch of the stack's top pull
+request. A success (200) returns the updated
+L<Ghojo::Type::Repository::PullRequest::Stack>.
 
 L<https://docs.github.com/rest/pulls/stacks?apiVersion=2026-03-10#add-pull-requests-to-a-pull-request-stack>
 
 =item * pull-request-stacks/create
 
 C<POST /repos/{owner}/{repo}/stacks>. Create a pull request stack. It
-takes C<pull_requests>, an array reference of two to 100 pull request
-numbers from the bottom of the stack to the top, where each pull
-request's base branch is the head branch of the one before it. It
-returns the new L<Ghojo::Type::Repository::PullRequest::Stack>. Not
-implemented yet.
+requires C<owner>, C<repo>, and C<pull_requests>, an array reference
+of two to 100 pull request numbers from the bottom of the stack to the
+top, where each pull request's base branch is the head branch of the
+one before it. A success (201) returns the new
+L<Ghojo::Type::Repository::PullRequest::Stack>.
 
 L<https://docs.github.com/rest/pulls/stacks?apiVersion=2026-03-10#create-a-pull-request-stack>
 
@@ -244,11 +245,15 @@ L<https://docs.github.com/rest/pulls/stacks?apiVersion=2026-03-10#list-pull-requ
 =item * pull-request-stacks/unstack
 
 C<POST /repos/{owner}/{repo}/stacks/{stack_number}/unstack>. Remove the
-unmerged pull requests from a pull request stack. Pull requests that
-can't be removed, such as those queued for merge, stay. If any pull
-requests remain, it returns the updated
-L<Ghojo::Type::Repository::PullRequest::Stack>; if none remain, the
-stack is gone and the response has no body. Not implemented yet.
+unmerged pull requests from a pull request stack. It requires
+C<owner>, C<repo>, and C<stack_number>. Pull requests that can't be
+removed, such as those queued for merge, stay.
+
+A success has one of two statuses. A 200 means some pull requests
+remain in the stack, and it returns the updated
+L<Ghojo::Type::Repository::PullRequest::Stack>. A 204 means none
+remain and the stack no longer exists. This response returns no
+message body, so the result has no objects.
 
 L<https://docs.github.com/rest/pulls/stacks?apiVersion=2026-03-10#remove-pull-requests-from-a-pull-request-stack>
 

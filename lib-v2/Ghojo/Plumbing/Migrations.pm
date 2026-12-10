@@ -13,7 +13,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Cancel an import',
@@ -29,7 +29,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a user migration archive',
@@ -46,7 +46,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete an organization migration archive',
@@ -63,8 +63,8 @@ my %Endpoints = (
 		success     => [ 302 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
-		returns     => undef,
+		media_types => { 302 => [] },
+		returns     => 'Ghojo::Type::Download',
 		scopes      => [],
 		summary     => 'Download an organization migration archive',
 		docs        => 'https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#download-an-organization-migration-archive',
@@ -79,8 +79,8 @@ my %Endpoints = (
 		success     => [ 302, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
-		returns     => undef,
+		media_types => { 302 => [], 304 => [] },
+		returns     => 'Ghojo::Type::Download',
 		scopes      => [],
 		summary     => 'Download a user migration archive',
 		docs        => 'https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#download-a-user-migration-archive',
@@ -97,7 +97,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import::Author',
 		scopes      => [],
 		summary     => 'Get commit authors',
@@ -114,7 +114,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import',
 		scopes      => [],
 		summary     => 'Get an import status',
@@ -131,7 +131,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import::LargeFile',
 		scopes      => [],
 		summary     => 'Get large files',
@@ -148,7 +148,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'Get a user migration status',
@@ -166,7 +166,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'Get an organization migration status',
@@ -183,7 +183,7 @@ my %Endpoints = (
 		success     => [ 200, 304 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'List user migrations',
@@ -202,7 +202,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'List organization migrations',
@@ -220,7 +220,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories for a user migration',
@@ -239,7 +239,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository',
 		scopes      => [],
 		summary     => 'List repositories in an organization migration',
@@ -259,7 +259,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import::Author',
 		scopes      => [],
 		summary     => 'Map a commit author',
@@ -277,7 +277,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import',
 		scopes      => [],
 		summary     => 'Update Git LFS preference',
@@ -286,7 +286,6 @@ my %Endpoints = (
 	'migrations/start-for-authenticated-user' => {
 		method      => 'POST',
 		path        => '/user/migrations',
-		stub        => true,
 		parameters  => [
 			{ name => 'lock_repositories',      in => 'body', type => 'boolean', required => false },
 			{ name => 'exclude_metadata',       in => 'body', type => 'boolean', required => false },
@@ -301,7 +300,7 @@ my %Endpoints = (
 		success     => [ 201, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ], 304 => [] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'Start a user migration',
@@ -310,7 +309,6 @@ my %Endpoints = (
 	'migrations/start-for-org' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/migrations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'repositories',           in => 'body', type => 'array',   required => true  },
@@ -326,7 +324,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Migration',
 		scopes      => [],
 		summary     => 'Start an organization migration',
@@ -348,7 +346,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import',
 		scopes      => [],
 		summary     => 'Start an import',
@@ -365,7 +363,7 @@ my %Endpoints = (
 		success     => [ 204, 304 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [], 304 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unlock a user repository',
@@ -383,7 +381,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Unlock an organization repository',
@@ -404,7 +402,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Import',
 		scopes      => [],
 		summary     => 'Update an import',
@@ -470,8 +468,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -481,7 +481,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -521,7 +522,8 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * migrations/cancel-import
 
 C<DELETE /repos/{owner}/{repo}/import>. Cancel a source import into the
-repository. Its response has no body. GitHub has deprecated this
+repository. This response returns no message body. GitHub has
+deprecated this
 operation and no longer answers it. Not implemented yet.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#cancel-an-import>
@@ -530,8 +532,8 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#c
 
 C<DELETE /user/migrations/{migration_id}/archive>. Delete the archive
 of one of the token user's migrations before GitHub deletes it on its
-own after seven days. The migration itself stays listed. Its response
-has no body. Not implemented yet.
+own after seven days. The migration itself stays listed. This response
+returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#delete-a-user-migration-archive>
 
@@ -539,16 +541,17 @@ L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#delete-a-u
 
 C<DELETE /orgs/{org}/migrations/{migration_id}/archive>. Delete an
 organization migration archive before GitHub deletes it on its own
-after seven days. Its response has no body. Not implemented yet.
+after seven days. This response returns no message body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#delete-an-organization-migration-archive>
 
 =item * migrations/download-archive-for-org
 
 C<GET /orgs/{org}/migrations/{migration_id}/archive>. Download an
-organization migration archive. GitHub answers with a redirect whose
-C<Location> is the URL of the archive, and no body. Not implemented
-yet.
+organization migration archive. GitHub answers with the URL of the
+archive, and Ghojo fetches the archive from it. It returns a
+L<Ghojo::Type::Download>. Not implemented yet.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#download-an-organization-migration-archive>
 
@@ -556,8 +559,9 @@ L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#download-an
 
 C<GET /user/migrations/{migration_id}/archive>. Download the archive
 of one of the token user's migrations, a C<tar.gz> file. GitHub
-answers with a redirect whose C<Location> is the URL of the archive,
-and no body. Not implemented yet.
+answers with the URL of the archive, and Ghojo fetches the archive
+from it. It returns a L<Ghojo::Type::Download>, or nothing when GitHub
+answers that the archive hasn't changed. Not implemented yet.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#download-a-user-migration-archive>
 
@@ -664,12 +668,17 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#u
 =item * migrations/start-for-authenticated-user
 
 C<POST /user/migrations>. Start a migration of the token user's
-C<repositories>, each named as C<owner/name>. It takes the same
-optional arguments as C<migrations/start-for-org>:
-C<lock_repositories>, C<exclude_metadata>, C<exclude_git_data>,
-C<exclude_attachments>, C<exclude_releases>, C<exclude_owner_projects>,
-C<org_metadata_only> and C<exclude>. It returns the new
-L<Ghojo::Type::Migration>. Not implemented yet.
+C<repositories>, each named as C<owner/name>. C<repositories> is
+required. It takes the same optional arguments as
+C<migrations/start-for-org>: C<lock_repositories>,
+C<exclude_metadata>, C<exclude_git_data>, C<exclude_attachments>,
+C<exclude_releases>, C<exclude_owner_projects>, C<org_metadata_only>
+and C<exclude>. A success means GitHub has started the migration, not
+that it has finished; GitHub makes the archive later. A success holds
+the new L<Ghojo::Type::Migration>, whose C<state> is usually
+C<pending>, or nothing when GitHub answers C<304 Not Modified>. Use
+C<migrations/get-status-for-authenticated-user> to see when it is
+C<exported>.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#start-a-user-migration>
 
@@ -677,13 +686,17 @@ L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#start-a-us
 
 C<POST /orgs/{org}/migrations>. Start an organization migration, which
 makes a migration archive of the C<repositories> named, each as
-C<owner/name>. It takes these optional booleans: C<lock_repositories>,
-to lock the repositories while they migrate; C<exclude_metadata>,
-C<exclude_git_data>, C<exclude_attachments>, C<exclude_releases> and
+C<owner/name>. C<repositories> is required. It takes these optional
+booleans: C<lock_repositories>, to lock the repositories while they
+migrate; C<exclude_metadata>, C<exclude_git_data>,
+C<exclude_attachments>, C<exclude_releases> and
 C<exclude_owner_projects>, to leave those out of the archive; and
 C<org_metadata_only>, to export only the organization's metadata, with
-an empty C<repositories>. It also takes C<exclude>. It returns the new
-L<Ghojo::Type::Migration>. Not implemented yet.
+an empty C<repositories>. It also takes C<exclude>. A success means
+GitHub has started the migration, not that it has finished; GitHub
+makes the archive later. A success holds the new
+L<Ghojo::Type::Migration>, whose C<state> is usually C<pending>. Use
+C<migrations/get-status-for-org> to see when it is C<exported>.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#start-an-organization-migration>
 
@@ -703,8 +716,8 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#s
 
 C<DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock>.
 Unlock the token user's repository C<repo_name> that was locked for
-the migration. A repository that isn't locked is not found. Its
-response has no body. Not implemented yet.
+the migration. A repository that isn't locked is not found. This
+response returns no message body. Not implemented yet.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#unlock-a-user-repository>
 
@@ -712,7 +725,8 @@ L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#unlock-a-u
 
 C<DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock>.
 Unlock the organization repository C<repo_name> that was locked for
-the migration. Its response has no body. Not implemented yet.
+the migration. This response returns no message body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#unlock-an-organization-repository>
 

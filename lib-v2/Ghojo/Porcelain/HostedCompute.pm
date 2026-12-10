@@ -29,16 +29,23 @@ takes the same arguments and returns a L<Mojo::Promise> that resolves
 to the same result. Every method returns a result; see
 L<Ghojo::Engine> for the errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * hosted_compute_create_network_configuration_for_org( org => ORG, name => NAME, network_settings_ids => ARRAY_REF [, compute_service => SERVICE, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
+
+Create a hosted compute network configuration for an organization, and
+get it as a L<Ghojo::Type::Organization::NetworkConfiguration>.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * hosted_compute_create_network_configuration_for_org( org => ORG, name => NAME, network_settings_ids => ARRAY_REF [, compute_service => SERVICE, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
-
-Create a hosted compute network configuration for an organization.
 
 =item * hosted_compute_delete_network_configuration_from_org( org => ORG, network_configuration_id => ID )
 

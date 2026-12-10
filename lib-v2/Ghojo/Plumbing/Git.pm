@@ -5,7 +5,6 @@ my %Endpoints = (
 	'git/create-blob' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/git/blobs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true  },
 			{ name => 'repo',     in => 'path', type => 'string', required => true  },
@@ -15,7 +14,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Blob',
 		scopes      => [],
 		summary     => 'Create a blob',
@@ -24,7 +23,6 @@ my %Endpoints = (
 	'git/create-commit' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/git/commits',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string', required => true  },
 			{ name => 'repo',      in => 'path', type => 'string', required => true  },
@@ -38,7 +36,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'Create a commit',
@@ -47,7 +45,6 @@ my %Endpoints = (
 	'git/create-ref' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/git/refs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -57,7 +54,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitRef',
 		scopes      => [],
 		summary     => 'Create a reference',
@@ -66,7 +63,6 @@ my %Endpoints = (
 	'git/create-tag' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/git/tags',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true  },
 			{ name => 'repo',    in => 'path', type => 'string', required => true  },
@@ -79,7 +75,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitTag',
 		scopes      => [],
 		summary     => 'Create a tag object',
@@ -88,7 +84,6 @@ my %Endpoints = (
 	'git/create-tree' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/git/trees',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string', required => true  },
 			{ name => 'repo',      in => 'path', type => 'string', required => true  },
@@ -98,7 +93,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Tree',
 		scopes      => [],
 		summary     => 'Create a tree',
@@ -116,7 +111,7 @@ my %Endpoints = (
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [],
+		media_types => { 204 => [] },
 		returns     => undef,
 		scopes      => [],
 		summary     => 'Delete a reference',
@@ -134,7 +129,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Blob',
 		scopes      => [],
 		summary     => 'Get a blob',
@@ -152,7 +147,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Commit',
 		scopes      => [],
 		summary     => 'Get a commit object',
@@ -170,7 +165,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitRef',
 		scopes      => [],
 		summary     => 'Get a reference',
@@ -188,7 +183,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitTag',
 		scopes      => [],
 		summary     => 'Get a tag',
@@ -207,7 +202,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Tree',
 		scopes      => [],
 		summary     => 'Get a tree',
@@ -225,7 +220,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitRef',
 		scopes      => [],
 		summary     => 'List matching references',
@@ -245,7 +240,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::GitRef',
 		scopes      => [],
 		summary     => 'Update a reference',
@@ -309,8 +304,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -320,7 +317,8 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The call needs all of them, not just one.
 
 =item * stub
 
@@ -360,20 +358,22 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * git/create-blob
 
 C<POST /repos/{owner}/{repo}/git/blobs>. Create a blob from
-C<content>, with an optional C<encoding> (C<utf-8>, the default, or
-C<base64>). It returns a L<Ghojo::Type::Repository::Blob> with only
-the new blob's C<sha> and C<url>. Not implemented yet.
+C<content>, which is required, with an optional C<encoding>
+(C<utf-8>, the default, or C<base64>). A success is a 201 that holds
+a L<Ghojo::Type::Repository::Blob> with only the new blob's C<sha>
+and C<url>.
 
 L<https://docs.github.com/rest/git/blobs?apiVersion=2026-03-10#create-a-blob>
 
 =item * git/create-commit
 
 C<POST /repos/{owner}/{repo}/git/commits>. Create a commit object
-from a C<message> and the SHA of a C<tree>. It can also take the
-C<parents> SHAs (none makes a root commit), an C<author> and a
-C<committer> (each a hash reference of C<name>, C<email> and
-C<date>), and a PGP C<signature>. It doesn't move any branch. It
-returns a L<Ghojo::Type::Repository::Commit>. Not implemented yet.
+from a C<message> and the SHA of a C<tree>, both required. It can
+also take the C<parents> SHAs (none makes a root commit), an
+C<author> and a C<committer> (each a hash reference of C<name>,
+C<email> and C<date>), and a PGP C<signature>. It doesn't move any
+branch. A success is a 201 that holds the new
+L<Ghojo::Type::Repository::Commit>.
 
 L<https://docs.github.com/rest/git/commits?apiVersion=2026-03-10#create-a-commit>
 
@@ -381,8 +381,9 @@ L<https://docs.github.com/rest/git/commits?apiVersion=2026-03-10#create-a-commit
 
 C<POST /repos/{owner}/{repo}/git/refs>. Create a reference with the
 fully qualified name C<ref>, such as C<refs/heads/feature>, pointing
-at C<sha>. It doesn't work in an empty repository. It returns a
-L<Ghojo::Type::Repository::GitRef>. Not implemented yet.
+at C<sha>; both are required. It doesn't work in an empty
+repository. A success is a 201 that holds the new
+L<Ghojo::Type::Repository::GitRef>.
 
 L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#create-a-reference>
 
@@ -390,31 +391,31 @@ L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#create-a-reference
 
 C<POST /repos/{owner}/{repo}/git/tags>. Create an annotated tag
 object named C<tag> with a C<message>, for the C<object> SHA of the
-given C<type> (C<commit>, C<tree> or C<blob>), with an optional
-C<tagger> hash reference of C<name>, C<email> and C<date>. It
-doesn't create the C<refs/tags/TAG> reference; do that with
-C<git/create-ref>. It returns a L<Ghojo::Type::Repository::GitTag>.
-Not implemented yet.
+given C<type> (C<commit>, C<tree> or C<blob>); those four are
+required. It takes an optional C<tagger> hash reference of C<name>,
+C<email> and C<date>. It doesn't create the C<refs/tags/TAG>
+reference; do that with C<git/create-ref>. A success is a 201 that
+holds the new L<Ghojo::Type::Repository::GitTag>.
 
 L<https://docs.github.com/rest/git/tags?apiVersion=2026-03-10#create-a-tag-object>
 
 =item * git/create-tree
 
-C<POST /repos/{owner}/{repo}/git/trees>. Create a tree from C<tree>,
-an array reference of entries, each a hash reference of C<path>,
-C<mode>, C<type>, and either C<sha> or C<content>; an entry whose
-C<sha> is C<undef> deletes that path. With
-C<base_tree>, the entries change that existing tree; without it, the
-new tree has only these entries. It returns a
-L<Ghojo::Type::Repository::Tree>. Not implemented yet.
+C<POST /repos/{owner}/{repo}/git/trees>. Create a tree from the
+required C<tree>, an array reference of entries, each a hash
+reference of C<path>, C<mode>, C<type>, and either C<sha> or
+C<content>; an entry whose C<sha> is C<undef> deletes that path.
+With C<base_tree>, the entries change that existing tree; without
+it, the new tree has only these entries. A success is a 201 that
+holds the new L<Ghojo::Type::Repository::Tree>.
 
 L<https://docs.github.com/rest/git/trees?apiVersion=2026-03-10#create-a-tree>
 
 =item * git/delete-ref
 
 C<DELETE /repos/{owner}/{repo}/git/refs/{ref}>. Delete a reference.
-It can't delete the default branch. Its response has no body. Not
-implemented yet.
+It can't delete the default branch. This response returns no message
+body. Not implemented yet.
 
 L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#delete-a-reference>
 

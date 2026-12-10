@@ -5,7 +5,6 @@ my %Endpoints = (
 	'agent-tasks/create-task-in-repo' => {
 		method      => 'POST',
 		path        => '/agents/repos/{owner}/{repo}/tasks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                in => 'path', type => 'string',  required => true  },
@@ -19,7 +18,7 @@ my %Endpoints = (
 		success     => [ 201 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 201 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'Start a task',
@@ -35,7 +34,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'Get a task by ID',
@@ -53,7 +52,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'Get a task by repo',
@@ -75,7 +74,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'tasks',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'List tasks',
@@ -100,7 +99,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => true,
 		list_key    => 'tasks',
-		media_types => [ 'application/json' ],
+		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::AgentTask',
 		scopes      => [],
 		summary     => 'List tasks for repository',
@@ -164,8 +163,10 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have. It is
-empty for an operation that sends no body.
+A hash reference whose keys are the HTTP statuses of a successful
+response and whose values are array references of the media types a
+response with that status can have. A status whose response has no
+body has an empty array reference.
 
 =item * returns
 
@@ -175,7 +176,9 @@ operation that sends no body.
 
 =item * scopes
 
-An array reference of the classic token scopes the operation needs.
+An array reference of the classic token scopes that every call of the
+operation needs. The token needs every listed scope, not just one of
+them. It is empty when GitHub names none.
 
 =item * stub
 
@@ -215,11 +218,11 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * agent-tasks/create-task-in-repo
 
 C<POST /agents/repos/{owner}/{repo}/tasks>. Start a Copilot cloud
-agent task in a repository. It takes the C<prompt>, and the optional
-C<model>, C<custom_agent>, C<create_pull_request>, C<base_ref> and
-C<head_ref>. It returns the new L<Ghojo::Type::Repository::AgentTask>. Only
-users with a Copilot Business or Copilot Enterprise subscription can
-start a task. Not implemented yet.
+agent task in a repository. It requires the C<owner>, C<repo> and
+C<prompt>, and takes the optional C<model>, C<custom_agent>,
+C<create_pull_request>, C<base_ref> and C<head_ref>. A success holds
+the new L<Ghojo::Type::Repository::AgentTask>. Only users with a
+Copilot Business or Copilot Enterprise subscription can start a task.
 
 L<https://docs.github.com/rest/agent-tasks/agent-tasks?apiVersion=2026-03-10#start-a-task>
 

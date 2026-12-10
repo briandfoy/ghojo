@@ -33,23 +33,15 @@ can have.
 
 =over 4
 
+=item * gitignore_get_all_templates
+
+List the names of the gitignore templates GitHub offers, as a list of
+L<Ghojo::Type::Value::String> objects.
+
 =item * gitignore_get_template( name => NAME )
 
 Get the gitignore template called NAME, such as C<Perl>, as a
 L<Ghojo::Type::GitignoreTemplate> with its name and contents.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
-=item * gitignore_get_all_templates
-
-List the names of the gitignore templates GitHub offers.
 
 =back
 

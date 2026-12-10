@@ -9,7 +9,7 @@ meta.t - test Ghojo::Plumbing::Meta
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Meta>, then
-fetch GitHub's meta information.
+fetch GitHub's meta information and its REST API versions.
 
 The tests that fetch contact GitHub without a token.
 
@@ -31,13 +31,18 @@ my $class = 'Ghojo::Plumbing::Meta';
 our $TODO;
 
 my %implemented = (
-	'meta/get'         => [ 'GET /meta',    'Ghojo::Type::Meta' ],
-	'meta/get-octocat' => [ 'GET /octocat', 'Ghojo::Type::Value::Raw' ],
-	'meta/get-zen'     => [ 'GET /zen',     'Ghojo::Type::Value::Raw' ],
-	'meta/root'        => [ 'GET /',        'Ghojo::Type::Meta::Root' ],
+	'meta/get'              => [ 'GET /meta',     'Ghojo::Type::Meta' ],
+	'meta/get-all-versions' => [ 'GET /versions', 'Ghojo::Type::Value::Date' ],
+	'meta/get-octocat'      => [ 'GET /octocat',  'Ghojo::Type::Value::Raw' ],
+	'meta/get-zen'          => [ 'GET /zen',      'Ghojo::Type::Value::Raw' ],
+	'meta/root'             => [ 'GET /',         'Ghojo::Type::Meta::Root' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
+
+my %listed = map { $_ => 1 } qw(
+	meta/get-all-versions
+	);
 
 =item * sanity
 
@@ -67,21 +72,25 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the four implemented operations has its method and path, every
-key of a full entry, its type, and a C<meta> doc link pinned to the API
-version. It succeeds with a 200, needs no scopes, has no path parameters,
-and doesn't come in pages.
+All five operations are implemented. Each has its method and path,
+every key of a full entry, its type, and a C<meta> doc link pinned to
+the API version. It succeeds with a 200, needs no scopes, has no path
+parameters, and doesn't come in pages. Only the list of API versions
+is a C<list>, which adds that key to the entry.
 
 =cut
 
 subtest 'implemented' => sub {
+	is_deeply [ sort keys $class->endpoints->%* ], [ sort keys %implemented ], 'every operation is implemented';
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		my( $method_path, $returns ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $listed{$id} ? 'list' : () ) ], "$id has every key";
 		is $endpoint->{returns}, $returns, "$id returns a $returns";
+		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
 		ok scalar( grep { $_ == 200 } $endpoint->{success}->@* ), "$id succeeds with 200";
 		is_deeply $endpoint->{scopes}, [], "$id needs no scopes";
 		ok ! $endpoint->{pages}, "$id has no pages";
@@ -89,42 +98,16 @@ subtest 'implemented' => sub {
 		is scalar( grep { $_->{in} eq 'path' } $endpoint->{parameters}->@* ), 0, "$id has no path parameters";
 		}
 
-	is_deeply $class->endpoints->{'meta/get-zen'}{media_types}, [ 'text/plain' ], 'meta/get-zen is plain text';
+	is_deeply $class->endpoints->{'meta/get-zen'}{media_types}, { 200 => [ 'text/plain' ] }, 'meta/get-zen is plain text';
 	is_deeply
 		[ map { $_->{name} } $class->endpoints->{'meta/get-octocat'}{parameters}->@* ],
 		[ 's' ],
 		'meta/get-octocat takes s';
 	};
 
-=item * stubs
-
-Every other operation is a stub. It has every key of a full entry
-and C<stub>, and it lists each placeholder in its path as a required
-path parameter.
-
-=cut
-
-subtest 'stubs' => sub {
-	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is_deeply \@stubs, [ qw(meta/get-all-versions) ], 'has the 1 stub';
-
-	foreach my $id ( @stubs ) {
-		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
-		ok $endpoint->{stub}, "$id is a stub";
-
-		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
-		is_deeply
-			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
-			\@placeholders,
-			"$id lists its path parameters";
-		}
-	};
-
 =item * Ghojo methods
 
-L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
-method returns a failure with L<Ghojo::Error::NoMethod>.
+L<Ghojo> has a method and a C<_p> twin for every operation.
 
 =cut
 
@@ -135,11 +118,25 @@ subtest 'Ghojo methods' => sub {
 		my $name = $id =~ tr{/-}{__}r;
 		can_ok 'Ghojo', $name, "${name}_p";
 		}
+	};
 
+=item * get all API versions
+
+Without a token, Ghojo gets the REST API versions, one
+L<Ghojo::Type::Value::Date> for each, and C<2022-11-28> is one of them.
+
+=cut
+
+subtest 'get all API versions' => sub {
 	Local::Test::Ghojo->new
 		->ghojo_ok
+
+		->can_call_ok( 'meta_get_all_versions' )
 		->call_ok( 'meta_get_all_versions' )
-		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+		->success_isa_ok( 'Ghojo::Type::Value::Date' )
+		->interstitial( sub ( $ghojo, $result ) {
+			$result->objects->first( sub { $_->as_string eq '2022-11-28' } );
+			}, 'the list includes 2022-11-28' );
 	};
 
 =item * get meta information

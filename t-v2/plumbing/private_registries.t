@@ -9,8 +9,12 @@ private_registries.t - test Ghojo::Plumbing::PrivateRegistries
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::PrivateRegistries>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::PrivateRegistries>, then send the implemented
+operation to an organization that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,9 +27,16 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::PrivateRegistries';
+
+my $missing_org = 'ghojo-no-such-org';
+
+my %implemented = (
+	'private-registries/create-org-private-registry' => [ 'POST /orgs/{org}/private-registries', 'Ghojo::Type::Organization::PrivateRegistry' ],
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -56,9 +67,86 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Aprivate-registries/} } @operations ), 0, 'every one is a private-registries operation';
 	};
 
+=item * implemented
+
+The implemented operation has its method and path, every key of a
+full entry, what it returns, and a C<private-registries> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/private-registries/organization-configurations\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Creating a private registry succeeds with a 201 and a JSON body.
+
+=cut
+
+subtest 'success' => sub {
+	my $endpoint = $class->endpoints->{'private-registries/create-org-private-registry'};
+	is_deeply $endpoint->{success}, [ 201 ], 'private-registries/create-org-private-registry success statuses';
+	is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, 'private-registries/create-org-private-registry media types';
+	};
+
+=item * body parameters
+
+Creating a private registry sends the registry's settings in the body,
+and requires C<registry_type>, C<url> and C<visibility>.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'private-registries/create-org-private-registry'}{parameters}->@*;
+
+	is_deeply
+		[ map { $_->{name} } @body ],
+		[ qw(
+			registry_type url username replaces_base encrypted_value key_id
+			visibility selected_repository_ids auth_type tenant_id client_id
+			aws_region account_id role_name domain domain_owner
+			jfrog_oidc_provider_name audience identity_mapping_name namespace
+			service_slug api_host workload_identity_provider service_account
+			) ],
+		'private-registries/create-org-private-registry body parameters';
+
+	is_deeply
+		[ map { $_->{name} } grep { $_->{required} } @body ],
+		[ qw(registry_type url visibility) ],
+		'private-registries/create-org-private-registry required body parameters';
+	};
+
+=item * scopes
+
+A classic token needs C<admin:org> to create a private registry.
+
+=cut
+
+subtest 'scopes' => sub {
+	is_deeply $class->endpoints->{'private-registries/create-org-private-registry'}{scopes}, [ 'admin:org' ], 'private-registries/create-org-private-registry scopes';
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<private-registries> doc link pinned to the API version,
 and it lists each placeholder in its path as a required path
 parameter.
@@ -66,7 +154,10 @@ parameter.
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 5, 'has 5 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -118,6 +209,39 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( private_registries_get_org_private_registry => org => 'octo-org', secret_name => 'MAVEN_REPOSITORY_SECRET' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Creating a private registry without C<visibility> returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+		->call_ok( private_registries_create_org_private_registry => org => $missing_org, registry_type => 'npm_registry', url => 'https://npm.example.com/' )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, creating a private registry for an organization that
+doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+		->can_call_ok( 'private_registries_create_org_private_registry' )
+		->call_ok( private_registries_create_org_private_registry => org => $missing_org, registry_type => 'npm_registry', url => 'https://npm.example.com/', visibility => 'private', auth_type => 'anonymous' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

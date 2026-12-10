@@ -333,6 +333,55 @@ decision.)
   the repo only when a release needs something new. (Owner's
   decision.)
 
+#### Endpoint table decisions
+
+The owner decided these on 2026-12-10 (to-do items 9 to 19):
+
+* **Lists of plain values.** An operation that answers with a JSON
+  list of plain values, such as template names or API version dates,
+  has `list => true`. The engine turns each value into one object of
+  the entry's `returns` class, a `Ghojo::Type::Value::*` class such
+  as `Value::String` or `Value::Date`, and the result holds them all.
+  This matches `map => true`, where each name and value of a JSON
+  object becomes one `returns` object.
+* **Scopes for private repositories.** When GitHub says a scope is
+  needed only for a private repository (usually `repo`), the entry
+  lists it in a separate `private_scopes` key, such as
+  `private_scopes => [ 'repo' ]`. `scopes` holds what every call
+  needs.
+* **No named scope.** When GitHub's description names no scope,
+  `scopes` is empty. Fill it in only if a call runs into trouble.
+* **Several scopes.** `scopes` means all of the listed scopes are
+  needed. Some entries list scopes GitHub gives as alternatives;
+  fix those if a call runs into trouble.
+* **Media types by status.** `media_types` is a hash whose keys are
+  the success statuses and whose values are arrays of the media types
+  a response with that status can have, such as
+  `{ 201 => [ 'application/json' ], 204 => [] }`. A body of `{}` is
+  JSON, so its status lists `application/json`.
+* **No body.** A success status with no body, such as a 204, has an
+  empty array in `media_types`, and the operation's POD says "This
+  response returns no message body." Its success holds zero objects,
+  which is an ordinary success.
+* **Downloads by redirect.** An operation that answers only with a
+  302 to a short-lived URL (artifacts, logs, tarballs, zipballs)
+  keeps the `Location` URL, fetches its contents, and returns one
+  type object holding both.
+* **Bodies with alternatives.** When the schema gives a body's
+  required fields as `anyOf` or `oneOf`, the entry has an `any_of`
+  or `one_of` key: a list of field sets, each set the fields that
+  must be given together, such as
+  `any_of => [ [ 'state' ], [ 'assignee' ], [ 'validity' ] ]`. For
+  `any_of` at least one set must be complete; for `one_of` exactly
+  one. Otherwise the engine returns a `Validation` error without
+  sending the request.
+* **Argument names that clash.** When an operation uses one name for
+  two things, such as a variable's current name in the path and its
+  new name in the body, the arguments get distinct names
+  (`current_name`, `new_name`). A query or body parameter whose
+  argument name differs from GitHub's has a `field` key with
+  GitHub's name, such as `field => 'name'`.
+
 ### Module layout
 
 Three layers: plumbing does the work, types are the things, porcelain
