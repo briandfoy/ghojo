@@ -114,14 +114,18 @@ type modules.
 
 ### Searching the schema without prompts
 
-* Find an operation: `grep -n "\"operationId\": \"actions/list-repo-variables\"" /Users/brian/Dev/ghojo-v2/schema/2026-03-10.json`,
-  then Read from a few lines above that.
-* Find a shared parameter, such as `per-page`: grep
-  `"per-page": {` and Read the hit that falls inside
-  `components/parameters`. Find where that section starts once with
-  `grep -n "\"parameters\": {" ...` near the end of the file.
-* Find a schema, such as `actions-variable`: grep
-  `"actions-variable": {` and use the hit inside `components/schemas`.
+Keep every pattern a bare, unquoted word: no quotes, backslashes, `{`,
+`:` or spaces in it. Those make the permission check prompt.
+
+* Find an operation: `grep -n actions/list-repo-variables /Users/brian/Dev/ghojo-v2/schema/2026-03-10.json`,
+  pick the `operationId` hit, then Read from a few lines above that.
+* Find a shared parameter, such as `per-page`: `grep -n per-page ...`
+  and Read the hit that falls inside `components/parameters`. Find
+  where that section starts once with `grep -n parameters ... | tail`
+  near the end of the file.
+* Find a schema, such as `actions-variable`:
+  `grep -n actions-variable ...` and use the hit inside
+  `components/schemas`.
 
 ## Work for each module agent
 

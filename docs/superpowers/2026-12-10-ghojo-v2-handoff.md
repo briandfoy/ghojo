@@ -116,7 +116,7 @@ The biggest ones, from `scratch/questions.md`:
   quotes, which made the permission check prompt. Agents were told to
   use plain patterns such as
   `grep -n actions/list-repo-variables schema/2026-03-10.json`. The
-  plan should be changed to that before it is reused.
+  plan's samples now use plain patterns too.
 * Implemented POD items (not stubs) in Users still say "the
   authenticated user" and run past 72 columns; Orgs implemented items
   put the summary on the path line. Left alone because the work covered
