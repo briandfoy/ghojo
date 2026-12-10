@@ -17,39 +17,81 @@ my %Endpoints = (
 		docs    => 'https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#add-social-accounts-for-the-authenticated-user',
 		},
 	'users/block' => {
-		method  => 'PUT',
-		path    => '/user/blocks/{username}',
-		stub    => true,
-		summary => 'Block a user',
-		docs    => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user',
+		method      => 'PUT',
+		path        => '/user/blocks/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Block a user',
+		docs        => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user',
 		},
 	'users/check-blocked' => {
-		method  => 'GET',
-		path    => '/user/blocks/{username}',
-		stub    => true,
-		summary => 'Check if a user is blocked by the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/blocks/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304, 404 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => 'boolean',
+		scopes      => [],
+		summary     => 'Check if a user is blocked by the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-the-authenticated-user',
 		},
 	'users/check-following-for-user' => {
-		method  => 'GET',
-		path    => '/users/{username}/following/{target_user}',
-		stub    => true,
-		summary => 'Check if a user follows another user',
-		docs    => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-user-follows-another-user',
+		method      => 'GET',
+		path        => '/users/{username}/following/{target_user}',
+		parameters  => [
+			{ name => 'username',    in => 'path', type => 'string', required => true },
+			{ name => 'target_user', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 404 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => 'boolean',
+		scopes      => [],
+		summary     => 'Check if a user follows another user',
+		docs        => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-user-follows-another-user',
 		},
 	'users/check-person-is-followed-by-authenticated' => {
-		method  => 'GET',
-		path    => '/user/following/{username}',
-		stub    => true,
-		summary => 'Check if a person is followed by the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-person-is-followed-by-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/following/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304, 404 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => 'boolean',
+		scopes      => [],
+		summary     => 'Check if a person is followed by the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-person-is-followed-by-the-authenticated-user',
 		},
 	'users/create-gpg-key-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/gpg_keys',
-		stub    => true,
-		summary => 'Create a GPG key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#create-a-gpg-key-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/gpg_keys',
+		parameters  => [
+			{ name => 'armored_public_key', in => 'body', type => 'string', required => true },
+			{ name => 'name',               in => 'body', type => 'string', required => false },
+			],
+		success     => [ 201, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::GPGKey',
+		scopes      => [ 'write:gpg_key' ],
+		summary     => 'Create a GPG key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#create-a-gpg-key-for-the-authenticated-user',
 		},
 	'users/create-issue-field-for-authenticated-user' => {
 		method  => 'POST',
@@ -59,102 +101,223 @@ my %Endpoints = (
 		docs    => 'https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#create-an-issue-field',
 		},
 	'users/create-issue-type-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/issue-types',
-		stub    => true,
-		summary => 'Create an issue type',
-		docs    => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#create-an-issue-type',
+		method      => 'POST',
+		path        => '/user/issue-types',
+		parameters  => [
+			{ name => 'name',        in => 'body', type => 'string',  required => true },
+			{ name => 'is_enabled',  in => 'body', type => 'boolean', required => true },
+			{ name => 'description', in => 'body', type => 'string',  required => false },
+			{ name => 'color',       in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Organization::IssueType',
+		scopes      => [ 'user' ],
+		summary     => 'Create an issue type',
+		docs        => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#create-an-issue-type',
 		},
 	'users/create-public-ssh-key-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/keys',
-		stub    => true,
-		summary => 'Create a public SSH key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#create-a-public-ssh-key-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/keys',
+		parameters  => [
+			{ name => 'key',   in => 'body', type => 'string', required => true },
+			{ name => 'title', in => 'body', type => 'string', required => false },
+			],
+		success     => [ 201, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::SSHKey',
+		scopes      => [ 'write:public_key' ],
+		summary     => 'Create a public SSH key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#create-a-public-ssh-key-for-the-authenticated-user',
 		},
 	'users/create-ssh-signing-key-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/ssh_signing_keys',
-		stub    => true,
-		summary => 'Create a SSH signing key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#create-a-ssh-signing-key-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/ssh_signing_keys',
+		parameters  => [
+			{ name => 'key',   in => 'body', type => 'string', required => true },
+			{ name => 'title', in => 'body', type => 'string', required => false },
+			],
+		success     => [ 201, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::SSHSigningKey',
+		scopes      => [ 'write:ssh_signing_key' ],
+		summary     => 'Create a SSH signing key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#create-a-ssh-signing-key-for-the-authenticated-user',
 		},
 	'users/delete-attestations-bulk' => {
-		method  => 'POST',
-		path    => '/users/{username}/attestations/delete-request',
-		stub    => true,
-		summary => 'Delete attestations in bulk',
-		docs    => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk',
+		method      => 'POST',
+		path        => '/users/{username}/attestations/delete-request',
+		parameters  => [
+			{ name => 'username',        in => 'path', type => 'string', required => true },
+			{ name => 'subject_digests', in => 'body', type => 'array',  required => false },
+			{ name => 'attestation_ids', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations in bulk',
+		docs        => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk',
 		},
 	'users/delete-attestations-by-id' => {
-		method  => 'DELETE',
-		path    => '/users/{username}/attestations/{attestation_id}',
-		stub    => true,
-		summary => 'Delete attestations by ID',
-		docs    => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-id',
+		method      => 'DELETE',
+		path        => '/users/{username}/attestations/{attestation_id}',
+		parameters  => [
+			{ name => 'username',       in => 'path', type => 'string',  required => true },
+			{ name => 'attestation_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations by ID',
+		docs        => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-id',
 		},
 	'users/delete-attestations-by-subject-digest' => {
-		method  => 'DELETE',
-		path    => '/users/{username}/attestations/digest/{subject_digest}',
-		stub    => true,
-		summary => 'Delete attestations by subject digest',
-		docs    => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest',
+		method      => 'DELETE',
+		path        => '/users/{username}/attestations/digest/{subject_digest}',
+		parameters  => [
+			{ name => 'username',       in => 'path', type => 'string', required => true },
+			{ name => 'subject_digest', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations by subject digest',
+		docs        => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest',
 		},
 	'users/delete-email-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/emails',
-		stub    => true,
-		summary => 'Delete an email address for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#delete-an-email-address-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/emails',
+		parameters  => [
+			{ name => 'emails', in => 'body', type => 'array', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user' ],
+		summary     => 'Delete an email address for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#delete-an-email-address-for-the-authenticated-user',
 		},
 	'users/delete-gpg-key-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/gpg_keys/{gpg_key_id}',
-		stub    => true,
-		summary => 'Delete a GPG key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg-key-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/gpg_keys/{gpg_key_id}',
+		parameters  => [
+			{ name => 'gpg_key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:gpg_key' ],
+		summary     => 'Delete a GPG key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg-key-for-the-authenticated-user',
 		},
 	'users/delete-issue-field-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/issue-fields/{issue_field_id}',
-		stub    => true,
-		summary => 'Delete an issue field',
-		docs    => 'https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#delete-an-issue-field',
+		method      => 'DELETE',
+		path        => '/user/issue-fields/{issue_field_id}',
+		parameters  => [
+			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user' ],
+		summary     => 'Delete an issue field',
+		docs        => 'https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#delete-an-issue-field',
 		},
 	'users/delete-issue-type-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/issue-types/{issue_type_id}',
-		stub    => true,
-		summary => 'Delete an issue type',
-		docs    => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#delete-an-issue-type',
+		method      => 'DELETE',
+		path        => '/user/issue-types/{issue_type_id}',
+		parameters  => [
+			{ name => 'issue_type_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user' ],
+		summary     => 'Delete an issue type',
+		docs        => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#delete-an-issue-type',
 		},
 	'users/delete-public-ssh-key-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/keys/{key_id}',
-		stub    => true,
-		summary => 'Delete a public SSH key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-ssh-key-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/keys/{key_id}',
+		parameters  => [
+			{ name => 'key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:public_key' ],
+		summary     => 'Delete a public SSH key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-ssh-key-for-the-authenticated-user',
 		},
 	'users/delete-social-account-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/social_accounts',
-		stub    => true,
-		summary => 'Delete social accounts for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#delete-social-accounts-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/social_accounts',
+		parameters  => [
+			{ name => 'account_urls', in => 'body', type => 'array', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user' ],
+		summary     => 'Delete social accounts for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#delete-social-accounts-for-the-authenticated-user',
 		},
 	'users/delete-ssh-signing-key-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/ssh_signing_keys/{ssh_signing_key_id}',
-		stub    => true,
-		summary => 'Delete an SSH signing key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#delete-an-ssh-signing-key-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/ssh_signing_keys/{ssh_signing_key_id}',
+		parameters  => [
+			{ name => 'ssh_signing_key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:ssh_signing_key' ],
+		summary     => 'Delete an SSH signing key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#delete-an-ssh-signing-key-for-the-authenticated-user',
 		},
 	'users/follow' => {
-		method  => 'PUT',
-		path    => '/user/following/{username}',
-		stub    => true,
-		summary => 'Follow a user',
-		docs    => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#follow-a-user',
+		method      => 'PUT',
+		path        => '/user/following/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user:follow' ],
+		summary     => 'Follow a user',
+		docs        => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#follow-a-user',
 		},
 	'users/get-authenticated' => {
 		method      => 'GET',
@@ -207,25 +370,49 @@ my %Endpoints = (
 		docs    => 'https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-contextual-information-for-a-user',
 		},
 	'users/get-gpg-key-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/gpg_keys/{gpg_key_id}',
-		stub    => true,
-		summary => 'Get a GPG key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#get-a-gpg-key-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/gpg_keys/{gpg_key_id}',
+		parameters  => [
+			{ name => 'gpg_key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::GPGKey',
+		scopes      => [ 'read:gpg_key' ],
+		summary     => 'Get a GPG key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#get-a-gpg-key-for-the-authenticated-user',
 		},
 	'users/get-public-ssh-key-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/keys/{key_id}',
-		stub    => true,
-		summary => 'Get a public SSH key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#get-a-public-ssh-key-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/keys/{key_id}',
+		parameters  => [
+			{ name => 'key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::SSHKey',
+		scopes      => [ 'read:public_key' ],
+		summary     => 'Get a public SSH key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#get-a-public-ssh-key-for-the-authenticated-user',
 		},
 	'users/get-ssh-signing-key-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/ssh_signing_keys/{ssh_signing_key_id}',
-		stub    => true,
-		summary => 'Get an SSH signing key for the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#get-an-ssh-signing-key-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/ssh_signing_keys/{ssh_signing_key_id}',
+		parameters  => [
+			{ name => 'ssh_signing_key_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User::SSHSigningKey',
+		scopes      => [ 'read:ssh_signing_key' ],
+		summary     => 'Get an SSH signing key for the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#get-an-ssh-signing-key-for-the-authenticated-user',
 		},
 	'users/list' => {
 		method  => 'GET',
@@ -375,25 +562,56 @@ my %Endpoints = (
 		docs    => 'https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#set-primary-email-visibility-for-the-authenticated-user',
 		},
 	'users/unblock' => {
-		method  => 'DELETE',
-		path    => '/user/blocks/{username}',
-		stub    => true,
-		summary => 'Unblock a user',
-		docs    => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#unblock-a-user',
+		method      => 'DELETE',
+		path        => '/user/blocks/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Unblock a user',
+		docs        => 'https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#unblock-a-user',
 		},
 	'users/unfollow' => {
-		method  => 'DELETE',
-		path    => '/user/following/{username}',
-		stub    => true,
-		summary => 'Unfollow a user',
-		docs    => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#unfollow-a-user',
+		method      => 'DELETE',
+		path        => '/user/following/{username}',
+		parameters  => [
+			{ name => 'username', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'user:follow' ],
+		summary     => 'Unfollow a user',
+		docs        => 'https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#unfollow-a-user',
 		},
 	'users/update-authenticated' => {
-		method  => 'PATCH',
-		path    => '/user',
-		stub    => true,
-		summary => 'Update the authenticated user',
-		docs    => 'https://docs.github.com/rest/users/users?apiVersion=2026-03-10#update-the-authenticated-user',
+		method      => 'PATCH',
+		path        => '/user',
+		parameters  => [
+			{ name => 'name',             in => 'body', type => 'string',  required => false },
+			{ name => 'email',            in => 'body', type => 'string',  required => false },
+			{ name => 'blog',             in => 'body', type => 'string',  required => false },
+			{ name => 'twitter_username', in => 'body', type => 'string',  required => false },
+			{ name => 'company',          in => 'body', type => 'string',  required => false },
+			{ name => 'location',         in => 'body', type => 'string',  required => false },
+			{ name => 'hireable',         in => 'body', type => 'boolean', required => false },
+			{ name => 'bio',              in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::User',
+		scopes      => [],
+		summary     => 'Update the authenticated user',
+		docs        => 'https://docs.github.com/rest/users/users?apiVersion=2026-03-10#update-the-authenticated-user',
 		},
 	'users/update-issue-field-for-authenticated-user' => {
 		method  => 'PATCH',
@@ -403,11 +621,23 @@ my %Endpoints = (
 		docs    => 'https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#update-an-issue-field',
 		},
 	'users/update-issue-type-for-authenticated-user' => {
-		method  => 'PUT',
-		path    => '/user/issue-types/{issue_type_id}',
-		stub    => true,
-		summary => 'Update an issue type',
-		docs    => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#update-an-issue-type',
+		method      => 'PUT',
+		path        => '/user/issue-types/{issue_type_id}',
+		parameters  => [
+			{ name => 'issue_type_id', in => 'path', type => 'integer', required => true },
+			{ name => 'name',          in => 'body', type => 'string',  required => true },
+			{ name => 'is_enabled',    in => 'body', type => 'boolean', required => true },
+			{ name => 'description',   in => 'body', type => 'string',  required => false },
+			{ name => 'color',         in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Organization::IssueType',
+		scopes      => [ 'user' ],
+		summary     => 'Update an issue type',
+		docs        => 'https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#update-an-issue-type',
 		},
 	);
 
@@ -443,7 +673,8 @@ The path template, such as C</users/{username}>.
 =item * parameters
 
 An array reference of the operation's parameters. Each is a hash
-reference with the parameter's C<name>, where it goes (C<in>), its
+reference with the parameter's C<name>, where it goes (C<in>: C<path>
+for a value in the path, C<body> for a key in the JSON body), its
 C<type>, and whether it is C<required>.
 
 =item * success
@@ -462,11 +693,15 @@ list. Otherwise C<undef>.
 
 =item * media_types
 
-An array reference of the media types the response can have.
+An array reference of the media types the response can have. It is
+empty when a successful response has no body.
 
 =item * returns
 
-The L<Ghojo::Type> class of a successful response.
+The L<Ghojo::Type> class of a successful response, or C<undef> when a
+successful response has no body. It is C<boolean> when the operation
+answers yes or no: a success then holds true, or false when GitHub
+answered 404.
 
 =item * scopes
 
@@ -521,31 +756,39 @@ L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#add-s
 
 =item * users/block
 
-C<PUT /user/blocks/{username}>. Block a user. Not implemented yet.
+C<PUT /user/blocks/{username}>. Block a user. A success holds no object.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user>
 
 =item * users/check-blocked
 
-C<GET /user/blocks/{username}>. Check if a user is blocked by the authenticated user. Not implemented yet.
+C<GET /user/blocks/{username}>. Check if a user is blocked by the authenticated user. A success
+holds true if the user is blocked, and false if not. GitHub also says
+no for an account it has marked as spam.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-the-authenticated-user>
 
 =item * users/check-following-for-user
 
-C<GET /users/{username}/following/{target_user}>. Check if a user follows another user. Not implemented yet.
+C<GET /users/{username}/following/{target_user}>. Check if a user follows another user. A success
+holds true if the user follows the target user, and false if not.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-user-follows-another-user>
 
 =item * users/check-person-is-followed-by-authenticated
 
-C<GET /user/following/{username}>. Check if a person is followed by the authenticated user. Not implemented yet.
+C<GET /user/following/{username}>. Check if a person is followed by the authenticated user. A
+success holds true if the authenticated user follows the person, and
+false if not.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-person-is-followed-by-the-authenticated-user>
 
 =item * users/create-gpg-key-for-authenticated-user
 
-C<POST /user/gpg_keys>. Create a GPG key for the authenticated user. Not implemented yet.
+C<POST /user/gpg_keys>. Create a GPG key for the authenticated user. It takes
+C<armored_public_key> and an optional C<name>, and returns a
+L<Ghojo::Type::User::GPGKey>. A classic token needs the C<write:gpg_key>
+scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#create-a-gpg-key-for-the-authenticated-user>
 
@@ -557,85 +800,105 @@ L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#create-a
 
 =item * users/create-issue-type-for-authenticated-user
 
-C<POST /user/issue-types>. Create an issue type. Not implemented yet.
+C<POST /user/issue-types>. Create an issue type. It takes C<name>, C<is_enabled>, and an
+optional C<description> and C<color>, and returns a
+L<Ghojo::Type::Organization::IssueType>. A classic token needs the
+C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#create-an-issue-type>
 
 =item * users/create-public-ssh-key-for-authenticated-user
 
-C<POST /user/keys>. Create a public SSH key for the authenticated user. Not implemented yet.
+C<POST /user/keys>. Create a public SSH key for the authenticated user. It takes C<key>
+and an optional C<title>, and returns a L<Ghojo::Type::User::SSHKey>.
+A classic token needs the C<write:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#create-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/create-ssh-signing-key-for-authenticated-user
 
-C<POST /user/ssh_signing_keys>. Create a SSH signing key for the authenticated user. Not implemented yet.
+C<POST /user/ssh_signing_keys>. Create a SSH signing key for the authenticated user. It
+takes C<key> and an optional C<title>, and returns a
+L<Ghojo::Type::User::SSHSigningKey>. A classic token needs the
+C<write:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#create-a-ssh-signing-key-for-the-authenticated-user>
 
 =item * users/delete-attestations-bulk
 
-C<POST /users/{username}/attestations/delete-request>. Delete attestations in bulk. Not implemented yet.
+C<POST /users/{username}/attestations/delete-request>. Delete attestations in bulk. It
+takes either C<subject_digests> or C<attestation_ids>, an array
+reference of up to 1024, but not both. A success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk>
 
 =item * users/delete-attestations-by-id
 
-C<DELETE /users/{username}/attestations/{attestation_id}>. Delete attestations by ID. Not implemented yet.
+C<DELETE /users/{username}/attestations/{attestation_id}>. Delete attestations by ID. A success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * users/delete-attestations-by-subject-digest
 
-C<DELETE /users/{username}/attestations/digest/{subject_digest}>. Delete attestations by subject digest. Not implemented yet.
+C<DELETE /users/{username}/attestations/digest/{subject_digest}>. Delete attestations by subject digest. A success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
 
 =item * users/delete-email-for-authenticated-user
 
-C<DELETE /user/emails>. Delete an email address for the authenticated user. Not implemented yet.
+C<DELETE /user/emails>. Delete an email address for the authenticated user. It takes
+C<emails>, an array reference of the addresses. A success holds no
+object. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#delete-an-email-address-for-the-authenticated-user>
 
 =item * users/delete-gpg-key-for-authenticated-user
 
-C<DELETE /user/gpg_keys/{gpg_key_id}>. Delete a GPG key for the authenticated user. Not implemented yet.
+C<DELETE /user/gpg_keys/{gpg_key_id}>. Delete a GPG key for the authenticated user. A success holds no object.
+A classic token needs the C<admin:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg-key-for-the-authenticated-user>
 
 =item * users/delete-issue-field-for-authenticated-user
 
-C<DELETE /user/issue-fields/{issue_field_id}>. Delete an issue field. Not implemented yet.
+C<DELETE /user/issue-fields/{issue_field_id}>. Delete an issue field. A success holds no object.
+A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#delete-an-issue-field>
 
 =item * users/delete-issue-type-for-authenticated-user
 
-C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type. Not implemented yet.
+C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type. A success holds no object.
+A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#delete-an-issue-type>
 
 =item * users/delete-public-ssh-key-for-authenticated-user
 
-C<DELETE /user/keys/{key_id}>. Delete a public SSH key for the authenticated user. Not implemented yet.
+C<DELETE /user/keys/{key_id}>. Delete a public SSH key for the authenticated user. A success holds no object.
+A classic token needs the C<admin:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/delete-social-account-for-authenticated-user
 
-C<DELETE /user/social_accounts>. Delete social accounts for the authenticated user. Not implemented yet.
+C<DELETE /user/social_accounts>. Delete social accounts for the authenticated user. It
+takes C<account_urls>, an array reference of the profile URLs. A
+success holds no object. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#delete-social-accounts-for-the-authenticated-user>
 
 =item * users/delete-ssh-signing-key-for-authenticated-user
 
-C<DELETE /user/ssh_signing_keys/{ssh_signing_key_id}>. Delete an SSH signing key for the authenticated user. Not implemented yet.
+C<DELETE /user/ssh_signing_keys/{ssh_signing_key_id}>. Delete an SSH signing key for the authenticated user. A success holds no object.
+A classic token needs the C<admin:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#delete-an-ssh-signing-key-for-the-authenticated-user>
 
 =item * users/follow
 
-C<PUT /user/following/{username}>. Follow a user. Not implemented yet.
+C<PUT /user/following/{username}>. Follow a user. A success holds no object.
+A classic token needs the C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#follow-a-user>
 
@@ -668,19 +931,22 @@ L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-contextual-
 
 =item * users/get-gpg-key-for-authenticated-user
 
-C<GET /user/gpg_keys/{gpg_key_id}>. Get a GPG key for the authenticated user. Not implemented yet.
+C<GET /user/gpg_keys/{gpg_key_id}>. Get a GPG key for the authenticated user. It returns a
+L<Ghojo::Type::User::GPGKey>. A classic token needs the C<read:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#get-a-gpg-key-for-the-authenticated-user>
 
 =item * users/get-public-ssh-key-for-authenticated-user
 
-C<GET /user/keys/{key_id}>. Get a public SSH key for the authenticated user. Not implemented yet.
+C<GET /user/keys/{key_id}>. Get a public SSH key for the authenticated user. It returns a
+L<Ghojo::Type::User::SSHKey>. A classic token needs the C<read:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#get-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/get-ssh-signing-key-for-authenticated-user
 
-C<GET /user/ssh_signing_keys/{ssh_signing_key_id}>. Get an SSH signing key for the authenticated user. Not implemented yet.
+C<GET /user/ssh_signing_keys/{ssh_signing_key_id}>. Get an SSH signing key for the authenticated user. It returns a
+L<Ghojo::Type::User::SSHSigningKey>. A classic token needs the C<read:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#get-an-ssh-signing-key-for-the-authenticated-user>
 
@@ -812,19 +1078,22 @@ L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#set-primary-em
 
 =item * users/unblock
 
-C<DELETE /user/blocks/{username}>. Unblock a user. Not implemented yet.
+C<DELETE /user/blocks/{username}>. Unblock a user. A success holds no object.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#unblock-a-user>
 
 =item * users/unfollow
 
-C<DELETE /user/following/{username}>. Unfollow a user. Not implemented yet.
+C<DELETE /user/following/{username}>. Unfollow a user. A success holds no object.
+A classic token needs the C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#unfollow-a-user>
 
 =item * users/update-authenticated
 
-C<PATCH /user>. Update the authenticated user. Not implemented yet.
+C<PATCH /user>. Update the authenticated user. It takes any of C<name>, C<email>,
+C<blog>, C<twitter_username>, C<company>, C<location>, C<hireable>, and
+C<bio>, and returns the updated L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#update-the-authenticated-user>
 
@@ -836,7 +1105,10 @@ L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#update-a
 
 =item * users/update-issue-type-for-authenticated-user
 
-C<PUT /user/issue-types/{issue_type_id}>. Update an issue type. Not implemented yet.
+C<PUT /user/issue-types/{issue_type_id}>. Update an issue type. It takes C<name>,
+C<is_enabled>, and an optional C<description> and C<color>, and returns
+the updated L<Ghojo::Type::Organization::IssueType>. A classic token
+needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#update-an-issue-type>
 

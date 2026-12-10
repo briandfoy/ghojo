@@ -157,6 +157,104 @@ subtest 'not modified' => sub {
 	ok( ! $result->has_objects, 'has no objects' );
 	};
 
+=item * no body
+
+For an endpoint that answers with no body, a 204 is a success with no
+objects. A 200 with a body is a mismatch.
+
+=cut
+
+subtest 'no body' => sub {
+	my %follow = (
+		%rate_limit,
+		method      => 'PUT',
+		path        => '/user/following/{username}',
+		success     => [ 204, 304 ],
+		media_types => [],
+		returns     => undef,
+		);
+
+	%response = ( code => 204 );
+	my $result = engine()->request( \%follow, username => 'octocat' );
+	ok $result->is_success, 'is a success';
+	ok ! $result->has_objects, 'has no objects';
+	is $request->method, 'PUT', 'method';
+	is $request->url->path->to_string, '/user/following/octocat', 'path';
+
+	%response = ( code => 200, body => 'surprise' );
+	my $error = error_of( engine()->request( { %follow, success => [ 200, 204 ] }, username => 'octocat' ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'a body';
+	is $error->expected, 'no body', 'expected no body';
+	is $error->got, 'surprise', 'got the body';
+	};
+
+=item * yes or no
+
+For an endpoint that answers yes or no, a 204 is a success holding
+true, and a 404 is a success holding false.
+
+=cut
+
+subtest 'yes or no' => sub {
+	my %check = (
+		%rate_limit,
+		path        => '/user/following/{username}',
+		success     => [ 204, 304, 404 ],
+		media_types => [],
+		returns     => 'boolean',
+		);
+
+	%response = ( code => 204 );
+	my $result = engine()->request( \%check, username => 'octocat' );
+	ok $result->is_success, '204 is a success';
+	is_deeply [ $result->objects->each ], [ true ], '204 holds true';
+
+	%response = ( code => 404, json => { message => 'Not Found' } );
+	$result = engine()->request( \%check, username => 'octocat' );
+	ok $result->is_success, '404 is a success';
+	is_deeply [ $result->objects->each ], [ false ], '404 holds false';
+	};
+
+=item * body
+
+The engine sends body values as a JSON object, with Perl's C<true> as a
+JSON boolean. A missing required body value is a validation failure,
+and nothing is sent. An endpoint without body parameters sends no body.
+
+=cut
+
+subtest 'body' => sub {
+	my %create = (
+		%rate_limit,
+		method     => 'POST',
+		path       => '/user/issue-types',
+		parameters => [
+			{ name => 'name',        in => 'body', type => 'string',  required => true },
+			{ name => 'is_enabled',  in => 'body', type => 'boolean', required => true },
+			{ name => 'description', in => 'body', type => 'string',  required => false },
+			],
+		);
+
+	%response = ( code => 200, json => \%overview );
+	engine()->request( \%create, name => 'Bug', is_enabled => true );
+	is $request->method, 'POST', 'method';
+	is $request->headers->content_type, 'application/json', 'Content-Type header';
+	is_deeply $request->json, { name => 'Bug', is_enabled => Mojo::JSON::true }, 'body';
+	is $request->body, '{"is_enabled":true,"name":"Bug"}', 'true is a JSON boolean';
+
+	undef $request;
+	my $result = engine()->request( \%create, is_enabled => false );
+	ok $result->is_failure, 'missing body value is a failure';
+	is_deeply
+		[ map { $_->message } $result->errors->each ],
+		[ 'Missing body value <name>' ],
+		'message names the missing value';
+	ok ! defined $request, 'sends nothing';
+
+	engine()->request( \%rate_limit );
+	is $request->body, '', 'no body without body parameters';
+	};
+
 =item * path values
 
 The engine fills the path's placeholders from the arguments and escapes

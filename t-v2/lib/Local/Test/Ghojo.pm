@@ -39,7 +39,7 @@ Local::Test::Ghojo - test a Ghojo object the way Test::Mojo tests an app
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 
-		->call_ok( 'users_block' => username => 'octocat' )
+		->call_ok( 'users_get_context_for_user' => username => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' )
 		->no_objects_ok
 

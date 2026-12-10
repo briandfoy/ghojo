@@ -34,9 +34,35 @@ my $class = 'Ghojo::Plumbing::Users';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 
 my %implemented = (
-	'users/get-authenticated' => 'GET /user',
-	'users/get-by-id'         => 'GET /user/{account_id}',
-	'users/get-by-username'   => 'GET /users/{username}',
+	'users/block'                                         => [ 'PUT /user/blocks/{username}',                                   undef ],
+	'users/check-blocked'                                 => [ 'GET /user/blocks/{username}',                                   'boolean' ],
+	'users/check-following-for-user'                      => [ 'GET /users/{username}/following/{target_user}',                 'boolean' ],
+	'users/check-person-is-followed-by-authenticated'     => [ 'GET /user/following/{username}',                                'boolean' ],
+	'users/create-gpg-key-for-authenticated-user'         => [ 'POST /user/gpg_keys',                                           'Ghojo::Type::User::GPGKey' ],
+	'users/create-issue-type-for-authenticated-user'      => [ 'POST /user/issue-types',                                        'Ghojo::Type::Organization::IssueType' ],
+	'users/create-public-ssh-key-for-authenticated-user'  => [ 'POST /user/keys',                                               'Ghojo::Type::User::SSHKey' ],
+	'users/create-ssh-signing-key-for-authenticated-user' => [ 'POST /user/ssh_signing_keys',                                   'Ghojo::Type::User::SSHSigningKey' ],
+	'users/delete-attestations-bulk'                      => [ 'POST /users/{username}/attestations/delete-request',            undef ],
+	'users/delete-attestations-by-id'                     => [ 'DELETE /users/{username}/attestations/{attestation_id}',        undef ],
+	'users/delete-attestations-by-subject-digest'         => [ 'DELETE /users/{username}/attestations/digest/{subject_digest}', undef ],
+	'users/delete-email-for-authenticated-user'           => [ 'DELETE /user/emails',                                           undef ],
+	'users/delete-gpg-key-for-authenticated-user'         => [ 'DELETE /user/gpg_keys/{gpg_key_id}',                            undef ],
+	'users/delete-issue-field-for-authenticated-user'     => [ 'DELETE /user/issue-fields/{issue_field_id}',                    undef ],
+	'users/delete-issue-type-for-authenticated-user'      => [ 'DELETE /user/issue-types/{issue_type_id}',                      undef ],
+	'users/delete-public-ssh-key-for-authenticated-user'  => [ 'DELETE /user/keys/{key_id}',                                    undef ],
+	'users/delete-social-account-for-authenticated-user'  => [ 'DELETE /user/social_accounts',                                  undef ],
+	'users/delete-ssh-signing-key-for-authenticated-user' => [ 'DELETE /user/ssh_signing_keys/{ssh_signing_key_id}',            undef ],
+	'users/follow'                                        => [ 'PUT /user/following/{username}',                                undef ],
+	'users/get-authenticated'                             => [ 'GET /user',                                                     'Ghojo::Type::User' ],
+	'users/get-by-id'                                     => [ 'GET /user/{account_id}',                                        'Ghojo::Type::User' ],
+	'users/get-by-username'                               => [ 'GET /users/{username}',                                         'Ghojo::Type::User' ],
+	'users/get-gpg-key-for-authenticated-user'            => [ 'GET /user/gpg_keys/{gpg_key_id}',                               'Ghojo::Type::User::GPGKey' ],
+	'users/get-public-ssh-key-for-authenticated-user'     => [ 'GET /user/keys/{key_id}',                                       'Ghojo::Type::User::SSHKey' ],
+	'users/get-ssh-signing-key-for-authenticated-user'    => [ 'GET /user/ssh_signing_keys/{ssh_signing_key_id}',               'Ghojo::Type::User::SSHSigningKey' ],
+	'users/unblock'                                       => [ 'DELETE /user/blocks/{username}',                                undef ],
+	'users/unfollow'                                      => [ 'DELETE /user/following/{username}',                             undef ],
+	'users/update-authenticated'                          => [ 'PATCH /user',                                                   'Ghojo::Type::User' ],
+	'users/update-issue-type-for-authenticated-user'      => [ 'PUT /user/issue-types/{issue_type_id}',                         'Ghojo::Type::Organization::IssueType' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -69,21 +95,27 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the three implemented operations has its method and path, every
+Each of the 29 implemented operations has its method and path, every
 key of a full entry, and a C<users> doc link pinned to the API version.
-It returns a L<Ghojo::Type::User>, succeeds with a 200, and lists each
-placeholder in its path as a required path parameter.
+It returns its type, C<undef> when it answers with no body, or
+C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
+204, a yes-or-no operation also succeeds with a 404, it lists each
+placeholder in its path as a required path parameter, and every
+parameter goes in the path or the body.
 
 =cut
 
 subtest 'implemented' => sub {
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
+		my( $method_path, $returns ) = $implemented{$id}->@*;
 
-		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
+		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
-		is $endpoint->{returns}, 'Ghojo::Type::User', "$id returns a user";
-		ok scalar( grep { $_ == 200 } $endpoint->{success}->@* ), "$id succeeds with 200";
+		is $endpoint->{returns}, $returns, "$id returns " . ( $returns // 'nothing' );
+		ok scalar( grep { $_ == 200 or $_ == 201 or $_ == 204 } $endpoint->{success}->@* ), "$id succeeds with 200, 201, or 204";
+		ok scalar( grep { $_ == 404 } $endpoint->{success}->@* ), "$id succeeds with 404"
+			if ( $returns // '' ) eq 'boolean';
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/users/\S+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -91,6 +123,8 @@ subtest 'implemented' => sub {
 			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
 			\@placeholders,
 			"$id lists its path parameters";
+		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
+			"$id parameters go in the path or the body";
 		}
 	};
 
@@ -103,7 +137,7 @@ and docs.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 52, 'has 52 stubs';
+	is scalar @stubs, 26, 'has 26 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -127,7 +161,7 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( users_block => username => 'octocat' )
+		->call_ok( users_get_context_for_user => username => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 

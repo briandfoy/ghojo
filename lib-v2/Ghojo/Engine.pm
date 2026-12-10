@@ -96,10 +96,16 @@ sub new ( $class, %args ) {
 
 Send the request that ENDPOINT, an entry from an endpoint table,
 describes, and wait for the answer. ARGS has a value for each
-placeholder in the endpoint's path, such as C<owner> and C<repo>.
+placeholder in the endpoint's path, such as C<owner> and C<repo>, and
+for each body parameter the request sends, such as C<title>. Body
+values go to GitHub as a JSON object; Perl's C<true> and C<false> go as
+JSON booleans.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
-endpoint's type, or a L<Ghojo::Result::Failure> holding the error:
+endpoint's type, or holding nothing for an endpoint whose response has
+no body. For an endpoint that answers yes or no, the success holds
+true, or false when GitHub answered 404. Otherwise, it returns a
+L<Ghojo::Result::Failure> holding the error:
 
 =over 4
 
@@ -109,8 +115,8 @@ ENDPOINT is a stub that Ghojo doesn't implement yet. Nothing is sent.
 
 =item * L<Ghojo::Error::Validation>
 
-ARGS is missing a path value, or has one the path doesn't use, and
-nothing is sent. Or GitHub answered 422 because it didn't accept what
+ARGS is missing a path value or a required body value, or has a value
+the endpoint doesn't use, and nothing is sent. Or GitHub answered 422 because it didn't accept what
 the request sent.
 
 =item * L<Ghojo::Error::NeedsAuth>
@@ -129,7 +135,7 @@ doesn't have the scopes or permissions the request needs.
 
 =item * L<Ghojo::Error::NotFound>
 
-GitHub answered 404.
+GitHub answered 404, and the endpoint doesn't list 404 as a success.
 
 =item * L<Ghojo::Error::ServerError>
 
@@ -137,8 +143,9 @@ GitHub answered with a 5xx status, or it couldn't be reached.
 
 =item * L<Ghojo::Error::Mismatch>
 
-GitHub answered with a status the endpoint doesn't expect, or with a
-body that isn't the endpoint's type.
+GitHub answered with a status the endpoint doesn't expect, with a
+body that isn't the endpoint's type, or with a body when the endpoint
+expects none.
 
 =item * L<Ghojo::Error::Unclassified>
 
@@ -175,6 +182,18 @@ sub request_p ( $self, $endpoint, %args ) {
 			: do { push @errors, "Missing path value <$1>"; '' }
 		}gaer;
 
+	my @body_parameters = grep { $_->{in} eq 'body' } $endpoint->{parameters}->@*;
+	my %body;
+	foreach my $parameter ( @body_parameters ) {
+		my $name = $parameter->{name};
+		if( exists $args{$name} ) {
+			$body{$name} = delete $args{$name};
+			}
+		elsif( $parameter->{required} ) {
+			push @errors, "Missing body value <$name>";
+			}
+		}
+
 	push @errors, map { "Unknown argument <$_>" } sort keys %args;
 
 	if( @errors ) {
@@ -182,8 +201,10 @@ sub request_p ( $self, $endpoint, %args ) {
 		return Mojo::Promise->resolve( Ghojo::Result::Base->new( errors => \@validation ) );
 		}
 
+	my @body = @body_parameters ? ( json => \%body ) : ();
+
 	my $url = $self->{base_url}->clone->path( $path );
-	my $tx  = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers );
+	my $tx  = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers => @body );
 
 	$self->{ua}->start_p( $tx )
 		->then( sub ( $tx ) { $self->_result( $endpoint, $tx->res ) } )
@@ -217,6 +238,20 @@ sub _result ( $self, $endpoint, $res ) {
 
 	# Not Modified has no body
 	return Ghojo::Result::Base->simple_success if $code == 304;
+
+	unless( defined $endpoint->{returns} ) {
+		return Ghojo::Result::Base->simple_success unless length $res->body;
+		return _failure( 'Mismatch',
+			code     => $code,
+			message  => 'The response has a body, but should not',
+			expected => 'no body',
+			got      => $res->body,
+			);
+		}
+
+	if( $endpoint->{returns} eq 'boolean' ) {
+		return Ghojo::Result::Base->new( objects => [ $code == 404 ? false : true ] );
+		}
 
 	my $json = $res->json;
 	unless( ref $json eq ref {} ) {

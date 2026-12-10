@@ -23,3 +23,28 @@
   asking before running shell commands, for reading these files only.
 * The file is large (about 14 MB). Search it with `grep` or read it
   in parts rather than all at once.
+
+## Working without permission prompts
+
+Work in whatever way is least likely to stop for a permission prompt.
+
+* Use the Read, Edit, and Write tools for files, never the shell:
+  no `cat`, `sed`, `ls`, `perl -pi`, `echo >`, or heredocs to read or
+  write files.
+* Run one plain shell command at a time, with absolute paths. No
+  `cd`, `&&`, `||`, `;`, `$(...)`, backticks, or redirection.
+* A pipe is fine only when every command in it is read-only, such as
+  `grep ... | head`.
+* Keep `grep` patterns plain. A pattern with `|`, `(`, `$`, `%`, `*`,
+  or `;` can make the permission check prompt, even in quotes. Run
+  several simple greps, or read the file with the Read tool instead.
+* Prefer `grep`, `head`, `tail`, `wc`, `git status`, `git diff`,
+  `git log`, and `podchecker`. Don't run `perl`, `prove`, `cover`,
+  `curl`, or anything that installs, deletes, or moves files; the
+  owner runs those.
+* Temporary files go in this repo's `scratch/`, written with the
+  Write tool. Don't write outside the working directory.
+* Get GitHub API facts from `schema/`, not the network.
+* In an unattended session, don't stop to ask. Write each open
+  question, with the call you made in the meantime, to
+  `scratch/questions.md`, and keep going.
