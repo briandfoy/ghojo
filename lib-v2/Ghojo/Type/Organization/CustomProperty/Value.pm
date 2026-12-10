@@ -17,9 +17,24 @@ Ghojo::Type::Organization::CustomProperty::Value - the value of a custom propert
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Organization::CustomProperty::Value;
+
+	my $value = Ghojo::Type::Organization::CustomProperty::Value->new( {
+		property_name => 'environment',
+		value         => 'production',
+		} );
+
+	say $value->property_name;   # environment
+	say $value->value;           # production
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents one repository's value for one custom property (see
+L<Ghojo::Type::Organization::CustomProperty>).
+
+GitHub sends a list of them for each repository from
+C</orgs/{org}/properties/values>, and for one repository from
+C</repos/{owner}/{repo}/properties/values>.
 
 It comes from these API schemas:
 
@@ -29,19 +44,46 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new custom property value from HASH_REF, a value as GitHub
+sends it. It warns about each key that is not a custom property value
+field and leaves it out.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>.
 
 =over 4
 
 =item * property_name
 
-A string. The name of the property.
+A string. The property's name.
 
 =item * value
 
-A string or a list of string. The value assigned to the property.
+The repository's value: a string, or an array reference of strings for
+a C<multi_select> property, or C<undef> if the repository has no
+value.
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * The REST endpoints for custom properties
+
+L<https://docs.github.com/en/rest/orgs/custom-properties?apiVersion=2026-03-10>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<custom-property-value> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 
