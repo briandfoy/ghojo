@@ -46,6 +46,7 @@ sub sections ( $class ) {
 	qw(
 		Actions
 		Activity
+		AgentAutomations
 		ApiInsights
 		Codespaces
 		Dependabot
@@ -76,6 +77,8 @@ L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=202
 =item * L<Ghojo::Plumbing::Actions>
 
 =item * L<Ghojo::Plumbing::Activity>
+
+=item * L<Ghojo::Plumbing::AgentAutomations>
 
 =item * L<Ghojo::Plumbing::ApiInsights>
 
