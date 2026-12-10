@@ -224,8 +224,6 @@ Ghojo doesn't implement yet:
 
 =item * L<Ghojo::Porcelain::Checks>
 
-=item * L<Ghojo::Porcelain::Classroom>
-
 =item * L<Ghojo::Porcelain::CodeQuality>
 
 =item * L<Ghojo::Porcelain::CodeScanning>

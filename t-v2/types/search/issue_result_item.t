@@ -87,7 +87,7 @@ given nothing.
 =cut
 
 subtest 'new' => sub {
-	my %all = ( %item, %timestamps, user => { %user }, repository => { %repository } );
+	my %all = ( %item, %timestamps, user => { %user }, assignee => { %user }, repository => { %repository } );
 	my $issue = $class->new( { %all } );
 	isa_ok $issue, $class;
 	is_deeply [ sort keys $issue->%* ], [ sort keys %all ], 'keeps every field';

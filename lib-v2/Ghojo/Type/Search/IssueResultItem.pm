@@ -5,6 +5,7 @@ use parent qw(Ghojo::Type::Base);
 sub _accepts ( $class ) {
 	qw(
 		active_lock_reason
+		assignee
 		assignees
 		author_association
 		body
@@ -48,7 +49,7 @@ sub _accepts ( $class ) {
 		);
 	}
 
-sub _user_fields ( $class ) { qw(user) }
+sub _user_fields ( $class ) { qw(assignee user) }
 
 sub _repository_fields ( $class ) { qw(repository) }
 
@@ -109,6 +110,11 @@ not send returns C<undef>.
 
 A string. Why the conversation is locked, or C<undef> if it is not
 locked or has no reason.
+
+=item * assignee
+
+A L<Ghojo::Type::User>. The first person assigned to the issue, or
+C<undef> if no one is. C<assignees> has everyone.
 
 =item * assignees
 

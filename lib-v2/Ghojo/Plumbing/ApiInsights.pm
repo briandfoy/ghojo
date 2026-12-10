@@ -294,6 +294,8 @@ Get route stats by actor. It takes a required C<min_timestamp> and the
 optional C<max_timestamp>, C<direction>, C<sort>,
 C<api_route_substring>, C<per_page> and C<page>, and returns a list of
 L<Ghojo::Type::Organization::ApiInsights::RouteStats>, in pages.
+C<sort> takes one field name, or several in an array reference, such as
+C<< sort => [ 'total_request_count', 'last_request_timestamp' ] >>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor>
 
@@ -304,6 +306,8 @@ takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<subject_name_substring>, C<per_page> and
 C<page>, and returns a list of
 L<Ghojo::Type::Organization::ApiInsights::SubjectStats>, in pages.
+C<sort> takes one field name, or several in an array reference, such as
+C<< sort => [ 'subject_name', 'total_request_count' ] >>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats>
 
@@ -367,6 +371,8 @@ It takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<actor_name_substring>, C<per_page> and
 C<page>, and returns a list of
 L<Ghojo::Type::Organization::ApiInsights::UserStats>, in pages.
+C<sort> takes one field name, or several in an array reference, such as
+C<< sort => [ 'total_request_count', 'last_request_timestamp' ] >>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats>
 

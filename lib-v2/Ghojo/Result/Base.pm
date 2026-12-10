@@ -82,6 +82,11 @@ Returns the collection instance for the return values wrapped by the
 result. Typically, these will only be in the success class, and the
 failure class will return an empty collection.
 
+=item * extras
+
+A hash reference of other things the answer had besides the objects,
+used by a success.
+
 =back
 
 =cut
@@ -169,6 +174,12 @@ sub success_class {
 
 A L<Mojo::Collection> instance of the error messages.
 
+=item * extras
+
+A hash reference of the fields GitHub sent alongside the list of
+objects, such as Search's C<total_count> and C<incomplete_results>.
+It is empty when there are none, and always empty for a failure.
+
 =item * has_errors
 
 True if there is at least one error message.
@@ -196,6 +207,7 @@ Always false, unless a subclass overrides it.
 
 # uncoverable condition false
 sub errors      ($self) { $self->{errors} // $self->collection_class->new }
+sub extras      ($self) { $self->{extras} // {} }
 sub has_errors  ($self) { $self->errors->size ? true : false }
 
 sub is_abstract ($self) { ! $self->is_concrete }

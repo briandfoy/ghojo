@@ -76,7 +76,35 @@ as C<octocat>, which has no Unicode character.
 sub character ( $self ) {
 	my( $code ) = ( $self->url // '' ) =~ m{/unicode/([0-9a-f-]+)\.png};
 	return undef unless defined $code;
-	join '', map { chr hex } split /-/, $code;
+	join '', map { CORE::chr hex } split /-/, $code;
+	}
+
+=item * chr
+
+The same as C<character>.
+
+=cut
+
+sub chr ( $self ) {
+	$self->character;
+	}
+
+=item * ord
+
+In list context, returns the code points of the emoji's character as
+numbers, such as C<0x1f44d> for C<+1>, or C<0x1f1fa> and C<0x1f1f8>
+for the C<us> flag. In scalar context, returns the first code point,
+as Perl's C<ord> does.
+
+Returns the empty list, or C<undef> in scalar context, for an emoji
+that is one of GitHub's own images, such as C<octocat>.
+
+=cut
+
+sub ord ( $self ) {
+	my $character = $self->character // return;
+	my @code_points = map { CORE::ord } split //, $character;
+	wantarray ? @code_points : $code_points[0];
 	}
 
 =back

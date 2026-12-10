@@ -55,7 +55,6 @@ sub sections ( $class ) {
 		Billing
 		Campaigns
 		Checks
-		Classroom
 		CodeQuality
 		CodeScanning
 		CodeSecurity
@@ -126,8 +125,6 @@ L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=202
 =item * L<Ghojo::Plumbing::Campaigns>
 
 =item * L<Ghojo::Plumbing::Checks>
-
-=item * L<Ghojo::Plumbing::Classroom>
 
 =item * L<Ghojo::Plumbing::CodeQuality>
 

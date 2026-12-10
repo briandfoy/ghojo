@@ -30,8 +30,6 @@ use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::CodesOfConduct';
 
-our $TODO;
-
 my %implemented = (
 	'codes-of-conduct/get-all-codes-of-conduct' => 'GET /codes_of_conduct',
 	'codes-of-conduct/get-conduct-code'         => 'GET /codes_of_conduct/{key}',
@@ -137,22 +135,17 @@ subtest 'get a code of conduct' => sub {
 
 =item * get all codes of conduct
 
-Without a token, Ghojo gets the list of all codes of conduct. This is a
-TODO test: the engine doesn't handle a list response yet.
+Without a token, Ghojo gets the list of all codes of conduct.
 
 =cut
 
 subtest 'get all codes of conduct' => sub {
-	TODO: {
-		local $TODO = 'the engine does not handle a list response yet';
+	Local::Test::Ghojo->new
+		->ghojo_ok
 
-		Local::Test::Ghojo->new
-			->ghojo_ok
-
-			->can_call_ok( 'codes_of_conduct_get_all_codes_of_conduct' )
-			->call_ok( 'codes_of_conduct_get_all_codes_of_conduct' )
-			->success_isa_ok( 'Ghojo::Type::CodeOfConduct' );
-		}
+		->can_call_ok( 'codes_of_conduct_get_all_codes_of_conduct' )
+		->call_ok( 'codes_of_conduct_get_all_codes_of_conduct' )
+		->success_isa_ok( 'Ghojo::Type::CodeOfConduct' );
 	};
 
 done_testing;

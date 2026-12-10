@@ -51,7 +51,7 @@ subtest 'sanity' => sub {
 	use_ok $class;
 	isa_ok $class, 'Ghojo::Type::Base';
 	isa_ok $class, 'Hash::AsObject';
-	can_ok $class, qw(new key value name url character);
+	can_ok $class, qw(new key value name url character chr ord);
 	} or do {
 		diag 'sanity failed, cannot continue';
 		done_testing;
@@ -104,6 +104,40 @@ subtest 'character' => sub {
 	my @warnings;
 	local $SIG{__WARN__} = sub { push @warnings, @_ };
 	ok ! defined $class->new( { %octocat } )->character, 'GitHub image is undef';
+	is scalar @warnings, 0, 'GitHub image does not warn';
+	};
+
+=item * chr
+
+C<chr> is the same as C<character>.
+
+=cut
+
+subtest 'chr' => sub {
+	is $class->new( { %thumbs_up } )->chr, '👍', 'one code point';
+	is $class->new( { %flag } )->chr, '🇺🇸', 'two code points';
+	ok ! defined $class->new( { %octocat } )->chr, 'GitHub image is undef';
+	};
+
+=item * ord
+
+In list context, C<ord> is every code point of the emoji's character.
+In scalar context, it is the first. A GitHub image has none, and its
+scalar C<ord> is C<undef>, without a warning.
+
+=cut
+
+subtest 'ord' => sub {
+	is_deeply [ $class->new( { %thumbs_up } )->ord ], [ 0x1f44d ], 'one code point';
+	is_deeply [ $class->new( { %flag } )->ord ], [ 0x1f1fa, 0x1f1f8 ], 'two code points';
+
+	is scalar $class->new( { %thumbs_up } )->ord, 0x1f44d, 'scalar, one code point';
+	is scalar $class->new( { %flag } )->ord, 0x1f1fa, 'scalar, first of two code points';
+
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+	is_deeply [ $class->new( { %octocat } )->ord ], [], 'GitHub image has no code points';
+	ok ! defined scalar $class->new( { %octocat } )->ord, 'GitHub image scalar is undef';
 	is scalar @warnings, 0, 'GitHub image does not warn';
 	};
 

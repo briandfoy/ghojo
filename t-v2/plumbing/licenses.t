@@ -29,8 +29,6 @@ use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Licenses';
 
-our $TODO;
-
 my %implemented = (
 	'licenses/get'                   => 'GET /licenses/{license}',
 	'licenses/get-all-commonly-used' => 'GET /licenses',
@@ -180,22 +178,17 @@ subtest "get a repository's license" => sub {
 
 =item * get all commonly used licenses
 
-Without a token, Ghojo gets the list of commonly used licenses. This is
-a TODO test: the engine doesn't handle a list response yet.
+Without a token, Ghojo gets the list of commonly used licenses.
 
 =cut
 
 subtest 'get all commonly used licenses' => sub {
-	TODO: {
-		local $TODO = 'the engine does not handle a list response yet';
+	Local::Test::Ghojo->new
+		->ghojo_ok
 
-		Local::Test::Ghojo->new
-			->ghojo_ok
-
-			->can_call_ok( 'licenses_get_all_commonly_used' )
-			->call_ok( 'licenses_get_all_commonly_used' )
-			->success_isa_ok( 'Ghojo::Type::License' );
-		}
+		->can_call_ok( 'licenses_get_all_commonly_used' )
+		->call_ok( 'licenses_get_all_commonly_used' )
+		->success_isa_ok( 'Ghojo::Type::License' );
 	};
 
 done_testing;

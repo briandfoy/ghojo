@@ -105,7 +105,13 @@ without body parameters sends no body.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or holding nothing for an endpoint whose response has
-no body. For an endpoint whose C<map> is true, the response is an
+no body. When the response is a list, the success holds one of the
+endpoint's type for each thing in it, in GitHub's order. For an
+endpoint with a C<list_key>, the response is an object with the list
+under that key, and the success holds one of the endpoint's type for
+each thing in that list; the success's C<extras> has the object's
+other fields, such as Search's C<total_count>. For an endpoint whose
+C<map> is true, the response is an
 object that maps names to things, and the success holds one of the
 endpoint's type for each name, made from C<key>, the name, and
 C<value>, what it maps to. For an endpoint that answers yes or no,
@@ -150,8 +156,9 @@ GitHub answered with a 5xx status, or it couldn't be reached.
 =item * L<Ghojo::Error::Mismatch>
 
 GitHub answered with a status the endpoint doesn't expect, with a
-body that isn't the endpoint's type, or with a body when the endpoint
-expects none.
+body that isn't the endpoint's type or a list of it, or with a body
+when the endpoint expects none. A list of anything but JSON objects,
+such as plain strings, is a mismatch.
 
 =item * L<Ghojo::Error::Unclassified>
 
@@ -267,23 +274,53 @@ sub _result ( $self, $endpoint, $res ) {
 		}
 
 	my $json = $res->json;
-	unless( ref $json eq ref {} ) {
+	my $key  = $endpoint->{list_key};
+	my @hashes;
+	my %extras;
+
+	if( defined $key ) {
+		unless( ref $json eq ref {} and ref $json->{$key} eq ref [] ) {
+			return _failure( 'Mismatch',
+				code     => $code,
+				message  => "The response is not a JSON object with an array in <$key>",
+				expected => "a JSON object with an array in <$key>",
+				got      => $res->body,
+				);
+			}
+		@hashes = $json->{$key}->@*;
+		%extras = $json->%*;
+		delete $extras{$key};
+		}
+	elsif( ref $json eq ref [] ) {
+		@hashes = $json->@*;
+		}
+	elsif( ref $json eq ref {} ) {
+		@hashes = $endpoint->{map}
+			? map { +{ key => $_, value => $json->{$_} } } sort keys $json->%*
+			: $json;
+		}
+	else {
 		return _failure( 'Mismatch',
 			code     => $code,
-			message  => 'The response is not a JSON object',
-			expected => 'a JSON object',
+			message  => 'The response is not a JSON object or array',
+			expected => 'a JSON object or array',
 			got      => $res->body,
 			);
 		}
 
 	my $type = load_module( $endpoint->{returns} );
 
-	my @hashes = $endpoint->{map}
-		? map { +{ key => $_, value => $json->{$_} } } sort keys $json->%*
-		: $json;
-
 	my @objects;
 	foreach my $hash ( @hashes ) {
+		unless( ref $hash eq ref {} ) {
+			return _failure( 'Mismatch',
+				code     => $code,
+				message  => 'An element of the response is not a JSON object',
+				expected => 'a JSON object',
+				got      => $hash,
+				);
+			}
+
 		my $object = $type->new( $hash );
 		unless( defined $object ) {
 			return _failure( 'Mismatch',
@@ -296,7 +333,7 @@ sub _result ( $self, $endpoint, $res ) {
 		push @objects, $object;
 		}
 
-	return Ghojo::Result::Base->new( objects => \@objects );
+	return Ghojo::Result::Base->new( objects => \@objects, extras => \%extras );
 	}
 
 sub _error ( $self, $endpoint, $res ) {

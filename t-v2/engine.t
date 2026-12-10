@@ -261,6 +261,92 @@ subtest 'map' => sub {
 		'got the pair';
 	};
 
+=item * list
+
+When the response is a JSON array, the success holds one of the
+endpoint's type for each element, in order, and has no extras. An empty
+array is a success with no objects. An element that isn't a JSON object,
+such as a plain string, is a mismatch, and so is one that isn't the
+type.
+
+=cut
+
+subtest 'list' => sub {
+	my %second = (
+		resources => {
+			core   => { limit => 5000, used => 2,  remaining => 4998, reset => 1691591363 },
+			search => { limit => 30,   used => 12, remaining => 18,   reset => 1691591091 },
+			},
+		);
+
+	%response = ( code => 200, json => [ \%overview, \%second ] );
+	my $result = engine()->request( \%rate_limit );
+	ok $result->is_success, 'is a success';
+	is $result->objects->size, 2, 'one object for each element';
+	isa_ok $result->objects->first, 'Ghojo::Type::RateLimit';
+	is_deeply [ $result->objects->map( sub { $_->resources->{core}->remaining } )->each ], [ 4999, 4998 ], 'in order';
+	is_deeply $result->extras, {}, 'no extras';
+
+	%response = ( code => 200, json => [] );
+	$result = engine()->request( \%rate_limit );
+	ok $result->is_success, 'empty array is a success';
+	ok ! $result->has_objects, 'empty array has no objects';
+
+	%response = ( code => 200, json => [ 'MIT', 'GPL' ] );
+	my $error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'array of strings';
+	is $error->expected, 'a JSON object', 'expected a JSON object';
+	is $error->got, 'MIT', 'got the first element';
+
+	no warnings qw(redefine);
+	local *Ghojo::Type::RateLimit::_validate = sub ( $self ) { false };
+	%response = ( code => 200, json => [ \%overview ] );
+	$error = error_of( engine()->request( \%rate_limit ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'element not the type';
+	is $error->expected, 'Ghojo::Type::RateLimit', 'expected the type';
+	};
+
+=item * list key
+
+For an endpoint with a C<list_key>, the success holds one of the
+endpoint's type for each element of the array under that key, and its
+C<extras> has the response's other fields. An empty array is a success
+with no objects that still has its extras. A response without an array
+under the key is a mismatch.
+
+=cut
+
+subtest 'list key' => sub {
+	my %search = ( %rate_limit, path => '/search/things', list_key => 'items' );
+
+	%response = ( code => 200, json => { total_count => 40, incomplete_results => false, items => [ \%overview, \%overview ] } );
+	my $result = engine()->request( \%search );
+	ok $result->is_success, 'is a success';
+	is $result->objects->size, 2, 'one object for each item';
+	isa_ok $result->objects->first, 'Ghojo::Type::RateLimit';
+	is_deeply [ sort keys $result->extras->%* ], [ qw(incomplete_results total_count) ], 'extras has the other fields';
+	is $result->extras->{total_count}, 40, 'total_count';
+	ok ! $result->extras->{incomplete_results}, 'incomplete_results';
+
+	%response = ( code => 200, json => { total_count => 0, incomplete_results => false, items => [] } );
+	$result = engine()->request( \%search );
+	ok $result->is_success, 'no items is a success';
+	ok ! $result->has_objects, 'no items has no objects';
+	is $result->extras->{total_count}, 0, 'no items still has total_count';
+
+	foreach my $json ( [ \%overview ], { total_count => 1 }, { items => \%overview } ) {
+		%response = ( code => 200, json => $json );
+		my $error = error_of( engine()->request( \%search ) );
+		isa_ok $error, 'Ghojo::Error::Mismatch', 'no array under the key';
+		is $error->expected, 'a JSON object with an array in <items>', 'expected the wrapper';
+		}
+
+	%response = ( code => 200, json => { total_count => 1, items => [ 'MIT' ] } );
+	my $error = error_of( engine()->request( \%search ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'item not an object';
+	is $error->got, 'MIT', 'got the item';
+	};
+
 =item * body
 
 The engine sends body values as a JSON object, with Perl's C<true> as a
@@ -442,8 +528,10 @@ subtest 'missing scope' => sub {
 
 =item * mismatch
 
-An unexpected success status, a body that isn't a JSON object, or an
-object that isn't the endpoint's type is a mismatch.
+An unexpected success status, a body that isn't a JSON object or
+array, an array element that isn't a JSON object, or an object that
+isn't the endpoint's type is a mismatch. A success for a single object
+has no extras.
 
 =cut
 
@@ -456,13 +544,18 @@ subtest 'mismatch' => sub {
 
 	%response = ( code => 200, json => [ 1, 2, 3 ] );
 	$error = error_of( engine()->request( \%rate_limit ) );
-	isa_ok( $error, 'Ghojo::Error::Mismatch', 'JSON array' );
+	isa_ok( $error, 'Ghojo::Error::Mismatch', 'JSON array of numbers' );
 	is( $error->expected, 'a JSON object', 'expected a JSON object' );
+	is( $error->got, 1, 'got the first element' );
 
 	%response = ( code => 200, body => 'not json' );
 	$error = error_of( engine()->request( \%rate_limit ) );
 	isa_ok( $error, 'Ghojo::Error::Mismatch', 'not JSON' );
+	is( $error->expected, 'a JSON object or array', 'expected a JSON object or array' );
 	is( $error->got, 'not json', 'got the body' );
+
+	%response = ( code => 200, json => \%overview );
+	is_deeply( engine()->request( \%rate_limit )->extras, {}, 'single object has no extras' );
 
 	no warnings qw(redefine);
 	local *Ghojo::Type::RateLimit::_validate = sub ( $self ) { false };

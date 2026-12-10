@@ -28,7 +28,8 @@ of the interface.
 =item * new( ARGS )
 
 Makes a success instance. Use the c<objects> key in the hash to set the
-return values for the operation.
+return values for the operation, and the C<extras> key for a hash
+reference of other things the answer had.
 
 =cut
 
@@ -39,6 +40,7 @@ sub new ($class, %args ) {
 
 	my $hash = {
 		errors      => $class->collection_class->new(),
+		extras      => $args{'extras'} // {},
 		objects     => $class->collection_class->new($args{'objects'}->@*),
 		passthrough => 0,
 		};
