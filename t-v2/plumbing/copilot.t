@@ -28,6 +28,10 @@ my $class = 'Ghojo::Plumbing::Copilot';
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
+my %mapped = map { $_ => 1 } qw(
+	copilot/copilot-content-exclusion-for-organization
+	);
+
 =item * sanity
 
 The module loads.
@@ -59,15 +63,17 @@ subtest 'operations' => sub {
 
 Every operation is a stub. It has every key of a full entry and
 C<stub>, a C<copilot> doc link pinned to the API version, and it lists
-each placeholder in its path as a required path parameter.
+each placeholder in its path as a required path parameter. Only the
+content exclusion rules are a C<map>, which adds that key to the entry.
 
 =cut
 
 subtest 'stubs' => sub {
 	foreach my $id ( sort keys $class->endpoints->%* ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $mapped{$id} ? 'map' : () ) ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
+		is !! $endpoint->{map}, !! $mapped{$id}, "$id map";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot/[\w-]+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;

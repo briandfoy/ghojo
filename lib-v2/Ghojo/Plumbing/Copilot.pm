@@ -98,6 +98,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
+		map         => true,
 		media_types => [ 'application/json' ],
 		returns     => 'Ghojo::Type::Organization::CopilotContentExclusion',
 		scopes      => [ 'copilot', 'read:org' ],
@@ -810,6 +811,13 @@ True if the response is a list that comes in pages.
 For a list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
 
+=item * map
+
+True if the response is an object that maps names to things, such as
+repository names to the paths Copilot ignores. Each name and what it
+maps to becomes one C<returns> object, made from C<key> and C<value>.
+Only an entry with such a response has this key.
+
 =item * media_types
 
 An array reference of the media types the response can have. It is
@@ -921,8 +929,8 @@ L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-0
 
 C<GET /orgs/{org}/copilot/content_exclusion>. Get an organization's
 Copilot content exclusion rules. It takes the C<org> and returns a
-L<Ghojo::Type::Organization::CopilotContentExclusion>, which maps
-each repository name to the paths Copilot ignores. It leaves out any
+list of L<Ghojo::Type::Organization::CopilotContentExclusion>, one for
+each repository name, with the paths Copilot ignores. It leaves out any
 comments in the rules, and of duplicate keys it keeps only the last.
 Not implemented yet.
 
