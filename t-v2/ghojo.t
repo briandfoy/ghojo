@@ -120,6 +120,20 @@ subtest 'plumbing methods' => sub {
 	ok( $resolved->is_success, 'rate_limit_get_p resolves to a success' );
 	};
 
+=item * unimplemented endpoints
+
+C<unimplemented_endpoints> maps each plumbing module that has stubs to
+the paths of its stubs, and leaves out a module that has none.
+
+=cut
+
+subtest 'unimplemented endpoints' => sub {
+	my $unimplemented = ghojo( token => 'good' )->unimplemented_endpoints;
+	is ref $unimplemented, 'HASH', 'returns a hash reference';
+	is_deeply $unimplemented->{'Ghojo::Plumbing::Emojis'}, [ '/emojis' ], 'has the Emojis stub';
+	ok ! exists $unimplemented->{'Ghojo::Plumbing::RateLimit'}, 'leaves out RateLimit, which has no stubs';
+	};
+
 =item * rejected token
 
 If GitHub rejects the token, C<new> returns a false failure that needs

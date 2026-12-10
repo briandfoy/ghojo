@@ -166,6 +166,33 @@ sub namespaces ( $self, @args ) {
 	return $self->{namespaces};
 	}
 
+=item * unimplemented_endpoints
+
+Returns a hash reference of the endpoints Ghojo doesn't implement yet.
+Each key is a plumbing module, such as C<Ghojo::Plumbing::Emojis>, and
+its value is an array reference of the paths of that module's
+unimplemented operations, sorted. A path appears once for each
+operation, so a path with two unimplemented methods appears twice. A
+module with no unimplemented operations isn't a key. It dies if a
+plumbing module won't load.
+
+=cut
+
+sub unimplemented_endpoints ( $self ) {
+	my %unimplemented;
+
+	foreach my $section ( Ghojo::Plumbing->sections ) {
+		my $module = "Ghojo::Plumbing::$section";
+		my $error = load_class( $module );
+		die $error if ref $error;
+
+		my @paths = sort map { $_->{path} } grep { $_->{stub} } values $module->endpoints->%*;
+		$unimplemented{$module} = \@paths if @paths;
+		}
+
+	return \%unimplemented;
+	}
+
 =back
 
 =head2 Porcelain methods
