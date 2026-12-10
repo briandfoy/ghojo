@@ -1,13 +1,6 @@
 package Ghojo::Plumbing;
 use v5.40;
 
-our $API_VERSION = '2026-03-10';
-
-our @Sections = qw(
-	RateLimit
-	Users
-	);
-
 =encoding utf8
 
 =head1 NAME
@@ -18,9 +11,9 @@ Ghojo::Plumbing - the GitHub API version and the plumbing sections
 
 	use Ghojo::Plumbing;
 
-	say $Ghojo::Plumbing::API_VERSION;  # 2026-03-10
+	say Ghojo::Plumbing->api_version;  # 2026-03-10
 
-	foreach my $section ( @Ghojo::Plumbing::Sections ) {
+	foreach my $section ( Ghojo::Plumbing->sections ) {
 		say "Ghojo::Plumbing::$section";
 		}
 
@@ -29,17 +22,34 @@ Ghojo::Plumbing - the GitHub API version and the plumbing sections
 This says which version of GitHub's REST API the plumbing describes, and
 which C<Ghojo::Plumbing::> modules there are.
 
+=head2 Methods
+
 =over 4
 
-=item * $API_VERSION
+=item * api_version
 
-The version of GitHub's REST API, such as C<2026-03-10>. Ghojo sends it
-in the C<X-GitHub-Api-Version> header.
+Returns the version of GitHub's REST API, such as C<2026-03-10>. Ghojo
+sends it in the C<X-GitHub-Api-Version> header.
 
-=item * @Sections
+=cut
 
-The name of each plumbing module, without C<Ghojo::Plumbing::>. Each
-one has an C<endpoints> method that returns its endpoint table.
+sub api_version ( $class ) { '2026-03-10' }
+
+=item * sections
+
+Returns the name of each plumbing module, without C<Ghojo::Plumbing::>.
+Each one has an C<endpoints> method that returns its endpoint table.
+
+=cut
+
+sub sections ( $class ) {
+	qw(
+		Licenses
+		Meta
+		RateLimit
+		Users
+		);
+	}
 
 =back
 
@@ -50,6 +60,10 @@ one has an C<endpoints> method that returns its endpoint table.
 =item * API versions
 
 L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=2026-03-10>
+
+=item * L<Ghojo::Plumbing::Licenses>
+
+=item * L<Ghojo::Plumbing::Meta>
 
 =item * L<Ghojo::Plumbing::RateLimit>
 
