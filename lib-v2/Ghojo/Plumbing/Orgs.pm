@@ -22,7 +22,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsRouteStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::RouteStats',
 		scopes      => [],
 		summary     => 'Get route stats by actor',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor',
@@ -45,7 +45,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsSubjectStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::SubjectStats',
 		scopes      => [],
 		summary     => 'Get subject stats',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats',
@@ -63,7 +63,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats',
@@ -83,7 +83,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats by actor',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor',
@@ -102,7 +102,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::SummaryStats',
 		scopes      => [],
 		summary     => 'Get summary stats by user',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user',
@@ -121,7 +121,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats',
@@ -142,7 +142,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats by actor',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor',
@@ -162,7 +162,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::TimeStats',
 		scopes      => [],
 		summary     => 'Get time stats by user',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user',
@@ -186,7 +186,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ApiInsightsUserStats',
+		returns     => 'Ghojo::Type::Organization::ApiInsights::UserStats',
 		scopes      => [],
 		summary     => 'Get user stats',
 		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats',
@@ -207,7 +207,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'write:network_configurations' ],
 		summary     => 'Create a hosted compute network configuration for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization',
@@ -241,7 +241,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'Get a hosted compute network configuration for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-configuration-for-an-organization',
@@ -258,7 +258,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::NetworkSettings',
+		returns     => 'Ghojo::Type::Organization::NetworkSettings',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'Get a hosted compute network settings resource for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-settings-resource-for-an-organization',
@@ -276,7 +276,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'network_configurations',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'read:network_configurations' ],
 		summary     => 'List hosted compute network configurations for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#list-hosted-compute-network-configurations-for-an-organization',
@@ -298,7 +298,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		returns     => 'Ghojo::Type::Organization::NetworkConfiguration',
 		scopes      => [ 'write:network_configurations' ],
 		summary     => 'Update a hosted compute network configuration for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization',
@@ -473,7 +473,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'deployment_records',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'Create an artifact deployment record',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record',
@@ -499,7 +499,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'storage_records',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ArtifactStorageRecord',
+		returns     => 'Ghojo::Type::Organization::ArtifactStorageRecord',
 		scopes      => [],
 		summary     => 'Create artifact metadata storage record',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record',
@@ -519,7 +519,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ClusterDeploymentRecordsJob',
+		returns     => 'Ghojo::Type::Organization::ClusterDeploymentRecordsJob',
 		scopes      => [],
 		summary     => 'Create a cluster deployment records job',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job',
@@ -559,7 +559,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::IssueField',
+		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create issue field for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization',
@@ -721,7 +721,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::OrgRepoCustomPropertyValues',
+		returns     => 'Ghojo::Type::Organization::CustomProperty::RepositoryValues',
 		scopes      => [],
 		summary     => 'List custom property values for organization repositories',
 		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list-custom-property-values-for-organization-repositories',
@@ -960,7 +960,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation',
+		returns     => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
 		scopes      => [],
 		summary     => 'Get registered app installations for external custom properties',
 		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-registered-app-installations-for-external-custom-properties',
@@ -976,7 +976,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ExternalProperty',
+		returns     => 'Ghojo::Type::Organization::ExternalProperty',
 		scopes      => [],
 		summary     => 'Get all external custom properties for a GitHub App installation in an organization',
 		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-external-custom-properties-for-a-github-app-installation-in-an-organization',
@@ -994,7 +994,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation',
+		returns     => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
 		scopes      => [],
 		summary     => 'Register an app installation for external custom properties',
 		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties',
@@ -1027,7 +1027,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ClusterDeploymentRecordsJob',
+		returns     => 'Ghojo::Type::Organization::ClusterDeploymentRecordsJob',
 		scopes      => [],
 		summary     => 'Get cluster deployment records job status',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-cluster-deployment-records-job-status',
@@ -1043,7 +1043,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ImmutableReleasesOrganizationSettings',
+		returns     => 'Ghojo::Type::Organization::ImmutableReleasesSettings',
 		scopes      => [ 'admin:org', 'repo' ],
 		summary     => 'Get immutable releases settings for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-immutable-releases-settings-for-an-organization',
@@ -1127,7 +1127,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RulesetVersion',
+		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get organization ruleset history',
 		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-history',
@@ -1145,7 +1145,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RulesetVersionWithState',
+		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get organization ruleset version',
 		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-version',
@@ -1179,7 +1179,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Get a webhook configuration for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-an-organization',
@@ -1248,7 +1248,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'deployment_records',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'List artifact deployment records',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-deployment-records',
@@ -1265,7 +1265,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'storage_records',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ArtifactStorageRecord',
+		returns     => 'Ghojo::Type::Organization::ArtifactStorageRecord',
 		scopes      => [],
 		summary     => 'List artifact storage records',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-storage-records',
@@ -1306,7 +1306,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'attestations',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::Attestation',
+		returns     => 'Ghojo::Type::Attestation',
 		scopes      => [],
 		summary     => 'List attestations',
 		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations',
@@ -1327,7 +1327,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::AttestationBulkList',
+		returns     => 'Ghojo::Type::Attestation::BulkList',
 		scopes      => [],
 		summary     => 'List attestations by bulk subject digests',
 		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests',
@@ -1428,7 +1428,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::IssueField',
+		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'read:org' ],
 		summary     => 'List issue fields for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issue-fields-for-an-organization',
@@ -1498,7 +1498,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::TeamRoleAssignment',
+		returns     => 'Ghojo::Type::Organization::Role::TeamAssignment',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List teams that are assigned to an organization role',
 		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-teams-that-are-assigned-to-an-organization-role',
@@ -1517,7 +1517,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::UserRoleAssignment',
+		returns     => 'Ghojo::Type::Organization::Role::UserAssignment',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List users that are assigned to an organization role',
 		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-users-that-are-assigned-to-an-organization-role',
@@ -1614,7 +1614,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrantRequest',
+		returns     => 'Ghojo::Type::Organization::ProgrammaticAccessGrantRequest',
 		scopes      => [],
 		summary     => 'List requests to access organization resources with fine-grained personal access tokens',
 		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
@@ -1640,7 +1640,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrant',
+		returns     => 'Ghojo::Type::Organization::ProgrammaticAccessGrant',
 		scopes      => [],
 		summary     => 'List fine-grained personal access tokens with access to organization resources',
 		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-fine-grained-personal-access-tokens-with-access-to-organization-resources',
@@ -1970,7 +1970,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'deployment_records',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		returns     => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 		scopes      => [],
 		summary     => 'Set cluster deployment records',
 		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records',
@@ -2120,7 +2120,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::IssueField',
+		returns     => 'Ghojo::Type::Organization::IssueField',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Update issue field for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization',
@@ -2234,7 +2234,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [ 'admin:org_hook' ],
 		summary     => 'Update a webhook configuration for an organization',
 		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization',
@@ -2291,7 +2291,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'Get an organization rule suite',
 		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite',
@@ -2315,7 +2315,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'List organization rule suites',
 		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites',
@@ -2491,8 +2491,8 @@ C<GET /orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}>.
 Get route stats by actor. It takes a required C<min_timestamp> and the
 optional C<max_timestamp>, C<direction>, C<sort>,
 C<api_route_substring>, C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::ApiInsightsRouteStats>, in pages. Not implemented
-yet.
+L<Ghojo::Type::Organization::ApiInsights::RouteStats>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor>
 
@@ -2502,8 +2502,8 @@ C<GET /orgs/{org}/insights/api/subject-stats>. Get subject stats. It
 takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<subject_name_substring>, C<per_page> and
 C<page>, and returns a list of
-L<Ghojo::Type::Orgs::ApiInsightsSubjectStats>, in pages. Not
-implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::SubjectStats>, in pages.
+Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats>
 
@@ -2511,7 +2511,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subje
 
 C<GET /orgs/{org}/insights/api/summary-stats>. Get summary stats. It
 takes a required C<min_timestamp> and an optional C<max_timestamp>, and
-returns a L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not
+returns a L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats>
@@ -2521,7 +2521,8 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}>.
 Get summary stats by actor. It takes a required C<min_timestamp> and an
 optional C<max_timestamp>, and returns a
-L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor>
 
@@ -2530,7 +2531,8 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/summary-stats/users/{user_id}>. Get
 summary stats by user. It takes a required C<min_timestamp> and an
 optional C<max_timestamp>, and returns a
-L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user>
 
@@ -2539,7 +2541,8 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/time-stats>. Get time stats. It takes
 the required C<min_timestamp> and C<timestamp_increment> and an
 optional C<max_timestamp>, and returns a list of
-L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats>
 
@@ -2548,8 +2551,8 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-
 C<GET /orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}>.
 Get time stats by actor. It takes the required C<min_timestamp> and
 C<timestamp_increment> and an optional C<max_timestamp>, and returns a
-list of L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented
-yet.
+list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor>
 
@@ -2558,8 +2561,8 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-
 C<GET /orgs/{org}/insights/api/time-stats/users/{user_id}>. Get time
 stats by user. It takes the required C<min_timestamp> and
 C<timestamp_increment> and an optional C<max_timestamp>, and returns a
-list of L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented
-yet.
+list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user>
 
@@ -2569,8 +2572,8 @@ C<GET /orgs/{org}/insights/api/user-stats/{user_id}>. Get user stats.
 It takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<actor_name_substring>, C<per_page> and
 C<page>, and returns a list of
-L<Ghojo::Type::Orgs::ApiInsightsUserStats>, in pages. Not implemented
-yet.
+L<Ghojo::Type::Organization::ApiInsights::UserStats>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats>
 
@@ -2581,7 +2584,7 @@ compute network configuration for an organization. It takes the
 required C<name> and C<network_settings_ids> and the optional
 C<compute_service>, C<failover_network_settings_ids> and
 C<failover_network_enabled>, and returns the new configuration as a
-L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented yet.
+L<Ghojo::Type::Organization::NetworkConfiguration>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization>
 
@@ -2597,8 +2600,8 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 
 C<GET /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
 Get a hosted compute network configuration for an organization. It
-returns a L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented
-yet.
+returns a L<Ghojo::Type::Organization::NetworkConfiguration>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-configuration-for-an-organization>
 
@@ -2606,7 +2609,8 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 
 C<GET /orgs/{org}/settings/network-settings/{network_settings_id}>. Get
 a hosted compute network settings resource for an organization. It
-returns a L<Ghojo::Type::Orgs::NetworkSettings>. Not implemented yet.
+returns a L<Ghojo::Type::Organization::NetworkSettings>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-settings-resource-for-an-organization>
 
@@ -2615,8 +2619,8 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 C<GET /orgs/{org}/settings/network-configurations>. List hosted compute
 network configurations for an organization. It takes the optional
 C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::NetworkConfiguration>, in pages. Not implemented
-yet.
+L<Ghojo::Type::Organization::NetworkConfiguration>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#list-hosted-compute-network-configurations-for-an-organization>
 
@@ -2627,7 +2631,7 @@ Update a hosted compute network configuration for an organization. It
 takes the optional C<name>, C<compute_service>, C<network_settings_ids>,
 C<failover_network_settings_ids> and C<failover_network_enabled>, and
 returns the configuration as a
-L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented yet.
+L<Ghojo::Type::Organization::NetworkConfiguration>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization>
 
@@ -2701,7 +2705,8 @@ artifact deployment record. It takes the required C<name>, C<digest>,
 C<status>, C<logical_environment> and C<deployment_name>, and the
 optional C<version>, C<physical_environment>, C<cluster>, C<tags>,
 C<runtime_risks>, C<github_repository> and C<return_records>, and
-returns a list of L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not
+returns a list of
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record>
@@ -2713,7 +2718,7 @@ metadata storage record. It takes the required C<name>, C<digest> and
 C<registry_url>, and the optional C<version>, C<artifact_url>,
 C<path>, C<repository>, C<status>, C<github_repository> and
 C<return_records>, and returns a list of
-L<Ghojo::Type::Orgs::ArtifactStorageRecord>. Not implemented yet.
+L<Ghojo::Type::Organization::ArtifactStorageRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record>
 
@@ -2723,7 +2728,8 @@ C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs>.
 Create a cluster deployment records job. It takes the required
 C<logical_environment> and C<deployments> and an optional
 C<physical_environment>, and returns a
-L<Ghojo::Type::Orgs::ClusterDeploymentRecordsJob>. Not implemented yet.
+L<Ghojo::Type::Organization::ClusterDeploymentRecordsJob>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job>
 
@@ -2739,7 +2745,8 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#create-an-orga
 C<POST /orgs/{org}/issue-fields>. Create issue field for an
 organization. It takes the required C<name> and C<data_type> and the
 optional C<description>, C<visibility> and C<options>, and returns the
-new field as a L<Ghojo::Type::Orgs::IssueField>. Not implemented yet.
+new field as a L<Ghojo::Type::Organization::IssueField>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization>
 
@@ -2810,8 +2817,8 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-
 C<GET /orgs/{org}/properties/values>. List custom property values for
 organization repositories. It takes the optional C<repository_query>,
 C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::OrgRepoCustomPropertyValues>, in pages. Not
-implemented yet.
+L<Ghojo::Type::Organization::CustomProperty::RepositoryValues>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list-custom-property-values-for-organization-repositories>
 
@@ -2919,7 +2926,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remo
 
 C<GET /orgs/{org}/properties/installations>. Get registered app
 installations for external custom properties. It returns a list of
-L<Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation>. Not
+L<Ghojo::Type::Organization::ExternalPropertyInstallation>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-registered-app-installations-for-external-custom-properties>
@@ -2928,7 +2935,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/properties/installations/schema>. Get all external
 custom properties for a GitHub App installation in an organization. It
-returns a list of L<Ghojo::Type::Orgs::ExternalProperty>. Not
+returns a list of L<Ghojo::Type::Organization::ExternalProperty>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-external-custom-properties-for-a-github-app-installation-in-an-organization>
@@ -2939,7 +2946,7 @@ C<POST /orgs/{org}/properties/installations>. Register an app
 installation for external custom properties. It takes a required
 C<display_name> and an optional C<installation_id>, and returns the
 installation as a
-L<Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation>. Not
+L<Ghojo::Type::Organization::ExternalPropertyInstallation>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties>
@@ -2955,7 +2962,8 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-an-organizati
 
 C<GET /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs/{job_id}>.
 Get cluster deployment records job status. It returns a
-L<Ghojo::Type::Orgs::ClusterDeploymentRecordsJob>. Not implemented yet.
+L<Ghojo::Type::Organization::ClusterDeploymentRecordsJob>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-cluster-deployment-records-job-status>
 
@@ -2963,7 +2971,7 @@ L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/settings/immutable-releases>. Get immutable releases
 settings for an organization. It returns a
-L<Ghojo::Type::Orgs::ImmutableReleasesOrganizationSettings>. Not
+L<Ghojo::Type::Organization::ImmutableReleasesSettings>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-immutable-releases-settings-for-an-organization>
@@ -3002,7 +3010,7 @@ L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#get
 
 C<GET /orgs/{org}/rulesets/{ruleset_id}/history>. Get organization
 ruleset history. It takes the optional C<per_page> and C<page>, and
-returns a list of L<Ghojo::Type::Orgs::RulesetVersion>, in pages. Not
+returns a list of L<Ghojo::Type::Ruleset::Version>, in pages. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-history>
@@ -3011,7 +3019,7 @@ L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization
 
 C<GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}>. Get
 organization ruleset version. It returns a
-L<Ghojo::Type::Orgs::RulesetVersionWithState>. Not implemented yet.
+L<Ghojo::Type::Ruleset::Version>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-version>
 
@@ -3025,7 +3033,7 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-an-organi
 =item * orgs/get-webhook-config-for-org
 
 C<GET /orgs/{org}/hooks/{hook_id}/config>. Get a webhook configuration
-for an organization. It returns a L<Ghojo::Type::Orgs::WebhookConfig>.
+for an organization. It returns a L<Ghojo::Type::Hook::Config>.
 Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-an-organization>
@@ -3058,7 +3066,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-app-installa
 
 C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records>.
 List artifact deployment records. It returns a list of
-L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not implemented yet.
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-deployment-records>
 
@@ -3066,7 +3074,7 @@ L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list
 
 C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records>.
 List artifact storage records. It returns a list of
-L<Ghojo::Type::Orgs::ArtifactStorageRecord>. Not implemented yet.
+L<Ghojo::Type::Organization::ArtifactStorageRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-storage-records>
 
@@ -3083,7 +3091,7 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-atte
 
 C<GET /orgs/{org}/attestations/{subject_digest}>. List attestations. It
 takes the optional C<predicate_type>, C<per_page>, C<before> and
-C<after>, and returns a list of L<Ghojo::Type::Orgs::Attestation>, in
+C<after>, and returns a list of L<Ghojo::Type::Attestation>, in
 pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations>
@@ -3093,7 +3101,7 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-atte
 C<POST /orgs/{org}/attestations/bulk-list>. List attestations by bulk
 subject digests. It takes a required C<subject_digests> and the
 optional C<predicate_type>, C<per_page>, C<before> and C<after>, and
-returns a L<Ghojo::Type::Orgs::AttestationBulkList>, in pages. Not
+returns a L<Ghojo::Type::Attestation::BulkList>, in pages. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests>
@@ -3138,8 +3146,8 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organizat
 =item * orgs/list-issue-fields
 
 C<GET /orgs/{org}/issue-fields>. List issue fields for an organization.
-It returns a list of L<Ghojo::Type::Orgs::IssueField>. Not implemented
-yet.
+It returns a list of L<Ghojo::Type::Organization::IssueField>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issue-fields-for-an-organization>
 
@@ -3170,8 +3178,8 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organizat
 C<GET /orgs/{org}/organization-roles/{role_id}/teams>. List teams that
 are assigned to an organization role. It takes the optional
 C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::TeamRoleAssignment>, in pages. Not implemented
-yet.
+L<Ghojo::Type::Organization::Role::TeamAssignment>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-teams-that-are-assigned-to-an-organization-role>
 
@@ -3180,8 +3188,8 @@ L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#lis
 C<GET /orgs/{org}/organization-roles/{role_id}/users>. List users that
 are assigned to an organization role. It takes the optional
 C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::UserRoleAssignment>, in pages. Not implemented
-yet.
+L<Ghojo::Type::Organization::Role::UserAssignment>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-users-that-are-assigned-to-an-organization-role>
 
@@ -3225,7 +3233,7 @@ access organization resources with fine-grained personal access
 tokens. It takes the optional C<owner>, C<repository>, C<permission>,
 C<last_used_before>, C<last_used_after>, C<token_id>, C<sort>,
 C<direction>, C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrantRequest>, in
+L<Ghojo::Type::Organization::ProgrammaticAccessGrantRequest>, in
 pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens>
@@ -3237,7 +3245,7 @@ access tokens with access to organization resources. It takes the
 optional C<owner>, C<repository>, C<permission>, C<last_used_before>,
 C<last_used_after>, C<token_id>, C<sort>, C<direction>, C<per_page>
 and C<page>, and returns a list of
-L<Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrant>, in pages.
+L<Ghojo::Type::Organization::ProgrammaticAccessGrant>, in pages.
 Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-fine-grained-personal-access-tokens-with-access-to-organization-resources>
@@ -3383,7 +3391,8 @@ C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}>.
 Set cluster deployment records. It takes the required
 C<logical_environment> and C<deployments> and the optional
 C<physical_environment>, C<partial_success> and C<return_records>, and
-returns a list of L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not
+returns a list of
+L<Ghojo::Type::Organization::ArtifactDeploymentRecord>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records>
@@ -3459,7 +3468,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organiz
 C<PATCH /orgs/{org}/issue-fields/{issue_field_id}>. Update issue field
 for an organization. It takes the optional C<name>, C<description>,
 C<visibility> and C<options>, and returns the field as a
-L<Ghojo::Type::Orgs::IssueField>. Not implemented yet.
+L<Ghojo::Type::Organization::IssueField>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization>
 
@@ -3508,7 +3517,7 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-org
 C<PATCH /orgs/{org}/hooks/{hook_id}/config>. Update a webhook
 configuration for an organization. It takes the optional C<url>,
 C<content_type>, C<secret> and C<insecure_ssl>, and returns a
-L<Ghojo::Type::Orgs::WebhookConfig>. Not implemented yet.
+L<Ghojo::Type::Hook::Config>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization>
 
@@ -3533,7 +3542,7 @@ L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organi
 
 C<GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}>. Get an
 organization rule suite. It takes an optional C<include_metadata>, and
-returns a L<Ghojo::Type::Orgs::RuleSuite>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::RuleSuite>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite>
 
@@ -3542,8 +3551,8 @@ L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-org
 C<GET /orgs/{org}/rulesets/rule-suites>. List organization rule suites.
 It takes the optional C<ref>, C<repository_name>, C<time_period>,
 C<actor_name>, C<rule_suite_result>, C<evaluate_status>, C<per_page>
-and C<page>, and returns a list of L<Ghojo::Type::Orgs::RuleSuite>, in
-pages. Not implemented yet.
+and C<page>, and returns a list of
+L<Ghojo::Type::Repository::RuleSuite>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites>
 

@@ -510,7 +510,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Users::ListAttestationsBulk',
+		returns     => 'Ghojo::Type::Attestation::BulkList',
 		scopes      => [],
 		summary     => 'List attestations by bulk subject digests',
 		docs        => 'https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests',
@@ -1272,7 +1272,7 @@ L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#list-att
 C<POST /users/{username}/attestations/bulk-list>. List attestations
 by bulk subject digests. It takes C<subject_digests>, an array
 reference of up to 1024, and an optional C<predicate_type>, and
-returns a L<Ghojo::Type::Users::ListAttestationsBulk>, which maps each
+returns a L<Ghojo::Type::Attestation::BulkList>, which maps each
 subject digest to its attestations. It leaves out attestations from
 repositories the token user can't read. Not implemented yet.
 

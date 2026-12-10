@@ -143,7 +143,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CheckAutomatedSecurityFixes',
+		returns     => 'Ghojo::Type::Repository::AutomatedSecurityFixes',
 		scopes      => [],
 		summary     => 'Check if Dependabot security updates are enabled for a repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-dependabot-security-updates-are-enabled-for-a-repository',
@@ -178,7 +178,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CheckImmutableReleases',
+		returns     => 'Ghojo::Type::Repository::ImmutableReleases',
 		scopes      => [],
 		summary     => 'Check if immutable releases are enabled for a repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-immutable-releases-are-enabled-for-a-repository',
@@ -195,7 +195,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PrivateVulnerabilityReporting',
+		returns     => 'Ghojo::Type::Repository::PrivateVulnerabilityReporting',
 		scopes      => [],
 		summary     => 'Check if private vulnerability reporting is enabled for a repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-private-vulnerability-reporting-is-enabled-for-a-repository',
@@ -230,7 +230,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CodeownersErrors',
+		returns     => 'Ghojo::Type::Repository::CodeownersErrors',
 		scopes      => [],
 		summary     => 'List CODEOWNERS errors',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-codeowners-errors',
@@ -268,7 +268,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::Attestation',
+		returns     => 'Ghojo::Type::Attestation::CreateResult',
 		scopes      => [],
 		summary     => 'Create an attestation',
 		docs        => 'https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#create-an-attestation',
@@ -328,7 +328,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchAdminEnforced',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Create commit signature protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#create-commit-signature-protection',
@@ -435,7 +435,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::DeploymentProtectionRule',
+		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a custom deployment protection rule on an environment',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#create-a-custom-deployment-protection-rule-on-an-environment',
@@ -644,7 +644,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PageDeployment',
+		returns     => 'Ghojo::Type::Repository::Pages::Deployment',
 		scopes      => [],
 		summary     => 'Create a GitHub Pages deployment',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#create-a-github-pages-deployment',
@@ -1362,7 +1362,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ReleaseNotesContent',
+		returns     => 'Ghojo::Type::Repository::Release::Notes',
 		scopes      => [],
 		summary     => 'Generate release notes content for a release',
 		docs        => 'https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#generate-release-notes-content-for-a-release',
@@ -1396,7 +1396,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::BranchRestrictionPolicy',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::Restrictions',
 		scopes      => [],
 		summary     => 'Get access restrictions',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-access-restrictions',
@@ -1414,7 +1414,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchAdminEnforced',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Get admin branch protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-admin-branch-protection',
@@ -1432,7 +1432,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'custom_deployment_protection_rules',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::DeploymentProtectionRule',
+		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [],
 		summary     => 'Get all deployment protection rules for an environment',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-all-deployment-protection-rules-for-an-environment',
@@ -1613,7 +1613,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CodeFrequencyStat',
+		returns     => 'Ghojo::Type::Repository::CodeFrequencyStat',
 		scopes      => [],
 		summary     => 'Get the weekly commit activity',
 		docs        => 'https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-activity',
@@ -1687,7 +1687,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CommitActivity',
+		returns     => 'Ghojo::Type::Repository::CommitActivity',
 		scopes      => [],
 		summary     => 'Get the last year of commit activity',
 		docs        => 'https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-last-year-of-commit-activity',
@@ -1723,7 +1723,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchAdminEnforced',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Get commit signature protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-commit-signature-protection',
@@ -1775,7 +1775,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ContributorActivity',
+		returns     => 'Ghojo::Type::Repository::ContributorActivity',
 		scopes      => [],
 		summary     => 'Get all contributor commit activity',
 		docs        => 'https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-all-contributor-commit-activity',
@@ -1794,7 +1794,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::DeploymentProtectionRule',
+		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule',
 		scopes      => [],
 		summary     => 'Get a custom deployment protection rule',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-a-custom-deployment-protection-rule',
@@ -1902,7 +1902,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::RepositoryHashAlgorithm',
+		returns     => 'Ghojo::Type::Repository::HashAlgorithm',
 		scopes      => [],
 		summary     => 'Get the hash algorithm for a repository',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-the-hash-algorithm-for-a-repository',
@@ -1989,7 +1989,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PagesDeploymentStatus',
+		returns     => 'Ghojo::Type::Repository::Pages::Deployment::Status',
 		scopes      => [],
 		summary     => 'Get the status of a GitHub Pages deployment',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-the-status-of-a-github-pages-deployment',
@@ -2006,7 +2006,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PagesHealthCheck',
+		returns     => 'Ghojo::Type::Repository::Pages::HealthCheck',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a DNS health check for GitHub Pages',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-health-check-for-github-pages',
@@ -2023,7 +2023,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ParticipationStats',
+		returns     => 'Ghojo::Type::Repository::ParticipationStats',
 		scopes      => [],
 		summary     => 'Get the weekly commit count',
 		docs        => 'https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-count',
@@ -2041,7 +2041,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchPullRequestReview',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::PullRequestReview',
 		scopes      => [],
 		summary     => 'Get pull request review protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-pull-request-review-protection',
@@ -2058,7 +2058,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CodeFrequencyStat',
+		returns     => 'Ghojo::Type::Repository::CodeFrequencyStat',
 		scopes      => [],
 		summary     => 'Get the hourly commit count for each day',
 		docs        => 'https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-hourly-commit-count-for-each-day',
@@ -2166,7 +2166,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'Get a repository rule suite',
 		docs        => 'https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#get-a-repository-rule-suite',
@@ -2190,7 +2190,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
 		scopes      => [],
 		summary     => 'List repository rule suites',
 		docs        => 'https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#list-repository-rule-suites',
@@ -2229,7 +2229,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RulesetVersion',
+		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get repository ruleset history',
 		docs        => 'https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-ruleset-history',
@@ -2248,7 +2248,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::RulesetVersionWithState',
+		returns     => 'Ghojo::Type::Ruleset::Version',
 		scopes      => [],
 		summary     => 'Get repository ruleset version',
 		docs        => 'https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-ruleset-version',
@@ -2287,7 +2287,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::StatusCheckPolicy',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::StatusChecks',
 		scopes      => [],
 		summary     => 'Get status checks protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-status-checks-protection',
@@ -2322,7 +2322,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ContentTraffic',
+		returns     => 'Ghojo::Type::Repository::Traffic::Path',
 		scopes      => [],
 		summary     => 'Get top referral paths',
 		docs        => 'https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-paths',
@@ -2339,7 +2339,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ReferrerTraffic',
+		returns     => 'Ghojo::Type::Repository::Traffic::Referrer',
 		scopes      => [],
 		summary     => 'Get top referral sources',
 		docs        => 'https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-sources',
@@ -2411,7 +2411,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [],
 		summary     => 'Get a webhook configuration for a repository',
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-a-repository',
@@ -2455,7 +2455,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::Activity',
+		returns     => 'Ghojo::Type::Repository::Activity',
 		scopes      => [],
 		summary     => 'List repository activities',
 		docs        => 'https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository-activities',
@@ -2477,7 +2477,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'attestations',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::Attestation',
+		returns     => 'Ghojo::Type::Attestation',
 		scopes      => [],
 		summary     => 'List attestations',
 		docs        => 'https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#list-attestations',
@@ -2675,7 +2675,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'available_custom_deployment_protection_rule_integrations',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::CustomDeploymentRuleApp',
+		returns     => 'Ghojo::Type::Repository::Environment::DeploymentProtectionRule::App',
 		scopes      => [],
 		summary     => 'List custom deployment rule integrations available for an environment',
 		docs        => 'https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#list-custom-deployment-rule-integrations-available-for-an-environment',
@@ -2945,7 +2945,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PlanningStatus',
+		returns     => 'Ghojo::Type::Repository::PlanningStatus',
 		scopes      => [],
 		summary     => 'List planning statuses for a repository',
 		docs        => 'https://docs.github.com/rest/repos/planning-statuses?apiVersion=2026-03-10#list-planning-statuses-for-a-repository',
@@ -3135,7 +3135,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::MergedUpstream',
+		returns     => 'Ghojo::Type::Repository::MergedUpstream',
 		scopes      => [],
 		summary     => 'Sync a fork branch with the upstream repository',
 		docs        => 'https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#sync-a-fork-branch-with-the-upstream-repository',
@@ -3337,7 +3337,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::PageBuildStatus',
+		returns     => 'Ghojo::Type::Repository::Pages::Build::Status',
 		scopes      => [],
 		summary     => 'Request a GitHub Pages build',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#request-a-apiname-pages-build',
@@ -3355,7 +3355,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchAdminEnforced',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced',
 		scopes      => [],
 		summary     => 'Set admin branch protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-admin-branch-protection',
@@ -3644,7 +3644,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::ProtectedBranchPullRequestReview',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::PullRequestReview',
 		scopes      => [],
 		summary     => 'Update pull request review protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-pull-request-review-protection',
@@ -3736,7 +3736,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Repos::StatusCheckPolicy',
+		returns     => 'Ghojo::Type::Repository::Branch::Protection::StatusChecks',
 		scopes      => [],
 		summary     => 'Update status check protection',
 		docs        => 'https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-status-check-protection',
@@ -3781,7 +3781,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		returns     => 'Ghojo::Type::Hook::Config',
 		scopes      => [],
 		summary     => 'Update a webhook configuration for a repository',
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-a-repository',
@@ -3974,7 +3974,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#cancel-a-github
 
 C<GET /repos/{owner}/{repo}/automated-security-fixes>. Check if
 Dependabot security updates are enabled for a repository. It returns a
-L<Ghojo::Type::Repos::CheckAutomatedSecurityFixes> that says whether
+L<Ghojo::Type::Repository::AutomatedSecurityFixes> that says whether
 they are enabled or paused. GitHub answers 404 when they are not
 enabled. Not implemented yet.
 
@@ -3992,7 +3992,7 @@ L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/immutable-releases>. Check if immutable
 releases are enabled for a repository. It returns a
-L<Ghojo::Type::Repos::CheckImmutableReleases> that says whether they
+L<Ghojo::Type::Repository::ImmutableReleases> that says whether they
 are enabled and whether the owner enforces them. GitHub answers 404
 when they are not enabled. Not implemented yet.
 
@@ -4002,7 +4002,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-immuta
 
 C<GET /repos/{owner}/{repo}/private-vulnerability-reporting>. Check if
 private vulnerability reporting is enabled for a repository. It returns
-a L<Ghojo::Type::Repos::PrivateVulnerabilityReporting> that says
+a L<Ghojo::Type::Repository::PrivateVulnerabilityReporting> that says
 whether it is enabled. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-private-vulnerability-reporting-is-enabled-for-a-repository>
@@ -4020,7 +4020,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-vulner
 C<GET /repos/{owner}/{repo}/codeowners/errors>. List CODEOWNERS errors,
 the syntax errors in the repository's CODEOWNERS file. Give C<ref> to
 check the file in a branch, tag, or commit other than the default
-branch. It returns a L<Ghojo::Type::Repos::CodeownersErrors>. Not
+branch. It returns a L<Ghojo::Type::Repository::CodeownersErrors>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-codeowners-errors>
@@ -4039,7 +4039,7 @@ L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#compare-two
 
 C<POST /repos/{owner}/{repo}/attestations>. Create an attestation from
 the Sigstore bundle in C<bundle>. It returns a
-L<Ghojo::Type::Repos::Attestation> that has only the new
+L<Ghojo::Type::Attestation::CreateResult> that has only the new
 attestation's ID. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#create-an-attestation>
@@ -4067,7 +4067,7 @@ L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#create-a-c
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Create commit signature protection, so the protected branch requires
 signed commits. It returns a
-L<Ghojo::Type::Repos::ProtectedBranchAdminEnforced> that
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced> that
 says whether the setting is enabled. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#create-commit-signature-protection>
@@ -4116,7 +4116,7 @@ L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10
 C<POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules>.
 Create a custom deployment protection rule on an environment, enabling
 the app C<integration_id>. It returns a
-L<Ghojo::Type::Repos::DeploymentProtectionRule>. Not
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#create-a-custom-deployment-protection-rule-on-an-environment>
@@ -4182,7 +4182,7 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#create-or-up
 
 C<POST /repos/{owner}/{repo}/pages/deployments>. Create a GitHub Pages
 deployment of the artifact that C<artifact_id> or C<artifact_url>
-names. It returns a L<Ghojo::Type::Repos::PageDeployment>. Not
+names. It returns a L<Ghojo::Type::Repository::Pages::Deployment>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#create-a-github-pages-deployment>
@@ -4500,7 +4500,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-vulnerab
 C<POST /repos/{owner}/{repo}/releases/generate-notes>. Generate release
 notes content for a release of C<tag_name>, without saving them. Give
 C<previous_tag_name> to choose where the changes start. It returns a
-L<Ghojo::Type::Repos::ReleaseNotesContent> with a name and a Markdown
+L<Ghojo::Type::Repository::Release::Notes> with a name and a Markdown
 body. Not implemented yet.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#generate-release-notes-content-for-a-release>
@@ -4517,7 +4517,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-a-repositor
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions>.
 Get access restrictions, the users, teams and apps that can push to a
 protected branch. It returns a
-L<Ghojo::Type::Repos::BranchRestrictionPolicy>. Not implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::Restrictions>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-access-restrictions>
 
@@ -4526,8 +4527,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Get admin branch protection, whether the branch's protection applies to
 administrators too. It returns a
-L<Ghojo::Type::Repos::ProtectedBranchAdminEnforced>. Not implemented
-yet.
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-admin-branch-protection>
 
@@ -4536,8 +4537,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules>.
 Get all deployment protection rules for an environment, the custom
 rules enabled for it. It returns
-L<Ghojo::Type::Repos::DeploymentProtectionRule> objects. Not
-implemented yet.
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>
+objects. Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-all-deployment-protection-rules-for-an-environment>
 
@@ -4618,9 +4619,9 @@ L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-reposit
 
 C<GET /repos/{owner}/{repo}/stats/code_frequency>. Get the weekly
 commit activity, the additions and deletions for each week. It returns
-L<Ghojo::Type::Repos::CodeFrequencyStat> objects. GitHub answers 202
-with no body while it computes the statistics, and 204 when there are
-none. Not implemented yet.
+L<Ghojo::Type::Repository::CodeFrequencyStat> objects. GitHub answers
+202 with no body while it computes the statistics, and 204 when there
+are none. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-activity>
 
@@ -4654,9 +4655,9 @@ L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#get-a-commi
 
 C<GET /repos/{owner}/{repo}/stats/commit_activity>. Get the last year
 of commit activity, the commits for each day grouped by week. It
-returns L<Ghojo::Type::Repos::CommitActivity> objects. GitHub answers
-202 with no body while it computes the statistics, and 204 when there
-are none. Not implemented yet.
+returns L<Ghojo::Type::Repository::CommitActivity> objects. GitHub
+answers 202 with no body while it computes the statistics, and 204
+when there are none. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-last-year-of-commit-activity>
 
@@ -4673,8 +4674,8 @@ L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#get-a-comm
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Get commit signature protection, whether the protected branch requires
 signed commits. It returns a
-L<Ghojo::Type::Repos::ProtectedBranchAdminEnforced>, whose C<enabled>
-says whether the setting is on. Not implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>, whose
+C<enabled> says whether the setting is on. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-commit-signature-protection>
 
@@ -4699,9 +4700,9 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#get-reposito
 C<GET /repos/{owner}/{repo}/stats/contributors>. Get all contributor
 commit activity, each contributor's total commits and weekly additions,
 deletions and commits. It returns
-L<Ghojo::Type::Repos::ContributorActivity> objects. GitHub answers 202
-with no body while it computes the statistics, and 204 when there are
-none. Not implemented yet.
+L<Ghojo::Type::Repository::ContributorActivity> objects. GitHub
+answers 202 with no body while it computes the statistics, and 204
+when there are none. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-all-contributor-commit-activity>
 
@@ -4709,7 +4710,8 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-all-
 
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}>.
 Get a custom deployment protection rule enabled for an environment. It
-returns a L<Ghojo::Type::Repos::DeploymentProtectionRule>. Not
+returns a
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-a-custom-deployment-protection-rule>
@@ -4757,7 +4759,7 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#ge
 
 C<GET /repos/{owner}/{repo}/hash-algorithm>. Get the hash algorithm for
 a repository, such as SHA-1 or SHA-256. It returns a
-L<Ghojo::Type::Repos::RepositoryHashAlgorithm>. Not implemented yet.
+L<Ghojo::Type::Repository::HashAlgorithm>. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-the-hash-algorithm-for-a-repository>
 
@@ -4797,7 +4799,8 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-apiname-pag
 C<GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}>.
 Get the status of a GitHub Pages deployment. C<pages_deployment_id> is
 the deployment's ID or its commit SHA. It returns a
-L<Ghojo::Type::Repos::PagesDeploymentStatus>. Not implemented yet.
+L<Ghojo::Type::Repository::Pages::Deployment::Status>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-the-status-of-a-github-pages-deployment>
 
@@ -4805,8 +4808,9 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-the-status-
 
 C<GET /repos/{owner}/{repo}/pages/health>. Get a DNS health check for
 GitHub Pages, for the site's custom domain. It returns a
-L<Ghojo::Type::Repos::PagesHealthCheck>. GitHub answers 202 while it
-runs the check; ask again later for the result. Not implemented yet.
+L<Ghojo::Type::Repository::Pages::HealthCheck>. GitHub answers 202
+while it runs the check; ask again later for the result. Not
+implemented yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-health-check-for-github-pages>
 
@@ -4814,7 +4818,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-healt
 
 C<GET /repos/{owner}/{repo}/stats/participation>. Get the weekly commit
 count for the last 52 weeks, for the owner and for everyone. It returns
-a L<Ghojo::Type::Repos::ParticipationStats>. Not implemented yet.
+a L<Ghojo::Type::Repository::ParticipationStats>. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-count>
 
@@ -4823,7 +4827,7 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Get pull request review protection, the reviews a protected branch
 requires before a merge. It returns a
-L<Ghojo::Type::Repos::ProtectedBranchPullRequestReview>. Not
+L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-pull-request-review-protection>
@@ -4832,8 +4836,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/stats/punch_card>. Get the hourly commit
 count for each day, as day, hour and count triples. It returns
-L<Ghojo::Type::Repos::CodeFrequencyStat> objects. GitHub answers 204
-when there are no statistics. Not implemented yet.
+L<Ghojo::Type::Repository::CodeFrequencyStat> objects. GitHub answers
+204 when there are no statistics. Not implemented yet.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-hourly-commit-count-for-each-day>
 
@@ -4878,8 +4882,8 @@ L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-a-rel
 
 C<GET /repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}>. Get
 a repository rule suite, the results of evaluating the rules for one
-push. It returns a L<Ghojo::Type::Orgs::RuleSuite>. Not implemented
-yet.
+push. It returns a L<Ghojo::Type::Repository::RuleSuite>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#get-a-repository-rule-suite>
 
@@ -4887,8 +4891,8 @@ L<https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#get-a-rep
 
 C<GET /repos/{owner}/{repo}/rulesets/rule-suites>. List repository rule
 suites, filtered by ref, time period, actor, result or evaluation
-status. It returns L<Ghojo::Type::Orgs::RuleSuite> objects, which
-GitHub sends in pages. Not implemented yet.
+status. It returns L<Ghojo::Type::Repository::RuleSuite> objects,
+which GitHub sends in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#list-repository-rule-suites>
 
@@ -4905,7 +4909,7 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-a-repositor
 
 C<GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history>. Get
 repository ruleset history, the versions of a ruleset. It returns
-L<Ghojo::Type::Orgs::RulesetVersion> objects, which GitHub sends in
+L<Ghojo::Type::Ruleset::Version> objects, which GitHub sends in
 pages. Not implemented yet.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-ruleset-history>
@@ -4914,8 +4918,8 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-
 
 C<GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}>.
 Get repository ruleset version, with the ruleset as it was in that
-version. It returns a L<Ghojo::Type::Orgs::RulesetVersionWithState>.
-Not implemented yet.
+version. It returns a L<Ghojo::Type::Ruleset::Version>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-ruleset-version>
 
@@ -4932,8 +4936,9 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-all-reposit
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Get status checks protection, the checks a protected branch requires
-before a merge. It returns a L<Ghojo::Type::Repos::StatusCheckPolicy>.
-Not implemented yet.
+before a merge. It returns a
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-status-checks-protection>
 
@@ -4950,8 +4955,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/traffic/popular/paths>. Get top referral
 paths, the ten most viewed content paths of the last 14 days. It
-returns L<Ghojo::Type::Repos::ContentTraffic> objects. Not implemented
-yet.
+returns L<Ghojo::Type::Repository::Traffic::Path> objects. Not
+implemented yet.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-paths>
 
@@ -4959,7 +4964,7 @@ L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-ref
 
 C<GET /repos/{owner}/{repo}/traffic/popular/referrers>. Get top
 referral sources, the ten top referrers of the last 14 days. It
-returns L<Ghojo::Type::Repos::ReferrerTraffic> objects. Not
+returns L<Ghojo::Type::Repository::Traffic::Referrer> objects. Not
 implemented yet.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-sources>
@@ -4991,8 +4996,8 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-reposi
 
 C<GET /repos/{owner}/{repo}/hooks/{hook_id}/config>. Get a webhook
 configuration for a repository: its URL, content type, secret and SSL
-setting. It returns a L<Ghojo::Type::Orgs::WebhookConfig>. Not
-implemented yet.
+setting. It returns a L<Ghojo::Type::Hook::Config>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-a-repository>
 
@@ -5008,9 +5013,10 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-delive
 
 C<GET /repos/{owner}/{repo}/activity>. List repository activities, such
 as pushes, merges and branch changes, filtered by ref, actor, time
-period or activity type. It returns L<Ghojo::Type::Repos::Activity>
-objects, which GitHub sends in pages it marks with the C<before> and
-C<after> cursors. Not implemented yet.
+period or activity type. It returns
+L<Ghojo::Type::Repository::Activity> objects, which GitHub sends in
+pages it marks with the C<before> and C<after> cursors. Not
+implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository-activities>
 
@@ -5018,7 +5024,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository
 
 C<GET /repos/{owner}/{repo}/attestations/{subject_digest}>. List
 attestations for the artifact whose SHA256 digest is C<subject_digest>.
-It returns L<Ghojo::Type::Repos::Attestation> objects, which GitHub
+It returns L<Ghojo::Type::Attestation> objects, which GitHub
 sends in pages it marks with the C<before> and C<after> cursors. Not
 implemented yet.
 
@@ -5107,8 +5113,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/apps>.
 List custom deployment rule integrations available for an environment,
 the GitHub Apps that can become protection rules for it. It returns
-L<Ghojo::Type::Repos::CustomDeploymentRuleApp> objects, which GitHub
-sends in pages. Not implemented yet.
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule::App>
+objects, which GitHub sends in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#list-custom-deployment-rule-integrations-available-for-an-environment>
 
@@ -5219,8 +5225,9 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#list-apiname-pa
 =item * repos/list-planning-statuses
 
 C<GET /repos/{owner}/{repo}/planning-statuses>. List planning statuses
-for a repository. It returns L<Ghojo::Type::Repos::PlanningStatus>
-objects. Not implemented yet.
+for a repository. It returns
+L<Ghojo::Type::Repository::PlanningStatus> objects. Not implemented
+yet.
 
 L<https://docs.github.com/rest/repos/planning-statuses?apiVersion=2026-03-10#list-planning-statuses-for-a-repository>
 
@@ -5306,8 +5313,8 @@ L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#merge-a-b
 
 C<POST /repos/{owner}/{repo}/merge-upstream>. Sync a fork branch with
 the upstream repository, updating C<branch> to match it. It returns a
-L<Ghojo::Type::Repos::MergedUpstream> that says how GitHub merged. Not
-implemented yet.
+L<Ghojo::Type::Repository::MergedUpstream> that says how GitHub
+merged. Not implemented yet.
 
 L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#sync-a-fork-branch-with-the-upstream-repository>
 
@@ -5402,7 +5409,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#replace-all-rep
 C<POST /repos/{owner}/{repo}/pages/builds>. Request a GitHub Pages
 build from the latest commit on the default branch. GitHub queues it
 behind any build already running. It returns a
-L<Ghojo::Type::Repos::PageBuildStatus>. Not implemented yet.
+L<Ghojo::Type::Repository::Pages::Build::Status>. Not implemented yet.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#request-a-apiname-pages-build>
 
@@ -5411,8 +5418,8 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#request-a-apina
 C<POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Set admin branch protection, so the branch's protection applies to
 administrators too. It returns a
-L<Ghojo::Type::Repos::ProtectedBranchAdminEnforced>. Not implemented
-yet.
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-admin-branch-protection>
 
@@ -5526,7 +5533,7 @@ L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#u
 C<PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Update pull request review protection, changing any of the review
 settings of a protected branch. It returns the updated
-L<Ghojo::Type::Repos::ProtectedBranchPullRequestReview>. Not
+L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-pull-request-review-protection>
@@ -5560,7 +5567,8 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#update-a-reposi
 C<PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Update status check protection: whether the branch must be up to date
 (C<strict>) and which checks it requires. It returns the updated
-L<Ghojo::Type::Repos::StatusCheckPolicy>. Not implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-status-check-protection>
 
@@ -5576,8 +5584,8 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-rep
 
 C<PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config>. Update a webhook
 configuration for a repository: its URL, content type, secret or SSL
-setting. It returns the updated L<Ghojo::Type::Orgs::WebhookConfig>.
-Not implemented yet.
+setting. It returns the updated L<Ghojo::Type::Hook::Config>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-a-repository>
 

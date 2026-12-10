@@ -184,7 +184,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'Create a GitHub-hosted runner for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#create-a-github-hosted-runner-for-an-organization',
@@ -433,7 +433,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::WorkflowDispatchResponse',
+		returns     => 'Ghojo::Type::Repository::Workflow::DispatchResponse',
 		scopes      => [ 'repo' ],
 		summary     => 'Create a workflow dispatch event',
 		docs        => 'https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event',
@@ -577,7 +577,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [],
 		summary     => 'Delete a GitHub-hosted runner for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#delete-a-github-hosted-runner-for-an-organization',
@@ -1003,7 +1003,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerJitconfig',
+		returns     => 'Ghojo::Type::Runner::JitConfig',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create configuration for a just-in-time runner for an organization',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#create-configuration-for-a-just-in-time-runner-for-an-organization',
@@ -1024,7 +1024,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerJitconfig',
+		returns     => 'Ghojo::Type::Runner::JitConfig',
 		scopes      => [ 'repo' ],
 		summary     => 'Create configuration for a just-in-time runner for a repository',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#create-configuration-for-a-just-in-time-runner-for-a-repository',
@@ -1063,7 +1063,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheRetentionLimitForEnterprise',
+		returns     => 'Ghojo::Type::Enterprise::ActionsCacheRetentionLimit',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Get GitHub Actions cache retention limit for an enterprise',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-enterprise',
@@ -1079,7 +1079,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheRetentionLimitForOrganization',
+		returns     => 'Ghojo::Type::Organization::ActionsCacheRetentionLimit',
 		scopes      => [ 'admin:organization' ],
 		summary     => 'Get GitHub Actions cache retention limit for an organization',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-organization',
@@ -1096,7 +1096,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheRetentionLimitForRepository',
+		returns     => 'Ghojo::Type::Repository::ActionsCacheRetentionLimit',
 		scopes      => [ 'admin:repository' ],
 		summary     => 'Get GitHub Actions cache retention limit for a repository',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-a-repository',
@@ -1112,7 +1112,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheStorageLimitForEnterprise',
+		returns     => 'Ghojo::Type::Enterprise::ActionsCacheStorageLimit',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Get GitHub Actions cache storage limit for an enterprise',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-enterprise',
@@ -1128,7 +1128,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheStorageLimitForOrganization',
+		returns     => 'Ghojo::Type::Organization::ActionsCacheStorageLimit',
 		scopes      => [ 'admin:organization' ],
 		summary     => 'Get GitHub Actions cache storage limit for an organization',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-organization',
@@ -1145,7 +1145,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheStorageLimitForRepository',
+		returns     => 'Ghojo::Type::Repository::ActionsCacheStorageLimit',
 		scopes      => [ 'admin:repository' ],
 		summary     => 'Get GitHub Actions cache storage limit for a repository',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-a-repository',
@@ -1162,7 +1162,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheUsageByRepository',
+		returns     => 'Ghojo::Type::Repository::ActionsCacheUsage',
 		scopes      => [ 'repo' ],
 		summary     => 'Get GitHub Actions cache usage for a repository',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-usage-for-a-repository',
@@ -1180,7 +1180,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'repository_cache_usages',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::CacheUsageByRepository',
+		returns     => 'Ghojo::Type::Repository::ActionsCacheUsage',
 		scopes      => [ 'read:org' ],
 		summary     => 'List repositories with GitHub Actions cache usage for an organization',
 		docs        => 'https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#list-repositories-with-github-actions-cache-usage-for-an-organization',
@@ -1263,7 +1263,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::ArtifactAndLogRetentionResponse',
+		returns     => 'Ghojo::Type::Actions::ArtifactAndLogRetention',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get artifact and log retention settings for an organization',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-an-organization',
@@ -1280,7 +1280,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::ArtifactAndLogRetentionResponse',
+		returns     => 'Ghojo::Type::Actions::ArtifactAndLogRetention',
 		scopes      => [ 'repo' ],
 		summary     => 'Get artifact and log retention settings for a repository',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-a-repository',
@@ -1300,7 +1300,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::ConcurrencyGroup',
+		returns     => 'Ghojo::Type::Repository::ConcurrencyGroup',
 		scopes      => [ 'repo' ],
 		summary     => 'Get a concurrency group for a repository',
 		docs        => 'https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#get-a-concurrency-group-for-a-repository',
@@ -1317,7 +1317,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCustomImage',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CustomImage',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'Get a custom image definition for GitHub Actions Hosted Runners',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-custom-image-definition-for-github-actions-hosted-runners',
@@ -1335,7 +1335,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCustomImageVersion',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CustomImage::Version',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'Get an image version of a custom image for GitHub Actions Hosted Runners',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners',
@@ -1352,7 +1352,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomSubRepo',
+		returns     => 'Ghojo::Type::Repository::OidcCustomSub',
 		scopes      => [ 'repo' ],
 		summary     => 'Get the customization template for an OIDC subject claim for a repository',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-a-repository',
@@ -1455,7 +1455,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::GetDefaultWorkflowPermissions',
+		returns     => 'Ghojo::Type::Actions::DefaultWorkflowPermissions',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get default workflow permissions for an organization',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-an-organization',
@@ -1472,7 +1472,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::GetDefaultWorkflowPermissions',
+		returns     => 'Ghojo::Type::Actions::DefaultWorkflowPermissions',
 		scopes      => [ 'repo' ],
 		summary     => 'Get default workflow permissions for a repository',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-a-repository',
@@ -1488,7 +1488,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OrganizationPermissions',
+		returns     => 'Ghojo::Type::Organization::ActionsPermissions',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get GitHub Actions permissions for an organization',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-an-organization',
@@ -1505,7 +1505,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RepositoryPermissions',
+		returns     => 'Ghojo::Type::Repository::ActionsPermissions',
 		scopes      => [ 'repo' ],
 		summary     => 'Get GitHub Actions permissions for a repository',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-a-repository',
@@ -1522,7 +1522,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'Get a GitHub-hosted runner for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-github-hosted-runner-for-an-organization',
@@ -1538,7 +1538,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'images',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCuratedImage',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CuratedImage',
 		scopes      => [],
 		summary     => 'Get GitHub-owned images for GitHub-hosted runners in an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-owned-images-for-github-hosted-runners-in-an-organization',
@@ -1554,7 +1554,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerLimits',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::Limits',
 		scopes      => [],
 		summary     => 'Get limits on GitHub-hosted runners for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-limits-on-github-hosted-runners-for-an-organization',
@@ -1570,7 +1570,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'machine_specs',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerMachineSpec',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::MachineSpec',
 		scopes      => [],
 		summary     => 'Get GitHub-hosted runners machine specs for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-hosted-runners-machine-specs-for-an-organization',
@@ -1586,7 +1586,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'images',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCuratedImage',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CuratedImage',
 		scopes      => [],
 		summary     => 'Get partner images for GitHub-hosted runners in an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-partner-images-for-github-hosted-runners-in-an-organization',
@@ -1862,7 +1862,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::EnvironmentApprovals',
+		returns     => 'Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval',
 		scopes      => [ 'repo' ],
 		summary     => 'Get the review history for a workflow run',
 		docs        => 'https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-the-review-history-for-a-workflow-run',
@@ -1879,7 +1879,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerVersionDeprecation',
+		returns     => 'Ghojo::Type::Runner::VersionDeprecation',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get runner version end-of-life schedule for an organization',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-an-organization',
@@ -1897,7 +1897,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerVersionDeprecation',
+		returns     => 'Ghojo::Type::Runner::VersionDeprecation',
 		scopes      => [ 'repo' ],
 		summary     => 'Get runner version end-of-life schedule for a repository',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-a-repository',
@@ -1965,7 +1965,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::SelfHostedRunnersSettings',
+		returns     => 'Ghojo::Type::Organization::SelfHostedRunnersSettings',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Get self-hosted runners settings for an organization',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-self-hosted-runners-settings-for-an-organization',
@@ -2000,7 +2000,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::WorkflowAccessToRepository',
+		returns     => 'Ghojo::Type::Repository::WorkflowAccess',
 		scopes      => [ 'repo' ],
 		summary     => 'Get the level of access for workflows outside of the repository',
 		docs        => 'https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-the-level-of-access-for-workflows-outside-of-the-repository',
@@ -2057,7 +2057,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::WorkflowRunUsage',
+		returns     => 'Ghojo::Type::Repository::Workflow::Run::Usage',
 		scopes      => [ 'repo' ],
 		summary     => 'Get workflow run usage',
 		docs        => 'https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-workflow-run-usage',
@@ -2075,7 +2075,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::WorkflowUsage',
+		returns     => 'Ghojo::Type::Repository::Workflow::Usage',
 		scopes      => [ 'repo' ],
 		summary     => 'Get workflow usage',
 		docs        => 'https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-workflow-usage',
@@ -2114,7 +2114,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::ConcurrencyGroupList',
+		returns     => 'Ghojo::Type::Repository::ConcurrencyGroupList',
 		scopes      => [ 'repo' ],
 		summary     => 'List concurrency groups for a repository',
 		docs        => 'https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#list-concurrency-groups-for-a-repository',
@@ -2135,7 +2135,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::ConcurrencyGroupRunList',
+		returns     => 'Ghojo::Type::Repository::Workflow::Run::ConcurrencyGroupList',
 		scopes      => [ 'repo' ],
 		summary     => 'List concurrency groups for a workflow run',
 		docs        => 'https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#list-concurrency-groups-for-a-workflow-run',
@@ -2152,7 +2152,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'image_versions',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCustomImageVersion',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CustomImage::Version',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'List image versions of a custom image for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-image-versions-of-a-custom-image-for-an-organization',
@@ -2168,7 +2168,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => 'images',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunnerCustomImage',
+		returns     => 'Ghojo::Type::Organization::HostedRunner::CustomImage',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'List custom images for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-custom-images-for-an-organization',
@@ -2226,7 +2226,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'runners',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List GitHub-hosted runners in a group for an organization',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#list-github-hosted-runners-in-a-group-for-an-organization',
@@ -2244,7 +2244,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'runners',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'List GitHub-hosted runners for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-github-hosted-runners-for-an-organization',
@@ -2484,7 +2484,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerApplication',
+		returns     => 'Ghojo::Type::Runner::Application',
 		scopes      => [ 'admin:org' ],
 		summary     => 'List runner applications for an organization',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-an-organization',
@@ -2501,7 +2501,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::RunnerApplication',
+		returns     => 'Ghojo::Type::Runner::Application',
 		scopes      => [ 'repo' ],
 		summary     => 'List runner applications for a repository',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-a-repository',
@@ -3546,7 +3546,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::HostedRunner',
+		returns     => 'Ghojo::Type::Organization::HostedRunner',
 		scopes      => [ 'manage_runners:org' ],
 		summary     => 'Update a GitHub-hosted runner for an organization',
 		docs        => 'https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#update-a-github-hosted-runner-for-an-organization',
@@ -3670,7 +3670,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomPropertyInclusion',
+		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'Create an OIDC custom property inclusion for an enterprise',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-enterprise',
@@ -3687,7 +3687,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomPropertyInclusion',
+		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create an OIDC custom property inclusion for an organization',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-organization',
@@ -3737,7 +3737,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomSub',
+		returns     => 'Ghojo::Type::Organization::OidcCustomSub',
 		scopes      => [ 'read:org' ],
 		summary     => 'Get the customization template for an OIDC subject claim for an organization',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-an-organization',
@@ -3753,7 +3753,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomPropertyInclusion',
+		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'admin:enterprise' ],
 		summary     => 'List OIDC custom property inclusions for an enterprise',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-enterprise',
@@ -3769,7 +3769,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Actions::OidcCustomPropertyInclusion',
+		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
 		scopes      => [ 'read:org' ],
 		summary     => 'List OIDC custom property inclusions for an organization',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-organization',
@@ -3978,7 +3978,7 @@ C<POST /orgs/{org}/actions/hosted-runners>. Create a GitHub-hosted
 runner for an organization. It takes C<name>, C<image>, C<size> and
 C<runner_group_id>, and optionally C<maximum_runners>,
 C<enable_static_ip> and C<image_gen>. It returns a
-L<Ghojo::Type::Actions::HostedRunner>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#create-a-github-hosted-runner-for-an-organization>
 
@@ -4086,7 +4086,7 @@ C<POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches>.
 Create a workflow dispatch event. C<workflow_id> is the workflow's ID
 or its file name. It takes the C<ref> to run the workflow on, and
 optionally the workflow's C<inputs>. It returns a
-L<Ghojo::Type::Actions::WorkflowDispatchResponse>. Not implemented
+L<Ghojo::Type::Repository::Workflow::DispatchResponse>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event>
@@ -4151,7 +4151,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-an
 
 C<DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>.
 Delete a GitHub-hosted runner for an organization. It returns the
-runner being deleted, as a L<Ghojo::Type::Actions::HostedRunner>. Not
+runner being deleted, as a L<Ghojo::Type::Organization::HostedRunner>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#delete-a-github-hosted-runner-for-an-organization>
@@ -4343,7 +4343,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#force
 C<POST /orgs/{org}/actions/runners/generate-jitconfig>. Create
 configuration for a just-in-time runner for an organization. It takes
 C<name>, C<runner_group_id> and C<labels>, and optionally
-C<work_folder>. It returns a L<Ghojo::Type::Actions::RunnerJitconfig>.
+C<work_folder>. It returns a L<Ghojo::Type::Runner::JitConfig>.
 Not implemented yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#create-configuration-for-a-just-in-time-runner-for-an-organization>
@@ -4353,7 +4353,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 C<POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig>.
 Create configuration for a just-in-time runner for a repository. It
 takes C<name>, C<runner_group_id> and C<labels>, and optionally
-C<work_folder>. It returns a L<Ghojo::Type::Actions::RunnerJitconfig>.
+C<work_folder>. It returns a L<Ghojo::Type::Runner::JitConfig>.
 Not implemented yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#create-configuration-for-a-just-in-time-runner-for-a-repository>
@@ -4371,7 +4371,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#list-github-a
 
 C<GET /enterprises/{enterprise}/actions/cache/retention-limit>. Get
 GitHub Actions cache retention limit for an enterprise. It returns a
-L<Ghojo::Type::Actions::CacheRetentionLimitForEnterprise>. Not
+L<Ghojo::Type::Enterprise::ActionsCacheRetentionLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-enterprise>
@@ -4380,7 +4380,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /organizations/{org}/actions/cache/retention-limit>. Get GitHub
 Actions cache retention limit for an organization. It returns a
-L<Ghojo::Type::Actions::CacheRetentionLimitForOrganization>. Not
+L<Ghojo::Type::Organization::ActionsCacheRetentionLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-organization>
@@ -4389,7 +4389,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/retention-limit>. Get GitHub
 Actions cache retention limit for a repository. It returns a
-L<Ghojo::Type::Actions::CacheRetentionLimitForRepository>. Not
+L<Ghojo::Type::Repository::ActionsCacheRetentionLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-a-repository>
@@ -4398,7 +4398,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /enterprises/{enterprise}/actions/cache/storage-limit>. Get
 GitHub Actions cache storage limit for an enterprise. It returns a
-L<Ghojo::Type::Actions::CacheStorageLimitForEnterprise>. Not
+L<Ghojo::Type::Enterprise::ActionsCacheStorageLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-enterprise>
@@ -4407,7 +4407,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /organizations/{org}/actions/cache/storage-limit>. Get GitHub
 Actions cache storage limit for an organization. It returns a
-L<Ghojo::Type::Actions::CacheStorageLimitForOrganization>. Not
+L<Ghojo::Type::Organization::ActionsCacheStorageLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-organization>
@@ -4416,7 +4416,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/storage-limit>. Get GitHub
 Actions cache storage limit for a repository. It returns a
-L<Ghojo::Type::Actions::CacheStorageLimitForRepository>. Not
+L<Ghojo::Type::Repository::ActionsCacheStorageLimit>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-a-repository>
@@ -4425,7 +4425,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/usage>. Get GitHub Actions
 cache usage for a repository. It returns a
-L<Ghojo::Type::Actions::CacheUsageByRepository>. Not implemented yet.
+L<Ghojo::Type::Repository::ActionsCacheUsage>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-usage-for-a-repository>
 
@@ -4433,7 +4433,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /orgs/{org}/actions/cache/usage-by-repository>. List
 repositories with GitHub Actions cache usage for an organization. It
-returns a paged list of L<Ghojo::Type::Actions::CacheUsageByRepository>.
+returns a paged list of L<Ghojo::Type::Repository::ActionsCacheUsage>.
 Not implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#list-repositories-with-github-actions-cache-usage-for-an-organization>
@@ -4475,7 +4475,7 @@ L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#get-an-ar
 
 C<GET /orgs/{org}/actions/permissions/artifact-and-log-retention>. Get
 artifact and log retention settings for an organization. It returns a
-L<Ghojo::Type::Actions::ArtifactAndLogRetentionResponse>. Not
+L<Ghojo::Type::Actions::ArtifactAndLogRetention>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-an-organization>
@@ -4484,7 +4484,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-art
 
 C<GET /repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention>.
 Get artifact and log retention settings for a repository. It returns
-a L<Ghojo::Type::Actions::ArtifactAndLogRetentionResponse>. Not
+a L<Ghojo::Type::Actions::ArtifactAndLogRetention>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-a-repository>
@@ -4494,7 +4494,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-art
 C<GET /repos/{owner}/{repo}/actions/concurrency_groups/{concurrency_group_name}>.
 Get a concurrency group for a repository. It optionally takes
 C<ahead_of_run> and C<ahead_of_job>. It returns a
-L<Ghojo::Type::Actions::ConcurrencyGroup>. Not implemented yet.
+L<Ghojo::Type::Repository::ConcurrencyGroup>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#get-a-concurrency-group-for-a-repository>
 
@@ -4502,7 +4502,7 @@ L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}>.
 Get a custom image definition for GitHub Actions Hosted Runners. It
-returns a L<Ghojo::Type::Actions::HostedRunnerCustomImage>. Not
+returns a L<Ghojo::Type::Organization::HostedRunner::CustomImage>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-custom-image-definition-for-github-actions-hosted-runners>
@@ -4512,7 +4512,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}>.
 Get an image version of a custom image for GitHub Actions Hosted
 Runners. It returns a
-L<Ghojo::Type::Actions::HostedRunnerCustomImageVersion>. Not
+L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners>
@@ -4521,7 +4521,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /repos/{owner}/{repo}/actions/oidc/customization/sub>. Get the
 customization template for an OIDC subject claim for a repository. It
-returns a L<Ghojo::Type::Actions::OidcCustomSubRepo>. Not implemented
+returns a L<Ghojo::Type::Repository::OidcCustomSub>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-a-repository>
@@ -4571,7 +4571,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-for
 
 C<GET /orgs/{org}/actions/permissions/workflow>. Get default workflow
 permissions for an organization. It returns a
-L<Ghojo::Type::Actions::GetDefaultWorkflowPermissions>. Not implemented
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-an-organization>
@@ -4580,7 +4580,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-def
 
 C<GET /repos/{owner}/{repo}/actions/permissions/workflow>. Get default
 workflow permissions for a repository. It returns a
-L<Ghojo::Type::Actions::GetDefaultWorkflowPermissions>. Not implemented
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-a-repository>
@@ -4589,7 +4589,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-def
 
 C<GET /orgs/{org}/actions/permissions>. Get GitHub Actions permissions
 for an organization. It returns a
-L<Ghojo::Type::Actions::OrganizationPermissions>. Not implemented yet.
+L<Ghojo::Type::Organization::ActionsPermissions>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-an-organization>
 
@@ -4597,7 +4597,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-git
 
 C<GET /repos/{owner}/{repo}/actions/permissions>. Get GitHub Actions
 permissions for a repository. It returns a
-L<Ghojo::Type::Actions::RepositoryPermissions>. Not implemented yet.
+L<Ghojo::Type::Repository::ActionsPermissions>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-a-repository>
 
@@ -4605,7 +4605,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-git
 
 C<GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>. Get a
 GitHub-hosted runner for an organization. It returns a
-L<Ghojo::Type::Actions::HostedRunner>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-github-hosted-runner-for-an-organization>
 
@@ -4613,7 +4613,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/actions/hosted-runners/images/github-owned>. Get
 GitHub-owned images for GitHub-hosted runners in an organization. It
-returns a list of L<Ghojo::Type::Actions::HostedRunnerCuratedImage>.
+returns a list of L<Ghojo::Type::Organization::HostedRunner::CuratedImage>.
 Not implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-owned-images-for-github-hosted-runners-in-an-organization>
@@ -4622,7 +4622,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/actions/hosted-runners/limits>. Get limits on
 GitHub-hosted runners for an organization. It returns a
-L<Ghojo::Type::Actions::HostedRunnerLimits>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner::Limits>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-limits-on-github-hosted-runners-for-an-organization>
 
@@ -4630,7 +4630,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/actions/hosted-runners/machine-sizes>. Get
 GitHub-hosted runners machine specs for an organization. It returns a
-list of L<Ghojo::Type::Actions::HostedRunnerMachineSpec>. Not
+list of L<Ghojo::Type::Organization::HostedRunner::MachineSpec>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-hosted-runners-machine-specs-for-an-organization>
@@ -4639,7 +4639,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/actions/hosted-runners/images/partner>. Get partner
 images for GitHub-hosted runners in an organization. It returns a list
-of L<Ghojo::Type::Actions::HostedRunnerCuratedImage>. Not implemented
+of L<Ghojo::Type::Organization::HostedRunner::CuratedImage>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-partner-images-for-github-hosted-runners-in-an-organization>
@@ -4766,7 +4766,8 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#get-a-rep
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals>. Get the
 review history for a workflow run. It returns a list of
-L<Ghojo::Type::Actions::EnvironmentApprovals>. Not implemented yet.
+L<Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-the-review-history-for-a-workflow-run>
 
@@ -4774,7 +4775,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-t
 
 C<GET /orgs/{org}/actions/runners/deprecations/{version}>. Get runner
 version end-of-life schedule for an organization. It returns a
-L<Ghojo::Type::Actions::RunnerVersionDeprecation>. Not implemented
+L<Ghojo::Type::Runner::VersionDeprecation>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-an-organization>
@@ -4783,7 +4784,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/actions/runners/deprecations/{version}>.
 Get runner version end-of-life schedule for a repository. It returns
-a L<Ghojo::Type::Actions::RunnerVersionDeprecation>. Not implemented
+a L<Ghojo::Type::Runner::VersionDeprecation>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-a-repository>
@@ -4816,7 +4817,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026
 
 C<GET /orgs/{org}/actions/permissions/self-hosted-runners>. Get
 self-hosted runners settings for an organization. It returns a
-L<Ghojo::Type::Actions::SelfHostedRunnersSettings>. Not implemented
+L<Ghojo::Type::Organization::SelfHostedRunnersSettings>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-self-hosted-runners-settings-for-an-organization>
@@ -4833,7 +4834,7 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-a-wor
 
 C<GET /repos/{owner}/{repo}/actions/permissions/access>. Get the level
 of access for workflows outside of the repository. It returns a
-L<Ghojo::Type::Actions::WorkflowAccessToRepository>. Not implemented
+L<Ghojo::Type::Repository::WorkflowAccess>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-the-level-of-access-for-workflows-outside-of-the-repository>
@@ -4859,7 +4860,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-a
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing>. Get
 workflow run usage. It returns a
-L<Ghojo::Type::Actions::WorkflowRunUsage>. Not implemented yet.
+L<Ghojo::Type::Repository::Workflow::Run::Usage>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-workflow-run-usage>
 
@@ -4867,7 +4868,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-w
 
 C<GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing>.
 Get workflow usage. C<workflow_id> is the workflow's ID or its file
-name. It returns a L<Ghojo::Type::Actions::WorkflowUsage>. Not
+name. It returns a L<Ghojo::Type::Repository::Workflow::Usage>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-workflow-usage>
@@ -4885,7 +4886,7 @@ L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#list-arti
 
 C<GET /repos/{owner}/{repo}/actions/concurrency_groups>. List
 concurrency groups for a repository. It optionally takes C<after>. It
-returns paged L<Ghojo::Type::Actions::ConcurrencyGroupList> objects.
+returns paged L<Ghojo::Type::Repository::ConcurrencyGroupList> objects.
 Not implemented yet.
 
 L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#list-concurrency-groups-for-a-repository>
@@ -4895,7 +4896,7 @@ L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/concurrency_groups>.
 List concurrency groups for a workflow run. It optionally takes
 C<before> and C<after>. It returns paged
-L<Ghojo::Type::Actions::ConcurrencyGroupRunList> objects. Not
+L<Ghojo::Type::Repository::Workflow::Run::ConcurrencyGroupList> objects. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#list-concurrency-groups-for-a-workflow-run>
@@ -4904,7 +4905,8 @@ L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions>.
 List image versions of a custom image for an organization. It returns
-a list of L<Ghojo::Type::Actions::HostedRunnerCustomImageVersion>. Not
+a list of
+L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-image-versions-of-a-custom-image-for-an-organization>
@@ -4913,7 +4915,8 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom>. List custom
 images for an organization. It returns a list of
-L<Ghojo::Type::Actions::HostedRunnerCustomImage>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner::CustomImage>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-custom-images-for-an-organization>
 
@@ -4937,7 +4940,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#list-envi
 
 C<GET /orgs/{org}/actions/runner-groups/{runner_group_id}/hosted-runners>.
 List GitHub-hosted runners in a group for an organization. It returns
-a paged list of L<Ghojo::Type::Actions::HostedRunner>. Not implemented
+a paged list of L<Ghojo::Type::Organization::HostedRunner>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#list-github-hosted-runners-in-a-group-for-an-organization>
@@ -4946,7 +4949,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026
 
 C<GET /orgs/{org}/actions/hosted-runners>. List GitHub-hosted runners
 for an organization. It returns a paged list of
-L<Ghojo::Type::Actions::HostedRunner>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-github-hosted-runners-for-an-organization>
 
@@ -5050,7 +5053,7 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#list-repo
 
 C<GET /orgs/{org}/actions/runners/downloads>. List runner applications
 for an organization. It returns a list of
-L<Ghojo::Type::Actions::RunnerApplication>. Not implemented yet.
+L<Ghojo::Type::Runner::Application>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-an-organization>
 
@@ -5058,7 +5061,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/actions/runners/downloads>. List runner
 applications for a repository. It returns a list of
-L<Ghojo::Type::Actions::RunnerApplication>. Not implemented yet.
+L<Ghojo::Type::Runner::Application>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-a-repository>
 
@@ -5537,7 +5540,7 @@ C<PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>. Update
 a GitHub-hosted runner for an organization. It optionally takes
 C<name>, C<runner_group_id>, C<maximum_runners>, C<enable_static_ip>,
 C<size>, C<image_source>, C<image_id>, C<image_version> and
-C<image_gen>. It returns a L<Ghojo::Type::Actions::HostedRunner>. Not
+C<image_gen>. It returns a L<Ghojo::Type::Organization::HostedRunner>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#update-a-github-hosted-runner-for-an-organization>
@@ -5593,7 +5596,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026
 C<POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo>.
 Create an OIDC custom property inclusion for an enterprise. It takes
 C<custom_property_name>. It returns a
-L<Ghojo::Type::Actions::OidcCustomPropertyInclusion>. Not implemented
+L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-enterprise>
@@ -5603,7 +5606,7 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc
 C<POST /orgs/{org}/actions/oidc/customization/properties/repo>.
 Create an OIDC custom property inclusion for an organization. It takes
 C<custom_property_name>. It returns a
-L<Ghojo::Type::Actions::OidcCustomPropertyInclusion>. Not implemented
+L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-organization>
@@ -5628,7 +5631,7 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc
 
 C<GET /orgs/{org}/actions/oidc/customization/sub>. Get the
 customization template for an OIDC subject claim for an organization.
-It returns a L<Ghojo::Type::Actions::OidcCustomSub>. Not implemented
+It returns a L<Ghojo::Type::Organization::OidcCustomSub>. Not implemented
 yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-an-organization>
@@ -5637,7 +5640,7 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-custom
 
 C<GET /enterprises/{enterprise}/actions/oidc/customization/properties/repo>.
 List OIDC custom property inclusions for an enterprise. It returns a
-list of L<Ghojo::Type::Actions::OidcCustomPropertyInclusion>. Not
+list of L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-enterprise>
@@ -5646,7 +5649,7 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-cust
 
 C<GET /orgs/{org}/actions/oidc/customization/properties/repo>. List
 OIDC custom property inclusions for an organization. It returns a list
-of L<Ghojo::Type::Actions::OidcCustomPropertyInclusion>. Not
+of L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not
 implemented yet.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-organization>

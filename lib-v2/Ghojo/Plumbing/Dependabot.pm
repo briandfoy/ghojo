@@ -185,7 +185,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Dependabot::RunnerSettings',
+		returns     => 'Ghojo::Type::Repository::DependabotRunnerSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Get repository Dependabot runner settings',
 		docs        => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#get-repository-dependabot-runner-settings',
@@ -444,7 +444,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Dependabot::RunnerSettings',
+		returns     => 'Ghojo::Type::Repository::DependabotRunnerSettings',
 		scopes      => [ 'repo' ],
 		summary     => 'Set repository Dependabot runner settings',
 		docs        => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings',
@@ -705,8 +705,9 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#get-a-re
 
 C<GET /repos/{owner}/{repo}/dependabot/runner-settings>. Get repository
 Dependabot runner settings. It takes the required C<owner> and
-C<repo>, and returns a L<Ghojo::Type::Dependabot::RunnerSettings>. Not
-implemented yet.
+C<repo>, and returns a
+L<Ghojo::Type::Repository::DependabotRunnerSettings>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#get-repository-dependabot-runner-settings>
 
@@ -827,7 +828,8 @@ and C<runner_type>, either C<standard> or C<labeled>. A C<labeled>
 runner also needs C<runner_labels>, an array reference of exactly one
 label, and can take an optional C<runner_group>; a C<standard> runner
 takes neither. It returns the new settings as a
-L<Ghojo::Type::Dependabot::RunnerSettings>. Not implemented yet.
+L<Ghojo::Type::Repository::DependabotRunnerSettings>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings>
 

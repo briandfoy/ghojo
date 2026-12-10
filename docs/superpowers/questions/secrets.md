@@ -66,6 +66,9 @@ plumbing tables. Nothing is committed, and no tests were run.
    `actions` x-github category. *Call:* they sit in
    Ghojo::Plumbing::Actions, as stubs, with the oidc operationId.
    Would you rather have a separate Ghojo::Plumbing::Oidc?
+   *Answer (2026-12-10):* yes. A module holds the operations whose
+   operationId starts with its prefix, so these move to Oidc (item
+   57 in `2026-12-10-todo.md`).
 
 9. **Success lists.** *Call:* `success` holds only the 2xx statuses
    the schema gives for each operation.

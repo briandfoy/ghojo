@@ -484,7 +484,7 @@ my %Endpoints = (
 		pages       => true,
 		list_key    => 'devcontainers',
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Codespace::Devcontainer',
+		returns     => 'Ghojo::Type::Repository::Devcontainer',
 		scopes      => [ 'codespace' ],
 		summary     => 'List devcontainer configurations in a repository for the authenticated user',
 		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-devcontainer-configurations-in-a-repository-for-the-authenticated-user',
@@ -1174,8 +1174,8 @@ L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#get-a-se
 
 C<GET /repos/{owner}/{repo}/codespaces/devcontainers>. List the
 devcontainer configurations in a repository that the token user can
-use. It returns a paged list of L<Ghojo::Type::Codespace::Devcontainer>.
-Not implemented yet.
+use. It returns a paged list of
+L<Ghojo::Type::Repository::Devcontainer>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-devcontainer-configurations-in-a-repository-for-the-authenticated-user>
 
