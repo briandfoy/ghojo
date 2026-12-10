@@ -1,6 +1,6 @@
 package Ghojo::Type::Repository::Content::Symlink;
 use v5.40;
-use parent qw(Ghojo::Type::Base);
+use parent qw(Ghojo::Type::Repository::Content);
 
 sub _accepts ( $class ) {
 	qw(
@@ -26,9 +26,25 @@ Ghojo::Type::Repository::Content::Symlink - a symlink in a repository
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Repository::Content::Symlink;
+
+	my $symlink = Ghojo::Type::Repository::Content::Symlink->new( {
+		type   => 'symlink',
+		name   => 'latest',
+		path   => 'docs/latest',
+		target => 'v2/index.md',
+		} );
+
+	say $symlink->target;  # v2/index.md
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents a symbolic link in a repository, a path that points to
+another path.
+
+Symlinks come from the C</repos/{owner}/{repo}/contents/{path}>
+endpoint when the path is a symlink. If the symlink points to a file in
+the repository, GitHub sends that file instead.
 
 It comes from these API schemas:
 
@@ -38,55 +54,80 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new symlink from HASH_REF, a symlink as GitHub sends it. It
+warns about each key that is not a symlink field and leaves it out.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>.
 
 =over 4
 
 =item * _links
 
-An object.
+A hash reference of the symlink's URLs: C<self>, its API URL; C<git>,
+its blob's API URL; and C<html>, its web page.
 
 =item * download_url
 
-A URL.
+A URL. Where to download the symlink's raw blob.
 
 =item * git_url
 
-A URL.
+A URL. The API URL for the symlink's git blob.
 
 =item * html_url
 
-A URL.
+A URL. The symlink's web page.
 
 =item * name
 
-A string.
+A string. The symlink's name.
 
 =item * path
 
-A string.
+A string. The symlink's path from the top of the repository.
 
 =item * sha
 
-A string.
+A string. The SHA of the symlink's git blob.
 
 =item * size
 
-An integer.
+An integer. The size of the symlink, in bytes.
 
 =item * target
 
-A string.
+A string. The path the symlink points to.
 
 =item * type
 
-One of C<symlink>.
+A string. Always C<symlink>.
 
 =item * url
 
-A URL.
+A URL. The symlink's API URL.
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * The REST endpoints for repository contents
+
+L<https://docs.github.com/en/rest/repos/contents?apiVersion=2026-03-10>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<content-symlink> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 

@@ -1,6 +1,6 @@
 package Ghojo::Type::Repository::Content::Submodule;
 use v5.40;
-use parent qw(Ghojo::Type::Base);
+use parent qw(Ghojo::Type::Repository::Content);
 
 sub _accepts ( $class ) {
 	qw(
@@ -26,9 +26,24 @@ Ghojo::Type::Repository::Content::Submodule - a submodule in a repository
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Repository::Content::Submodule;
+
+	my $submodule = Ghojo::Type::Repository::Content::Submodule->new( {
+		type              => 'submodule',
+		name              => 'dotjs',
+		path              => 'vendor/dotjs',
+		submodule_git_url => 'git://github.com/defunkt/dotjs.git',
+		} );
+
+	say $submodule->submodule_git_url;  # git://github.com/defunkt/dotjs.git
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents a git submodule in a repository: a path that holds a
+commit from another repository.
+
+Submodules come from the C</repos/{owner}/{repo}/contents/{path}>
+endpoint when the path is a submodule.
 
 It comes from these API schemas:
 
@@ -38,55 +53,83 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new submodule from HASH_REF, a submodule as GitHub sends it.
+It warns about each key that is not a submodule field and leaves it
+out.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>.
 
 =over 4
 
 =item * _links
 
-An object.
+A hash reference of the submodule's URLs: C<self>, its API URL; C<git>,
+the API URL for the other repository's tree; and C<html>, the other
+repository's web page at that commit.
 
 =item * download_url
 
-A URL.
+A URL, but always C<undef> for a submodule.
 
 =item * git_url
 
-A URL.
+A URL. The API URL for the git tree of the other repository at the
+submodule's commit.
 
 =item * html_url
 
-A URL.
+A URL. The other repository's web page at the submodule's commit.
 
 =item * name
 
-A string.
+A string. The submodule's name.
 
 =item * path
 
-A string.
+A string. The submodule's path from the top of the repository.
 
 =item * sha
 
-A string.
+A string. The SHA of the commit the submodule holds.
 
 =item * size
 
-An integer.
+An integer. Always C<0> for a submodule.
 
 =item * submodule_git_url
 
-A URL.
+A URL. The git URL of the other repository.
 
 =item * type
 
-One of C<submodule>.
+A string. Always C<submodule>.
 
 =item * url
 
-A URL.
+A URL. The submodule's API URL.
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * The REST endpoints for repository contents
+
+L<https://docs.github.com/en/rest/repos/contents?apiVersion=2026-03-10>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<content-submodule> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 

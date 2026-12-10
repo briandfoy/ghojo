@@ -116,6 +116,12 @@ sub _accepts ( $class ) {
 		);
 	}
 
+sub _user_fields ( $class ) { qw(organization owner) }
+
+sub _repository_fields ( $class ) { qw(parent repo source template_repository) }
+
+sub _datetime_fields ( $class ) { qw(created_at pushed_at starred_at updated_at) }
+
 =encoding utf8
 
 =head1 NAME
@@ -124,9 +130,37 @@ Ghojo::Type::Repository - a repository
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Repository;
+
+	my $repository = Ghojo::Type::Repository->new( {
+		name       => 'Hello-World',
+		full_name  => 'octocat/Hello-World',
+		owner      => { login => 'octocat', id => 1 },
+		private    => false,
+		created_at => '2011-01-26T19:01:12Z',
+		} );
+
+	say $repository->full_name;                   # octocat/Hello-World
+	say $repository->owner->login;                # octocat
+	say $repository->created_at->as_utc_string;   # 2011-01-26T19:01:12Z
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents a repository on GitHub, owned by a user or an
+organization.
+
+GitHub sends a repository in several sizes. Most responses that mention
+a repository, such as the repository of an event or a check suite, send
+the short record: the name, the owner, whether it is private or a fork,
+and URLs. The endpoints that list repositories, such as
+C</users/{username}/repos> and C</orgs/{org}/repos>, send a longer
+record that adds counts, dates, the default branch, and the topics. The
+C</repos/{owner}/{repo}> endpoints that get, create, and update one
+repository send the full record, which adds the merge settings, the
+C<parent> and C<source> of a fork, and the C<template_repository> it was
+made from. A team's repository adds the team's C<permissions> and
+C<role_name>. When you ask for star times, a starred repository is a
+C<repo> with the time it was starred, C<starred_at>.
 
 It comes from these API schemas:
 
@@ -150,447 +184,520 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new repository from HASH_REF, a repository as GitHub sends it.
+It warns about each key that is not a repository field and leaves it
+out.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>. Most fields are not in the short record;
+the ones that are say so.
 
 =over 4
 
 =item * allow_auto_merge
 
-A boolean. Whether to allow Auto-merge to be used on pull requests. Only in C<repository>, C<nullable-repository>, C<full-repository>, C<team-repository>.
+A boolean. Whether pull requests can use auto-merge. Only in the full
+record.
 
 =item * allow_forking
 
-A boolean. Whether to allow forking this repo. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether people can fork the repository.
 
 =item * allow_merge_commit
 
-A boolean. Whether to allow merge commits for pull requests. Only in C<repository>, C<nullable-repository>, C<full-repository>, C<team-repository>.
+A boolean. Whether pull requests can be merged with a merge commit.
+Only in the full record.
 
 =item * allow_rebase_merge
 
-A boolean. Whether to allow rebase merges for pull requests. Only in C<repository>, C<nullable-repository>, C<full-repository>, C<team-repository>.
+A boolean. Whether pull requests can be rebased and merged. Only in the
+full record.
 
 =item * allow_squash_merge
 
-A boolean. Whether to allow squash merges for pull requests. Only in C<repository>, C<nullable-repository>, C<full-repository>, C<team-repository>.
+A boolean. Whether pull requests can be squashed and merged. Only in the
+full record.
 
 =item * allow_update_branch
 
-A boolean. Whether or not a pull request head branch that is behind its base branch can always be updated even if it is not required to be up to date before merging. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A boolean. Whether a pull request's head branch that is behind its base
+branch can always be updated, even when it doesn't have to be up to
+date to merge. Only in the full record.
 
 =item * anonymous_access_enabled
 
-A boolean. Whether anonymous git access is enabled for this repository. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A boolean. Whether people can use git without signing in. Only in the
+full record.
 
 =item * archive_url
 
-A string. Not in C<starred-repository>.
+A URL template for an archive of the repository, such as
+C<https://api.github.com/repos/octocat/Hello-World/{archive_format}{/ref}>.
+In the short record.
 
 =item * archived
 
-A boolean. Whether the repository is archived. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether the repository is archived, which makes it read-only.
 
 =item * assignees_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's assignees. In the short record.
 
 =item * blobs_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's git blobs. In the short record.
 
 =item * branches_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's branches. In the short record.
 
 =item * clone_url
 
-A string. Not in C<simple-repository>, C<starred-repository>.
+A URL. The HTTPS URL to clone the repository with, such as
+C<https://github.com/octocat/Hello-World.git>.
 
 =item * code_of_conduct
 
-A L<Ghojo::Type::CodeOfConduct>. Code Of Conduct. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<full-repository>.
+A hash reference of the repository's code of conduct, with C<key>,
+C<name>, C<url>, and C<html_url>.
 
 =item * code_search_index_status
 
-An object. The status of the code search index for this repository. Only in C<repository>, C<nullable-repository>.
+A hash reference of the status of GitHub's code search index for the
+repository, with C<lexical_search_ok>, C<lexical_commit_sha>, and so
+on.
 
 =item * collaborators_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's collaborators. In the short record.
 
 =item * comments_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's commit comments. In the short
+record.
 
 =item * commits_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's commits. In the short record.
 
 =item * compare_url
 
-A string. Not in C<starred-repository>.
+A URL template to compare two commits. In the short record.
 
 =item * contents_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's contents. In the short record.
 
 =item * contributors_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's contributors. In the short
+record.
 
 =item * created_at
 
-A timestamp. Not in C<simple-repository>, C<starred-repository>.
+A L<Ghojo::Type::Value::DateTime>. When the repository was created.
 
 =item * custom_properties
 
-An object. The custom properties that were defined for the repository. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<full-repository>.
+A hash reference of the custom properties the organization set on the
+repository, each name to its value.
 
 =item * default_branch
 
-A string. The default branch of the repository. Not in C<simple-repository>, C<starred-repository>.
+A string. The name of the default branch, such as C<main>.
 
 =item * delete_branch_on_merge
 
-A boolean. Whether to delete head branches when pull requests are merged. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether GitHub deletes a pull request's head branch when the
+pull request is merged.
 
 =item * deployments_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's deployments. In the short
+record.
 
 =item * description
 
-A string. Not in C<starred-repository>.
+A string. The repository's description, or C<undef> if it has none. In
+the short record.
 
 =item * disabled
 
-A boolean. Returns whether or not this repository disabled. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether GitHub has disabled the repository.
 
 =item * downloads_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's downloads. In the short record.
 
 =item * events_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's events. In the short record.
 
 =item * fork
 
-A boolean. Not in C<starred-repository>.
+A boolean. Whether the repository is a fork. In the short record.
 
 =item * forks
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. The same as C<forks_count>.
 
 =item * forks_count
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. How many forks the repository has.
 
 =item * forks_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's forks. In the short record.
 
 =item * full_name
 
-A string. Not in C<starred-repository>.
+A string. The owner and name, such as C<octocat/Hello-World>. In the
+short record.
 
 =item * git_commits_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's git commit objects. In the short
+record.
 
 =item * git_refs_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's git references. In the short
+record.
 
 =item * git_tags_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's git tag objects. In the short
+record.
 
 =item * git_url
 
-A string. Not in C<simple-repository>, C<starred-repository>.
+A URL. The C<git:> URL for the repository.
 
 =item * has_discussions
 
-A boolean. Whether discussions are enabled. Not in C<simple-repository>, C<team-repository>, C<starred-repository>.
+A boolean. Whether discussions are on.
 
 =item * has_downloads
 
-A boolean. Whether downloads are enabled. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether downloads are on.
 
 =item * has_issues
 
-A boolean. Whether issues are enabled. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether issues are on.
 
 =item * has_pages
 
-A boolean. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether the repository has a GitHub Pages site.
 
 =item * has_projects
 
-A boolean. Whether projects are enabled. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether projects are on.
 
 =item * has_pull_requests
 
-A boolean. Whether pull requests are enabled. Not in C<simple-repository>, C<team-repository>, C<starred-repository>.
+A boolean. Whether pull requests are on.
 
 =item * has_wiki
 
-A boolean. Whether the wiki is enabled. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether the wiki is on.
 
 =item * homepage
 
-A URL. Not in C<simple-repository>, C<starred-repository>.
+A URL. The website from the repository's settings, or C<undef>.
 
 =item * hooks_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's webhooks. In the short record.
 
 =item * html_url
 
-A URL. Not in C<starred-repository>.
+A URL. The repository's page on GitHub. In the short record.
 
 =item * id
 
-An integer. Unique identifier of the repository. Not in C<starred-repository>.
+An integer. GitHub's unique identifier for the repository, which never
+changes, even if the repository is renamed or moved. In the short
+record.
 
 =item * is_template
 
-A boolean. Whether this repository acts as a template that can be used to generate new repositories. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether people can make new repositories from this one.
 
 =item * issue_comment_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's issue comments. In the short record.
 
 =item * issue_events_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's issue events. In the short record.
 
 =item * issues_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's issues. In the short record.
 
 =item * keys_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's deploy keys. In the short record.
 
 =item * labels_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's labels. In the short record.
 
 =item * language
 
-A string. Not in C<simple-repository>, C<starred-repository>.
+A string. The repository's main language, such as C<Perl>, or C<undef>
+if GitHub found none.
 
 =item * languages_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's languages. In the short record.
 
 =item * license
 
-A L<Ghojo::Type::License>. License Simple. Not in C<simple-repository>, C<starred-repository>.
+A hash reference of the repository's license, with C<key>, C<name>,
+C<spdx_id>, C<url>, and C<node_id>, or C<undef> if GitHub found none.
 
 =item * master_branch
 
-A string. Only in C<repository>, C<nullable-repository>, C<full-repository>, C<team-repository>.
+A string. An old name for the default branch. Only in the full record.
 
 =item * merge_commit_message
 
-One of C<PR_BODY>, C<PR_TITLE>, C<BLANK>. The default value for a merge commit message. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A string. What a merge commit's message is by default: C<PR_BODY>,
+C<PR_TITLE>, or C<BLANK>. Only in the full record.
 
 =item * merge_commit_title
 
-One of C<PR_TITLE>, C<MERGE_MESSAGE>. The default value for a merge commit title. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A string. What a merge commit's title is by default: C<PR_TITLE> or
+C<MERGE_MESSAGE>. Only in the full record.
 
 =item * merges_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL to merge branches. In the short record.
 
 =item * milestones_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's milestones. In the short record.
 
 =item * mirror_url
 
-A URL. Not in C<simple-repository>, C<starred-repository>.
+A URL. The repository this one mirrors, or C<undef> if it is not a
+mirror.
 
 =item * name
 
-A string. The name of the repository. Not in C<starred-repository>.
+A string. The repository's name, such as C<Hello-World>. In the short
+record.
 
 =item * network_count
 
-An integer. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<full-repository>, C<team-repository>.
+An integer. How many repositories are in the fork network.
 
 =item * node_id
 
-A string. Not in C<starred-repository>.
+A string. GitHub's GraphQL identifier for the repository. In the short
+record.
 
 =item * notifications_url
 
-A string. Not in C<starred-repository>.
+A URL template for your notifications about the repository. In the
+short record.
 
 =item * open_issues
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. The same as C<open_issues_count>.
 
 =item * open_issues_count
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. How many open issues and pull requests the repository has.
 
 =item * organization
 
-A L<Ghojo::Type::User>. A GitHub user. Only in C<full-repository>.
+A L<Ghojo::Type::User>. The organization that owns the repository, or
+C<undef> if a user owns it. Only in the full record.
 
 =item * owner
 
-A L<Ghojo::Type::User>. A GitHub user. Not in C<starred-repository>.
+A L<Ghojo::Type::User>. The user or organization that owns the
+repository. In the short record.
 
 =item * parent
 
-A L<Ghojo::Type::Repository>. A repository on GitHub. Only in C<full-repository>.
+A L<Ghojo::Type::Repository>. For a fork, the repository it was forked
+from. Only in the full record.
 
 =item * permissions
 
-An object. Not in C<simple-repository>, C<starred-repository>.
+A hash reference of what you can do in the repository, with the
+booleans C<admin>, C<maintain>, C<push>, C<triage>, and C<pull>.
 
 =item * private
 
-A boolean. Whether the repository is private or public. Not in C<starred-repository>.
+A boolean. Whether the repository is private. In the short record.
 
 =item * pull_request_creation_policy
 
-One of C<all>, C<collaborators_only>. The policy controlling who can create pull requests: all or collaborators_only. Not in C<simple-repository>, C<team-repository>, C<starred-repository>.
+A string. Who can open pull requests: C<all> or C<collaborators_only>.
 
 =item * pulls_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's pull requests. In the short record.
 
 =item * pushed_at
 
-A timestamp. Not in C<simple-repository>, C<starred-repository>.
+A L<Ghojo::Type::Value::DateTime>. When someone last pushed to the
+repository.
 
 =item * releases_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's releases. In the short record.
 
 =item * repo
 
-A L<Ghojo::Type::Repository>. A repository on GitHub. Only in C<starred-repository>.
+A L<Ghojo::Type::Repository>. The repository that was starred. Only for
+a starred repository with its star time.
 
 =item * role_name
 
-A string. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<team-repository>.
+A string. The team's role in the repository, such as C<admin> or
+C<read>. Only for a team's repository.
 
 =item * security_and_analysis
 
-An object. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<full-repository>.
+A hash reference of the security features and whether each is on, such
+as C<advanced_security> and C<secret_scanning>, each with a C<status>
+of C<enabled> or C<disabled>. Only for people who administer the
+repository.
 
 =item * size
 
-An integer. The size of the repository, in kilobytes. Not in C<simple-repository>, C<starred-repository>.
+An integer. The size of the repository, in kilobytes.
 
 =item * source
 
-A L<Ghojo::Type::Repository>. A repository on GitHub. Only in C<full-repository>.
+A L<Ghojo::Type::Repository>. For a fork, the repository at the root of
+its fork network. Only in the full record.
 
 =item * squash_merge_commit_message
 
-One of C<PR_BODY>, C<COMMIT_MESSAGES>, C<BLANK>. The default value for a squash merge commit message: - C<PR_BODY> - default to the pull request's body. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A string. What a squash merge commit's message is by default:
+C<PR_BODY>, C<COMMIT_MESSAGES>, or C<BLANK>. Only in the full record.
 
 =item * squash_merge_commit_title
 
-One of C<PR_TITLE>, C<COMMIT_OR_PR_TITLE>. The default value for a squash merge commit title: - C<PR_TITLE> - default to the pull request's title. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A string. What a squash merge commit's title is by default: C<PR_TITLE>
+or C<COMMIT_OR_PR_TITLE>. Only in the full record.
 
 =item * ssh_url
 
-A string. Not in C<simple-repository>, C<starred-repository>.
+A string. The SSH address to clone the repository with, such as
+C<git@github.com:octocat/Hello-World.git>.
 
 =item * stargazers_count
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. How many users starred the repository.
 
 =item * stargazers_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the users who starred the repository. In the
+short record.
 
 =item * starred_at
 
-A string. Only in C<repository>, C<nullable-repository>, C<starred-repository>.
+A L<Ghojo::Type::Value::DateTime>. When the repository was starred.
+Only for a starred repository.
 
 =item * statuses_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's commit statuses. In the short
+record.
 
 =item * subscribers_count
 
-An integer. Only in C<minimal-repository>, C<nullable-minimal-repository>, C<full-repository>, C<team-repository>.
+An integer. How many users watch the repository.
 
 =item * subscribers_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the users who watch the repository. In the short
+record.
 
 =item * subscription_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for your subscription to the repository. In the
+short record.
 
 =item * svn_url
 
-A URL. Not in C<simple-repository>, C<starred-repository>.
+A URL. The Subversion URL for the repository.
 
 =item * tags_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the repository's tags. In the short record.
 
 =item * teams_url
 
-A URL. Not in C<starred-repository>.
+A URL. The API URL for the teams with access to the repository. In the
+short record.
 
 =item * temp_clone_token
 
-A string. When present and non-empty, a temporary credential for read-only Git access to this repository. Not in C<simple-repository>, C<starred-repository>.
+A string. When it isn't empty, a short-lived credential for read-only
+git access to the repository. Treat it as a secret.
 
 =item * template_repository
 
-A L<Ghojo::Type::Repository>. A repository on GitHub. Only in C<full-repository>.
+A L<Ghojo::Type::Repository>. The template the repository was made
+from, or C<undef>. Only in the full record.
 
 =item * topics
 
-A list of string. Not in C<simple-repository>, C<starred-repository>.
+An array reference of the repository's topics, such as
+C<[ 'octocat', 'api' ]>.
 
 =item * trees_url
 
-A string. Not in C<starred-repository>.
+A URL template for the repository's git trees. In the short record.
 
 =item * updated_at
 
-A timestamp. Not in C<simple-repository>, C<starred-repository>.
+A L<Ghojo::Type::Value::DateTime>. When the repository was last
+updated.
 
 =item * url
 
-A URL. Not in C<starred-repository>.
+A URL. The repository's API URL. In the short record.
 
 =item * use_squash_pr_title_as_default
 
-A boolean. Whether a squash merge commit can use the pull request title as default. Only in C<repository>, C<nullable-repository>, C<full-repository>.
+A boolean. Whether a squash merge commit uses the pull request's title
+by default. GitHub replaced it with C<squash_merge_commit_title>. Only
+in the full record.
 
 =item * visibility
 
-A string. The repository visibility: public, private, or internal. Not in C<simple-repository>, C<starred-repository>.
+A string. Who can see the repository: C<public>, C<private>, or
+C<internal>.
 
 =item * watchers
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. The same as C<watchers_count>.
 
 =item * watchers_count
 
-An integer. Not in C<simple-repository>, C<starred-repository>.
+An integer. How many users starred the repository; GitHub's old name
+for stars.
 
 =item * web_commit_signoff_required
 
-A boolean. Whether to require contributors to sign off on web-based commits. Not in C<simple-repository>, C<starred-repository>.
+A boolean. Whether commits made on the web must be signed off.
 
 =back
 
@@ -600,11 +707,29 @@ These fields hold other types:
 
 =over 4
 
-=item * L<Ghojo::Type::CodeOfConduct>
-
-=item * L<Ghojo::Type::License>
+=item * L<Ghojo::Type::Repository>
 
 =item * L<Ghojo::Type::User>
+
+=item * L<Ghojo::Type::Value::DateTime>
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * About repositories
+
+L<https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories>
+
+=item * The REST endpoints for repositories
+
+L<https://docs.github.com/en/rest/repos/repos?apiVersion=2026-03-10>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<repository>, C<minimal-repository>, C<simple-repository>, C<full-repository>, C<team-repository>, and C<starred-repository> schemas in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 
