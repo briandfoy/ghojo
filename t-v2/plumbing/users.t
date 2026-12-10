@@ -120,6 +120,8 @@ method returns a failure with L<Ghojo::Error::NoMethod>.
 =cut
 
 subtest 'Ghojo methods' => sub {
+	require_ok 'Ghojo::Porcelain::Users';
+
 	foreach my $id ( sort keys $class->endpoints->%* ) {
 		my $name = $id =~ tr{/-}{__}r;
 		can_ok 'Ghojo', $name, "${name}_p";

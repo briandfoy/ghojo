@@ -1,30 +1,13 @@
 package Ghojo;
 use v5.40;
 
-use builtin qw(load_module);
-no warnings qw(experimental::builtin);
-
-use Mojo::Util qw(monkey_patch);
+use Mojo::Loader qw(find_modules load_class);
 
 use Ghojo::Engine;
 use Ghojo::Error::NeedsAuth;
 use Ghojo::Error::Validation;
 use Ghojo::Plumbing;
 use Ghojo::Result::Base;
-
-foreach my $section ( @Ghojo::Plumbing::Sections ) {
-	my $endpoints = load_module( "Ghojo::Plumbing::$section" )->endpoints;
-
-	foreach my $operation ( keys $endpoints->%* ) {
-		my $endpoint = $endpoints->{$operation};
-		my $name     = $operation =~ tr{/-}{__}r;
-
-		monkey_patch( __PACKAGE__,
-			$name        => sub ( $self, %args ) { $self->{engine}->request(   $endpoint, %args ) },
-			"${name}_p"  => sub ( $self, %args ) { $self->{engine}->request_p( $endpoint, %args ) },
-			);
-		}
-	}
 
 =encoding utf8
 
@@ -46,6 +29,11 @@ Ghojo - a Mojolicious interface to the GitHub REST API
 
 A Ghojo object makes the requests to GitHub. Make one with a token, or
 without one for the requests that don't need it.
+
+Ghojo gets its methods from the modules in its namespaces, which are
+C<Ghojo::Porcelain::*> unless you say otherwise (see C<namespaces>).
+Each one, such as L<Ghojo::Porcelain::Users>, gives Ghojo the methods
+for one section of the API.
 
 Each operation in the C<Ghojo::Plumbing::> tables is a method named for
 its C<operationId>, with C</> and C<-> turned into C<_>, so
@@ -80,6 +68,11 @@ The URL of the API. The default is C<https://api.github.com>.
 The L<Mojo::UserAgent> to send requests with. The default is a new
 one.
 
+=item * namespaces
+
+An array reference of the namespaces whose modules give Ghojo its
+methods. The default is C<[ 'Ghojo::Porcelain' ]>.
+
 =back
 
 Without C<token> or C<token_file>, requests go without authentication.
@@ -91,15 +84,20 @@ couldn't start; for example, a token that GitHub rejects gives a
 L<Ghojo::Error::NeedsAuth>. C<new> also returns a failure with a
 L<Ghojo::Error::NeedsAuth> if it can't read a token from C<token_file>,
 and with a L<Ghojo::Error::Validation> if HASH_REF has both C<token>
-and C<token_file>, or a key it doesn't know.
+and C<token_file>, a C<namespaces> that isn't an array reference, or a
+key it doesn't know.
 
 =cut
 
 sub new ( $class, $hash = {} ) {
 	my %args = $hash->%*;
 
-	my @unknown = grep { ! /\A(?:base_url|token|token_file|ua)\z/ } sort keys %args;
+	my @unknown = grep { ! /\A(?:base_url|namespaces|token|token_file|ua)\z/ } sort keys %args;
 	return _failure( 'Validation', map { "Unknown key <$_>" } @unknown ) if @unknown;
+
+	if( defined $args{namespaces} and ref $args{namespaces} ne ref [] ) {
+		return _failure( 'Validation', 'namespaces must be an array reference' );
+		}
 
 	if( defined $args{token} and defined $args{token_file} ) {
 		return _failure( 'Validation', 'Give token or token_file, not both' );
@@ -114,17 +112,58 @@ sub new ( $class, $hash = {} ) {
 
 	my $self = bless {
 		engine => Ghojo::Engine->new(
-			api_version => $Ghojo::Plumbing::API_VERSION,
+			api_version => Ghojo::Plumbing->api_version,
 			base_url    => $args{base_url},
 			token       => $token,
 			ua          => $args{ua},
 			),
 		}, $class;
 
+	$self->namespaces( $args{namespaces} // [ 'Ghojo::Porcelain' ] );
+
 	my $result = $self->rate_limit_get;
 	return $result unless $result;
 
 	return $self;
+	}
+
+=item * api_version
+
+Returns the version of GitHub's REST API that Ghojo asks for, such as
+C<2026-03-10>.
+
+=cut
+
+sub api_version ( $self ) { Ghojo::Plumbing->api_version }
+
+=item * namespaces
+
+=item * namespaces( ARRAY_REF )
+
+With no argument, returns this object's array reference of namespaces
+whose modules give Ghojo its methods. Each object has its own setting.
+
+With ARRAY_REF, loads every module directly under each namespace in it,
+such as C<Ghojo::Porcelain::Users> for C<Ghojo::Porcelain>, makes
+ARRAY_REF the namespaces, and returns it. A namespace with no modules
+is fine. It dies if a module won't load. Methods that earlier
+namespaces gave Ghojo stay.
+
+=cut
+
+sub namespaces ( $self, @args ) {
+	if( @args ) {
+		$self->{namespaces} = $args[0];
+
+		foreach my $namespace ( $self->{namespaces}->@* ) {
+			foreach my $module ( find_modules( $namespace ) ) {
+				my $error = load_class( $module );
+				die $error if ref $error;
+				}
+			}
+		}
+
+	return $self->{namespaces};
 	}
 
 =back
