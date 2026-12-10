@@ -3658,140 +3658,6 @@ my %Endpoints = (
 		summary     => 'Update a self-hosted runner group for an organization',
 		docs        => 'https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#update-a-self-hosted-runner-group-for-an-organization',
 		},
-	'oidc/create-oidc-custom-property-inclusion-for-enterprise' => {
-		method      => 'POST',
-		path        => '/enterprises/{enterprise}/actions/oidc/customization/properties/repo',
-		stub        => true,
-		parameters  => [
-			{ name => 'enterprise',           in => 'path', type => 'string', required => true },
-			{ name => 'custom_property_name', in => 'body', type => 'string', required => true },
-			],
-		success     => [ 201 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
-		scopes      => [ 'admin:enterprise' ],
-		summary     => 'Create an OIDC custom property inclusion for an enterprise',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-enterprise',
-		},
-	'oidc/create-oidc-custom-property-inclusion-for-org' => {
-		method      => 'POST',
-		path        => '/orgs/{org}/actions/oidc/customization/properties/repo',
-		stub        => true,
-		parameters  => [
-			{ name => 'org',                  in => 'path', type => 'string', required => true },
-			{ name => 'custom_property_name', in => 'body', type => 'string', required => true },
-			],
-		success     => [ 201 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
-		scopes      => [ 'admin:org' ],
-		summary     => 'Create an OIDC custom property inclusion for an organization',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-organization',
-		},
-	'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => {
-		method      => 'DELETE',
-		path        => '/enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}',
-		stub        => true,
-		parameters  => [
-			{ name => 'enterprise',           in => 'path', type => 'string', required => true },
-			{ name => 'custom_property_name', in => 'path', type => 'string', required => true },
-			],
-		success     => [ 204 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [],
-		returns     => undef,
-		scopes      => [ 'admin:enterprise' ],
-		summary     => 'Delete an OIDC custom property inclusion for an enterprise',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-enterprise',
-		},
-	'oidc/delete-oidc-custom-property-inclusion-for-org' => {
-		method      => 'DELETE',
-		path        => '/orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}',
-		stub        => true,
-		parameters  => [
-			{ name => 'org',                  in => 'path', type => 'string', required => true },
-			{ name => 'custom_property_name', in => 'path', type => 'string', required => true },
-			],
-		success     => [ 204 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [],
-		returns     => undef,
-		scopes      => [ 'admin:org' ],
-		summary     => 'Delete an OIDC custom property inclusion for an organization',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-organization',
-		},
-	'oidc/get-oidc-custom-sub-template-for-org' => {
-		method      => 'GET',
-		path        => '/orgs/{org}/actions/oidc/customization/sub',
-		stub        => true,
-		parameters  => [
-			{ name => 'org', in => 'path', type => 'string', required => true },
-			],
-		success     => [ 200 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Organization::OidcCustomSub',
-		scopes      => [ 'read:org' ],
-		summary     => 'Get the customization template for an OIDC subject claim for an organization',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-an-organization',
-		},
-	'oidc/list-oidc-custom-property-inclusions-for-enterprise' => {
-		method      => 'GET',
-		path        => '/enterprises/{enterprise}/actions/oidc/customization/properties/repo',
-		stub        => true,
-		parameters  => [
-			{ name => 'enterprise', in => 'path', type => 'string', required => true },
-			],
-		success     => [ 200 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
-		scopes      => [ 'admin:enterprise' ],
-		summary     => 'List OIDC custom property inclusions for an enterprise',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-enterprise',
-		},
-	'oidc/list-oidc-custom-property-inclusions-for-org' => {
-		method      => 'GET',
-		path        => '/orgs/{org}/actions/oidc/customization/properties/repo',
-		stub        => true,
-		parameters  => [
-			{ name => 'org', in => 'path', type => 'string', required => true },
-			],
-		success     => [ 200 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Oidc::CustomPropertyInclusion',
-		scopes      => [ 'read:org' ],
-		summary     => 'List OIDC custom property inclusions for an organization',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-organization',
-		},
-	'oidc/update-oidc-custom-sub-template-for-org' => {
-		method      => 'PUT',
-		path        => '/orgs/{org}/actions/oidc/customization/sub',
-		stub        => true,
-		parameters  => [
-			{ name => 'org',                   in => 'path', type => 'string',  required => true  },
-			{ name => 'include_claim_keys',    in => 'body', type => 'array',   required => false },
-			{ name => 'use_immutable_subject', in => 'body', type => 'boolean', required => false },
-			],
-		success     => [ 201 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => [ 'application/json' ],
-		returns     => undef,
-		scopes      => [ 'write:org' ],
-		summary     => 'Set the customization template for an OIDC subject claim for an organization',
-		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-an-organization',
-		},
 	);
 
 =encoding utf8
@@ -3809,10 +3675,10 @@ Ghojo::Plumbing::Actions - the GitHub Actions operations
 
 =head1 DESCRIPTION
 
-This is the table of operations in GitHub's C<actions> category. Most
-of their C<operationId>s start with C<actions/>, but the eight OpenID
+This is the table of operations in GitHub's C<actions> category whose
+C<operationId>s start with C<actions/>. The category's eight OpenID
 Connect operations for organizations and enterprises start with
-C<oidc/>.
+C<oidc/>, and are in L<Ghojo::Plumbing::Oidc>.
 
 The endpoint table maps each operation's C<operationId> to what Ghojo needs
 to make the request and handle the response:
@@ -5590,78 +5456,6 @@ C<network_configuration_id>. It returns a
 L<Ghojo::Type::Organization::RunnerGroup>. Not implemented yet.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#update-a-self-hosted-runner-group-for-an-organization>
-
-=item * oidc/create-oidc-custom-property-inclusion-for-enterprise
-
-C<POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo>.
-Create an OIDC custom property inclusion for an enterprise. It takes
-C<custom_property_name>. It returns a
-L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
-yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-enterprise>
-
-=item * oidc/create-oidc-custom-property-inclusion-for-org
-
-C<POST /orgs/{org}/actions/oidc/customization/properties/repo>.
-Create an OIDC custom property inclusion for an organization. It takes
-C<custom_property_name>. It returns a
-L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not implemented
-yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc-custom-property-inclusion-for-an-organization>
-
-=item * oidc/delete-oidc-custom-property-inclusion-for-enterprise
-
-C<DELETE /enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an enterprise. It returns
-nothing. Not implemented yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-enterprise>
-
-=item * oidc/delete-oidc-custom-property-inclusion-for-org
-
-C<DELETE /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an organization. It
-returns nothing. Not implemented yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-organization>
-
-=item * oidc/get-oidc-custom-sub-template-for-org
-
-C<GET /orgs/{org}/actions/oidc/customization/sub>. Get the
-customization template for an OIDC subject claim for an organization.
-It returns a L<Ghojo::Type::Organization::OidcCustomSub>. Not implemented
-yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-an-organization>
-
-=item * oidc/list-oidc-custom-property-inclusions-for-enterprise
-
-C<GET /enterprises/{enterprise}/actions/oidc/customization/properties/repo>.
-List OIDC custom property inclusions for an enterprise. It returns a
-list of L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not
-implemented yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-enterprise>
-
-=item * oidc/list-oidc-custom-property-inclusions-for-org
-
-C<GET /orgs/{org}/actions/oidc/customization/properties/repo>. List
-OIDC custom property inclusions for an organization. It returns a list
-of L<Ghojo::Type::Oidc::CustomPropertyInclusion>. Not
-implemented yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-custom-property-inclusions-for-an-organization>
-
-=item * oidc/update-oidc-custom-sub-template-for-org
-
-C<PUT /orgs/{org}/actions/oidc/customization/sub>. Set the
-customization template for an OIDC subject claim for an organization.
-It optionally takes C<include_claim_keys> and C<use_immutable_subject>.
-It returns nothing. Not implemented yet.
-
-L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-an-organization>
 
 =back
 

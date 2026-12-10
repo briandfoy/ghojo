@@ -285,66 +285,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * api_insights_get_route_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, api_route_substring => TEXT ] )
-
-Get an organization's API route stats for one actor.
-
-=item * api_insights_get_subject_stats( org => ORG, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, subject_name_substring => TEXT ] )
-
-Get an organization's API stats by subject.
-
-=item * api_insights_get_summary_stats( org => ORG, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
-
-Get a summary of an organization's API use.
-
-=item * api_insights_get_summary_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
-
-Get a summary of an organization's API use by one actor.
-
-=item * api_insights_get_summary_stats_by_user( org => ORG, user_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
-
-Get a summary of an organization's API use by one user.
-
-=item * api_insights_get_time_stats( org => ORG, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
-
-Get an organization's API use over time.
-
-=item * api_insights_get_time_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
-
-Get an organization's API use over time by one actor.
-
-=item * api_insights_get_time_stats_by_user( org => ORG, user_id => ID, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
-
-Get an organization's API use over time by one user.
-
-=item * api_insights_get_user_stats( org => ORG, user_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, actor_name_substring => TEXT ] )
-
-Get an organization's API stats for one user.
-
-=item * hosted_compute_create_network_configuration_for_org( org => ORG, name => NAME, network_settings_ids => ARRAY_REF [, compute_service => SERVICE, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
-
-Create a hosted compute network configuration for an organization.
-
-=item * hosted_compute_delete_network_configuration_from_org( org => ORG, network_configuration_id => ID )
-
-Delete one of an organization's hosted compute network configurations.
-
-=item * hosted_compute_get_network_configuration_for_org( org => ORG, network_configuration_id => ID )
-
-Get one of an organization's hosted compute network configurations.
-
-=item * hosted_compute_get_network_settings_for_org( org => ORG, network_settings_id => ID )
-
-Get one of an organization's hosted compute network settings.
-
-=item * hosted_compute_list_network_configurations_for_org( org => ORG [, per_page => N, page => N ] )
-
-List an organization's hosted compute network configurations.
-
-=item * hosted_compute_update_network_configuration_for_org( org => ORG, network_configuration_id => ID [, name => NAME, compute_service => SERVICE, network_settings_ids => ARRAY_REF, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
-
-Update one of an organization's hosted compute network configurations.
-
 =item * orgs_create_artifact_deployment_record( org => ORG, name => NAME, digest => DIGEST, status => STATUS, logical_environment => ENVIRONMENT, deployment_name => NAME [, version => VERSION, physical_environment => ENVIRONMENT, cluster => CLUSTER, tags => HASH_REF, runtime_risks => ARRAY_REF, github_repository => REPO, return_records => BOOLEAN ] )
 
 Create an artifact deployment record for an organization.

@@ -177,17 +177,23 @@ Ghojo doesn't implement yet:
 
 =item * L<Ghojo::Porcelain::Actions>
 
+=item * L<Ghojo::Porcelain::ApiInsights>
+
 =item * L<Ghojo::Porcelain::Codespaces>
 
 =item * L<Ghojo::Porcelain::Dependabot>
 
 =item * L<Ghojo::Porcelain::Gists>
 
+=item * L<Ghojo::Porcelain::HostedCompute>
+
 =item * L<Ghojo::Porcelain::Issues>
 
 =item * L<Ghojo::Porcelain::Licenses>
 
 =item * L<Ghojo::Porcelain::Meta>
+
+=item * L<Ghojo::Porcelain::Oidc>
 
 =item * L<Ghojo::Porcelain::Orgs>
 

@@ -45,12 +45,15 @@ Each one has an C<endpoints> method that returns its endpoint table.
 sub sections ( $class ) {
 	qw(
 		Actions
+		ApiInsights
 		Codespaces
 		Dependabot
 		Gists
+		HostedCompute
 		Issues
 		Licenses
 		Meta
+		Oidc
 		Orgs
 		Pulls
 		RateLimit
@@ -71,17 +74,23 @@ L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=202
 
 =item * L<Ghojo::Plumbing::Actions>
 
+=item * L<Ghojo::Plumbing::ApiInsights>
+
 =item * L<Ghojo::Plumbing::Codespaces>
 
 =item * L<Ghojo::Plumbing::Dependabot>
 
 =item * L<Ghojo::Plumbing::Gists>
 
+=item * L<Ghojo::Plumbing::HostedCompute>
+
 =item * L<Ghojo::Plumbing::Issues>
 
 =item * L<Ghojo::Plumbing::Licenses>
 
 =item * L<Ghojo::Plumbing::Meta>
+
+=item * L<Ghojo::Plumbing::Oidc>
 
 =item * L<Ghojo::Plumbing::Orgs>
 

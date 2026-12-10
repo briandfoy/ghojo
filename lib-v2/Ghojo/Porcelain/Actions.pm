@@ -887,40 +887,6 @@ Update a repository variable.
 
 Update one of an organization's self-hosted runner groups.
 
-=item * oidc_create_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Include a custom property in an enterprise's OIDC tokens.
-
-=item * oidc_create_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Include a custom property in an organization's OIDC tokens.
-
-=item * oidc_delete_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Stop including a custom property in an enterprise's OIDC tokens.
-
-=item * oidc_delete_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Stop including a custom property in an organization's OIDC tokens.
-
-=item * oidc_get_oidc_custom_sub_template_for_org( org => ORG )
-
-Get an organization's customization template for the OIDC subject
-claim.
-
-=item * oidc_list_oidc_custom_property_inclusions_for_enterprise( enterprise => ENTERPRISE )
-
-List the custom properties included in an enterprise's OIDC tokens.
-
-=item * oidc_list_oidc_custom_property_inclusions_for_org( org => ORG )
-
-List the custom properties included in an organization's OIDC tokens.
-
-=item * oidc_update_oidc_custom_sub_template_for_org( org => ORG [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
-
-Set an organization's customization template for the OIDC subject
-claim.
-
 =back
 
 =head1 SEE ALSO

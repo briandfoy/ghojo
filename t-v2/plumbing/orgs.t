@@ -117,17 +117,18 @@ subtest 'sanity' => sub {
 
 =item * operations
 
-The table has all 129 operations in GitHub's C<orgs> category: 107
-C<orgs/> operations, 9 C<api-insights/>, 6 C<hosted-compute/>, and 7
-C<repos/>.
+The table has 114 operations in GitHub's C<orgs> category: 107
+C<orgs/> operations and 7 C<repos/>. The category's C<api-insights/>
+operations are in L<Ghojo::Plumbing::ApiInsights>, and its
+C<hosted-compute/> operations are in L<Ghojo::Plumbing::HostedCompute>.
 
 =cut
 
 subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
-	is scalar @operations, 129, 'has 129 operations';
+	is scalar @operations, 114, 'has 114 operations';
 
-	my %prefixes = ( 'orgs' => 107, 'api-insights' => 9, 'hosted-compute' => 6, 'repos' => 7 );
+	my %prefixes = ( 'orgs' => 107, 'repos' => 7 );
 	foreach my $prefix ( sort keys %prefixes ) {
 		is scalar( grep { m{\A\Q$prefix\E/} } @operations ), $prefixes{$prefix}, "has $prefixes{$prefix} $prefix operations";
 		}
@@ -197,7 +198,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 78, 'has 78 stubs';
+	is scalar @stubs, 63, 'has 63 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};

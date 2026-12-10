@@ -91,16 +91,16 @@ subtest 'sanity' => sub {
 
 =item * operations
 
-The table has all 208 operations in GitHub's C<actions> category: 200
-whose ids start with C<actions/> and 8 whose ids start with C<oidc/>.
+The table has all 200 operations whose ids start with C<actions/>. The
+C<actions> category's 8 C<oidc/> operations are in
+L<Ghojo::Plumbing::Oidc>.
 
 =cut
 
 subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
-	is scalar @operations, 208, 'has 208 operations';
-	is scalar( grep { m{\Aactions/} } @operations ), 200, 'has 200 actions operations';
-	is scalar( grep { m{\Aoidc/} } @operations ), 8, 'has 8 oidc operations';
+	is scalar @operations, 200, 'has 200 operations';
+	is scalar( grep { ! m{\Aactions/} } @operations ), 0, 'every one is an actions operation';
 	};
 
 =item * implemented
@@ -183,7 +183,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 189, 'has 189 stubs';
+	is scalar @stubs, 181, 'has 181 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
