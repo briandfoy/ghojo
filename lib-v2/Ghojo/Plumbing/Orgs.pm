@@ -2633,55 +2633,64 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 
 =item * orgs/add-security-manager-team
 
-C<PUT /orgs/{org}/security-managers/teams/{team_slug}>. Add a security manager team. It returns no body.
+C<PUT /orgs/{org}/security-managers/teams/{team_slug}>. Add a security
+manager team. It returns no body.
 
 L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#add-a-security-manager-team>
 
 =item * orgs/assign-team-to-org-role
 
-C<PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>. Assign an organization role to a team. It returns no body.
+C<PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>.
+Assign an organization role to a team. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#assign-an-organization-role-to-a-team>
 
 =item * orgs/assign-user-to-org-role
 
-C<PUT /orgs/{org}/organization-roles/users/{username}/{role_id}>. Assign an organization role to a user. It returns no body.
+C<PUT /orgs/{org}/organization-roles/users/{username}/{role_id}>. Assign
+an organization role to a user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#assign-an-organization-role-to-a-user>
 
 =item * orgs/block-user
 
-C<PUT /orgs/{org}/blocks/{username}>. Block a user from an organization. It returns no body.
+C<PUT /orgs/{org}/blocks/{username}>. Block a user from an organization.
+It returns no body.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#block-a-user-from-an-organization>
 
 =item * orgs/cancel-invitation
 
-C<DELETE /orgs/{org}/invitations/{invitation_id}>. Cancel an organization invitation. It returns no body.
+C<DELETE /orgs/{org}/invitations/{invitation_id}>. Cancel an
+organization invitation. It returns no body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#cancel-an-organization-invitation>
 
 =item * orgs/check-blocked-user
 
-C<GET /orgs/{org}/blocks/{username}>. Check if a user is blocked by an organization. It returns true or false.
+C<GET /orgs/{org}/blocks/{username}>. Check if a user is blocked by an
+organization. It returns true or false.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-an-organization>
 
 =item * orgs/check-membership-for-user
 
-C<GET /orgs/{org}/members/{username}>. Check organization membership for a user. It returns true or false.
+C<GET /orgs/{org}/members/{username}>. Check organization membership for
+a user. It returns true or false.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#check-organization-membership-for-a-user>
 
 =item * orgs/check-public-membership-for-user
 
-C<GET /orgs/{org}/public_members/{username}>. Check public organization membership for a user. It returns true or false.
+C<GET /orgs/{org}/public_members/{username}>. Check public organization
+membership for a user. It returns true or false.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#check-public-organization-membership-for-a-user>
 
 =item * orgs/convert-member-to-outside-collaborator
 
-C<PUT /orgs/{org}/outside_collaborators/{username}>. Convert an organization member to outside collaborator. It returns no body.
+C<PUT /orgs/{org}/outside_collaborators/{username}>. Convert an
+organization member to outside collaborator. It returns no body.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#convert-an-organization-member-to-outside-collaborator>
 
@@ -2720,8 +2729,8 @@ L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#crea
 
 =item * orgs/create-invitation
 
-C<POST /orgs/{org}/invitations>. Create an organization invitation. It returns a
-L<Ghojo::Type::Organization::Invitation>.
+C<POST /orgs/{org}/invitations>. Create an organization invitation. It
+returns a L<Ghojo::Type::Organization::Invitation>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#create-an-organization-invitation>
 
@@ -2736,8 +2745,8 @@ L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-is
 
 =item * orgs/create-issue-type
 
-C<POST /orgs/{org}/issue-types>. Create issue type for an organization. It returns a
-L<Ghojo::Type::Organization::IssueType>.
+C<POST /orgs/{org}/issue-types>. Create issue type for an organization.
+It returns a L<Ghojo::Type::Organization::IssueType>.
 
 L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#create-issue-type-for-an-organization>
 
@@ -2752,40 +2761,46 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#create-an-org
 
 =item * orgs/custom-properties-for-repos-create-or-update-organization-definition
 
-C<PUT /orgs/{org}/properties/schema/{custom_property_name}>. Create or update a custom property for an organization. It returns a
+C<PUT /orgs/{org}/properties/schema/{custom_property_name}>. Create or
+update a custom property for an organization. It returns a
 L<Ghojo::Type::Organization::CustomProperty>.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-a-custom-property-for-an-organization>
 
 =item * orgs/custom-properties-for-repos-create-or-update-organization-definitions
 
-C<PATCH /orgs/{org}/properties/schema>. Create or update custom properties for an organization. It returns a list of
+C<PATCH /orgs/{org}/properties/schema>. Create or update custom
+properties for an organization. It returns a list of
 L<Ghojo::Type::Organization::CustomProperty>.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-custom-properties-for-an-organization>
 
 =item * orgs/custom-properties-for-repos-create-or-update-organization-values
 
-C<PATCH /orgs/{org}/properties/values>. Create or update custom property values for organization repositories. It returns no body.
+C<PATCH /orgs/{org}/properties/values>. Create or update custom property
+values for organization repositories. It returns no body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-custom-property-values-for-organization-repositories>
 
 =item * orgs/custom-properties-for-repos-delete-organization-definition
 
-C<DELETE /orgs/{org}/properties/schema/{custom_property_name}>. Remove a custom property for an organization. It returns no body.
+C<DELETE /orgs/{org}/properties/schema/{custom_property_name}>. Remove a
+custom property for an organization. It returns no body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-a-custom-property-for-an-organization>
 
 =item * orgs/custom-properties-for-repos-get-organization-definition
 
-C<GET /orgs/{org}/properties/schema/{custom_property_name}>. Get a custom property for an organization. It returns a
+C<GET /orgs/{org}/properties/schema/{custom_property_name}>. Get a
+custom property for an organization. It returns a
 L<Ghojo::Type::Organization::CustomProperty>.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-a-custom-property-for-an-organization>
 
 =item * orgs/custom-properties-for-repos-get-organization-definitions
 
-C<GET /orgs/{org}/properties/schema>. Get all custom properties for an organization. It returns a list of
+C<GET /orgs/{org}/properties/schema>. Get all custom properties for an
+organization. It returns a list of
 L<Ghojo::Type::Organization::CustomProperty>.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-custom-properties-for-an-organization>
@@ -2838,7 +2853,8 @@ L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-is
 
 =item * orgs/delete-issue-type
 
-C<DELETE /orgs/{org}/issue-types/{issue_type_id}>. Delete issue type for an organization. It returns no body.
+C<DELETE /orgs/{org}/issue-types/{issue_type_id}>. Delete issue type for
+an organization. It returns no body.
 
 L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#delete-issue-type-for-an-organization>
 
@@ -2963,22 +2979,22 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-selected-rep
 
 =item * orgs/get-membership-for-authenticated-user
 
-C<GET /user/memberships/orgs/{org}>. Get an organization membership for the authenticated user. It returns a
-L<Ghojo::Type::Organization::Membership>.
+C<GET /user/memberships/orgs/{org}>. Get an organization membership for
+the token user. It returns a L<Ghojo::Type::Organization::Membership>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#get-an-organization-membership-for-the-authenticated-user>
 
 =item * orgs/get-membership-for-user
 
-C<GET /orgs/{org}/memberships/{username}>. Get organization membership for a user. It returns a
-L<Ghojo::Type::Organization::Membership>.
+C<GET /orgs/{org}/memberships/{username}>. Get organization membership
+for a user. It returns a L<Ghojo::Type::Organization::Membership>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#get-organization-membership-for-a-user>
 
 =item * orgs/get-org-role
 
-C<GET /orgs/{org}/organization-roles/{role_id}>. Get an organization role. It returns a
-L<Ghojo::Type::Organization::Role>.
+C<GET /orgs/{org}/organization-roles/{role_id}>. Get an organization
+role. It returns a L<Ghojo::Type::Organization::Role>.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#get-an-organization-role>
 
@@ -3084,35 +3100,37 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-atte
 
 =item * orgs/list-blocked-users
 
-C<GET /orgs/{org}/blocks>. List users blocked by an organization. It returns a list of
-L<Ghojo::Type::User>.
+C<GET /orgs/{org}/blocks>. List users blocked by an organization. It
+returns a list of L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#list-users-blocked-by-an-organization>
 
 =item * orgs/list-failed-invitations
 
-C<GET /orgs/{org}/failed_invitations>. List failed organization invitations. It returns a list of
+C<GET /orgs/{org}/failed_invitations>. List failed organization
+invitations. It returns a list of
 L<Ghojo::Type::Organization::Invitation>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-failed-organization-invitations>
 
 =item * orgs/list-for-authenticated-user
 
-C<GET /user/orgs>. List organizations for the authenticated user. It returns a list of
-L<Ghojo::Type::Organization>.
+C<GET /user/orgs>. List organizations for the token user. It returns a
+list of L<Ghojo::Type::Organization>.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-organizations-for-the-authenticated-user>
 
 =item * orgs/list-for-user
 
-C<GET /users/{username}/orgs>. List organizations for a user. It returns a list of
-L<Ghojo::Type::Organization>.
+C<GET /users/{username}/orgs>. List organizations for a user. It returns
+a list of L<Ghojo::Type::Organization>.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-organizations-for-a-user>
 
 =item * orgs/list-invitation-teams
 
-C<GET /orgs/{org}/invitations/{invitation_id}/teams>. List organization invitation teams. It returns a list of
+C<GET /orgs/{org}/invitations/{invitation_id}/teams>. List organization
+invitation teams. It returns a list of
 L<Ghojo::Type::Organization::Team>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organization-invitation-teams>
@@ -3127,21 +3145,22 @@ L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issu
 
 =item * orgs/list-issue-types
 
-C<GET /orgs/{org}/issue-types>. List issue types for an organization. It returns a list of
-L<Ghojo::Type::Organization::IssueType>.
+C<GET /orgs/{org}/issue-types>. List issue types for an organization. It
+returns a list of L<Ghojo::Type::Organization::IssueType>.
 
 L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#list-issue-types-for-an-organization>
 
 =item * orgs/list-members
 
-C<GET /orgs/{org}/members>. List organization members. It returns a list of
-L<Ghojo::Type::User>.
+C<GET /orgs/{org}/members>. List organization members. It returns a list
+of L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organization-members>
 
 =item * orgs/list-memberships-for-authenticated-user
 
-C<GET /user/memberships/orgs>. List organization memberships for the authenticated user. It returns a list of
+C<GET /user/memberships/orgs>. List organization memberships for the
+token user. It returns a list of
 L<Ghojo::Type::Organization::Membership>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organization-memberships-for-the-authenticated-user>
@@ -3168,15 +3187,15 @@ L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#lis
 
 =item * orgs/list-org-roles
 
-C<GET /orgs/{org}/organization-roles>. Get all organization roles for an organization. It returns a list of
-L<Ghojo::Type::Organization::Role>.
+C<GET /orgs/{org}/organization-roles>. Get all organization roles for an
+organization. It returns a list of L<Ghojo::Type::Organization::Role>.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#get-all-organization-roles-for-an-organization>
 
 =item * orgs/list-outside-collaborators
 
-C<GET /orgs/{org}/outside_collaborators>. List outside collaborators for an organization. It returns a list of
-L<Ghojo::Type::User>.
+C<GET /orgs/{org}/outside_collaborators>. List outside collaborators for
+an organization. It returns a list of L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#list-outside-collaborators-for-an-organization>
 
@@ -3225,22 +3244,22 @@ L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10
 
 =item * orgs/list-pending-invitations
 
-C<GET /orgs/{org}/invitations>. List pending organization invitations. It returns a list of
-L<Ghojo::Type::Organization::Invitation>.
+C<GET /orgs/{org}/invitations>. List pending organization invitations.
+It returns a list of L<Ghojo::Type::Organization::Invitation>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-pending-organization-invitations>
 
 =item * orgs/list-public-members
 
-C<GET /orgs/{org}/public_members>. List public organization members. It returns a list of
-L<Ghojo::Type::User>.
+C<GET /orgs/{org}/public_members>. List public organization members. It
+returns a list of L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-public-organization-members>
 
 =item * orgs/list-security-manager-teams
 
-C<GET /orgs/{org}/security-managers>. List security manager teams. It returns a list of
-L<Ghojo::Type::Organization::Team>.
+C<GET /orgs/{org}/security-managers>. List security manager teams. It
+returns a list of L<Ghojo::Type::Organization::Team>.
 
 L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#list-security-manager-teams>
 
@@ -3278,31 +3297,36 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-d
 
 =item * orgs/remove-member
 
-C<DELETE /orgs/{org}/members/{username}>. Remove an organization member. It returns no body.
+C<DELETE /orgs/{org}/members/{username}>. Remove an organization member.
+It returns no body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-an-organization-member>
 
 =item * orgs/remove-membership-for-user
 
-C<DELETE /orgs/{org}/memberships/{username}>. Remove organization membership for a user. It returns no body.
+C<DELETE /orgs/{org}/memberships/{username}>. Remove organization
+membership for a user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-organization-membership-for-a-user>
 
 =item * orgs/remove-outside-collaborator
 
-C<DELETE /orgs/{org}/outside_collaborators/{username}>. Remove outside collaborator from an organization. It returns no body.
+C<DELETE /orgs/{org}/outside_collaborators/{username}>. Remove outside
+collaborator from an organization. It returns no body.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#remove-outside-collaborator-from-an-organization>
 
 =item * orgs/remove-public-membership-for-authenticated-user
 
-C<DELETE /orgs/{org}/public_members/{username}>. Remove public organization membership for the authenticated user. It returns no body.
+C<DELETE /orgs/{org}/public_members/{username}>. Remove public
+organization membership for the token user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#remove-public-organization-membership-for-the-authenticated-user>
 
 =item * orgs/remove-security-manager-team
 
-C<DELETE /orgs/{org}/security-managers/teams/{team_slug}>. Remove a security manager team. It returns no body.
+C<DELETE /orgs/{org}/security-managers/teams/{team_slug}>. Remove a
+security manager team. It returns no body.
 
 L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#remove-a-security-manager-team>
 
@@ -3327,25 +3351,29 @@ L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10
 
 =item * orgs/revoke-all-org-roles-team
 
-C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}>. Remove all organization roles for a team. It returns no body.
+C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}>. Remove all
+organization roles for a team. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-all-organization-roles-for-a-team>
 
 =item * orgs/revoke-all-org-roles-user
 
-C<DELETE /orgs/{org}/organization-roles/users/{username}>. Remove all organization roles for a user. It returns no body.
+C<DELETE /orgs/{org}/organization-roles/users/{username}>. Remove all
+organization roles for a user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-all-organization-roles-for-a-user>
 
 =item * orgs/revoke-org-role-team
 
-C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>. Remove an organization role from a team. It returns no body.
+C<DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}>.
+Remove an organization role from a team. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-an-organization-role-from-a-team>
 
 =item * orgs/revoke-org-role-user
 
-C<DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}>. Remove an organization role from a user. It returns no body.
+C<DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}>.
+Remove an organization role from a user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-an-organization-role-from-a-user>
 
@@ -3380,20 +3408,22 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repo
 
 =item * orgs/set-membership-for-user
 
-C<PUT /orgs/{org}/memberships/{username}>. Set organization membership for a user. It returns a
-L<Ghojo::Type::Organization::Membership>.
+C<PUT /orgs/{org}/memberships/{username}>. Set organization membership
+for a user. It returns a L<Ghojo::Type::Organization::Membership>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#set-organization-membership-for-a-user>
 
 =item * orgs/set-public-membership-for-authenticated-user
 
-C<PUT /orgs/{org}/public_members/{username}>. Set public organization membership for the authenticated user. It returns no body.
+C<PUT /orgs/{org}/public_members/{username}>. Set public organization
+membership for the token user. It returns no body.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#set-public-organization-membership-for-the-authenticated-user>
 
 =item * orgs/unblock-user
 
-C<DELETE /orgs/{org}/blocks/{username}>. Unblock a user from an organization. It returns no body.
+C<DELETE /orgs/{org}/blocks/{username}>. Unblock a user from an
+organization. It returns no body.
 
 L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#unblock-a-user-from-an-organization>
 
@@ -3435,14 +3465,15 @@ L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-is
 
 =item * orgs/update-issue-type
 
-C<PUT /orgs/{org}/issue-types/{issue_type_id}>. Update issue type for an organization. It returns a
-L<Ghojo::Type::Organization::IssueType>.
+C<PUT /orgs/{org}/issue-types/{issue_type_id}>. Update issue type for an
+organization. It returns a L<Ghojo::Type::Organization::IssueType>.
 
 L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#update-issue-type-for-an-organization>
 
 =item * orgs/update-membership-for-authenticated-user
 
-C<PATCH /user/memberships/orgs/{org}>. Update an organization membership for the authenticated user. It returns a
+C<PATCH /user/memberships/orgs/{org}>. Update an organization membership
+for the token user. It returns a
 L<Ghojo::Type::Organization::Membership>.
 
 L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#update-an-organization-membership-for-the-authenticated-user>

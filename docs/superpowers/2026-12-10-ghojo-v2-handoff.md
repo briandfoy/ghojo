@@ -67,8 +67,8 @@ All in `scratch/`, which git ignores, so none of it is committed:
   names), with the call made for each.
 * `scratch/stub-fill/<Section>.md`: each module agent's own notes.
   Each ends with a "POD fix" section where one was made (Orgs,
-  Dependabot, Pulls, Users); those sections were written after the
-  merge and are not in `questions.md`.
+  Dependabot, Pulls, Users); `questions.md` has them under "POD fix
+  notes".
 * `scratch/stub-fill/Checking.md`: the checking agent's findings.
 * `scratch/stub-fill/Finishing.md`: the finishing agents' notes.
 
@@ -117,10 +117,11 @@ The biggest ones, from `scratch/questions.md`:
   use plain patterns such as
   `grep -n actions/list-repo-variables schema/2026-03-10.json`. The
   plan's samples now use plain patterns too.
-* Implemented POD items (not stubs) in Users still say "the
-  authenticated user" and run past 72 columns; Orgs implemented items
-  put the summary on the path line. Left alone because the work covered
-  stubs only.
+* The implemented POD items in Users now say "the token user" and
+  wrap near 72 columns; the implemented Orgs items are rewrapped the
+  same way.
+* `scratch/questions.md` now also holds the "POD fix" notes.
+* The decisions above, as a checklist: `2026-12-10-todo.md`.
 * Four stubs take no arguments at all, so their Porcelain items have no
   signature, like `meta_get`.
 * `meta.t`'s `implemented` subtest had no placeholder check to copy; the

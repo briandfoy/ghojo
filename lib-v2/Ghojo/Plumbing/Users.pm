@@ -1034,39 +1034,41 @@ L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#add-s
 
 =item * users/block
 
-C<PUT /user/blocks/{username}>. Block a user. A success holds no object.
+C<PUT /user/blocks/{username}>. Block a user. A success holds no
+object.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#block-a-user>
 
 =item * users/check-blocked
 
-C<GET /user/blocks/{username}>. Check if a user is blocked by the authenticated user. A success
-holds true if the user is blocked, and false if not. GitHub also says
-no for an account it has marked as spam.
+C<GET /user/blocks/{username}>. Check if a user is blocked by the
+token user. A success holds true if the user is blocked, and false if
+not. GitHub also says no for an account it has marked as spam.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#check-if-a-user-is-blocked-by-the-authenticated-user>
 
 =item * users/check-following-for-user
 
-C<GET /users/{username}/following/{target_user}>. Check if a user follows another user. A success
-holds true if the user follows the target user, and false if not.
+C<GET /users/{username}/following/{target_user}>. Check if a user
+follows another user. A success holds true if the user follows the
+target user, and false if not.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-user-follows-another-user>
 
 =item * users/check-person-is-followed-by-authenticated
 
-C<GET /user/following/{username}>. Check if a person is followed by the authenticated user. A
-success holds true if the authenticated user follows the person, and
-false if not.
+C<GET /user/following/{username}>. Check if a person is followed by
+the token user. A success holds true if the token user follows the
+person, and false if not.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#check-if-a-person-is-followed-by-the-authenticated-user>
 
 =item * users/create-gpg-key-for-authenticated-user
 
-C<POST /user/gpg_keys>. Create a GPG key for the authenticated user. It takes
+C<POST /user/gpg_keys>. Create a GPG key for the token user. It takes
 C<armored_public_key> and an optional C<name>, and returns a
-L<Ghojo::Type::User::GPGKey>. A classic token needs the C<write:gpg_key>
-scope.
+L<Ghojo::Type::User::GPGKey>. A classic token needs the
+C<write:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#create-a-gpg-key-for-the-authenticated-user>
 
@@ -1082,8 +1084,9 @@ L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#create-a
 
 =item * users/create-issue-type-for-authenticated-user
 
-C<POST /user/issue-types>. Create an issue type. It takes C<name>, C<is_enabled>, and an
-optional C<description> and C<color>, and returns a
+C<POST /user/issue-types>. Create an issue type. It takes C<name>,
+C<is_enabled>, and an optional C<description> and C<color>, and
+returns a
 L<Ghojo::Type::Organization::IssueType>. A classic token needs the
 C<user> scope.
 
@@ -1091,16 +1094,17 @@ L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#create-an
 
 =item * users/create-public-ssh-key-for-authenticated-user
 
-C<POST /user/keys>. Create a public SSH key for the authenticated user. It takes C<key>
-and an optional C<title>, and returns a L<Ghojo::Type::User::SSHKey>.
-A classic token needs the C<write:public_key> scope.
+C<POST /user/keys>. Create a public SSH key for the token user. It
+takes C<key> and an optional C<title>, and returns a
+L<Ghojo::Type::User::SSHKey>. A classic token needs the
+C<write:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#create-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/create-ssh-signing-key-for-authenticated-user
 
-C<POST /user/ssh_signing_keys>. Create a SSH signing key for the authenticated user. It
-takes C<key> and an optional C<title>, and returns a
+C<POST /user/ssh_signing_keys>. Create a SSH signing key for the
+token user. It takes C<key> and an optional C<title>, and returns a
 L<Ghojo::Type::User::SSHSigningKey>. A classic token needs the
 C<write:ssh_signing_key> scope.
 
@@ -1108,85 +1112,92 @@ L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#crea
 
 =item * users/delete-attestations-bulk
 
-C<POST /users/{username}/attestations/delete-request>. Delete attestations in bulk. It
-takes either C<subject_digests> or C<attestation_ids>, an array
-reference of up to 1024, but not both. A success holds no object.
+C<POST /users/{username}/attestations/delete-request>. Delete
+attestations in bulk. It takes either C<subject_digests> or
+C<attestation_ids>, an array reference of up to 1024, but not both. A
+success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk>
 
 =item * users/delete-attestations-by-id
 
-C<DELETE /users/{username}/attestations/{attestation_id}>. Delete attestations by ID. A success holds no object.
+C<DELETE /users/{username}/attestations/{attestation_id}>. Delete
+attestations by ID. A success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * users/delete-attestations-by-subject-digest
 
-C<DELETE /users/{username}/attestations/digest/{subject_digest}>. Delete attestations by subject digest. A success holds no object.
+C<DELETE /users/{username}/attestations/digest/{subject_digest}>.
+Delete attestations by subject digest. A success holds no object.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
 
 =item * users/delete-email-for-authenticated-user
 
-C<DELETE /user/emails>. Delete an email address for the authenticated user. It takes
-C<emails>, an array reference of the addresses. A success holds no
-object. A classic token needs the C<user> scope.
+C<DELETE /user/emails>. Delete an email address for the token user.
+It takes C<emails>, an array reference of the addresses. A success
+holds no object. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#delete-an-email-address-for-the-authenticated-user>
 
 =item * users/delete-gpg-key-for-authenticated-user
 
-C<DELETE /user/gpg_keys/{gpg_key_id}>. Delete a GPG key for the authenticated user. A success holds no object.
-A classic token needs the C<admin:gpg_key> scope.
+C<DELETE /user/gpg_keys/{gpg_key_id}>. Delete a GPG key for the token
+user. A success holds no object. A classic token needs the
+C<admin:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#delete-a-gpg-key-for-the-authenticated-user>
 
 =item * users/delete-issue-field-for-authenticated-user
 
-C<DELETE /user/issue-fields/{issue_field_id}>. Delete an issue field. A success holds no object.
-A classic token needs the C<user> scope.
+C<DELETE /user/issue-fields/{issue_field_id}>. Delete an issue field.
+A success holds no object. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#delete-an-issue-field>
 
 =item * users/delete-issue-type-for-authenticated-user
 
-C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type. A success holds no object.
-A classic token needs the C<user> scope.
+C<DELETE /user/issue-types/{issue_type_id}>. Delete an issue type. A
+success holds no object. A classic token needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#delete-an-issue-type>
 
 =item * users/delete-public-ssh-key-for-authenticated-user
 
-C<DELETE /user/keys/{key_id}>. Delete a public SSH key for the authenticated user. A success holds no object.
-A classic token needs the C<admin:public_key> scope.
+C<DELETE /user/keys/{key_id}>. Delete a public SSH key for the token
+user. A success holds no object. A classic token needs the
+C<admin:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#delete-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/delete-social-account-for-authenticated-user
 
-C<DELETE /user/social_accounts>. Delete social accounts for the authenticated user. It
-takes C<account_urls>, an array reference of the profile URLs. A
-success holds no object. A classic token needs the C<user> scope.
+C<DELETE /user/social_accounts>. Delete social accounts for the token
+user. It takes C<account_urls>, an array reference of the profile
+URLs. A success holds no object. A classic token needs the C<user>
+scope.
 
 L<https://docs.github.com/rest/users/social-accounts?apiVersion=2026-03-10#delete-social-accounts-for-the-authenticated-user>
 
 =item * users/delete-ssh-signing-key-for-authenticated-user
 
-C<DELETE /user/ssh_signing_keys/{ssh_signing_key_id}>. Delete an SSH signing key for the authenticated user. A success holds no object.
-A classic token needs the C<admin:ssh_signing_key> scope.
+C<DELETE /user/ssh_signing_keys/{ssh_signing_key_id}>. Delete an SSH
+signing key for the token user. A success holds no object. A classic
+token needs the C<admin:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#delete-an-ssh-signing-key-for-the-authenticated-user>
 
 =item * users/follow
 
-C<PUT /user/following/{username}>. Follow a user. A success holds no object.
-A classic token needs the C<user:follow> scope.
+C<PUT /user/following/{username}>. Follow a user. A success holds no
+object. A classic token needs the C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#follow-a-user>
 
 =item * users/get-authenticated
 
-C<GET /user>. Get the authenticated user. It returns a
+C<GET /user>. Get the token user. It returns a
 L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-the-authenticated-user>
@@ -1216,22 +1227,26 @@ L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-contextual-
 
 =item * users/get-gpg-key-for-authenticated-user
 
-C<GET /user/gpg_keys/{gpg_key_id}>. Get a GPG key for the authenticated user. It returns a
-L<Ghojo::Type::User::GPGKey>. A classic token needs the C<read:gpg_key> scope.
+C<GET /user/gpg_keys/{gpg_key_id}>. Get a GPG key for the token user.
+It returns a L<Ghojo::Type::User::GPGKey>. A classic token needs the
+C<read:gpg_key> scope.
 
 L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#get-a-gpg-key-for-the-authenticated-user>
 
 =item * users/get-public-ssh-key-for-authenticated-user
 
-C<GET /user/keys/{key_id}>. Get a public SSH key for the authenticated user. It returns a
-L<Ghojo::Type::User::SSHKey>. A classic token needs the C<read:public_key> scope.
+C<GET /user/keys/{key_id}>. Get a public SSH key for the token user. It
+returns a L<Ghojo::Type::User::SSHKey>. A classic token needs the
+C<read:public_key> scope.
 
 L<https://docs.github.com/rest/users/keys?apiVersion=2026-03-10#get-a-public-ssh-key-for-the-authenticated-user>
 
 =item * users/get-ssh-signing-key-for-authenticated-user
 
-C<GET /user/ssh_signing_keys/{ssh_signing_key_id}>. Get an SSH signing key for the authenticated user. It returns a
-L<Ghojo::Type::User::SSHSigningKey>. A classic token needs the C<read:ssh_signing_key> scope.
+C<GET /user/ssh_signing_keys/{ssh_signing_key_id}>. Get an SSH signing
+key for the token user. It returns a
+L<Ghojo::Type::User::SSHSigningKey>. A classic token needs the
+C<read:ssh_signing_key> scope.
 
 L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#get-an-ssh-signing-key-for-the-authenticated-user>
 
@@ -1409,22 +1424,23 @@ L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#set-primary-em
 
 =item * users/unblock
 
-C<DELETE /user/blocks/{username}>. Unblock a user. A success holds no object.
+C<DELETE /user/blocks/{username}>. Unblock a user. A success holds no
+object.
 
 L<https://docs.github.com/rest/users/blocking?apiVersion=2026-03-10#unblock-a-user>
 
 =item * users/unfollow
 
-C<DELETE /user/following/{username}>. Unfollow a user. A success holds no object.
-A classic token needs the C<user:follow> scope.
+C<DELETE /user/following/{username}>. Unfollow a user. A success holds
+no object. A classic token needs the C<user:follow> scope.
 
 L<https://docs.github.com/rest/users/followers?apiVersion=2026-03-10#unfollow-a-user>
 
 =item * users/update-authenticated
 
-C<PATCH /user>. Update the authenticated user. It takes any of C<name>, C<email>,
-C<blog>, C<twitter_username>, C<company>, C<location>, C<hireable>, and
-C<bio>, and returns the updated L<Ghojo::Type::User>.
+C<PATCH /user>. Update the token user. It takes any of C<name>,
+C<email>, C<blog>, C<twitter_username>, C<company>, C<location>,
+C<hireable>, and C<bio>, and returns the updated L<Ghojo::Type::User>.
 
 L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#update-the-authenticated-user>
 
@@ -1441,9 +1457,10 @@ L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#update-a
 
 =item * users/update-issue-type-for-authenticated-user
 
-C<PUT /user/issue-types/{issue_type_id}>. Update an issue type. It takes C<name>,
-C<is_enabled>, and an optional C<description> and C<color>, and returns
-the updated L<Ghojo::Type::Organization::IssueType>. A classic token
+C<PUT /user/issue-types/{issue_type_id}>. Update an issue type. It
+takes C<name>, C<is_enabled>, and an optional C<description> and
+C<color>, and returns the updated
+L<Ghojo::Type::Organization::IssueType>. A classic token
 needs the C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#update-an-issue-type>
