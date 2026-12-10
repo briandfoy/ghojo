@@ -189,23 +189,23 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * pulls_get_merge_async_result
+=item * pulls_get_merge_async_result( owner => OWNER, repo => REPO, pull_number => NUMBER, uuid => UUID )
 
 Get the result of an asynchronous merge.
 
-=item * pulls_list_requested_reviewers
+=item * pulls_list_requested_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER )
 
 List the users and teams asked to review a pull request.
 
-=item * pulls_merge_async
+=item * pulls_merge_async( owner => OWNER, repo => REPO, pull_number => NUMBER [, commit_title => TITLE, commit_message => TEXT, sha => SHA, merge_method => METHOD, merge_action => ACTION, bypass_rules => BOOLEAN ] )
 
 Merge a pull request asynchronously.
 
-=item * pulls_request_copilot_code_review
+=item * pulls_request_copilot_code_review( owner => OWNER, repo => REPO, pull_number => NUMBER [, review_effort => EFFORT ] )
 
 Ask Copilot to review a pull request.
 
-=item * pulls_update_branch
+=item * pulls_update_branch( owner => OWNER, repo => REPO, pull_number => NUMBER [, expected_head_sha => SHA ] )
 
 Bring a pull request's branch up to date with its base branch.
 

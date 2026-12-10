@@ -16,11 +16,18 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-apiname-meta-information',
 		},
 	'meta/get-all-versions' => {
-		method  => 'GET',
-		path    => '/versions',
-		stub    => true,
-		summary => 'Get all API versions',
-		docs    => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-all-api-versions',
+		method      => 'GET',
+		path        => '/versions',
+		stub        => true,
+		parameters  => [],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Value::Date',
+		scopes      => [],
+		summary     => 'Get all API versions',
+		docs        => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-all-api-versions',
 		},
 	'meta/get-octocat' => {
 		method      => 'GET',
@@ -51,11 +58,18 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-the-zen-of-github',
 		},
 	'meta/root' => {
-		method  => 'GET',
-		path    => '/',
-		stub    => true,
-		summary => 'GitHub API Root',
-		docs    => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#github-api-root',
+		method      => 'GET',
+		path        => '/',
+		stub        => true,
+		parameters  => [],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Meta::Root',
+		scopes      => [],
+		summary     => 'GitHub API Root',
+		docs        => 'https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#github-api-root',
 		},
 	);
 
@@ -122,9 +136,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -164,7 +178,9 @@ L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-apiname-meta-
 
 =item * meta/get-all-versions
 
-C<GET /versions>. Get all API versions. Not implemented yet.
+C<GET /versions>. Get all API versions, the REST API versions that
+GitHub supports. It returns a list of L<Ghojo::Type::Value::Date>, one
+for each version. Not implemented yet.
 
 L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-all-api-versions>
 
@@ -184,7 +200,9 @@ L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-the-zen-of-gi
 
 =item * meta/root
 
-C<GET />. GitHub API Root. Not implemented yet.
+C<GET />. GitHub API Root, the URL templates for the resources in the
+REST API. It returns a L<Ghojo::Type::Meta::Root>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#github-api-root>
 

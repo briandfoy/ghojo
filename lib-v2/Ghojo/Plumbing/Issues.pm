@@ -21,18 +21,42 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#add-assignees-to-an-issue',
 		},
 	'issues/add-blocked-by-dependency' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
-		stub    => true,
-		summary => 'Add a dependency an issue is blocked by',
-		docs    => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#add-a-dependency-an-issue-is-blocked-by',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'issue_id',     in => 'body', type => 'integer', required => true },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Add a dependency an issue is blocked by',
+		docs        => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#add-a-dependency-an-issue-is-blocked-by',
 		},
 	'issues/add-issue-field-values' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
-		stub    => true,
-		summary => 'Add issue field values to an issue',
-		docs    => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#add-issue-field-values-to-an-issue',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',              in => 'path', type => 'string',  required => true },
+			{ name => 'repo',               in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',       in => 'path', type => 'integer', required => true },
+			{ name => 'issue_field_values', in => 'body', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
+		scopes      => [],
+		summary     => 'Add issue field values to an issue',
+		docs        => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#add-issue-field-values-to-an-issue',
 		},
 	'issues/add-labels' => {
 		method      => 'POST',
@@ -53,25 +77,62 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#add-labels-to-an-issue',
 		},
 	'issues/add-relates-to' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to',
-		stub    => true,
-		summary => 'Add a related issue',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#add-a-related-issue',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'issue_id',     in => 'body', type => 'integer', required => true },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Add a related issue',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#add-a-related-issue',
 		},
 	'issues/add-sub-issue' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
-		stub    => true,
-		summary => 'Add sub-issue',
-		docs    => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#add-sub-issue',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',          in => 'path', type => 'string',  required => true },
+			{ name => 'repo',           in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',   in => 'path', type => 'integer', required => true },
+			{ name => 'sub_issue_id',   in => 'body', type => 'integer', required => true },
+			{ name => 'replace_parent', in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Add sub-issue',
+		docs        => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#add-sub-issue',
 		},
 	'issues/approve-suggestion' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve',
-		stub    => true,
-		summary => 'Approve an issue suggestion',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#approve-an-issue-suggestion',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',         in => 'path', type => 'string',  required => true },
+			{ name => 'repo',          in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',  in => 'path', type => 'integer', required => true },
+			{ name => 'suggestion_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
+		scopes      => [],
+		summary     => 'Approve an issue suggestion',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#approve-an-issue-suggestion',
 		},
 	'issues/check-user-can-be-assigned' => {
 		method      => 'GET',
@@ -152,11 +213,25 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#create-an-issue-comment',
 		},
 	'issues/create-issue-artifact' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts',
-		stub    => true,
-		summary => 'Create an issue artifact',
-		docs    => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#create-an-issue-artifact',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'type',         in => 'body', type => 'string',  required => false },
+			{ name => 'name',         in => 'body', type => 'string',  required => true },
+			{ name => 'body',         in => 'body', type => 'string',  required => true },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
+		scopes      => [],
+		summary     => 'Create an issue artifact',
+		docs        => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#create-an-issue-artifact',
 		},
 	'issues/create-label' => {
 		method      => 'POST',
@@ -215,18 +290,42 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#delete-an-issue-comment',
 		},
 	'issues/delete-issue-artifact' => {
-		method  => 'DELETE',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
-		stub    => true,
-		summary => 'Delete an issue artifact',
-		docs    => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#delete-an-issue-artifact',
+		method      => 'DELETE',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',           in => 'path', type => 'string',  required => true },
+			{ name => 'repo',            in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',    in => 'path', type => 'integer', required => true },
+			{ name => 'artifact_number', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete an issue artifact',
+		docs        => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#delete-an-issue-artifact',
 		},
 	'issues/delete-issue-field-value' => {
-		method  => 'DELETE',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}',
-		stub    => true,
-		summary => 'Delete an issue field value from an issue',
-		docs    => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#delete-an-issue-field-value-from-an-issue',
+		method      => 'DELETE',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',          in => 'path', type => 'string',  required => true },
+			{ name => 'repo',           in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',   in => 'path', type => 'integer', required => true },
+			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete an issue field value from an issue',
+		docs        => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#delete-an-issue-field-value-from-an-issue',
 		},
 	'issues/delete-label' => {
 		method      => 'DELETE',
@@ -263,11 +362,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#delete-a-milestone',
 		},
 	'issues/dismiss-suggestion' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss',
-		stub    => true,
-		summary => 'Dismiss an issue suggestion',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#dismiss-an-issue-suggestion',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',         in => 'path', type => 'string',  required => true },
+			{ name => 'repo',          in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',  in => 'path', type => 'integer', required => true },
+			{ name => 'suggestion_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
+		scopes      => [],
+		summary     => 'Dismiss an issue suggestion',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#dismiss-an-issue-suggestion',
 		},
 	'issues/get' => {
 		method      => 'GET',
@@ -321,11 +432,25 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/events?apiVersion=2026-03-10#get-an-issue-event',
 		},
 	'issues/get-issue-artifact' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
-		stub    => true,
-		summary => 'Get an issue artifact',
-		docs    => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#get-an-issue-artifact',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',           in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',            in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number',    in => 'path',  type => 'integer', required => true },
+			{ name => 'artifact_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
+			{ name => 'page',            in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
+		scopes      => [],
+		summary     => 'Get an issue artifact',
+		docs        => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#get-an-issue-artifact',
 		},
 	'issues/get-label' => {
 		method      => 'GET',
@@ -362,18 +487,49 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#get-a-milestone',
 		},
 	'issues/get-parent' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/parent',
-		stub    => true,
-		summary => 'Get parent issue',
-		docs    => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#get-parent-issue',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/parent',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Get parent issue',
+		docs        => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#get-parent-issue',
 		},
 	'issues/list' => {
-		method  => 'GET',
-		path    => '/issues',
-		stub    => true,
-		summary => 'List issues assigned to the authenticated user',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-assigned-to-the-authenticated-user',
+		method      => 'GET',
+		path        => '/issues',
+		stub        => true,
+		parameters  => [
+			{ name => 'filter',    in => 'query', type => 'string',  required => false },
+			{ name => 'state',     in => 'query', type => 'string',  required => false },
+			{ name => 'labels',    in => 'query', type => 'string',  required => false },
+			{ name => 'sort',      in => 'query', type => 'string',  required => false },
+			{ name => 'direction', in => 'query', type => 'string',  required => false },
+			{ name => 'since',     in => 'query', type => 'string',  required => false },
+			{ name => 'collab',    in => 'query', type => 'boolean', required => false },
+			{ name => 'orgs',      in => 'query', type => 'boolean', required => false },
+			{ name => 'owned',     in => 'query', type => 'boolean', required => false },
+			{ name => 'pulls',     in => 'query', type => 'boolean', required => false },
+			{ name => 'per_page',  in => 'query', type => 'integer', required => false },
+			{ name => 'page',      in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List issues assigned to the authenticated user',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-assigned-to-the-authenticated-user',
 		},
 	'issues/list-assignees' => {
 		method      => 'GET',
@@ -435,18 +591,44 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#list-issue-comments-for-a-repository',
 		},
 	'issues/list-dependencies-blocked-by' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
-		stub    => true,
-		summary => 'List dependencies an issue is blocked by',
-		docs    => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocked-by',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List dependencies an issue is blocked by',
+		docs        => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocked-by',
 		},
 	'issues/list-dependencies-blocking' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking',
-		stub    => true,
-		summary => 'List dependencies an issue is blocking',
-		docs    => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocking',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List dependencies an issue is blocking',
+		docs        => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocking',
 		},
 	'issues/list-events' => {
 		method      => 'GET',
@@ -506,18 +688,52 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/timeline?apiVersion=2026-03-10#list-timeline-events-for-an-issue',
 		},
 	'issues/list-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/issues',
-		stub    => true,
-		summary => 'List user account issues assigned to the authenticated user',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-user-account-issues-assigned-to-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/issues',
+		stub        => true,
+		parameters  => [
+			{ name => 'filter',    in => 'query', type => 'string',  required => false },
+			{ name => 'state',     in => 'query', type => 'string',  required => false },
+			{ name => 'labels',    in => 'query', type => 'string',  required => false },
+			{ name => 'sort',      in => 'query', type => 'string',  required => false },
+			{ name => 'direction', in => 'query', type => 'string',  required => false },
+			{ name => 'since',     in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',  in => 'query', type => 'integer', required => false },
+			{ name => 'page',      in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List user account issues assigned to the authenticated user',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-user-account-issues-assigned-to-the-authenticated-user',
 		},
 	'issues/list-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/issues',
-		stub    => true,
-		summary => 'List organization issues assigned to the authenticated user',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-organization-issues-assigned-to-the-authenticated-user',
+		method      => 'GET',
+		path        => '/orgs/{org}/issues',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',       in => 'path',  type => 'string',  required => true },
+			{ name => 'filter',    in => 'query', type => 'string',  required => false },
+			{ name => 'state',     in => 'query', type => 'string',  required => false },
+			{ name => 'labels',    in => 'query', type => 'string',  required => false },
+			{ name => 'type',      in => 'query', type => 'string',  required => false },
+			{ name => 'sort',      in => 'query', type => 'string',  required => false },
+			{ name => 'direction', in => 'query', type => 'string',  required => false },
+			{ name => 'since',     in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',  in => 'query', type => 'integer', required => false },
+			{ name => 'page',      in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List organization issues assigned to the authenticated user',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-organization-issues-assigned-to-the-authenticated-user',
 		},
 	'issues/list-for-repo' => {
 		method      => 'GET',
@@ -549,18 +765,45 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-repository-issues',
 		},
 	'issues/list-issue-artifacts' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts',
-		stub    => true,
-		summary => 'List issue artifacts',
-		docs    => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#list-issue-artifacts',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'type',         in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
+		scopes      => [],
+		summary     => 'List issue artifacts',
+		docs        => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#list-issue-artifacts',
 		},
 	'issues/list-issue-field-values-for-issue' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
-		stub    => true,
-		summary => 'List issue field values for an issue',
-		docs    => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#list-issue-field-values-for-an-issue',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
+		scopes      => [],
+		summary     => 'List issue field values for an issue',
+		docs        => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#list-issue-field-values-for-an-issue',
 		},
 	'issues/list-labels-for-milestone' => {
 		method      => 'GET',
@@ -640,25 +883,66 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#list-milestones',
 		},
 	'issues/list-relates-to' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to',
-		stub    => true,
-		summary => 'List issues related to an issue',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-related-to-an-issue',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List issues related to an issue',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-related-to-an-issue',
 		},
 	'issues/list-sub-issues' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
-		stub    => true,
-		summary => 'List sub-issues',
-		docs    => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#list-sub-issues',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'List sub-issues',
+		docs        => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#list-sub-issues',
 		},
 	'issues/list-suggestions' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions',
-		stub    => true,
-		summary => 'List issue suggestions',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issue-suggestions',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/suggestions',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path',  type => 'string',  required => true },
+			{ name => 'repo',         in => 'path',  type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path',  type => 'integer', required => true },
+			{ name => 'state',        in => 'query', type => 'string',  required => false },
+			{ name => 'action',       in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',     in => 'query', type => 'integer', required => false },
+			{ name => 'page',         in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Suggestion',
+		scopes      => [],
+		summary     => 'List issue suggestions',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issue-suggestions',
 		},
 	'issues/lock' => {
 		method      => 'PUT',
@@ -731,11 +1015,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#remove-assignees-from-an-issue',
 		},
 	'issues/remove-dependency-blocked-by' => {
-		method  => 'DELETE',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}',
-		stub    => true,
-		summary => 'Remove dependency an issue is blocked by',
-		docs    => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#remove-dependency-an-issue-is-blocked-by',
+		method      => 'DELETE',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'issue_id',     in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Remove dependency an issue is blocked by',
+		docs        => 'https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#remove-dependency-an-issue-is-blocked-by',
 		},
 	'issues/remove-label' => {
 		method      => 'DELETE',
@@ -756,32 +1052,82 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-a-label-from-an-issue',
 		},
 	'issues/remove-relates-to' => {
-		method  => 'DELETE',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
-		stub    => true,
-		summary => 'Remove a related issue',
-		docs    => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#remove-a-related-issue',
+		method      => 'DELETE',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'issue_id',     in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Remove a related issue',
+		docs        => 'https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#remove-a-related-issue',
 		},
 	'issues/remove-sub-issue' => {
-		method  => 'DELETE',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
-		stub    => true,
-		summary => 'Remove sub-issue',
-		docs    => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#remove-sub-issue',
+		method      => 'DELETE',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'sub_issue_id', in => 'body', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Remove sub-issue',
+		docs        => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#remove-sub-issue',
 		},
 	'issues/reprioritize-sub-issue' => {
-		method  => 'PATCH',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority',
-		stub    => true,
-		summary => 'Reprioritize sub-issue',
-		docs    => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#reprioritize-sub-issue',
+		method      => 'PATCH',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number', in => 'path', type => 'integer', required => true },
+			{ name => 'sub_issue_id', in => 'body', type => 'integer', required => true },
+			{ name => 'after_id',     in => 'body', type => 'integer', required => false },
+			{ name => 'before_id',    in => 'body', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue',
+		scopes      => [],
+		summary     => 'Reprioritize sub-issue',
+		docs        => 'https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#reprioritize-sub-issue',
 		},
 	'issues/set-issue-field-values' => {
-		method  => 'PUT',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
-		stub    => true,
-		summary => 'Set issue field values for an issue',
-		docs    => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#set-issue-field-values-for-an-issue',
+		method      => 'PUT',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',              in => 'path', type => 'string',  required => true },
+			{ name => 'repo',               in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',       in => 'path', type => 'integer', required => true },
+			{ name => 'issue_field_values', in => 'body', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::FieldValue',
+		scopes      => [],
+		summary     => 'Set issue field values for an issue',
+		docs        => 'https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#set-issue-field-values-for-an-issue',
 		},
 	'issues/set-labels' => {
 		method      => 'PUT',
@@ -882,11 +1228,25 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#update-an-issue-comment',
 		},
 	'issues/update-issue-artifact' => {
-		method  => 'PATCH',
-		path    => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
-		stub    => true,
-		summary => 'Update an issue artifact',
-		docs    => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#update-an-issue-artifact',
+		method      => 'PATCH',
+		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',           in => 'path', type => 'string',  required => true },
+			{ name => 'repo',            in => 'path', type => 'string',  required => true },
+			{ name => 'issue_number',    in => 'path', type => 'integer', required => true },
+			{ name => 'artifact_number', in => 'path', type => 'integer', required => true },
+			{ name => 'name',            in => 'body', type => 'string',  required => false },
+			{ name => 'body',            in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::Issue::Artifact',
+		scopes      => [],
+		summary     => 'Update an issue artifact',
+		docs        => 'https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#update-an-issue-artifact',
 		},
 	'issues/update-label' => {
 		method      => 'PATCH',
@@ -999,9 +1359,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -1042,13 +1402,19 @@ L<https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#add-assign
 
 =item * issues/add-blocked-by-dependency
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by>. Add a dependency an issue is blocked by. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by>.
+Add a dependency an issue is blocked by. It takes the C<issue_id> of
+the blocking issue, and returns the blocked issue as a
+L<Ghojo::Type::Repository::Issue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#add-a-dependency-an-issue-is-blocked-by>
 
 =item * issues/add-issue-field-values
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>. Add issue field values to an issue. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>.
+Add issue field values to an issue. It takes C<issue_field_values>, and
+returns every field value now on the issue, each a
+L<Ghojo::Type::Repository::Issue::FieldValue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#add-issue-field-values-to-an-issue>
 
@@ -1062,19 +1428,27 @@ L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#add-labels-to
 
 =item * issues/add-relates-to
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/relates_to>. Add a related issue. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/relates_to>. Add a
+related issue. It takes the C<issue_id> of the related issue, and
+returns the issue as a L<Ghojo::Type::Repository::Issue>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#add-a-related-issue>
 
 =item * issues/add-sub-issue
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues>. Add sub-issue. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues>. Add
+sub-issue. It takes the C<sub_issue_id> to add and an optional
+C<replace_parent>, and returns the parent issue as a
+L<Ghojo::Type::Repository::Issue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#add-sub-issue>
 
 =item * issues/approve-suggestion
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve>. Approve an issue suggestion. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/approve>.
+Approve an issue suggestion. It returns the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#approve-an-issue-suggestion>
 
@@ -1111,7 +1485,10 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#create-an-i
 
 =item * issues/create-issue-artifact
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/artifacts>. Create an issue artifact. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/artifacts>. Create
+an issue artifact. It takes a C<name>, a C<body>, and an optional
+C<type>, and returns the new artifact as a
+L<Ghojo::Type::Repository::Issue::Artifact>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#create-an-issue-artifact>
 
@@ -1138,13 +1515,16 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#delete-an-i
 
 =item * issues/delete-issue-artifact
 
-C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>. Delete an issue artifact. Not implemented yet.
+C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
+Delete an issue artifact. A success has no body. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#delete-an-issue-artifact>
 
 =item * issues/delete-issue-field-value
 
-C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}>. Delete an issue field value from an issue. Not implemented yet.
+C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}>.
+Delete an issue field value from an issue. A success has no body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#delete-an-issue-field-value-from-an-issue>
 
@@ -1164,7 +1544,9 @@ L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#delete-a-
 
 =item * issues/dismiss-suggestion
 
-C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss>. Dismiss an issue suggestion. Not implemented yet.
+C<POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss>.
+Dismiss an issue suggestion. It returns the suggestion as a
+L<Ghojo::Type::Repository::Issue::Suggestion>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#dismiss-an-issue-suggestion>
 
@@ -1191,7 +1573,10 @@ L<https://docs.github.com/rest/issues/events?apiVersion=2026-03-10#get-an-issue-
 
 =item * issues/get-issue-artifact
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>. Get an issue artifact. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
+Get an issue artifact. It returns a
+L<Ghojo::Type::Repository::Issue::Artifact>, and can also return the
+artifact's version history, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#get-an-issue-artifact>
 
@@ -1211,13 +1596,18 @@ L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#get-a-mil
 
 =item * issues/get-parent
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/parent>. Get parent issue. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/parent>. Get parent
+issue. It returns the sub-issue's parent as a
+L<Ghojo::Type::Repository::Issue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#get-parent-issue>
 
 =item * issues/list
 
-C<GET /issues>. List issues assigned to the authenticated user. Not implemented yet.
+C<GET /issues>. List issues assigned to the authenticated user. It
+returns the issues and pull requests assigned to the token user in
+every repository the token user can see, each a
+L<Ghojo::Type::Repository::Issue>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-assigned-to-the-authenticated-user>
 
@@ -1247,13 +1637,19 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#list-issue-
 
 =item * issues/list-dependencies-blocked-by
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by>. List dependencies an issue is blocked by. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by>.
+List dependencies an issue is blocked by. It returns the issues that
+block it, each a L<Ghojo::Type::Repository::Issue>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocked-by>
 
 =item * issues/list-dependencies-blocking
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking>. List dependencies an issue is blocking. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking>.
+List dependencies an issue is blocking. It returns the issues it
+blocks, each a L<Ghojo::Type::Repository::Issue>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#list-dependencies-an-issue-is-blocking>
 
@@ -1283,13 +1679,20 @@ L<https://docs.github.com/rest/issues/timeline?apiVersion=2026-03-10#list-timeli
 
 =item * issues/list-for-authenticated-user
 
-C<GET /user/issues>. List user account issues assigned to the authenticated user. Not implemented yet.
+C<GET /user/issues>. List user account issues assigned to the
+authenticated user. It returns the issues and pull requests assigned
+to the token user in the repositories the token user owns or is a
+member of, each a L<Ghojo::Type::Repository::Issue>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-user-account-issues-assigned-to-the-authenticated-user>
 
 =item * issues/list-for-org
 
-C<GET /orgs/{org}/issues>. List organization issues assigned to the authenticated user. Not implemented yet.
+C<GET /orgs/{org}/issues>. List organization issues assigned to the
+authenticated user. It returns the organization's issues and pull
+requests assigned to the token user, each a
+L<Ghojo::Type::Repository::Issue>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-organization-issues-assigned-to-the-authenticated-user>
 
@@ -1303,13 +1706,19 @@ L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-reposito
 
 =item * issues/list-issue-artifacts
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/artifacts>. List issue artifacts. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/artifacts>. List
+issue artifacts. It returns the issue's artifacts, each a
+L<Ghojo::Type::Repository::Issue::Artifact>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#list-issue-artifacts>
 
 =item * issues/list-issue-field-values-for-issue
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>. List issue field values for an issue. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>.
+List issue field values for an issue. It returns the issue's field
+values, each a L<Ghojo::Type::Repository::Issue::FieldValue>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#list-issue-field-values-for-an-issue>
 
@@ -1347,19 +1756,26 @@ L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#list-mile
 
 =item * issues/list-relates-to
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/relates_to>. List issues related to an issue. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/relates_to>. List
+issues related to an issue. It returns the related issues, each a
+L<Ghojo::Type::Repository::Issue>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issues-related-to-an-issue>
 
 =item * issues/list-sub-issues
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues>. List sub-issues. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues>. List
+sub-issues. It returns the issue's sub-issues, each a
+L<Ghojo::Type::Repository::Issue>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#list-sub-issues>
 
 =item * issues/list-suggestions
 
-C<GET /repos/{owner}/{repo}/issues/{issue_number}/suggestions>. List issue suggestions. Not implemented yet.
+C<GET /repos/{owner}/{repo}/issues/{issue_number}/suggestions>. List
+issue suggestions. It returns the issue's suggestions, each a
+L<Ghojo::Type::Repository::Issue::Suggestion>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#list-issue-suggestions>
 
@@ -1395,7 +1811,10 @@ L<https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#remove-ass
 
 =item * issues/remove-dependency-blocked-by
 
-C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}>. Remove dependency an issue is blocked by. Not implemented yet.
+C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}>.
+Remove dependency an issue is blocked by. It returns the issue that
+was blocked as a L<Ghojo::Type::Repository::Issue>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#remove-dependency-an-issue-is-blocked-by>
 
@@ -1409,25 +1828,37 @@ L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-a-labe
 
 =item * issues/remove-relates-to
 
-C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}>. Remove a related issue. Not implemented yet.
+C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}>.
+Remove a related issue. It returns the issue as a
+L<Ghojo::Type::Repository::Issue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#remove-a-related-issue>
 
 =item * issues/remove-sub-issue
 
-C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue>. Remove sub-issue. Not implemented yet.
+C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue>. Remove
+sub-issue. It takes the C<sub_issue_id> to remove, and returns the
+parent issue as a L<Ghojo::Type::Repository::Issue>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#remove-sub-issue>
 
 =item * issues/reprioritize-sub-issue
 
-C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority>. Reprioritize sub-issue. Not implemented yet.
+C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority>.
+Reprioritize sub-issue. It takes the C<sub_issue_id> to move and
+either C<after_id> or C<before_id>, and returns the parent issue as a
+L<Ghojo::Type::Repository::Issue>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#reprioritize-sub-issue>
 
 =item * issues/set-issue-field-values
 
-C<PUT /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>. Set issue field values for an issue. Not implemented yet.
+C<PUT /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>.
+Set issue field values for an issue, replacing the ones it had. It
+takes C<issue_field_values>, and returns the issue's field values,
+each a L<Ghojo::Type::Repository::Issue::FieldValue>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#set-issue-field-values-for-an-issue>
 
@@ -1470,7 +1901,10 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#update-an-i
 
 =item * issues/update-issue-artifact
 
-C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>. Update an issue artifact. Not implemented yet.
+C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
+Update an issue artifact. It takes a new C<name>, a new C<body>, or
+both, and returns the updated artifact as a
+L<Ghojo::Type::Repository::Issue::Artifact>. Not implemented yet.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#update-an-issue-artifact>
 

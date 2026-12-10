@@ -240,112 +240,112 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * issues_add_blocked_by_dependency
+=item * issues_add_blocked_by_dependency( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
 
 Mark an issue as blocked by another issue.
 
-=item * issues_add_issue_field_values
+=item * issues_add_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
 
 Add issue field values to an issue.
 
-=item * issues_add_relates_to
+=item * issues_add_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
 
 Mark another issue as related to an issue.
 
-=item * issues_add_sub_issue
+=item * issues_add_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, replace_parent => BOOLEAN ] )
 
 Add a sub-issue to an issue.
 
-=item * issues_approve_suggestion
+=item * issues_approve_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
 
 Approve a suggestion on an issue.
 
-=item * issues_create_issue_artifact
+=item * issues_create_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, name => NAME, body => TEXT [, type => TYPE ] )
 
 Create an artifact on an issue.
 
-=item * issues_delete_issue_artifact
+=item * issues_delete_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER )
 
 Delete an artifact from an issue.
 
-=item * issues_delete_issue_field_value
+=item * issues_delete_issue_field_value( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_field_id => ID )
 
 Delete an issue field value from an issue.
 
-=item * issues_dismiss_suggestion
+=item * issues_dismiss_suggestion( owner => OWNER, repo => REPO, issue_number => NUMBER, suggestion_id => ID )
 
 Dismiss a suggestion on an issue.
 
-=item * issues_get_issue_artifact
+=item * issues_get_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 Get an artifact on an issue.
 
-=item * issues_get_parent
+=item * issues_get_parent( owner => OWNER, repo => REPO, issue_number => NUMBER )
 
 Get an issue's parent issue.
 
-=item * issues_list
+=item * issues_list( [ filter => FILTER, state => STATE, labels => LABELS, sort => SORT, direction => DIRECTION, since => TIMESTAMP, collab => BOOLEAN, orgs => BOOLEAN, owned => BOOLEAN, pulls => BOOLEAN, per_page => COUNT, page => PAGE ] )
 
 List the issues assigned to the token user.
 
-=item * issues_list_dependencies_blocked_by
+=item * issues_list_dependencies_blocked_by( owner => OWNER, repo => REPO, issue_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List the issues an issue is blocked by.
 
-=item * issues_list_dependencies_blocking
+=item * issues_list_dependencies_blocking( owner => OWNER, repo => REPO, issue_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List the issues an issue is blocking.
 
-=item * issues_list_for_authenticated_user
+=item * issues_list_for_authenticated_user( [ filter => FILTER, state => STATE, labels => LABELS, sort => SORT, direction => DIRECTION, since => TIMESTAMP, per_page => COUNT, page => PAGE ] )
 
 List the issues in the token user's repositories that are assigned to
 the token user.
 
-=item * issues_list_for_org
+=item * issues_list_for_org( org => ORG [, filter => FILTER, state => STATE, labels => LABELS, type => TYPE, sort => SORT, direction => DIRECTION, since => TIMESTAMP, per_page => COUNT, page => PAGE ] )
 
 List an organization's issues that are assigned to the token user.
 
-=item * issues_list_issue_artifacts
+=item * issues_list_issue_artifacts( owner => OWNER, repo => REPO, issue_number => NUMBER [, type => TYPE, per_page => COUNT, page => PAGE ] )
 
 List an issue's artifacts.
 
-=item * issues_list_issue_field_values_for_issue
+=item * issues_list_issue_field_values_for_issue( owner => OWNER, repo => REPO, issue_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List an issue's issue field values.
 
-=item * issues_list_relates_to
+=item * issues_list_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List the issues related to an issue.
 
-=item * issues_list_sub_issues
+=item * issues_list_sub_issues( owner => OWNER, repo => REPO, issue_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List an issue's sub-issues.
 
-=item * issues_list_suggestions
+=item * issues_list_suggestions( owner => OWNER, repo => REPO, issue_number => NUMBER [, state => STATE, action => ACTION, per_page => COUNT, page => PAGE ] )
 
 List the suggestions on an issue.
 
-=item * issues_remove_dependency_blocked_by
+=item * issues_remove_dependency_blocked_by( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
 
 Stop an issue from being blocked by another issue.
 
-=item * issues_remove_relates_to
+=item * issues_remove_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
 
 Remove a related issue from an issue.
 
-=item * issues_remove_sub_issue
+=item * issues_remove_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID )
 
 Remove a sub-issue from an issue.
 
-=item * issues_reprioritize_sub_issue
+=item * issues_reprioritize_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, after_id => ID, before_id => ID ] )
 
 Change the order of an issue's sub-issues.
 
-=item * issues_set_issue_field_values
+=item * issues_set_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
 
 Replace an issue's issue field values.
 
-=item * issues_update_issue_artifact
+=item * issues_update_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, name => NAME, body => TEXT ] )
 
 Update an artifact on an issue.
 

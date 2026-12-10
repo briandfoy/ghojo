@@ -112,61 +112,61 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * dependabot_get_alert
+=item * dependabot_get_alert( owner => OWNER, repo => REPO, alert_number => NUMBER )
 
 Get a Dependabot alert.
 
-=item * dependabot_get_repository_runner_settings
+=item * dependabot_get_repository_runner_settings( owner => OWNER, repo => REPO )
 
 Get a repository's Dependabot runner settings.
 
-=item * dependabot_list_alerts_for_enterprise
+=item * dependabot_list_alerts_for_enterprise( enterprise => ENTERPRISE [, classification => CLASSIFICATIONS, state => STATES, severity => SEVERITIES, ecosystem => ECOSYSTEMS, package => PACKAGES, epss_percentage => EPSS, has => HAS, assignee => ASSIGNEES, scope => SCOPE, relationship => RELATIONSHIPS, sort => SORT, direction => DIRECTION, before => CURSOR, after => CURSOR, per_page => COUNT ] )
 
 List an enterprise's Dependabot alerts.
 
-=item * dependabot_list_alerts_for_org
+=item * dependabot_list_alerts_for_org( org => ORG [, classification => CLASSIFICATIONS, state => STATES, severity => SEVERITIES, ecosystem => ECOSYSTEMS, package => PACKAGES, epss_percentage => EPSS, artifact_registry_url => URLS, artifact_registry => REGISTRIES, has => HAS, assignee => ASSIGNEES, runtime_risk => RISKS, scope => SCOPE, relationship => RELATIONSHIPS, sort => SORT, direction => DIRECTION, before => CURSOR, after => CURSOR, per_page => COUNT ] )
 
 List an organization's Dependabot alerts.
 
-=item * dependabot_list_alerts_for_repo
+=item * dependabot_list_alerts_for_repo( owner => OWNER, repo => REPO [, classification => CLASSIFICATIONS, state => STATES, severity => SEVERITIES, ecosystem => ECOSYSTEMS, package => PACKAGES, manifest => MANIFESTS, epss_percentage => EPSS, has => HAS, assignee => ASSIGNEES, scope => SCOPE, relationship => RELATIONSHIPS, sort => SORT, direction => DIRECTION, before => CURSOR, after => CURSOR, per_page => COUNT ] )
 
 List a repository's Dependabot alerts.
 
-=item * dependabot_list_selected_repos_for_org_secret
+=item * dependabot_list_selected_repos_for_org_secret( org => ORG, secret_name => NAME [, page => PAGE, per_page => COUNT ] )
 
 List the repositories that can use an organization's Dependabot
 secret.
 
-=item * dependabot_repository_access_for_enterprise
+=item * dependabot_repository_access_for_enterprise( enterprise => ENTERPRISE [, page => PAGE, per_page => COUNT ] )
 
 List the repositories Dependabot can access in an enterprise.
 
-=item * dependabot_repository_access_for_org
+=item * dependabot_repository_access_for_org( org => ORG [, page => PAGE, per_page => COUNT ] )
 
 List the repositories Dependabot can access in an organization.
 
-=item * dependabot_set_repository_access_default_level
+=item * dependabot_set_repository_access_default_level( org => ORG, default_level => LEVEL )
 
 Set an organization's default repository access level for Dependabot.
 
-=item * dependabot_set_repository_access_default_level_for_enterprise
+=item * dependabot_set_repository_access_default_level_for_enterprise( enterprise => ENTERPRISE, default_level => LEVEL )
 
 Set an enterprise's default repository access level for Dependabot.
 
-=item * dependabot_set_repository_runner_settings
+=item * dependabot_set_repository_runner_settings( owner => OWNER, repo => REPO, runner_type => TYPE [, runner_labels => ARRAY_REF, runner_group => GROUP ] )
 
 Set a repository's Dependabot runner settings.
 
-=item * dependabot_update_alert
+=item * dependabot_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => COMMENT, assignees => ARRAY_REF, agent_assignment => HASH_REF ] )
 
 Update a Dependabot alert.
 
-=item * dependabot_update_repository_access_for_enterprise
+=item * dependabot_update_repository_access_for_enterprise( enterprise => ENTERPRISE [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
 
 Update the list of repositories Dependabot can access in an
 enterprise.
 
-=item * dependabot_update_repository_access_for_org
+=item * dependabot_update_repository_access_for_org( org => ORG [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
 
 Update the list of repositories Dependabot can access in an
 organization.

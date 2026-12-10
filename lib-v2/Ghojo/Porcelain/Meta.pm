@@ -58,11 +58,13 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =item * meta_get_all_versions
 
-Get the REST API versions that GitHub supports.
+Get the REST API versions that GitHub supports, as a list of
+L<Ghojo::Type::Value::Date>.
 
 =item * meta_root
 
-Get the URL templates at the root of the API.
+Get the URL templates at the root of the API, as a
+L<Ghojo::Type::Meta::Root>.
 
 =back
 

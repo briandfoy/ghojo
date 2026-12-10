@@ -285,332 +285,337 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * api_insights_get_route_stats_by_actor
+=item * api_insights_get_route_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, api_route_substring => TEXT ] )
 
 Get an organization's API route stats for one actor.
 
-=item * api_insights_get_subject_stats
+=item * api_insights_get_subject_stats( org => ORG, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, subject_name_substring => TEXT ] )
 
 Get an organization's API stats by subject.
 
-=item * api_insights_get_summary_stats
+=item * api_insights_get_summary_stats( org => ORG, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
 
 Get a summary of an organization's API use.
 
-=item * api_insights_get_summary_stats_by_actor
+=item * api_insights_get_summary_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
 
 Get a summary of an organization's API use by one actor.
 
-=item * api_insights_get_summary_stats_by_user
+=item * api_insights_get_summary_stats_by_user( org => ORG, user_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP ] )
 
 Get a summary of an organization's API use by one user.
 
-=item * api_insights_get_time_stats
+=item * api_insights_get_time_stats( org => ORG, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
 
 Get an organization's API use over time.
 
-=item * api_insights_get_time_stats_by_actor
+=item * api_insights_get_time_stats_by_actor( org => ORG, actor_type => TYPE, actor_id => ID, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
 
 Get an organization's API use over time by one actor.
 
-=item * api_insights_get_time_stats_by_user
+=item * api_insights_get_time_stats_by_user( org => ORG, user_id => ID, min_timestamp => TIMESTAMP, timestamp_increment => INCREMENT [, max_timestamp => TIMESTAMP ] )
 
 Get an organization's API use over time by one user.
 
-=item * api_insights_get_user_stats
+=item * api_insights_get_user_stats( org => ORG, user_id => ID, min_timestamp => TIMESTAMP [, max_timestamp => TIMESTAMP, page => N, per_page => N, direction => DIRECTION, sort => ARRAY_REF, actor_name_substring => TEXT ] )
 
 Get an organization's API stats for one user.
 
-=item * hosted_compute_create_network_configuration_for_org
+=item * hosted_compute_create_network_configuration_for_org( org => ORG, name => NAME, network_settings_ids => ARRAY_REF [, compute_service => SERVICE, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
 
 Create a hosted compute network configuration for an organization.
 
-=item * hosted_compute_delete_network_configuration_from_org
+=item * hosted_compute_delete_network_configuration_from_org( org => ORG, network_configuration_id => ID )
 
 Delete one of an organization's hosted compute network configurations.
 
-=item * hosted_compute_get_network_configuration_for_org
+=item * hosted_compute_get_network_configuration_for_org( org => ORG, network_configuration_id => ID )
 
 Get one of an organization's hosted compute network configurations.
 
-=item * hosted_compute_get_network_settings_for_org
+=item * hosted_compute_get_network_settings_for_org( org => ORG, network_settings_id => ID )
 
 Get one of an organization's hosted compute network settings.
 
-=item * hosted_compute_list_network_configurations_for_org
+=item * hosted_compute_list_network_configurations_for_org( org => ORG [, per_page => N, page => N ] )
 
 List an organization's hosted compute network configurations.
 
-=item * hosted_compute_update_network_configuration_for_org
+=item * hosted_compute_update_network_configuration_for_org( org => ORG, network_configuration_id => ID [, name => NAME, compute_service => SERVICE, network_settings_ids => ARRAY_REF, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
 
 Update one of an organization's hosted compute network configurations.
 
-=item * orgs_create_artifact_deployment_record
+=item * orgs_create_artifact_deployment_record( org => ORG, name => NAME, digest => DIGEST, status => STATUS, logical_environment => ENVIRONMENT, deployment_name => NAME [, version => VERSION, physical_environment => ENVIRONMENT, cluster => CLUSTER, tags => HASH_REF, runtime_risks => ARRAY_REF, github_repository => REPO, return_records => BOOLEAN ] )
 
 Create an artifact deployment record for an organization.
 
-=item * orgs_create_artifact_storage_record
+=item * orgs_create_artifact_storage_record( org => ORG, name => NAME, digest => DIGEST, registry_url => URL [, version => VERSION, artifact_url => URL, path => PATH, repository => REPOSITORY, status => STATUS, github_repository => REPO, return_records => BOOLEAN ] )
 
 Create an artifact storage record for an organization.
 
-=item * orgs_create_cluster_deployment_records_job
+=item * orgs_create_cluster_deployment_records_job( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT ] )
 
 Start a job that sets a cluster's deployment records.
 
-=item * orgs_create_issue_field
+=item * orgs_create_issue_field( org => ORG, name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
 
 Create an issue field in an organization.
 
-=item * orgs_create_webhook
+=item * orgs_create_webhook( org => ORG, name => NAME, config => HASH_REF [, events => ARRAY_REF, active => BOOLEAN ] )
 
 Create an organization webhook.
 
-=item * orgs_custom_properties_for_repos_get_organization_values
+=item * orgs_custom_properties_for_repos_get_organization_values( org => ORG [, per_page => N, page => N, repository_query => QUERY ] )
 
 List the custom property values of an organization's repositories.
 
-=item * orgs_delete_attestations_bulk
+=item * orgs_delete_attestations_bulk( org => ORG [, subject_digests => ARRAY_REF, attestation_ids => ARRAY_REF ] )
 
-Delete an organization's artifact attestations in bulk.
+Delete an organization's artifact attestations in bulk. Give either
+C<subject_digests> or C<attestation_ids>, not both.
 
-=item * orgs_delete_attestations_by_id
+=item * orgs_delete_attestations_by_id( org => ORG, attestation_id => ID )
 
 Delete an organization's artifact attestation by ID.
 
-=item * orgs_delete_attestations_by_subject_digest
+=item * orgs_delete_attestations_by_subject_digest( org => ORG, subject_digest => DIGEST )
 
 Delete an organization's artifact attestations for a subject digest.
 
-=item * orgs_delete_issue_field
+=item * orgs_delete_issue_field( org => ORG, issue_field_id => ID )
 
 Delete one of an organization's issue fields.
 
-=item * orgs_delete_webhook
+=item * orgs_delete_webhook( org => ORG, hook_id => ID )
 
 Delete an organization webhook.
 
-=item * orgs_disable_selected_repository_immutable_releases_organization
+=item * orgs_disable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
 
 Take a repository out of an organization's immutable releases.
 
-=item * orgs_enable_or_disable_security_product_on_all_org_repos
+=item * orgs_enable_or_disable_security_product_on_all_org_repos( org => ORG, security_product => PRODUCT, enablement => ENABLEMENT [, query_suite => SUITE ] )
 
 Turn a security feature on or off for all of an organization's
 repositories.
 
-=item * orgs_enable_selected_repository_immutable_releases_organization
+=item * orgs_enable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
 
 Add a repository to an organization's immutable releases.
 
-=item * orgs_external_properties_for_repos_create_or_update_organization_values
+=item * orgs_external_properties_for_repos_create_or_update_organization_values( org => ORG, repository_names => ARRAY_REF, properties => ARRAY_REF )
 
 Set external custom property values on an organization's repositories.
 
-=item * orgs_external_properties_for_repos_create_or_update_values_for_organization_property
+=item * orgs_external_properties_for_repos_create_or_update_values_for_organization_property( org => ORG, property_name => NAME, repository_values => ARRAY_REF )
 
 Set one external custom property's values across an organization's
 repositories.
 
-=item * orgs_external_properties_for_repos_delete_organization_values
+=item * orgs_external_properties_for_repos_delete_organization_values( org => ORG, property_name => NAME )
 
 Remove one external custom property's values from all of an
 organization's repositories.
 
-=item * orgs_external_properties_for_repos_get_organization_app_installations
+=item * orgs_external_properties_for_repos_get_organization_app_installations( org => ORG )
 
 Get the app installations registered for an organization's external
 custom properties.
 
-=item * orgs_external_properties_for_repos_get_organization_definitions
+=item * orgs_external_properties_for_repos_get_organization_definitions( org => ORG )
 
 Get the external custom properties of an app installation in an
 organization.
 
-=item * orgs_external_properties_for_repos_register_organization_app_installation
+=item * orgs_external_properties_for_repos_register_organization_app_installation( org => ORG, display_name => NAME [, installation_id => ID ] )
 
 Register an app installation for an organization's external custom
 properties.
 
-=item * orgs_get_cluster_deployment_records_job
+=item * orgs_get_cluster_deployment_records_job( org => ORG, cluster => CLUSTER, job_id => ID )
 
 Get the status of a cluster deployment records job.
 
-=item * orgs_get_immutable_releases_settings
+=item * orgs_get_immutable_releases_settings( org => ORG )
 
 Get an organization's immutable releases settings.
 
-=item * orgs_get_immutable_releases_settings_repositories
+=item * orgs_get_immutable_releases_settings_repositories( org => ORG [, page => N, per_page => N ] )
 
 List the repositories selected for an organization's immutable
 releases.
 
-=item * orgs_get_org_ruleset_history
+=item * orgs_get_org_ruleset_history( org => ORG, ruleset_id => ID [, per_page => N, page => N ] )
 
 Get the history of an organization ruleset.
 
-=item * orgs_get_org_ruleset_version
+=item * orgs_get_org_ruleset_version( org => ORG, ruleset_id => ID, version_id => ID )
 
 Get one version of an organization ruleset.
 
-=item * orgs_get_webhook
+=item * orgs_get_webhook( org => ORG, hook_id => ID )
 
 Get an organization webhook.
 
-=item * orgs_get_webhook_config_for_org
+=item * orgs_get_webhook_config_for_org( org => ORG, hook_id => ID )
 
 Get an organization webhook's configuration.
 
-=item * orgs_get_webhook_delivery
+=item * orgs_get_webhook_delivery( org => ORG, hook_id => ID, delivery_id => ID )
 
 Get a delivery for an organization webhook.
 
-=item * orgs_list_app_installations
+=item * orgs_list_app_installations( org => ORG [, per_page => N, page => N ] )
 
 List an organization's app installations.
 
-=item * orgs_list_artifact_deployment_records
+=item * orgs_list_artifact_deployment_records( org => ORG, subject_digest => DIGEST )
 
 List an organization's deployment records for an artifact.
 
-=item * orgs_list_artifact_storage_records
+=item * orgs_list_artifact_storage_records( org => ORG, subject_digest => DIGEST )
 
 List an organization's storage records for an artifact.
 
-=item * orgs_list_attestation_repositories
+=item * orgs_list_attestation_repositories( org => ORG [, per_page => N, before => CURSOR, after => CURSOR, predicate_type => TYPE ] )
 
 List the repositories with artifact attestations in an organization.
 
-=item * orgs_list_attestations
+=item * orgs_list_attestations( org => ORG, subject_digest => DIGEST [, per_page => N, before => CURSOR, after => CURSOR, predicate_type => TYPE ] )
 
 List an organization's artifact attestations for a subject digest.
 
-=item * orgs_list_attestations_bulk
+=item * orgs_list_attestations_bulk( org => ORG, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
 
 List an organization's artifact attestations for several subject
 digests.
 
-=item * orgs_list_issue_fields
+=item * orgs_list_issue_fields( org => ORG )
 
 List an organization's issue fields.
 
-=item * orgs_list_org_role_teams
+=item * orgs_list_org_role_teams( org => ORG, role_id => ID [, per_page => N, page => N ] )
 
 List the teams that have an organization role.
 
-=item * orgs_list_org_role_users
+=item * orgs_list_org_role_users( org => ORG, role_id => ID [, per_page => N, page => N ] )
 
 List the users that have an organization role.
 
-=item * orgs_list_pat_grant_repositories
+=item * orgs_list_pat_grant_repositories( org => ORG, pat_id => ID [, per_page => N, page => N ] )
 
 List the repositories a fine-grained personal access token can reach
 in an organization.
 
-=item * orgs_list_pat_grant_request_repositories
+=item * orgs_list_pat_grant_request_repositories( org => ORG, pat_request_id => ID [, per_page => N, page => N ] )
 
 List the repositories a fine-grained personal access token request
 asks for in an organization.
 
-=item * orgs_list_pat_grant_requests
+=item * orgs_list_pat_grant_requests( org => ORG [, per_page => N, page => N, sort => SORT, direction => DIRECTION, owner => ARRAY_REF, repository => REPOSITORY, permission => PERMISSION, last_used_before => TIMESTAMP, last_used_after => TIMESTAMP, token_id => ARRAY_REF ] )
 
 List the requests for fine-grained personal access tokens to reach an
 organization.
 
-=item * orgs_list_pat_grants
+=item * orgs_list_pat_grants( org => ORG [, per_page => N, page => N, sort => SORT, direction => DIRECTION, owner => ARRAY_REF, repository => REPOSITORY, permission => PERMISSION, last_used_before => TIMESTAMP, last_used_after => TIMESTAMP, token_id => ARRAY_REF ] )
 
 List the fine-grained personal access tokens that can reach an
 organization.
 
-=item * orgs_list_webhook_deliveries
+=item * orgs_list_webhook_deliveries( org => ORG, hook_id => ID [, per_page => N, cursor => CURSOR, status => STATUS ] )
 
 List the deliveries for an organization webhook.
 
-=item * orgs_list_webhooks
+=item * orgs_list_webhooks( org => ORG [, per_page => N, page => N ] )
 
 List an organization's webhooks.
 
-=item * orgs_ping_webhook
+=item * orgs_ping_webhook( org => ORG, hook_id => ID )
 
 Ping an organization webhook.
 
-=item * orgs_redeliver_webhook_delivery
+=item * orgs_redeliver_webhook_delivery( org => ORG, hook_id => ID, delivery_id => ID )
 
 Redeliver a delivery for an organization webhook.
 
-=item * orgs_review_pat_grant_request
+=item * orgs_review_pat_grant_request( org => ORG, pat_request_id => ID, action => ACTION [, reason => TEXT ] )
 
 Approve or deny a request for a fine-grained personal access token to
 reach an organization.
 
-=item * orgs_review_pat_grant_requests_in_bulk
+=item * orgs_review_pat_grant_requests_in_bulk( org => ORG, action => ACTION [, pat_request_ids => ARRAY_REF, reason => TEXT ] )
 
 Approve or deny several requests for fine-grained personal access
 tokens to reach an organization.
 
-=item * orgs_set_cluster_deployment_records
+=item * orgs_set_cluster_deployment_records( org => ORG, cluster => CLUSTER, logical_environment => ENVIRONMENT, deployments => ARRAY_REF [, physical_environment => ENVIRONMENT, partial_success => BOOLEAN, return_records => BOOLEAN ] )
 
 Set a cluster's deployment records in an organization.
 
-=item * orgs_set_immutable_releases_settings
+=item * orgs_set_immutable_releases_settings( org => ORG, enforced_repositories => POLICY [, selected_repository_ids => ARRAY_REF ] )
 
 Set an organization's immutable releases settings.
 
-=item * orgs_set_immutable_releases_settings_repositories
+=item * orgs_set_immutable_releases_settings_repositories( org => ORG, selected_repository_ids => ARRAY_REF )
 
 Set the repositories selected for an organization's immutable
 releases.
 
-=item * orgs_update
+=item * orgs_update( org => ORG [, ... ] )
 
-Update an organization.
+Update an organization. The optional arguments are the
+organization's settings, such as C<billing_email>, C<company>,
+C<email>, C<name>, C<description>, and
+C<default_repository_permission>; L<Ghojo::Plumbing::Orgs> lists
+them all.
 
-=item * orgs_update_issue_field
+=item * orgs_update_issue_field( org => ORG, issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
 
 Update one of an organization's issue fields.
 
-=item * orgs_update_pat_access
+=item * orgs_update_pat_access( org => ORG, pat_id => ID, action => ACTION )
 
 Change the access one fine-grained personal access token has to an
 organization.
 
-=item * orgs_update_pat_accesses
+=item * orgs_update_pat_accesses( org => ORG, action => ACTION, pat_ids => ARRAY_REF )
 
 Change the access several fine-grained personal access tokens have to
 an organization.
 
-=item * orgs_update_webhook
+=item * orgs_update_webhook( org => ORG, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN, name => NAME ] )
 
 Update an organization webhook.
 
-=item * orgs_update_webhook_config_for_org
+=item * orgs_update_webhook_config_for_org( org => ORG, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
 
 Update an organization webhook's configuration.
 
-=item * repos_create_org_ruleset
+=item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Create an organization repository ruleset.
 
-=item * repos_delete_org_ruleset
+=item * repos_delete_org_ruleset( org => ORG, ruleset_id => ID )
 
 Delete an organization repository ruleset.
 
-=item * repos_get_org_rule_suite
+=item * repos_get_org_rule_suite( org => ORG, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
 
 Get an organization rule suite.
 
-=item * repos_get_org_rule_suites
+=item * repos_get_org_rule_suites( org => ORG [, ref => REF, repository_name => NAME, time_period => PERIOD, actor_name => NAME, rule_suite_result => RESULT, evaluate_status => STATUS, per_page => N, page => N ] )
 
 List an organization's rule suites.
 
-=item * repos_get_org_ruleset
+=item * repos_get_org_ruleset( org => ORG, ruleset_id => ID )
 
 Get an organization repository ruleset.
 
-=item * repos_get_org_rulesets
+=item * repos_get_org_rulesets( org => ORG [, per_page => N, page => N, targets => TARGETS ] )
 
 List an organization's repository rulesets.
 
-=item * repos_update_org_ruleset
+=item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Update an organization repository ruleset.
 

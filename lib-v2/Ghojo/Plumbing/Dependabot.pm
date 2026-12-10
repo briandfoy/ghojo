@@ -92,11 +92,22 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#delete-a-repository-secret',
 		},
 	'dependabot/get-alert' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/dependabot/alerts/{alert_number}',
-		stub    => true,
-		summary => 'Get a Dependabot alert',
-		docs    => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#get-a-dependabot-alert',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/dependabot/alerts/{alert_number}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',        in => 'path', type => 'string',  required => true },
+			{ name => 'repo',         in => 'path', type => 'string',  required => true },
+			{ name => 'alert_number', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::DependabotAlert',
+		scopes      => [ 'security_events' ],
+		summary     => 'Get a Dependabot alert',
+		docs        => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#get-a-dependabot-alert',
 		},
 	'dependabot/get-org-public-key' => {
 		method      => 'GET',
@@ -163,32 +174,119 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#get-a-repository-secret',
 		},
 	'dependabot/get-repository-runner-settings' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/dependabot/runner-settings',
-		stub    => true,
-		summary => 'Get repository Dependabot runner settings',
-		docs    => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#get-repository-dependabot-runner-settings',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/dependabot/runner-settings',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner', in => 'path', type => 'string', required => true },
+			{ name => 'repo',  in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Dependabot::RunnerSettings',
+		scopes      => [ 'repo' ],
+		summary     => 'Get repository Dependabot runner settings',
+		docs        => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#get-repository-dependabot-runner-settings',
 		},
 	'dependabot/list-alerts-for-enterprise' => {
-		method  => 'GET',
-		path    => '/enterprises/{enterprise}/dependabot/alerts',
-		stub    => true,
-		summary => 'List Dependabot alerts for an enterprise',
-		docs    => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-enterprise',
+		method      => 'GET',
+		path        => '/enterprises/{enterprise}/dependabot/alerts',
+		stub        => true,
+		parameters  => [
+			{ name => 'enterprise',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'classification',  in => 'query', type => 'string',  required => false },
+			{ name => 'state',           in => 'query', type => 'string',  required => false },
+			{ name => 'severity',        in => 'query', type => 'string',  required => false },
+			{ name => 'ecosystem',       in => 'query', type => 'string',  required => false },
+			{ name => 'package',         in => 'query', type => 'string',  required => false },
+			{ name => 'epss_percentage', in => 'query', type => 'string',  required => false },
+			{ name => 'has',             in => 'query', type => 'string',  required => false },
+			{ name => 'assignee',        in => 'query', type => 'string',  required => false },
+			{ name => 'scope',           in => 'query', type => 'string',  required => false },
+			{ name => 'relationship',    in => 'query', type => 'string',  required => false },
+			{ name => 'sort',            in => 'query', type => 'string',  required => false },
+			{ name => 'direction',       in => 'query', type => 'string',  required => false },
+			{ name => 'before',          in => 'query', type => 'string',  required => false },
+			{ name => 'after',           in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::DependabotAlert',
+		scopes      => [ 'repo', 'security_events' ],
+		summary     => 'List Dependabot alerts for an enterprise',
+		docs        => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-enterprise',
 		},
 	'dependabot/list-alerts-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/dependabot/alerts',
-		stub    => true,
-		summary => 'List Dependabot alerts for an organization',
-		docs    => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/dependabot/alerts',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                   in => 'path',  type => 'string',  required => true  },
+			{ name => 'classification',        in => 'query', type => 'string',  required => false },
+			{ name => 'state',                 in => 'query', type => 'string',  required => false },
+			{ name => 'severity',              in => 'query', type => 'string',  required => false },
+			{ name => 'ecosystem',             in => 'query', type => 'string',  required => false },
+			{ name => 'package',               in => 'query', type => 'string',  required => false },
+			{ name => 'epss_percentage',       in => 'query', type => 'string',  required => false },
+			{ name => 'artifact_registry_url', in => 'query', type => 'string',  required => false },
+			{ name => 'artifact_registry',     in => 'query', type => 'string',  required => false },
+			{ name => 'has',                   in => 'query', type => 'string',  required => false },
+			{ name => 'assignee',              in => 'query', type => 'string',  required => false },
+			{ name => 'runtime_risk',          in => 'query', type => 'string',  required => false },
+			{ name => 'scope',                 in => 'query', type => 'string',  required => false },
+			{ name => 'relationship',          in => 'query', type => 'string',  required => false },
+			{ name => 'sort',                  in => 'query', type => 'string',  required => false },
+			{ name => 'direction',             in => 'query', type => 'string',  required => false },
+			{ name => 'before',                in => 'query', type => 'string',  required => false },
+			{ name => 'after',                 in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',              in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::DependabotAlert',
+		scopes      => [ 'security_events' ],
+		summary     => 'List Dependabot alerts for an organization',
+		docs        => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-organization',
 		},
 	'dependabot/list-alerts-for-repo' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/dependabot/alerts',
-		stub    => true,
-		summary => 'List Dependabot alerts for a repository',
-		docs    => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-a-repository',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/dependabot/alerts',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',           in => 'path',  type => 'string',  required => true  },
+			{ name => 'repo',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'classification',  in => 'query', type => 'string',  required => false },
+			{ name => 'state',           in => 'query', type => 'string',  required => false },
+			{ name => 'severity',        in => 'query', type => 'string',  required => false },
+			{ name => 'ecosystem',       in => 'query', type => 'string',  required => false },
+			{ name => 'package',         in => 'query', type => 'string',  required => false },
+			{ name => 'manifest',        in => 'query', type => 'string',  required => false },
+			{ name => 'epss_percentage', in => 'query', type => 'string',  required => false },
+			{ name => 'has',             in => 'query', type => 'string',  required => false },
+			{ name => 'assignee',        in => 'query', type => 'string',  required => false },
+			{ name => 'scope',           in => 'query', type => 'string',  required => false },
+			{ name => 'relationship',    in => 'query', type => 'string',  required => false },
+			{ name => 'sort',            in => 'query', type => 'string',  required => false },
+			{ name => 'direction',       in => 'query', type => 'string',  required => false },
+			{ name => 'before',          in => 'query', type => 'string',  required => false },
+			{ name => 'after',           in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::DependabotAlert',
+		scopes      => [ 'security_events' ],
+		summary     => 'List Dependabot alerts for a repository',
+		docs        => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-a-repository',
 		},
 	'dependabot/list-org-secrets' => {
 		method      => 'GET',
@@ -226,11 +324,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-repository-secrets',
 		},
 	'dependabot/list-selected-repos-for-org-secret' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/dependabot/secrets/{secret_name}/repositories',
-		stub    => true,
-		summary => 'List selected repositories for an organization secret',
-		docs    => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret',
+		method      => 'GET',
+		path        => '/orgs/{org}/dependabot/secrets/{secret_name}/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',         in => 'path',  type => 'string',  required => true  },
+			{ name => 'secret_name', in => 'path',  type => 'string',  required => true  },
+			{ name => 'page',        in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',    in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List selected repositories for an organization secret',
+		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret',
 		},
 	'dependabot/remove-selected-repo-from-org-secret' => {
 		method      => 'DELETE',
@@ -250,39 +360,94 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret',
 		},
 	'dependabot/repository-access-for-enterprise' => {
-		method  => 'GET',
-		path    => '/enterprises/{enterprise}/dependabot/repository-access',
-		stub    => true,
-		summary => 'Lists the repositories Dependabot can access in an enterprise',
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-enterprise',
+		method      => 'GET',
+		path        => '/enterprises/{enterprise}/dependabot/repository-access',
+		stub        => true,
+		parameters  => [
+			{ name => 'enterprise', in => 'path',  type => 'string',  required => true  },
+			{ name => 'page',       in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',   in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'accessible_repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [],
+		summary     => 'Lists the repositories Dependabot can access in an enterprise',
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-enterprise',
 		},
 	'dependabot/repository-access-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/dependabot/repository-access',
-		stub    => true,
-		summary => 'Lists the repositories Dependabot can access in an organization',
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/dependabot/repository-access',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'accessible_repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [],
+		summary     => 'Lists the repositories Dependabot can access in an organization',
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-organization',
 		},
 	'dependabot/set-repository-access-default-level' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/dependabot/repository-access/default-level',
-		stub    => true,
-		summary => 'Set the default repository access level for Dependabot',
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot',
+		method      => 'PUT',
+		path        => '/orgs/{org}/dependabot/repository-access/default-level',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string', required => true },
+			{ name => 'default_level', in => 'body', type => 'string', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'write:org' ],
+		summary     => 'Set the default repository access level for Dependabot',
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot',
 		},
 	'dependabot/set-repository-access-default-level-for-enterprise' => {
-		method  => 'PUT',
-		path    => '/enterprises/{enterprise}/dependabot/repository-access/default-level',
-		stub    => true,
-		summary => 'Set the default repository access level for Dependabot in an enterprise',
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot-in-an-enterprise',
+		method      => 'PUT',
+		path        => '/enterprises/{enterprise}/dependabot/repository-access/default-level',
+		stub        => true,
+		parameters  => [
+			{ name => 'enterprise',    in => 'path', type => 'string', required => true },
+			{ name => 'default_level', in => 'body', type => 'string', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Set the default repository access level for Dependabot in an enterprise',
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot-in-an-enterprise',
 		},
 	'dependabot/set-repository-runner-settings' => {
-		method  => 'PUT',
-		path    => '/repos/{owner}/{repo}/dependabot/runner-settings',
-		stub    => true,
-		summary => 'Set repository Dependabot runner settings',
-		docs    => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings',
+		method      => 'PUT',
+		path        => '/repos/{owner}/{repo}/dependabot/runner-settings',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',         in => 'path', type => 'string', required => true  },
+			{ name => 'repo',          in => 'path', type => 'string', required => true  },
+			{ name => 'runner_type',   in => 'body', type => 'string', required => true  },
+			{ name => 'runner_labels', in => 'body', type => 'array',  required => false },
+			{ name => 'runner_group',  in => 'body', type => 'string', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Dependabot::RunnerSettings',
+		scopes      => [ 'repo' ],
+		summary     => 'Set repository Dependabot runner settings',
+		docs        => 'https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings',
 		},
 	'dependabot/set-selected-repos-for-org-secret' => {
 		method      => 'PUT',
@@ -302,25 +467,63 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret',
 		},
 	'dependabot/update-alert' => {
-		method  => 'PATCH',
-		path    => '/repos/{owner}/{repo}/dependabot/alerts/{alert_number}',
-		stub    => true,
-		summary => 'Update a Dependabot alert',
-		docs    => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#update-a-dependabot-alert',
+		method      => 'PATCH',
+		path        => '/repos/{owner}/{repo}/dependabot/alerts/{alert_number}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
+			{ name => 'alert_number',      in => 'path', type => 'integer', required => true  },
+			{ name => 'state',             in => 'body', type => 'string',  required => false },
+			{ name => 'dismissed_reason',  in => 'body', type => 'string',  required => false },
+			{ name => 'dismissed_comment', in => 'body', type => 'string',  required => false },
+			{ name => 'assignees',         in => 'body', type => 'array',   required => false },
+			{ name => 'agent_assignment',  in => 'body', type => 'object',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::DependabotAlert',
+		scopes      => [ 'security_events' ],
+		summary     => 'Update a Dependabot alert',
+		docs        => 'https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#update-a-dependabot-alert',
 		},
 	'dependabot/update-repository-access-for-enterprise' => {
-		method  => 'PATCH',
-		path    => '/enterprises/{enterprise}/dependabot/repository-access',
-		stub    => true,
-		summary => q(Updates Dependabot's repository access list for an enterprise),
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-enterprise',
+		method      => 'PATCH',
+		path        => '/enterprises/{enterprise}/dependabot/repository-access',
+		stub        => true,
+		parameters  => [
+			{ name => 'enterprise',               in => 'path', type => 'string', required => true  },
+			{ name => 'repository_ids_to_add',    in => 'body', type => 'array',  required => false },
+			{ name => 'repository_ids_to_remove', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => q(Updates Dependabot's repository access list for an enterprise),
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-enterprise',
 		},
 	'dependabot/update-repository-access-for-org' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/dependabot/repository-access',
-		stub    => true,
-		summary => q(Updates Dependabot's repository access list for an organization),
-		docs    => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-organization',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/dependabot/repository-access',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                      in => 'path', type => 'string', required => true  },
+			{ name => 'repository_ids_to_add',    in => 'body', type => 'array',  required => false },
+			{ name => 'repository_ids_to_remove', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'write:org' ],
+		summary     => q(Updates Dependabot's repository access list for an organization),
+		docs        => 'https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-organization',
 		},
 	);
 
@@ -388,9 +591,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -463,7 +666,10 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#delete-a
 
 =item * dependabot/get-alert
 
-C<GET /repos/{owner}/{repo}/dependabot/alerts/{alert_number}>. Get a Dependabot alert. Not implemented yet.
+C<GET /repos/{owner}/{repo}/dependabot/alerts/{alert_number}>. Get a
+Dependabot alert. It takes the required C<owner>, C<repo> and
+C<alert_number>, and returns a
+L<Ghojo::Type::Repository::DependabotAlert>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#get-a-dependabot-alert>
 
@@ -497,25 +703,49 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#get-a-re
 
 =item * dependabot/get-repository-runner-settings
 
-C<GET /repos/{owner}/{repo}/dependabot/runner-settings>. Get repository Dependabot runner settings. Not implemented yet.
+C<GET /repos/{owner}/{repo}/dependabot/runner-settings>. Get repository
+Dependabot runner settings. It takes the required C<owner> and
+C<repo>, and returns a L<Ghojo::Type::Dependabot::RunnerSettings>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#get-repository-dependabot-runner-settings>
 
 =item * dependabot/list-alerts-for-enterprise
 
-C<GET /enterprises/{enterprise}/dependabot/alerts>. List Dependabot alerts for an enterprise. Not implemented yet.
+C<GET /enterprises/{enterprise}/dependabot/alerts>. List Dependabot alerts
+for an enterprise. It takes the required C<enterprise>; the optional
+filters C<classification>, C<state>, C<severity>, C<ecosystem>,
+C<package>, C<epss_percentage>, C<has>, C<assignee>, C<scope> and
+C<relationship>; the optional C<sort> and C<direction>; the optional
+cursors C<before> and C<after>; and an optional C<per_page>. It
+returns a paged list of L<Ghojo::Type::Repository::DependabotAlert>.
+Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-enterprise>
 
 =item * dependabot/list-alerts-for-org
 
-C<GET /orgs/{org}/dependabot/alerts>. List Dependabot alerts for an organization. Not implemented yet.
+C<GET /orgs/{org}/dependabot/alerts>. List Dependabot alerts for an
+organization. It takes the required C<org>; the optional filters
+C<classification>, C<state>, C<severity>, C<ecosystem>, C<package>,
+C<epss_percentage>, C<artifact_registry_url>, C<artifact_registry>,
+C<has>, C<assignee>, C<runtime_risk>, C<scope> and C<relationship>;
+the optional C<sort> and C<direction>; the optional cursors C<before>
+and C<after>; and an optional C<per_page>. It returns a paged list of
+L<Ghojo::Type::Repository::DependabotAlert>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-an-organization>
 
 =item * dependabot/list-alerts-for-repo
 
-C<GET /repos/{owner}/{repo}/dependabot/alerts>. List Dependabot alerts for a repository. Not implemented yet.
+C<GET /repos/{owner}/{repo}/dependabot/alerts>. List Dependabot alerts for
+a repository. It takes the required C<owner> and C<repo>; the optional
+filters C<classification>, C<state>, C<severity>, C<ecosystem>,
+C<package>, C<manifest>, C<epss_percentage>, C<has>, C<assignee>,
+C<scope> and C<relationship>; the optional C<sort> and C<direction>;
+the optional cursors C<before> and C<after>; and an optional
+C<per_page>. It returns a paged list of
+L<Ghojo::Type::Repository::DependabotAlert>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#list-dependabot-alerts-for-a-repository>
 
@@ -535,7 +765,11 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-rep
 
 =item * dependabot/list-selected-repos-for-org-secret
 
-C<GET /orgs/{org}/dependabot/secrets/{secret_name}/repositories>. List selected repositories for an organization secret. Not implemented yet.
+C<GET /orgs/{org}/dependabot/secrets/{secret_name}/repositories>. List
+selected repositories for an organization secret. It takes the required
+C<org> and C<secret_name>, and an optional C<page> and C<per_page>. It
+returns a paged list of L<Ghojo::Type::Repository>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret>
 
@@ -549,31 +783,51 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#remove-s
 
 =item * dependabot/repository-access-for-enterprise
 
-C<GET /enterprises/{enterprise}/dependabot/repository-access>. Lists the repositories Dependabot can access in an enterprise. Not implemented yet.
+C<GET /enterprises/{enterprise}/dependabot/repository-access>. Lists the
+repositories Dependabot can access in an enterprise. It takes the
+required C<enterprise>, and an optional C<page> and C<per_page>. It
+returns a paged list of L<Ghojo::Type::Repository>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-enterprise>
 
 =item * dependabot/repository-access-for-org
 
-C<GET /orgs/{org}/dependabot/repository-access>. Lists the repositories Dependabot can access in an organization. Not implemented yet.
+C<GET /orgs/{org}/dependabot/repository-access>. Lists the repositories
+Dependabot can access in an organization. It takes the required
+C<org>, and an optional C<page> and C<per_page>. It returns a paged
+list of L<Ghojo::Type::Repository>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#lists-the-repositories-dependabot-can-access-in-an-organization>
 
 =item * dependabot/set-repository-access-default-level
 
-C<PUT /orgs/{org}/dependabot/repository-access/default-level>. Set the default repository access level for Dependabot. Not implemented yet.
+C<PUT /orgs/{org}/dependabot/repository-access/default-level>. Set the
+default repository access level for Dependabot. It takes the required
+C<org> and the required C<default_level>, either C<public> or
+C<internal>. It returns nothing. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot>
 
 =item * dependabot/set-repository-access-default-level-for-enterprise
 
-C<PUT /enterprises/{enterprise}/dependabot/repository-access/default-level>. Set the default repository access level for Dependabot in an enterprise. Not implemented yet.
+C<PUT /enterprises/{enterprise}/dependabot/repository-access/default-level>.
+Set the default repository access level for Dependabot in an
+enterprise. It takes the required C<enterprise> and the required
+C<default_level>, either C<public> or C<internal>. It returns nothing.
+Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot-in-an-enterprise>
 
 =item * dependabot/set-repository-runner-settings
 
-C<PUT /repos/{owner}/{repo}/dependabot/runner-settings>. Set repository Dependabot runner settings. Not implemented yet.
+C<PUT /repos/{owner}/{repo}/dependabot/runner-settings>. Set repository
+Dependabot runner settings. It takes the required C<owner>, C<repo>
+and C<runner_type>, either C<standard> or C<labeled>. A C<labeled>
+runner also needs C<runner_labels>, an array reference of exactly one
+label, and can take an optional C<runner_group>; a C<standard> runner
+takes neither. It returns the new settings as a
+L<Ghojo::Type::Dependabot::RunnerSettings>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings>
 
@@ -586,19 +840,35 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#set-sele
 
 =item * dependabot/update-alert
 
-C<PATCH /repos/{owner}/{repo}/dependabot/alerts/{alert_number}>. Update a Dependabot alert. Not implemented yet.
+C<PATCH /repos/{owner}/{repo}/dependabot/alerts/{alert_number}>. Update a
+Dependabot alert. It takes the required C<owner>, C<repo> and
+C<alert_number>, and at least one of C<state> (C<open> or
+C<dismissed>) or C<assignees>, an array reference of logins that
+replaces the alert's assignees. Dismissing an alert needs a
+C<dismissed_reason> and can take an optional C<dismissed_comment>. It
+can also take an optional C<agent_assignment> hash reference for an AI
+agent in C<assignees>. It returns the updated alert as a
+L<Ghojo::Type::Repository::DependabotAlert>. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#update-a-dependabot-alert>
 
 =item * dependabot/update-repository-access-for-enterprise
 
-C<PATCH /enterprises/{enterprise}/dependabot/repository-access>. Updates Dependabot's repository access list for an enterprise. Not implemented yet.
+C<PATCH /enterprises/{enterprise}/dependabot/repository-access>. Updates
+Dependabot's repository access list for an enterprise. It takes the
+required C<enterprise>, and an optional C<repository_ids_to_add> and
+C<repository_ids_to_remove>, each an array reference of repository
+IDs. It returns nothing. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-enterprise>
 
 =item * dependabot/update-repository-access-for-org
 
-C<PATCH /orgs/{org}/dependabot/repository-access>. Updates Dependabot's repository access list for an organization. Not implemented yet.
+C<PATCH /orgs/{org}/dependabot/repository-access>. Updates Dependabot's
+repository access list for an organization. It takes the required
+C<org>, and an optional C<repository_ids_to_add> and
+C<repository_ids_to_remove>, each an array reference of repository
+IDs. It returns nothing. Not implemented yet.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-organization>
 

@@ -152,114 +152,114 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * codespaces_check_permissions_for_devcontainer
+=item * codespaces_check_permissions_for_devcontainer( owner => OWNER, repo => REPO, ref => REF, devcontainer_path => PATH )
 
 Check whether the token user has accepted the permissions a
 devcontainer asks for.
 
-=item * codespaces_codespace_machines_for_authenticated_user
+=item * codespaces_codespace_machines_for_authenticated_user( codespace_name => CODESPACE )
 
 List the machine types a codespace can use.
 
-=item * codespaces_create_for_authenticated_user
+=item * codespaces_create_for_authenticated_user( [ repository_id => ID, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES, pull_request => HASH_REF ] )
 
 Create a codespace for the token user.
 
-=item * codespaces_create_with_pr_for_authenticated_user
+=item * codespaces_create_with_pr_for_authenticated_user( owner => OWNER, repo => REPO, pull_number => NUMBER [, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
 
 Create a codespace from a pull request.
 
-=item * codespaces_create_with_repo_for_authenticated_user
+=item * codespaces_create_with_repo_for_authenticated_user( owner => OWNER, repo => REPO [, ref => REF, location => LOCATION, geo => GEO, client_ip => IP, machine => MACHINE, devcontainer_path => PATH, multi_repo_permissions_opt_out => BOOLEAN, working_directory => DIR, idle_timeout_minutes => MINUTES, display_name => NAME, retention_period_minutes => MINUTES ] )
 
 Create a codespace in a repository.
 
-=item * codespaces_delete_codespaces_access_users
+=item * codespaces_delete_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
 
 Take users away from an organization's Codespaces access.
 
-=item * codespaces_delete_for_authenticated_user
+=item * codespaces_delete_for_authenticated_user( codespace_name => CODESPACE )
 
 Delete one of the token user's codespaces.
 
-=item * codespaces_delete_from_organization
+=item * codespaces_delete_from_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
 
 Delete an organization member's codespace.
 
-=item * codespaces_export_for_authenticated_user
+=item * codespaces_export_for_authenticated_user( codespace_name => CODESPACE )
 
 Export one of the token user's codespaces.
 
-=item * codespaces_get_codespaces_for_user_in_org
+=item * codespaces_get_codespaces_for_user_in_org( org => ORG, username => USERNAME [, per_page => COUNT, page => PAGE ] )
 
 List an organization member's codespaces.
 
-=item * codespaces_get_export_details_for_authenticated_user
+=item * codespaces_get_export_details_for_authenticated_user( codespace_name => CODESPACE, export_id => EXPORT_ID )
 
 Get details about a codespace export.
 
-=item * codespaces_get_for_authenticated_user
+=item * codespaces_get_for_authenticated_user( codespace_name => CODESPACE )
 
 Get one of the token user's codespaces.
 
-=item * codespaces_list_devcontainers_in_repository_for_authenticated_user
+=item * codespaces_list_devcontainers_in_repository_for_authenticated_user( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List the devcontainer configurations in a repository.
 
-=item * codespaces_list_for_authenticated_user
+=item * codespaces_list_for_authenticated_user( [ per_page => COUNT, page => PAGE, repository_id => ID ] )
 
 List the token user's codespaces.
 
-=item * codespaces_list_in_organization
+=item * codespaces_list_in_organization( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List an organization's codespaces.
 
-=item * codespaces_list_in_repository_for_authenticated_user
+=item * codespaces_list_in_repository_for_authenticated_user( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List the token user's codespaces in a repository.
 
-=item * codespaces_list_repositories_for_secret_for_authenticated_user
+=item * codespaces_list_repositories_for_secret_for_authenticated_user( secret_name => NAME )
 
 List the repositories that can use one of the token user's Codespaces
 secrets.
 
-=item * codespaces_list_selected_repos_for_org_secret
+=item * codespaces_list_selected_repos_for_org_secret( org => ORG, secret_name => NAME [, per_page => COUNT, page => PAGE ] )
 
 List the repositories that can use an organization's Codespaces
 secret.
 
-=item * codespaces_pre_flight_with_repo_for_authenticated_user
+=item * codespaces_pre_flight_with_repo_for_authenticated_user( owner => OWNER, repo => REPO [, ref => REF, client_ip => IP ] )
 
 Get the default attributes for a new codespace in a repository.
 
-=item * codespaces_publish_for_authenticated_user
+=item * codespaces_publish_for_authenticated_user( codespace_name => CODESPACE [, name => NAME, private => BOOLEAN ] )
 
 Create a repository from an unpublished codespace.
 
-=item * codespaces_repo_machines_for_authenticated_user
+=item * codespaces_repo_machines_for_authenticated_user( owner => OWNER, repo => REPO [, location => LOCATION, client_ip => IP, ref => REF ] )
 
 List the machine types available for a repository.
 
-=item * codespaces_set_codespaces_access
+=item * codespaces_set_codespaces_access( org => ORG, visibility => VISIBILITY [, selected_usernames => ARRAY_REF ] )
 
 Set who in an organization can use Codespaces.
 
-=item * codespaces_set_codespaces_access_users
+=item * codespaces_set_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
 
 Add users to an organization's Codespaces access.
 
-=item * codespaces_start_for_authenticated_user
+=item * codespaces_start_for_authenticated_user( codespace_name => CODESPACE )
 
 Start one of the token user's codespaces.
 
-=item * codespaces_stop_for_authenticated_user
+=item * codespaces_stop_for_authenticated_user( codespace_name => CODESPACE )
 
 Stop one of the token user's codespaces.
 
-=item * codespaces_stop_in_organization
+=item * codespaces_stop_in_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
 
 Stop an organization member's codespace.
 
-=item * codespaces_update_for_authenticated_user
+=item * codespaces_update_for_authenticated_user( codespace_name => CODESPACE [, machine => MACHINE, display_name => NAME, recent_folders => ARRAY_REF ] )
 
 Update one of the token user's codespaces.
 

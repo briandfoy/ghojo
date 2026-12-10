@@ -185,63 +185,63 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * users_add_email_for_authenticated_user
+=item * users_add_email_for_authenticated_user( emails => ARRAY_REF )
 
 Add an email address for the token user.
 
-=item * users_add_social_account_for_authenticated_user
+=item * users_add_social_account_for_authenticated_user( account_urls => ARRAY_REF )
 
 Add social accounts for the token user.
 
-=item * users_create_issue_field_for_authenticated_user
+=item * users_create_issue_field_for_authenticated_user( name => NAME, data_type => TYPE [, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
 
 Create an issue field for the token user.
 
-=item * users_get_context_for_user
+=item * users_get_context_for_user( username => USERNAME [, subject_type => TYPE, subject_id => ID ] )
 
 Get contextual information for a user.
 
-=item * users_list
+=item * users_list( [ since => ID, per_page => N ] )
 
 List users.
 
-=item * users_list_attestations
+=item * users_list_attestations( username => USERNAME, subject_digest => DIGEST [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
 
 List a user's artifact attestations for a subject digest.
 
-=item * users_list_attestations_bulk
+=item * users_list_attestations_bulk( username => USERNAME, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
 
 List a user's artifact attestations for several subject digests.
 
-=item * users_list_blocked_by_authenticated_user
+=item * users_list_blocked_by_authenticated_user( [ per_page => N, page => N ] )
 
 List the users the token user has blocked.
 
-=item * users_list_emails_for_authenticated_user
+=item * users_list_emails_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's email addresses.
 
-=item * users_list_followed_by_authenticated_user
+=item * users_list_followed_by_authenticated_user( [ per_page => N, page => N ] )
 
 List the people the token user follows.
 
-=item * users_list_followers_for_authenticated_user
+=item * users_list_followers_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's followers.
 
-=item * users_list_followers_for_user
+=item * users_list_followers_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's followers.
 
-=item * users_list_following_for_user
+=item * users_list_following_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List the people a user follows.
 
-=item * users_list_gpg_keys_for_authenticated_user
+=item * users_list_gpg_keys_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's GPG keys.
 
-=item * users_list_gpg_keys_for_user
+=item * users_list_gpg_keys_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's GPG keys.
 
@@ -253,39 +253,39 @@ List the token user's issue fields.
 
 List the token user's issue types.
 
-=item * users_list_public_emails_for_authenticated_user
+=item * users_list_public_emails_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's public email addresses.
 
-=item * users_list_public_keys_for_user
+=item * users_list_public_keys_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's public keys.
 
-=item * users_list_public_ssh_keys_for_authenticated_user
+=item * users_list_public_ssh_keys_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's public SSH keys.
 
-=item * users_list_social_accounts_for_authenticated_user
+=item * users_list_social_accounts_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's social accounts.
 
-=item * users_list_social_accounts_for_user
+=item * users_list_social_accounts_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's social accounts.
 
-=item * users_list_ssh_signing_keys_for_authenticated_user
+=item * users_list_ssh_signing_keys_for_authenticated_user( [ per_page => N, page => N ] )
 
 List the token user's SSH signing keys.
 
-=item * users_list_ssh_signing_keys_for_user
+=item * users_list_ssh_signing_keys_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's SSH signing keys.
 
-=item * users_set_primary_email_visibility_for_authenticated_user
+=item * users_set_primary_email_visibility_for_authenticated_user( visibility => VISIBILITY )
 
 Set the visibility of the token user's primary email address.
 
-=item * users_update_issue_field_for_authenticated_user
+=item * users_update_issue_field_for_authenticated_user( issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
 
 Update one of the token user's issue fields.
 

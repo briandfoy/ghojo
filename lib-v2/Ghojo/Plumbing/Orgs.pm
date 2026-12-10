@@ -3,109 +3,305 @@ use v5.40;
 
 my %Endpoints = (
 	'api-insights/get-route-stats-by-actor' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}',
-		stub    => true,
-		summary => 'Get route stats by actor',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                 in => 'path',  type => 'string',  required => true  },
+			{ name => 'actor_type',          in => 'path',  type => 'string',  required => true  },
+			{ name => 'actor_id',            in => 'path',  type => 'integer', required => true  },
+			{ name => 'min_timestamp',       in => 'query', type => 'string',  required => true  },
+			{ name => 'max_timestamp',       in => 'query', type => 'string',  required => false },
+			{ name => 'page',                in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',            in => 'query', type => 'integer', required => false },
+			{ name => 'direction',           in => 'query', type => 'string',  required => false },
+			{ name => 'sort',                in => 'query', type => 'array',   required => false },
+			{ name => 'api_route_substring', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsRouteStats',
+		scopes      => [],
+		summary     => 'Get route stats by actor',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor',
 		},
 	'api-insights/get-subject-stats' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/subject-stats',
-		stub    => true,
-		summary => 'Get subject stats',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/subject-stats',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                    in => 'path',  type => 'string',  required => true  },
+			{ name => 'min_timestamp',          in => 'query', type => 'string',  required => true  },
+			{ name => 'max_timestamp',          in => 'query', type => 'string',  required => false },
+			{ name => 'page',                   in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',               in => 'query', type => 'integer', required => false },
+			{ name => 'direction',              in => 'query', type => 'string',  required => false },
+			{ name => 'sort',                   in => 'query', type => 'array',   required => false },
+			{ name => 'subject_name_substring', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsSubjectStats',
+		scopes      => [],
+		summary     => 'Get subject stats',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats',
 		},
 	'api-insights/get-summary-stats' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/summary-stats',
-		stub    => true,
-		summary => 'Get summary stats',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/summary-stats',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path',  type => 'string', required => true  },
+			{ name => 'min_timestamp', in => 'query', type => 'string', required => true  },
+			{ name => 'max_timestamp', in => 'query', type => 'string', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		scopes      => [],
+		summary     => 'Get summary stats',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats',
 		},
 	'api-insights/get-summary-stats-by-actor' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}',
-		stub    => true,
-		summary => 'Get summary stats by actor',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path',  type => 'string',  required => true  },
+			{ name => 'min_timestamp', in => 'query', type => 'string',  required => true  },
+			{ name => 'max_timestamp', in => 'query', type => 'string',  required => false },
+			{ name => 'actor_type',    in => 'path',  type => 'string',  required => true  },
+			{ name => 'actor_id',      in => 'path',  type => 'integer', required => true  },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		scopes      => [],
+		summary     => 'Get summary stats by actor',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor',
 		},
 	'api-insights/get-summary-stats-by-user' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/summary-stats/users/{user_id}',
-		stub    => true,
-		summary => 'Get summary stats by user',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/summary-stats/users/{user_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path',  type => 'string', required => true  },
+			{ name => 'user_id',       in => 'path',  type => 'string', required => true  },
+			{ name => 'min_timestamp', in => 'query', type => 'string', required => true  },
+			{ name => 'max_timestamp', in => 'query', type => 'string', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsSummaryStats',
+		scopes      => [],
+		summary     => 'Get summary stats by user',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user',
 		},
 	'api-insights/get-time-stats' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/time-stats',
-		stub    => true,
-		summary => 'Get time stats',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/time-stats',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                 in => 'path',  type => 'string', required => true  },
+			{ name => 'min_timestamp',       in => 'query', type => 'string', required => true  },
+			{ name => 'max_timestamp',       in => 'query', type => 'string', required => false },
+			{ name => 'timestamp_increment', in => 'query', type => 'string', required => true  },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		scopes      => [],
+		summary     => 'Get time stats',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats',
 		},
 	'api-insights/get-time-stats-by-actor' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}',
-		stub    => true,
-		summary => 'Get time stats by actor',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                 in => 'path',  type => 'string',  required => true  },
+			{ name => 'actor_type',          in => 'path',  type => 'string',  required => true  },
+			{ name => 'actor_id',            in => 'path',  type => 'integer', required => true  },
+			{ name => 'min_timestamp',       in => 'query', type => 'string',  required => true  },
+			{ name => 'max_timestamp',       in => 'query', type => 'string',  required => false },
+			{ name => 'timestamp_increment', in => 'query', type => 'string',  required => true  },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		scopes      => [],
+		summary     => 'Get time stats by actor',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor',
 		},
 	'api-insights/get-time-stats-by-user' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/time-stats/users/{user_id}',
-		stub    => true,
-		summary => 'Get time stats by user',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/time-stats/users/{user_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                 in => 'path',  type => 'string', required => true  },
+			{ name => 'user_id',             in => 'path',  type => 'string', required => true  },
+			{ name => 'min_timestamp',       in => 'query', type => 'string', required => true  },
+			{ name => 'max_timestamp',       in => 'query', type => 'string', required => false },
+			{ name => 'timestamp_increment', in => 'query', type => 'string', required => true  },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsTimeStats',
+		scopes      => [],
+		summary     => 'Get time stats by user',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user',
 		},
 	'api-insights/get-user-stats' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/insights/api/user-stats/{user_id}',
-		stub    => true,
-		summary => 'Get user stats',
-		docs    => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats',
+		method      => 'GET',
+		path        => '/orgs/{org}/insights/api/user-stats/{user_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                  in => 'path',  type => 'string',  required => true  },
+			{ name => 'user_id',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'min_timestamp',        in => 'query', type => 'string',  required => true  },
+			{ name => 'max_timestamp',        in => 'query', type => 'string',  required => false },
+			{ name => 'page',                 in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',             in => 'query', type => 'integer', required => false },
+			{ name => 'direction',            in => 'query', type => 'string',  required => false },
+			{ name => 'sort',                 in => 'query', type => 'array',   required => false },
+			{ name => 'actor_name_substring', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ApiInsightsUserStats',
+		scopes      => [],
+		summary     => 'Get user stats',
+		docs        => 'https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats',
 		},
 	'hosted-compute/create-network-configuration-for-org' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/settings/network-configurations',
-		stub    => true,
-		summary => 'Create a hosted compute network configuration for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization',
+		method      => 'POST',
+		path        => '/orgs/{org}/settings/network-configurations',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                           in => 'path', type => 'string',  required => true  },
+			{ name => 'name',                          in => 'body', type => 'string',  required => true  },
+			{ name => 'compute_service',               in => 'body', type => 'string',  required => false },
+			{ name => 'network_settings_ids',          in => 'body', type => 'array',   required => true  },
+			{ name => 'failover_network_settings_ids', in => 'body', type => 'array',   required => false },
+			{ name => 'failover_network_enabled',      in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		scopes      => [ 'write:network_configurations' ],
+		summary     => 'Create a hosted compute network configuration for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization',
 		},
 	'hosted-compute/delete-network-configuration-from-org' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
-		stub    => true,
-		summary => 'Delete a hosted compute network configuration from an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#delete-a-hosted-compute-network-configuration-from-an-organization',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                      in => 'path', type => 'string', required => true },
+			{ name => 'network_configuration_id', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'write:network_configurations' ],
+		summary     => 'Delete a hosted compute network configuration from an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#delete-a-hosted-compute-network-configuration-from-an-organization',
 		},
 	'hosted-compute/get-network-configuration-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
-		stub    => true,
-		summary => 'Get a hosted compute network configuration for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-configuration-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                      in => 'path', type => 'string', required => true },
+			{ name => 'network_configuration_id', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		scopes      => [ 'read:network_configurations' ],
+		summary     => 'Get a hosted compute network configuration for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-configuration-for-an-organization',
 		},
 	'hosted-compute/get-network-settings-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/settings/network-settings/{network_settings_id}',
-		stub    => true,
-		summary => 'Get a hosted compute network settings resource for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-settings-resource-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/settings/network-settings/{network_settings_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                 in => 'path', type => 'string', required => true },
+			{ name => 'network_settings_id', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::NetworkSettings',
+		scopes      => [ 'read:network_configurations' ],
+		summary     => 'Get a hosted compute network settings resource for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-settings-resource-for-an-organization',
 		},
 	'hosted-compute/list-network-configurations-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/settings/network-configurations',
-		stub    => true,
-		summary => 'List hosted compute network configurations for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#list-hosted-compute-network-configurations-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/settings/network-configurations',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'network_configurations',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		scopes      => [ 'read:network_configurations' ],
+		summary     => 'List hosted compute network configurations for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#list-hosted-compute-network-configurations-for-an-organization',
 		},
 	'hosted-compute/update-network-configuration-for-org' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
-		stub    => true,
-		summary => 'Update a hosted compute network configuration for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                           in => 'path', type => 'string',  required => true  },
+			{ name => 'network_configuration_id',      in => 'path', type => 'string',  required => true  },
+			{ name => 'name',                          in => 'body', type => 'string',  required => false },
+			{ name => 'compute_service',               in => 'body', type => 'string',  required => false },
+			{ name => 'network_settings_ids',          in => 'body', type => 'array',   required => false },
+			{ name => 'failover_network_settings_ids', in => 'body', type => 'array',   required => false },
+			{ name => 'failover_network_enabled',      in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::NetworkConfiguration',
+		scopes      => [ 'write:network_configurations' ],
+		summary     => 'Update a hosted compute network configuration for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization',
 		},
 	'orgs/add-security-manager-team' => {
 		method      => 'PUT',
@@ -255,25 +451,78 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#convert-an-organization-member-to-outside-collaborator',
 		},
 	'orgs/create-artifact-deployment-record' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/artifacts/metadata/deployment-record',
-		stub    => true,
-		summary => 'Create an artifact deployment record',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record',
+		method      => 'POST',
+		path        => '/orgs/{org}/artifacts/metadata/deployment-record',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
+			{ name => 'name',                 in => 'body', type => 'string',  required => true  },
+			{ name => 'digest',               in => 'body', type => 'string',  required => true  },
+			{ name => 'version',              in => 'body', type => 'string',  required => false },
+			{ name => 'status',               in => 'body', type => 'string',  required => true  },
+			{ name => 'logical_environment',  in => 'body', type => 'string',  required => true  },
+			{ name => 'physical_environment', in => 'body', type => 'string',  required => false },
+			{ name => 'cluster',              in => 'body', type => 'string',  required => false },
+			{ name => 'deployment_name',      in => 'body', type => 'string',  required => true  },
+			{ name => 'tags',                 in => 'body', type => 'object',  required => false },
+			{ name => 'runtime_risks',        in => 'body', type => 'array',   required => false },
+			{ name => 'github_repository',    in => 'body', type => 'string',  required => false },
+			{ name => 'return_records',       in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => 'deployment_records',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		scopes      => [],
+		summary     => 'Create an artifact deployment record',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record',
 		},
 	'orgs/create-artifact-storage-record' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/artifacts/metadata/storage-record',
-		stub    => true,
-		summary => 'Create artifact metadata storage record',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record',
+		method      => 'POST',
+		path        => '/orgs/{org}/artifacts/metadata/storage-record',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',               in => 'path', type => 'string',  required => true  },
+			{ name => 'name',              in => 'body', type => 'string',  required => true  },
+			{ name => 'digest',            in => 'body', type => 'string',  required => true  },
+			{ name => 'version',           in => 'body', type => 'string',  required => false },
+			{ name => 'artifact_url',      in => 'body', type => 'string',  required => false },
+			{ name => 'path',              in => 'body', type => 'string',  required => false },
+			{ name => 'registry_url',      in => 'body', type => 'string',  required => true  },
+			{ name => 'repository',        in => 'body', type => 'string',  required => false },
+			{ name => 'status',            in => 'body', type => 'string',  required => false },
+			{ name => 'github_repository', in => 'body', type => 'string',  required => false },
+			{ name => 'return_records',    in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => 'storage_records',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ArtifactStorageRecord',
+		scopes      => [],
+		summary     => 'Create artifact metadata storage record',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record',
 		},
 	'orgs/create-cluster-deployment-records-job' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs',
-		stub    => true,
-		summary => 'Create a cluster deployment records job',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job',
+		method      => 'POST',
+		path        => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                  in => 'path', type => 'string', required => true  },
+			{ name => 'cluster',              in => 'path', type => 'string', required => true  },
+			{ name => 'logical_environment',  in => 'body', type => 'string', required => true  },
+			{ name => 'physical_environment', in => 'body', type => 'string', required => false },
+			{ name => 'deployments',          in => 'body', type => 'array',  required => true  },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ClusterDeploymentRecordsJob',
+		scopes      => [],
+		summary     => 'Create a cluster deployment records job',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job',
 		},
 	'orgs/create-invitation' => {
 		method      => 'POST',
@@ -295,11 +544,25 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#create-an-organization-invitation',
 		},
 	'orgs/create-issue-field' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/issue-fields',
-		stub    => true,
-		summary => 'Create issue field for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization',
+		method      => 'POST',
+		path        => '/orgs/{org}/issue-fields',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',         in => 'path', type => 'string', required => true  },
+			{ name => 'name',        in => 'body', type => 'string', required => true  },
+			{ name => 'description', in => 'body', type => 'string', required => false },
+			{ name => 'data_type',   in => 'body', type => 'string', required => true  },
+			{ name => 'visibility',  in => 'body', type => 'string', required => false },
+			{ name => 'options',     in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::IssueField',
+		scopes      => [ 'admin:org' ],
+		summary     => 'Create issue field for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization',
 		},
 	'orgs/create-issue-type' => {
 		method      => 'POST',
@@ -321,11 +584,24 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#create-issue-type-for-an-organization',
 		},
 	'orgs/create-webhook' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/hooks',
-		stub    => true,
-		summary => 'Create an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#create-an-organization-webhook',
+		method      => 'POST',
+		path        => '/orgs/{org}/hooks',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',    in => 'path', type => 'string',  required => true  },
+			{ name => 'name',   in => 'body', type => 'string',  required => true  },
+			{ name => 'config', in => 'body', type => 'object',  required => true  },
+			{ name => 'events', in => 'body', type => 'array',   required => false },
+			{ name => 'active', in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Create an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#create-an-organization-webhook',
 		},
 	'orgs/custom-properties-for-repos-create-or-update-organization-definition' => {
 		method      => 'PUT',
@@ -432,11 +708,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-custom-properties-for-an-organization',
 		},
 	'orgs/custom-properties-for-repos-get-organization-values' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/properties/values',
-		stub    => true,
-		summary => 'List custom property values for organization repositories',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list-custom-property-values-for-organization-repositories',
+		method      => 'GET',
+		path        => '/orgs/{org}/properties/values',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page',         in => 'query', type => 'integer', required => false },
+			{ name => 'page',             in => 'query', type => 'integer', required => false },
+			{ name => 'repository_query', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::OrgRepoCustomPropertyValues',
+		scopes      => [],
+		summary     => 'List custom property values for organization repositories',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list-custom-property-values-for-organization-repositories',
 		},
 	'orgs/delete' => {
 		method      => 'DELETE',
@@ -454,32 +742,73 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#delete-an-organization',
 		},
 	'orgs/delete-attestations-bulk' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/attestations/delete-request',
-		stub    => true,
-		summary => 'Delete attestations in bulk',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk',
+		method      => 'POST',
+		path        => '/orgs/{org}/attestations/delete-request',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',             in => 'path', type => 'string', required => true  },
+			{ name => 'subject_digests', in => 'body', type => 'array',  required => false },
+			{ name => 'attestation_ids', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations in bulk',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk',
 		},
 	'orgs/delete-attestations-by-id' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/attestations/{attestation_id}',
-		stub    => true,
-		summary => 'Delete attestations by ID',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-id',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/attestations/{attestation_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string',  required => true },
+			{ name => 'attestation_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200, 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations by ID',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-id',
 		},
 	'orgs/delete-attestations-by-subject-digest' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/attestations/digest/{subject_digest}',
-		stub    => true,
-		summary => 'Delete attestations by subject digest',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/attestations/digest/{subject_digest}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string', required => true },
+			{ name => 'subject_digest', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete attestations by subject digest',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest',
 		},
 	'orgs/delete-issue-field' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/issue-fields/{issue_field_id}',
-		stub    => true,
-		summary => 'Delete issue field for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-issue-field-for-an-organization',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/issue-fields/{issue_field_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string',  required => true },
+			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org' ],
+		summary     => 'Delete issue field for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-issue-field-for-an-organization',
 		},
 	'orgs/delete-issue-type' => {
 		method      => 'DELETE',
@@ -498,74 +827,177 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#delete-issue-type-for-an-organization',
 		},
 	'orgs/delete-webhook' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/hooks/{hook_id}',
-		stub    => true,
-		summary => 'Delete an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-organization-webhook',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/hooks/{hook_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Delete an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-organization-webhook',
 		},
 	'orgs/disable-selected-repository-immutable-releases-organization' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-		stub    => true,
-		summary => 'Disable a selected repository for immutable releases in an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#disable-a-selected-repository-for-immutable-releases-in-an-organization',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string',  required => true },
+			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Disable a selected repository for immutable releases in an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#disable-a-selected-repository-for-immutable-releases-in-an-organization',
 		},
 	'orgs/enable-or-disable-security-product-on-all-org-repos' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/{security_product}/{enablement}',
-		stub    => true,
-		summary => 'Enable or disable a security feature for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable-a-security-feature-for-an-organization',
+		method      => 'POST',
+		path        => '/orgs/{org}/{security_product}/{enablement}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path', type => 'string', required => true  },
+			{ name => 'security_product', in => 'path', type => 'string', required => true  },
+			{ name => 'enablement',       in => 'path', type => 'string', required => true  },
+			{ name => 'query_suite',      in => 'body', type => 'string', required => false },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org', 'write:org', 'repo' ],
+		summary     => 'Enable or disable a security feature for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable-a-security-feature-for-an-organization',
 		},
 	'orgs/enable-selected-repository-immutable-releases-organization' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-		stub    => true,
-		summary => 'Enable a selected repository for immutable releases in an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected-repository-for-immutable-releases-in-an-organization',
+		method      => 'PUT',
+		path        => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string',  required => true },
+			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Enable a selected repository for immutable releases in an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected-repository-for-immutable-releases-in-an-organization',
 		},
 	'orgs/external-properties-for-repos-create-or-update-organization-values' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/properties/installations/values',
-		stub    => true,
-		summary => 'Create or update external custom property values for organization repositories',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-organization-repositories',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/properties/installations/values',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path', type => 'string', required => true },
+			{ name => 'repository_names', in => 'body', type => 'array',  required => true },
+			{ name => 'properties',       in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Create or update external custom property values for organization repositories',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-organization-repositories',
 		},
 	'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/properties/installations/values/{property_name}',
-		stub    => true,
-		summary => 'Create or update external custom property values for a property across organization repositories',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-a-property-across-organization-repositories',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/properties/installations/values/{property_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',               in => 'path', type => 'string', required => true },
+			{ name => 'property_name',     in => 'path', type => 'string', required => true },
+			{ name => 'repository_values', in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Create or update external custom property values for a property across organization repositories',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-a-property-across-organization-repositories',
 		},
 	'orgs/external-properties-for-repos-delete-organization-values' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/properties/installations/values/{property_name}',
-		stub    => true,
-		summary => 'Remove all external custom property values for a property across all organization repositories',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-all-external-custom-property-values-for-a-property-across-all-organization-repositories',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/properties/installations/values/{property_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string', required => true },
+			{ name => 'property_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Remove all external custom property values for a property across all organization repositories',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-all-external-custom-property-values-for-a-property-across-all-organization-repositories',
 		},
 	'orgs/external-properties-for-repos-get-organization-app-installations' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/properties/installations',
-		stub    => true,
-		summary => 'Get registered app installations for external custom properties',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-registered-app-installations-for-external-custom-properties',
+		method      => 'GET',
+		path        => '/orgs/{org}/properties/installations',
+		stub        => true,
+		parameters  => [
+			{ name => 'org', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation',
+		scopes      => [],
+		summary     => 'Get registered app installations for external custom properties',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-registered-app-installations-for-external-custom-properties',
 		},
 	'orgs/external-properties-for-repos-get-organization-definitions' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/properties/installations/schema',
-		stub    => true,
-		summary => 'Get all external custom properties for a GitHub App installation in an organization',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-external-custom-properties-for-a-github-app-installation-in-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/properties/installations/schema',
+		stub        => true,
+		parameters  => [
+			{ name => 'org', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ExternalProperty',
+		scopes      => [],
+		summary     => 'Get all external custom properties for a GitHub App installation in an organization',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-external-custom-properties-for-a-github-app-installation-in-an-organization',
 		},
 	'orgs/external-properties-for-repos-register-organization-app-installation' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/properties/installations',
-		stub    => true,
-		summary => 'Register an app installation for external custom properties',
-		docs    => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties',
+		method      => 'POST',
+		path        => '/orgs/{org}/properties/installations',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',             in => 'path', type => 'string',  required => true  },
+			{ name => 'installation_id', in => 'body', type => 'integer', required => false },
+			{ name => 'display_name',    in => 'body', type => 'string',  required => true  },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation',
+		scopes      => [],
+		summary     => 'Register an app installation for external custom properties',
+		docs        => 'https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties',
 		},
 	'orgs/get' => {
 		method      => 'GET',
@@ -583,25 +1015,56 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-an-organization',
 		},
 	'orgs/get-cluster-deployment-records-job' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs/{job_id}',
-		stub    => true,
-		summary => 'Get cluster deployment records job status',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-cluster-deployment-records-job-status',
+		method      => 'GET',
+		path        => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs/{job_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true },
+			{ name => 'cluster', in => 'path', type => 'string',  required => true },
+			{ name => 'job_id',  in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ClusterDeploymentRecordsJob',
+		scopes      => [],
+		summary     => 'Get cluster deployment records job status',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-cluster-deployment-records-job-status',
 		},
 	'orgs/get-immutable-releases-settings' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/settings/immutable-releases',
-		stub    => true,
-		summary => 'Get immutable releases settings for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-immutable-releases-settings-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/settings/immutable-releases',
+		stub        => true,
+		parameters  => [
+			{ name => 'org', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ImmutableReleasesOrganizationSettings',
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Get immutable releases settings for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-immutable-releases-settings-for-an-organization',
 		},
 	'orgs/get-immutable-releases-settings-repositories' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/settings/immutable-releases/repositories',
-		stub    => true,
-		summary => 'List selected repositories for immutable releases enforcement',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-selected-repositories-for-immutable-releases-enforcement',
+		method      => 'GET',
+		path        => '/orgs/{org}/settings/immutable-releases/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'List selected repositories for immutable releases enforcement',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-selected-repositories-for-immutable-releases-enforcement',
 		},
 	'orgs/get-membership-for-authenticated-user' => {
 		method      => 'GET',
@@ -651,39 +1114,93 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#get-an-organization-role',
 		},
 	'orgs/get-org-ruleset-history' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets/{ruleset_id}/history',
-		stub    => true,
-		summary => 'Get organization ruleset history',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-history',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}/history',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page',   in => 'query', type => 'integer', required => false },
+			{ name => 'page',       in => 'query', type => 'integer', required => false },
+			{ name => 'ruleset_id', in => 'path',  type => 'integer', required => true  },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::RulesetVersion',
+		scopes      => [],
+		summary     => 'Get organization ruleset history',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-history',
 		},
 	'orgs/get-org-ruleset-version' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets/{ruleset_id}/history/{version_id}',
-		stub    => true,
-		summary => 'Get organization ruleset version',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-version',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}/history/{version_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path', type => 'string',  required => true },
+			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
+			{ name => 'version_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::RulesetVersionWithState',
+		scopes      => [],
+		summary     => 'Get organization ruleset version',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-version',
 		},
 	'orgs/get-webhook' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/hooks/{hook_id}',
-		stub    => true,
-		summary => 'Get an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-an-organization-webhook',
+		method      => 'GET',
+		path        => '/orgs/{org}/hooks/{hook_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Get an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-an-organization-webhook',
 		},
 	'orgs/get-webhook-config-for-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/hooks/{hook_id}/config',
-		stub    => true,
-		summary => 'Get a webhook configuration for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/hooks/{hook_id}/config',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Get a webhook configuration for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-an-organization',
 		},
 	'orgs/get-webhook-delivery' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}',
-		stub    => true,
-		summary => 'Get a webhook delivery for an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-delivery-for-an-organization-webhook',
+		method      => 'GET',
+		path        => '/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',         in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id',     in => 'path', type => 'integer', required => true },
+			{ name => 'delivery_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook::Delivery',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Get a webhook delivery for an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-delivery-for-an-organization-webhook',
 		},
 	'orgs/list' => {
 		method      => 'GET',
@@ -702,46 +1219,118 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-organizations',
 		},
 	'orgs/list-app-installations' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/installations',
-		stub    => true,
-		summary => 'List app installations for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-app-installations-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/installations',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'installations',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::App::Installation',
+		scopes      => [ 'admin:read' ],
+		summary     => 'List app installations for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-app-installations-for-an-organization',
 		},
 	'orgs/list-artifact-deployment-records' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records',
-		stub    => true,
-		summary => 'List artifact deployment records',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-deployment-records',
+		method      => 'GET',
+		path        => '/orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string', required => true },
+			{ name => 'subject_digest', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => 'deployment_records',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		scopes      => [],
+		summary     => 'List artifact deployment records',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-deployment-records',
 		},
 	'orgs/list-artifact-storage-records' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/artifacts/{subject_digest}/metadata/storage-records',
-		stub    => true,
-		summary => 'List artifact storage records',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-storage-records',
+		method      => 'GET',
+		path        => '/orgs/{org}/artifacts/{subject_digest}/metadata/storage-records',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string', required => true },
+			{ name => 'subject_digest', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => 'storage_records',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ArtifactStorageRecord',
+		scopes      => [],
+		summary     => 'List artifact storage records',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-storage-records',
 		},
 	'orgs/list-attestation-repositories' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/attestations/repositories',
-		stub    => true,
-		summary => 'List attestation repositories',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestation-repositories',
+		method      => 'GET',
+		path        => '/orgs/{org}/attestations/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
+			{ name => 'before',         in => 'query', type => 'string',  required => false },
+			{ name => 'after',          in => 'query', type => 'string',  required => false },
+			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'predicate_type', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [],
+		summary     => 'List attestation repositories',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestation-repositories',
 		},
 	'orgs/list-attestations' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/attestations/{subject_digest}',
-		stub    => true,
-		summary => 'List attestations',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations',
+		method      => 'GET',
+		path        => '/orgs/{org}/attestations/{subject_digest}',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
+			{ name => 'before',         in => 'query', type => 'string',  required => false },
+			{ name => 'after',          in => 'query', type => 'string',  required => false },
+			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'subject_digest', in => 'path',  type => 'string',  required => true  },
+			{ name => 'predicate_type', in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'attestations',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::Attestation',
+		scopes      => [],
+		summary     => 'List attestations',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations',
 		},
 	'orgs/list-attestations-bulk' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/attestations/bulk-list',
-		stub    => true,
-		summary => 'List attestations by bulk subject digests',
-		docs    => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests',
+		method      => 'POST',
+		path        => '/orgs/{org}/attestations/bulk-list',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
+			{ name => 'before',          in => 'query', type => 'string',  required => false },
+			{ name => 'after',           in => 'query', type => 'string',  required => false },
+			{ name => 'org',             in => 'path',  type => 'string',  required => true  },
+			{ name => 'subject_digests', in => 'body',  type => 'array',   required => true  },
+			{ name => 'predicate_type',  in => 'body',  type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::AttestationBulkList',
+		scopes      => [],
+		summary     => 'List attestations by bulk subject digests',
+		docs        => 'https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests',
 		},
 	'orgs/list-blocked-users' => {
 		method      => 'GET',
@@ -829,11 +1418,20 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organization-invitation-teams',
 		},
 	'orgs/list-issue-fields' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/issue-fields',
-		stub    => true,
-		summary => 'List issue fields for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issue-fields-for-an-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/issue-fields',
+		stub        => true,
+		parameters  => [
+			{ name => 'org', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::IssueField',
+		scopes      => [ 'read:org' ],
+		summary     => 'List issue fields for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issue-fields-for-an-organization',
 		},
 	'orgs/list-issue-types' => {
 		method      => 'GET',
@@ -887,18 +1485,42 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organization-memberships-for-the-authenticated-user',
 		},
 	'orgs/list-org-role-teams' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/organization-roles/{role_id}/teams',
-		stub    => true,
-		summary => 'List teams that are assigned to an organization role',
-		docs    => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-teams-that-are-assigned-to-an-organization-role',
+		method      => 'GET',
+		path        => '/orgs/{org}/organization-roles/{role_id}/teams',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'role_id',  in => 'path',  type => 'integer', required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::TeamRoleAssignment',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List teams that are assigned to an organization role',
+		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-teams-that-are-assigned-to-an-organization-role',
 		},
 	'orgs/list-org-role-users' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/organization-roles/{role_id}/users',
-		stub    => true,
-		summary => 'List users that are assigned to an organization role',
-		docs    => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-users-that-are-assigned-to-an-organization-role',
+		method      => 'GET',
+		path        => '/orgs/{org}/organization-roles/{role_id}/users',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'role_id',  in => 'path',  type => 'integer', required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::UserRoleAssignment',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List users that are assigned to an organization role',
+		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-users-that-are-assigned-to-an-organization-role',
 		},
 	'orgs/list-org-roles' => {
 		method      => 'GET',
@@ -934,32 +1556,94 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#list-outside-collaborators-for-an-organization',
 		},
 	'orgs/list-pat-grant-repositories' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/personal-access-tokens/{pat_id}/repositories',
-		stub    => true,
-		summary => 'List repositories a fine-grained personal access token has access to',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-a-fine-grained-personal-access-token-has-access-to',
+		method      => 'GET',
+		path        => '/orgs/{org}/personal-access-tokens/{pat_id}/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'pat_id',   in => 'path',  type => 'integer', required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [],
+		summary     => 'List repositories a fine-grained personal access token has access to',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-a-fine-grained-personal-access-token-has-access-to',
 		},
 	'orgs/list-pat-grant-request-repositories' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories',
-		stub    => true,
-		summary => 'List repositories requested to be accessed by a fine-grained personal access token',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-requested-to-be-accessed-by-a-fine-grained-personal-access-token',
+		method      => 'GET',
+		path        => '/orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'pat_request_id', in => 'path',  type => 'integer', required => true  },
+			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
+			{ name => 'page',           in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [],
+		summary     => 'List repositories requested to be accessed by a fine-grained personal access token',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-requested-to-be-accessed-by-a-fine-grained-personal-access-token',
 		},
 	'orgs/list-pat-grant-requests' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/personal-access-token-requests',
-		stub    => true,
-		summary => 'List requests to access organization resources with fine-grained personal access tokens',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
+		method      => 'GET',
+		path        => '/orgs/{org}/personal-access-token-requests',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page',         in => 'query', type => 'integer', required => false },
+			{ name => 'page',             in => 'query', type => 'integer', required => false },
+			{ name => 'sort',             in => 'query', type => 'string',  required => false },
+			{ name => 'direction',        in => 'query', type => 'string',  required => false },
+			{ name => 'owner',            in => 'query', type => 'array',   required => false },
+			{ name => 'repository',       in => 'query', type => 'string',  required => false },
+			{ name => 'permission',       in => 'query', type => 'string',  required => false },
+			{ name => 'last_used_before', in => 'query', type => 'string',  required => false },
+			{ name => 'last_used_after',  in => 'query', type => 'string',  required => false },
+			{ name => 'token_id',         in => 'query', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrantRequest',
+		scopes      => [],
+		summary     => 'List requests to access organization resources with fine-grained personal access tokens',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
 		},
 	'orgs/list-pat-grants' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/personal-access-tokens',
-		stub    => true,
-		summary => 'List fine-grained personal access tokens with access to organization resources',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-fine-grained-personal-access-tokens-with-access-to-organization-resources',
+		method      => 'GET',
+		path        => '/orgs/{org}/personal-access-tokens',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page',         in => 'query', type => 'integer', required => false },
+			{ name => 'page',             in => 'query', type => 'integer', required => false },
+			{ name => 'sort',             in => 'query', type => 'string',  required => false },
+			{ name => 'direction',        in => 'query', type => 'string',  required => false },
+			{ name => 'owner',            in => 'query', type => 'array',   required => false },
+			{ name => 'repository',       in => 'query', type => 'string',  required => false },
+			{ name => 'permission',       in => 'query', type => 'string',  required => false },
+			{ name => 'last_used_before', in => 'query', type => 'string',  required => false },
+			{ name => 'last_used_after',  in => 'query', type => 'string',  required => false },
+			{ name => 'token_id',         in => 'query', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrant',
+		scopes      => [],
+		summary     => 'List fine-grained personal access tokens with access to organization resources',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-fine-grained-personal-access-tokens-with-access-to-organization-resources',
 		},
 	'orgs/list-pending-invitations' => {
 		method      => 'GET',
@@ -1013,32 +1697,77 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#list-security-manager-teams',
 		},
 	'orgs/list-webhook-deliveries' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/hooks/{hook_id}/deliveries',
-		stub    => true,
-		summary => 'List deliveries for an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-deliveries-for-an-organization-webhook',
+		method      => 'GET',
+		path        => '/orgs/{org}/hooks/{hook_id}/deliveries',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'hook_id',  in => 'path',  type => 'integer', required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'cursor',   in => 'query', type => 'string',  required => false },
+			{ name => 'status',   in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook::Delivery',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'List deliveries for an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-deliveries-for-an-organization-webhook',
 		},
 	'orgs/list-webhooks' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/hooks',
-		stub    => true,
-		summary => 'List organization webhooks',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-organization-webhooks',
+		method      => 'GET',
+		path        => '/orgs/{org}/hooks',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'List organization webhooks',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-organization-webhooks',
 		},
 	'orgs/ping-webhook' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/hooks/{hook_id}/pings',
-		stub    => true,
-		summary => 'Ping an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#ping-an-organization-webhook',
+		method      => 'POST',
+		path        => '/orgs/{org}/hooks/{hook_id}/pings',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Ping an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#ping-an-organization-webhook',
 		},
 	'orgs/redeliver-webhook-delivery' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
-		stub    => true,
-		summary => 'Redeliver a delivery for an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-organization-webhook',
+		method      => 'POST',
+		path        => '/orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',         in => 'path', type => 'string',  required => true },
+			{ name => 'hook_id',     in => 'path', type => 'integer', required => true },
+			{ name => 'delivery_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => undef,
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Redeliver a delivery for an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-organization-webhook',
 		},
 	'orgs/remove-member' => {
 		method      => 'DELETE',
@@ -1121,18 +1850,42 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#remove-a-security-manager-team',
 		},
 	'orgs/review-pat-grant-request' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/personal-access-token-requests/{pat_request_id}',
-		stub    => true,
-		summary => 'Review a request to access organization resources with a fine-grained personal access token',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token',
+		method      => 'POST',
+		path        => '/orgs/{org}/personal-access-token-requests/{pat_request_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string',  required => true  },
+			{ name => 'pat_request_id', in => 'path', type => 'integer', required => true  },
+			{ name => 'action',         in => 'body', type => 'string',  required => true  },
+			{ name => 'reason',         in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Review a request to access organization resources with a fine-grained personal access token',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token',
 		},
 	'orgs/review-pat-grant-requests-in-bulk' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/personal-access-token-requests',
-		stub    => true,
-		summary => 'Review requests to access organization resources with fine-grained personal access tokens',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
+		method      => 'POST',
+		path        => '/orgs/{org}/personal-access-token-requests',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',             in => 'path', type => 'string', required => true  },
+			{ name => 'pat_request_ids', in => 'body', type => 'array',  required => false },
+			{ name => 'action',          in => 'body', type => 'string', required => true  },
+			{ name => 'reason',          in => 'body', type => 'string', required => false },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Review requests to access organization resources with fine-grained personal access tokens',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens',
 		},
 	'orgs/revoke-all-org-roles-team' => {
 		method      => 'DELETE',
@@ -1201,25 +1954,61 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#remove-an-organization-role-from-a-user',
 		},
 	'orgs/set-cluster-deployment-records' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
-		stub    => true,
-		summary => 'Set cluster deployment records',
-		docs    => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records',
+		method      => 'POST',
+		path        => '/orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
+			{ name => 'cluster',              in => 'path', type => 'string',  required => true  },
+			{ name => 'logical_environment',  in => 'body', type => 'string',  required => true  },
+			{ name => 'physical_environment', in => 'body', type => 'string',  required => false },
+			{ name => 'deployments',          in => 'body', type => 'array',   required => true  },
+			{ name => 'partial_success',      in => 'body', type => 'boolean', required => false },
+			{ name => 'return_records',       in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200, 207 ],
+		pages       => false,
+		list_key    => 'deployment_records',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::ArtifactDeploymentRecord',
+		scopes      => [],
+		summary     => 'Set cluster deployment records',
+		docs        => 'https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records',
 		},
 	'orgs/set-immutable-releases-settings' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/settings/immutable-releases',
-		stub    => true,
-		summary => 'Set immutable releases settings for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-releases-settings-for-an-organization',
+		method      => 'PUT',
+		path        => '/orgs/{org}/settings/immutable-releases',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                     in => 'path', type => 'string', required => true  },
+			{ name => 'enforced_repositories',   in => 'body', type => 'string', required => true  },
+			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Set immutable releases settings for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-releases-settings-for-an-organization',
 		},
 	'orgs/set-immutable-releases-settings-repositories' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/settings/immutable-releases/repositories',
-		stub    => true,
-		summary => 'Set selected repositories for immutable releases enforcement',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repositories-for-immutable-releases-enforcement',
+		method      => 'PUT',
+		path        => '/orgs/{org}/settings/immutable-releases/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                     in => 'path', type => 'string', required => true },
+			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Set selected repositories for immutable releases enforcement',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repositories-for-immutable-releases-enforcement',
 		},
 	'orgs/set-membership-for-user' => {
 		method      => 'PUT',
@@ -1271,18 +2060,70 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#unblock-a-user-from-an-organization',
 		},
 	'orgs/update' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}',
-		stub    => true,
-		summary => 'Update an organization',
-		docs    => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organization',
+		method      => 'PATCH',
+		path        => '/orgs/{org}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                                                          in => 'path', type => 'string',  required => true  },
+			{ name => 'billing_email',                                                in => 'body', type => 'string',  required => false },
+			{ name => 'company',                                                      in => 'body', type => 'string',  required => false },
+			{ name => 'email',                                                        in => 'body', type => 'string',  required => false },
+			{ name => 'twitter_username',                                             in => 'body', type => 'string',  required => false },
+			{ name => 'location',                                                     in => 'body', type => 'string',  required => false },
+			{ name => 'name',                                                         in => 'body', type => 'string',  required => false },
+			{ name => 'description',                                                  in => 'body', type => 'string',  required => false },
+			{ name => 'has_organization_projects',                                    in => 'body', type => 'boolean', required => false },
+			{ name => 'has_repository_projects',                                      in => 'body', type => 'boolean', required => false },
+			{ name => 'default_repository_permission',                                in => 'body', type => 'string',  required => false },
+			{ name => 'members_can_create_repositories',                              in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_create_internal_repositories',                     in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_create_private_repositories',                      in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_create_public_repositories',                       in => 'body', type => 'boolean', required => false },
+			{ name => 'members_allowed_repository_creation_type',                     in => 'body', type => 'string',  required => false },
+			{ name => 'members_can_create_pages',                                     in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_create_public_pages',                              in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_create_private_pages',                             in => 'body', type => 'boolean', required => false },
+			{ name => 'members_can_fork_private_repositories',                        in => 'body', type => 'boolean', required => false },
+			{ name => 'web_commit_signoff_required',                                  in => 'body', type => 'boolean', required => false },
+			{ name => 'blog',                                                         in => 'body', type => 'string',  required => false },
+			{ name => 'advanced_security_enabled_for_new_repositories',               in => 'body', type => 'boolean', required => false },
+			{ name => 'dependabot_alerts_enabled_for_new_repositories',               in => 'body', type => 'boolean', required => false },
+			{ name => 'dependabot_security_updates_enabled_for_new_repositories',     in => 'body', type => 'boolean', required => false },
+			{ name => 'dependency_graph_enabled_for_new_repositories',                in => 'body', type => 'boolean', required => false },
+			{ name => 'secret_scanning_enabled_for_new_repositories',                 in => 'body', type => 'boolean', required => false },
+			{ name => 'secret_scanning_push_protection_enabled_for_new_repositories', in => 'body', type => 'boolean', required => false },
+			{ name => 'secret_scanning_push_protection_custom_link',                  in => 'body', type => 'string',  required => false },
+			{ name => 'deploy_keys_enabled_for_repositories',                         in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Organization',
+		scopes      => [ 'admin:org', 'repo' ],
+		summary     => 'Update an organization',
+		docs        => 'https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organization',
 		},
 	'orgs/update-issue-field' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/issue-fields/{issue_field_id}',
-		stub    => true,
-		summary => 'Update issue field for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/issue-fields/{issue_field_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string',  required => true  },
+			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true  },
+			{ name => 'name',           in => 'body', type => 'string',  required => false },
+			{ name => 'description',    in => 'body', type => 'string',  required => false },
+			{ name => 'visibility',     in => 'body', type => 'string',  required => false },
+			{ name => 'options',        in => 'body', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::IssueField',
+		scopes      => [ 'admin:org' ],
+		summary     => 'Update issue field for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization',
 		},
 	'orgs/update-issue-type' => {
 		method      => 'PUT',
@@ -1321,81 +2162,222 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#update-an-organization-membership-for-the-authenticated-user',
 		},
 	'orgs/update-pat-access' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/personal-access-tokens/{pat_id}',
-		stub    => true,
-		summary => 'Update the access a fine-grained personal access token has to organization resources',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources',
+		method      => 'POST',
+		path        => '/orgs/{org}/personal-access-tokens/{pat_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',    in => 'path', type => 'string',  required => true },
+			{ name => 'pat_id', in => 'path', type => 'integer', required => true },
+			{ name => 'action', in => 'body', type => 'string',  required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Update the access a fine-grained personal access token has to organization resources',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources',
 		},
 	'orgs/update-pat-accesses' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/personal-access-tokens',
-		stub    => true,
-		summary => 'Update the access to organization resources via fine-grained personal access tokens',
-		docs    => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-to-organization-resources-via-fine-grained-personal-access-tokens',
+		method      => 'POST',
+		path        => '/orgs/{org}/personal-access-tokens',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string', required => true },
+			{ name => 'action',  in => 'body', type => 'string', required => true },
+			{ name => 'pat_ids', in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Update the access to organization resources via fine-grained personal access tokens',
+		docs        => 'https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-to-organization-resources-via-fine-grained-personal-access-tokens',
 		},
 	'orgs/update-webhook' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/hooks/{hook_id}',
-		stub    => true,
-		summary => 'Update an organization webhook',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-organization-webhook',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/hooks/{hook_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',     in => 'path', type => 'string',  required => true  },
+			{ name => 'hook_id', in => 'path', type => 'integer', required => true  },
+			{ name => 'config',  in => 'body', type => 'object',  required => false },
+			{ name => 'events',  in => 'body', type => 'array',   required => false },
+			{ name => 'active',  in => 'body', type => 'boolean', required => false },
+			{ name => 'name',    in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Hook',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Update an organization webhook',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-organization-webhook',
 		},
 	'orgs/update-webhook-config-for-org' => {
-		method  => 'PATCH',
-		path    => '/orgs/{org}/hooks/{hook_id}/config',
-		stub    => true,
-		summary => 'Update a webhook configuration for an organization',
-		docs    => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization',
+		method      => 'PATCH',
+		path        => '/orgs/{org}/hooks/{hook_id}/config',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',          in => 'path', type => 'string',  required => true  },
+			{ name => 'hook_id',      in => 'path', type => 'integer', required => true  },
+			{ name => 'url',          in => 'body', type => 'string',  required => false },
+			{ name => 'content_type', in => 'body', type => 'string',  required => false },
+			{ name => 'secret',       in => 'body', type => 'string',  required => false },
+			{ name => 'insecure_ssl', in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::WebhookConfig',
+		scopes      => [ 'admin:org_hook' ],
+		summary     => 'Update a webhook configuration for an organization',
+		docs        => 'https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization',
 		},
 	'repos/create-org-ruleset' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/rulesets',
-		stub    => true,
-		summary => 'Create an organization repository ruleset',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset',
+		method      => 'POST',
+		path        => '/orgs/{org}/rulesets',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string', required => true  },
+			{ name => 'name',          in => 'body', type => 'string', required => true  },
+			{ name => 'target',        in => 'body', type => 'string', required => false },
+			{ name => 'enforcement',   in => 'body', type => 'string', required => true  },
+			{ name => 'bypass_actors', in => 'body', type => 'array',  required => false },
+			{ name => 'conditions',    in => 'body', type => 'object', required => false },
+			{ name => 'rules',         in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Create an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset',
 		},
 	'repos/delete-org-ruleset' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub    => true,
-		summary => 'Delete an organization repository ruleset',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path', type => 'string',  required => true },
+			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset',
 		},
 	'repos/get-org-rule-suite' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets/rule-suites/{rule_suite_id}',
-		stub    => true,
-		summary => 'Get an organization rule suite',
-		docs    => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/rule-suites/{rule_suite_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'rule_suite_id',    in => 'path',  type => 'integer', required => true  },
+			{ name => 'include_metadata', in => 'query', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		scopes      => [],
+		summary     => 'Get an organization rule suite',
+		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite',
 		},
 	'repos/get-org-rule-suites' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets/rule-suites',
-		stub    => true,
-		summary => 'List organization rule suites',
-		docs    => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/rule-suites',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',               in => 'path',  type => 'string',  required => true  },
+			{ name => 'ref',               in => 'query', type => 'string',  required => false },
+			{ name => 'repository_name',   in => 'query', type => 'string',  required => false },
+			{ name => 'time_period',       in => 'query', type => 'string',  required => false },
+			{ name => 'actor_name',        in => 'query', type => 'string',  required => false },
+			{ name => 'rule_suite_result', in => 'query', type => 'string',  required => false },
+			{ name => 'evaluate_status',   in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',          in => 'query', type => 'integer', required => false },
+			{ name => 'page',              in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Orgs::RuleSuite',
+		scopes      => [],
+		summary     => 'List organization rule suites',
+		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites',
 		},
 	'repos/get-org-ruleset' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub    => true,
-		summary => 'Get an organization repository ruleset',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path', type => 'string',  required => true },
+			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Get an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset',
 		},
 	'repos/get-org-rulesets' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/rulesets',
-		stub    => true,
-		summary => 'Get all organization repository rulesets',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organization-repository-rulesets',
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'targets',  in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Get all organization repository rulesets',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organization-repository-rulesets',
 		},
 	'repos/update-org-ruleset' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub    => true,
-		summary => 'Update an organization repository ruleset',
-		docs    => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset',
+		method      => 'PUT',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string',  required => true  },
+			{ name => 'ruleset_id',    in => 'path', type => 'integer', required => true  },
+			{ name => 'name',          in => 'body', type => 'string',  required => false },
+			{ name => 'target',        in => 'body', type => 'string',  required => false },
+			{ name => 'enforcement',   in => 'body', type => 'string',  required => false },
+			{ name => 'bypass_actors', in => 'body', type => 'array',   required => false },
+			{ name => 'conditions',    in => 'body', type => 'object',  required => false },
+			{ name => 'rules',         in => 'body', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Update an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset',
 		},
 	);
 
@@ -1470,9 +2452,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -1505,91 +2487,147 @@ sub endpoints ( $class ) { \%Endpoints }
 
 =item * api-insights/get-route-stats-by-actor
 
-C<GET /orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}>. Get route stats by actor. Not implemented yet.
+C<GET /orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}>.
+Get route stats by actor. It takes a required C<min_timestamp> and the
+optional C<max_timestamp>, C<direction>, C<sort>,
+C<api_route_substring>, C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::ApiInsightsRouteStats>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor>
 
 =item * api-insights/get-subject-stats
 
-C<GET /orgs/{org}/insights/api/subject-stats>. Get subject stats. Not implemented yet.
+C<GET /orgs/{org}/insights/api/subject-stats>. Get subject stats. It
+takes a required C<min_timestamp> and the optional C<max_timestamp>,
+C<direction>, C<sort>, C<subject_name_substring>, C<per_page> and
+C<page>, and returns a list of
+L<Ghojo::Type::Orgs::ApiInsightsSubjectStats>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats>
 
 =item * api-insights/get-summary-stats
 
-C<GET /orgs/{org}/insights/api/summary-stats>. Get summary stats. Not implemented yet.
+C<GET /orgs/{org}/insights/api/summary-stats>. Get summary stats. It
+takes a required C<min_timestamp> and an optional C<max_timestamp>, and
+returns a L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats>
 
 =item * api-insights/get-summary-stats-by-actor
 
-C<GET /orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}>. Get summary stats by actor. Not implemented yet.
+C<GET /orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}>.
+Get summary stats by actor. It takes a required C<min_timestamp> and an
+optional C<max_timestamp>, and returns a
+L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor>
 
 =item * api-insights/get-summary-stats-by-user
 
-C<GET /orgs/{org}/insights/api/summary-stats/users/{user_id}>. Get summary stats by user. Not implemented yet.
+C<GET /orgs/{org}/insights/api/summary-stats/users/{user_id}>. Get
+summary stats by user. It takes a required C<min_timestamp> and an
+optional C<max_timestamp>, and returns a
+L<Ghojo::Type::Orgs::ApiInsightsSummaryStats>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user>
 
 =item * api-insights/get-time-stats
 
-C<GET /orgs/{org}/insights/api/time-stats>. Get time stats. Not implemented yet.
+C<GET /orgs/{org}/insights/api/time-stats>. Get time stats. It takes
+the required C<min_timestamp> and C<timestamp_increment> and an
+optional C<max_timestamp>, and returns a list of
+L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats>
 
 =item * api-insights/get-time-stats-by-actor
 
-C<GET /orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}>. Get time stats by actor. Not implemented yet.
+C<GET /orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}>.
+Get time stats by actor. It takes the required C<min_timestamp> and
+C<timestamp_increment> and an optional C<max_timestamp>, and returns a
+list of L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor>
 
 =item * api-insights/get-time-stats-by-user
 
-C<GET /orgs/{org}/insights/api/time-stats/users/{user_id}>. Get time stats by user. Not implemented yet.
+C<GET /orgs/{org}/insights/api/time-stats/users/{user_id}>. Get time
+stats by user. It takes the required C<min_timestamp> and
+C<timestamp_increment> and an optional C<max_timestamp>, and returns a
+list of L<Ghojo::Type::Orgs::ApiInsightsTimeStats>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user>
 
 =item * api-insights/get-user-stats
 
-C<GET /orgs/{org}/insights/api/user-stats/{user_id}>. Get user stats. Not implemented yet.
+C<GET /orgs/{org}/insights/api/user-stats/{user_id}>. Get user stats.
+It takes a required C<min_timestamp> and the optional C<max_timestamp>,
+C<direction>, C<sort>, C<actor_name_substring>, C<per_page> and
+C<page>, and returns a list of
+L<Ghojo::Type::Orgs::ApiInsightsUserStats>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats>
 
 =item * hosted-compute/create-network-configuration-for-org
 
-C<POST /orgs/{org}/settings/network-configurations>. Create a hosted compute network configuration for an organization. Not implemented yet.
+C<POST /orgs/{org}/settings/network-configurations>. Create a hosted
+compute network configuration for an organization. It takes the
+required C<name> and C<network_settings_ids> and the optional
+C<compute_service>, C<failover_network_settings_ids> and
+C<failover_network_enabled>, and returns the new configuration as a
+L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#create-a-hosted-compute-network-configuration-for-an-organization>
 
 =item * hosted-compute/delete-network-configuration-from-org
 
-C<DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}>. Delete a hosted compute network configuration from an organization. Not implemented yet.
+C<DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
+Delete a hosted compute network configuration from an organization. It
+returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#delete-a-hosted-compute-network-configuration-from-an-organization>
 
 =item * hosted-compute/get-network-configuration-for-org
 
-C<GET /orgs/{org}/settings/network-configurations/{network_configuration_id}>. Get a hosted compute network configuration for an organization. Not implemented yet.
+C<GET /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
+Get a hosted compute network configuration for an organization. It
+returns a L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-configuration-for-an-organization>
 
 =item * hosted-compute/get-network-settings-for-org
 
-C<GET /orgs/{org}/settings/network-settings/{network_settings_id}>. Get a hosted compute network settings resource for an organization. Not implemented yet.
+C<GET /orgs/{org}/settings/network-settings/{network_settings_id}>. Get
+a hosted compute network settings resource for an organization. It
+returns a L<Ghojo::Type::Orgs::NetworkSettings>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#get-a-hosted-compute-network-settings-resource-for-an-organization>
 
 =item * hosted-compute/list-network-configurations-for-org
 
-C<GET /orgs/{org}/settings/network-configurations>. List hosted compute network configurations for an organization. Not implemented yet.
+C<GET /orgs/{org}/settings/network-configurations>. List hosted compute
+network configurations for an organization. It takes the optional
+C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::NetworkConfiguration>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#list-hosted-compute-network-configurations-for-an-organization>
 
 =item * hosted-compute/update-network-configuration-for-org
 
-C<PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}>. Update a hosted compute network configuration for an organization. Not implemented yet.
+C<PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
+Update a hosted compute network configuration for an organization. It
+takes the optional C<name>, C<compute_service>, C<network_settings_ids>,
+C<failover_network_settings_ids> and C<failover_network_enabled>, and
+returns the configuration as a
+L<Ghojo::Type::Orgs::NetworkConfiguration>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization>
 
@@ -1649,19 +2687,34 @@ L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#
 
 =item * orgs/create-artifact-deployment-record
 
-C<POST /orgs/{org}/artifacts/metadata/deployment-record>. Create an artifact deployment record. Not implemented yet.
+C<POST /orgs/{org}/artifacts/metadata/deployment-record>. Create an
+artifact deployment record. It takes the required C<name>, C<digest>,
+C<status>, C<logical_environment> and C<deployment_name>, and the
+optional C<version>, C<physical_environment>, C<cluster>, C<tags>,
+C<runtime_risks>, C<github_repository> and C<return_records>, and
+returns a list of L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-an-artifact-deployment-record>
 
 =item * orgs/create-artifact-storage-record
 
-C<POST /orgs/{org}/artifacts/metadata/storage-record>. Create artifact metadata storage record. Not implemented yet.
+C<POST /orgs/{org}/artifacts/metadata/storage-record>. Create artifact
+metadata storage record. It takes the required C<name>, C<digest> and
+C<registry_url>, and the optional C<version>, C<artifact_url>,
+C<path>, C<repository>, C<status>, C<github_repository> and
+C<return_records>, and returns a list of
+L<Ghojo::Type::Orgs::ArtifactStorageRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-artifact-metadata-storage-record>
 
 =item * orgs/create-cluster-deployment-records-job
 
-C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs>. Create a cluster deployment records job. Not implemented yet.
+C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs>.
+Create a cluster deployment records job. It takes the required
+C<logical_environment> and C<deployments> and an optional
+C<physical_environment>, and returns a
+L<Ghojo::Type::Orgs::ClusterDeploymentRecordsJob>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#create-a-cluster-deployment-records-job>
 
@@ -1674,7 +2727,10 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#create-an-orga
 
 =item * orgs/create-issue-field
 
-C<POST /orgs/{org}/issue-fields>. Create issue field for an organization. Not implemented yet.
+C<POST /orgs/{org}/issue-fields>. Create issue field for an
+organization. It takes the required C<name> and C<data_type> and the
+optional C<description>, C<visibility> and C<options>, and returns the
+new field as a L<Ghojo::Type::Orgs::IssueField>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#create-issue-field-for-an-organization>
 
@@ -1687,7 +2743,10 @@ L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#create-iss
 
 =item * orgs/create-webhook
 
-C<POST /orgs/{org}/hooks>. Create an organization webhook. Not implemented yet.
+C<POST /orgs/{org}/hooks>. Create an organization webhook. It takes the
+required C<name> and C<config> and the optional C<events> and
+C<active>, and returns the new webhook as a L<Ghojo::Type::Hook>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#create-an-organization-webhook>
 
@@ -1733,7 +2792,11 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-
 
 =item * orgs/custom-properties-for-repos-get-organization-values
 
-C<GET /orgs/{org}/properties/values>. List custom property values for organization repositories. Not implemented yet.
+C<GET /orgs/{org}/properties/values>. List custom property values for
+organization repositories. It takes the optional C<repository_query>,
+C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::OrgRepoCustomPropertyValues>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#list-custom-property-values-for-organization-repositories>
 
@@ -1745,25 +2808,31 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#delete-an-organiz
 
 =item * orgs/delete-attestations-bulk
 
-C<POST /orgs/{org}/attestations/delete-request>. Delete attestations in bulk. Not implemented yet.
+C<POST /orgs/{org}/attestations/delete-request>. Delete attestations
+in bulk. It takes either C<subject_digests> or C<attestation_ids>, but
+not both, and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-in-bulk>
 
 =item * orgs/delete-attestations-by-id
 
-C<DELETE /orgs/{org}/attestations/{attestation_id}>. Delete attestations by ID. Not implemented yet.
+C<DELETE /orgs/{org}/attestations/{attestation_id}>. Delete
+attestations by ID. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * orgs/delete-attestations-by-subject-digest
 
-C<DELETE /orgs/{org}/attestations/digest/{subject_digest}>. Delete attestations by subject digest. Not implemented yet.
+C<DELETE /orgs/{org}/attestations/digest/{subject_digest}>. Delete
+attestations by subject digest. It returns no body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
 
 =item * orgs/delete-issue-field
 
-C<DELETE /orgs/{org}/issue-fields/{issue_field_id}>. Delete issue field for an organization. Not implemented yet.
+C<DELETE /orgs/{org}/issue-fields/{issue_field_id}>. Delete issue field
+for an organization. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-issue-field-for-an-organization>
 
@@ -1775,61 +2844,87 @@ L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#delete-iss
 
 =item * orgs/delete-webhook
 
-C<DELETE /orgs/{org}/hooks/{hook_id}>. Delete an organization webhook. Not implemented yet.
+C<DELETE /orgs/{org}/hooks/{hook_id}>. Delete an organization webhook.
+It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-organization-webhook>
 
 =item * orgs/disable-selected-repository-immutable-releases-organization
 
-C<DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>. Disable a selected repository for immutable releases in an organization. Not implemented yet.
+C<DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
+Disable a selected repository for immutable releases in an
+organization. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#disable-a-selected-repository-for-immutable-releases-in-an-organization>
 
 =item * orgs/enable-or-disable-security-product-on-all-org-repos
 
-C<POST /orgs/{org}/{security_product}/{enablement}>. Enable or disable a security feature for an organization. Not implemented yet.
+C<POST /orgs/{org}/{security_product}/{enablement}>. Enable or disable
+a security feature for an organization. It takes an optional
+C<query_suite>, and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable-a-security-feature-for-an-organization>
 
 =item * orgs/enable-selected-repository-immutable-releases-organization
 
-C<PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>. Enable a selected repository for immutable releases in an organization. Not implemented yet.
+C<PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
+Enable a selected repository for immutable releases in an
+organization. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected-repository-for-immutable-releases-in-an-organization>
 
 =item * orgs/external-properties-for-repos-create-or-update-organization-values
 
-C<PATCH /orgs/{org}/properties/installations/values>. Create or update external custom property values for organization repositories. Not implemented yet.
+C<PATCH /orgs/{org}/properties/installations/values>. Create or update
+external custom property values for organization repositories. It
+takes the required C<repository_names> and C<properties>, and returns
+no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-organization-repositories>
 
 =item * orgs/external-properties-for-repos-create-or-update-values-for-organization-property
 
-C<PATCH /orgs/{org}/properties/installations/values/{property_name}>. Create or update external custom property values for a property across organization repositories. Not implemented yet.
+C<PATCH /orgs/{org}/properties/installations/values/{property_name}>.
+Create or update external custom property values for a property across
+organization repositories. It takes the required C<repository_values>,
+and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-a-property-across-organization-repositories>
 
 =item * orgs/external-properties-for-repos-delete-organization-values
 
-C<DELETE /orgs/{org}/properties/installations/values/{property_name}>. Remove all external custom property values for a property across all organization repositories. Not implemented yet.
+C<DELETE /orgs/{org}/properties/installations/values/{property_name}>.
+Remove all external custom property values for a property across all
+organization repositories. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-all-external-custom-property-values-for-a-property-across-all-organization-repositories>
 
 =item * orgs/external-properties-for-repos-get-organization-app-installations
 
-C<GET /orgs/{org}/properties/installations>. Get registered app installations for external custom properties. Not implemented yet.
+C<GET /orgs/{org}/properties/installations>. Get registered app
+installations for external custom properties. It returns a list of
+L<Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-registered-app-installations-for-external-custom-properties>
 
 =item * orgs/external-properties-for-repos-get-organization-definitions
 
-C<GET /orgs/{org}/properties/installations/schema>. Get all external custom properties for a GitHub App installation in an organization. Not implemented yet.
+C<GET /orgs/{org}/properties/installations/schema>. Get all external
+custom properties for a GitHub App installation in an organization. It
+returns a list of L<Ghojo::Type::Orgs::ExternalProperty>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#get-all-external-custom-properties-for-a-github-app-installation-in-an-organization>
 
 =item * orgs/external-properties-for-repos-register-organization-app-installation
 
-C<POST /orgs/{org}/properties/installations>. Register an app installation for external custom properties. Not implemented yet.
+C<POST /orgs/{org}/properties/installations>. Register an app
+installation for external custom properties. It takes a required
+C<display_name> and an optional C<installation_id>, and returns the
+installation as a
+L<Ghojo::Type::Orgs::OrganizationExternalPropertyInstallation>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#register-an-app-installation-for-external-custom-properties>
 
@@ -1842,19 +2937,27 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-an-organizati
 
 =item * orgs/get-cluster-deployment-records-job
 
-C<GET /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs/{job_id}>. Get cluster deployment records job status. Not implemented yet.
+C<GET /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs/{job_id}>.
+Get cluster deployment records job status. It returns a
+L<Ghojo::Type::Orgs::ClusterDeploymentRecordsJob>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#get-cluster-deployment-records-job-status>
 
 =item * orgs/get-immutable-releases-settings
 
-C<GET /orgs/{org}/settings/immutable-releases>. Get immutable releases settings for an organization. Not implemented yet.
+C<GET /orgs/{org}/settings/immutable-releases>. Get immutable releases
+settings for an organization. It returns a
+L<Ghojo::Type::Orgs::ImmutableReleasesOrganizationSettings>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#get-immutable-releases-settings-for-an-organization>
 
 =item * orgs/get-immutable-releases-settings-repositories
 
-C<GET /orgs/{org}/settings/immutable-releases/repositories>. List selected repositories for immutable releases enforcement. Not implemented yet.
+C<GET /orgs/{org}/settings/immutable-releases/repositories>. List
+selected repositories for immutable releases enforcement. It takes the
+optional C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Repository>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-selected-repositories-for-immutable-releases-enforcement>
 
@@ -1881,31 +2984,41 @@ L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#get
 
 =item * orgs/get-org-ruleset-history
 
-C<GET /orgs/{org}/rulesets/{ruleset_id}/history>. Get organization ruleset history. Not implemented yet.
+C<GET /orgs/{org}/rulesets/{ruleset_id}/history>. Get organization
+ruleset history. It takes the optional C<per_page> and C<page>, and
+returns a list of L<Ghojo::Type::Orgs::RulesetVersion>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-history>
 
 =item * orgs/get-org-ruleset-version
 
-C<GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}>. Get organization ruleset version. Not implemented yet.
+C<GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}>. Get
+organization ruleset version. It returns a
+L<Ghojo::Type::Orgs::RulesetVersionWithState>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-organization-ruleset-version>
 
 =item * orgs/get-webhook
 
-C<GET /orgs/{org}/hooks/{hook_id}>. Get an organization webhook. Not implemented yet.
+C<GET /orgs/{org}/hooks/{hook_id}>. Get an organization webhook. It
+returns a L<Ghojo::Type::Hook>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-an-organization-webhook>
 
 =item * orgs/get-webhook-config-for-org
 
-C<GET /orgs/{org}/hooks/{hook_id}/config>. Get a webhook configuration for an organization. Not implemented yet.
+C<GET /orgs/{org}/hooks/{hook_id}/config>. Get a webhook configuration
+for an organization. It returns a L<Ghojo::Type::Orgs::WebhookConfig>.
+Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-an-organization>
 
 =item * orgs/get-webhook-delivery
 
-C<GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}>. Get a webhook delivery for an organization webhook. Not implemented yet.
+C<GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}>. Get a
+webhook delivery for an organization webhook. It returns a
+L<Ghojo::Type::Hook::Delivery>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#get-a-webhook-delivery-for-an-organization-webhook>
 
@@ -1918,37 +3031,54 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-organization
 
 =item * orgs/list-app-installations
 
-C<GET /orgs/{org}/installations>. List app installations for an organization. Not implemented yet.
+C<GET /orgs/{org}/installations>. List app installations for an
+organization. It takes the optional C<per_page> and C<page>, and
+returns a list of L<Ghojo::Type::App::Installation>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#list-app-installations-for-an-organization>
 
 =item * orgs/list-artifact-deployment-records
 
-C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records>. List artifact deployment records. Not implemented yet.
+C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/deployment-records>.
+List artifact deployment records. It returns a list of
+L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-deployment-records>
 
 =item * orgs/list-artifact-storage-records
 
-C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records>. List artifact storage records. Not implemented yet.
+C<GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records>.
+List artifact storage records. It returns a list of
+L<Ghojo::Type::Orgs::ArtifactStorageRecord>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#list-artifact-storage-records>
 
 =item * orgs/list-attestation-repositories
 
-C<GET /orgs/{org}/attestations/repositories>. List attestation repositories. Not implemented yet.
+C<GET /orgs/{org}/attestations/repositories>. List attestation
+repositories. It takes the optional C<predicate_type>, C<per_page>,
+C<before> and C<after>, and returns a list of
+L<Ghojo::Type::Repository>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestation-repositories>
 
 =item * orgs/list-attestations
 
-C<GET /orgs/{org}/attestations/{subject_digest}>. List attestations. Not implemented yet.
+C<GET /orgs/{org}/attestations/{subject_digest}>. List attestations. It
+takes the optional C<predicate_type>, C<per_page>, C<before> and
+C<after>, and returns a list of L<Ghojo::Type::Orgs::Attestation>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations>
 
 =item * orgs/list-attestations-bulk
 
-C<POST /orgs/{org}/attestations/bulk-list>. List attestations by bulk subject digests. Not implemented yet.
+C<POST /orgs/{org}/attestations/bulk-list>. List attestations by bulk
+subject digests. It takes a required C<subject_digests> and the
+optional C<predicate_type>, C<per_page>, C<before> and C<after>, and
+returns a L<Ghojo::Type::Orgs::AttestationBulkList>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests>
 
@@ -1989,7 +3119,9 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organizat
 
 =item * orgs/list-issue-fields
 
-C<GET /orgs/{org}/issue-fields>. List issue fields for an organization. Not implemented yet.
+C<GET /orgs/{org}/issue-fields>. List issue fields for an organization.
+It returns a list of L<Ghojo::Type::Orgs::IssueField>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#list-issue-fields-for-an-organization>
 
@@ -2016,13 +3148,21 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#list-organizat
 
 =item * orgs/list-org-role-teams
 
-C<GET /orgs/{org}/organization-roles/{role_id}/teams>. List teams that are assigned to an organization role. Not implemented yet.
+C<GET /orgs/{org}/organization-roles/{role_id}/teams>. List teams that
+are assigned to an organization role. It takes the optional
+C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::TeamRoleAssignment>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-teams-that-are-assigned-to-an-organization-role>
 
 =item * orgs/list-org-role-users
 
-C<GET /orgs/{org}/organization-roles/{role_id}/users>. List users that are assigned to an organization role. Not implemented yet.
+C<GET /orgs/{org}/organization-roles/{role_id}/users>. List users that
+are assigned to an organization role. It takes the optional
+C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::UserRoleAssignment>, in pages. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#list-users-that-are-assigned-to-an-organization-role>
 
@@ -2042,25 +3182,44 @@ L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#
 
 =item * orgs/list-pat-grant-repositories
 
-C<GET /orgs/{org}/personal-access-tokens/{pat_id}/repositories>. List repositories a fine-grained personal access token has access to. Not implemented yet.
+C<GET /orgs/{org}/personal-access-tokens/{pat_id}/repositories>. List
+repositories a fine-grained personal access token has access to. It
+takes the optional C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Repository>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-a-fine-grained-personal-access-token-has-access-to>
 
 =item * orgs/list-pat-grant-request-repositories
 
-C<GET /orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories>. List repositories requested to be accessed by a fine-grained personal access token. Not implemented yet.
+C<GET /orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories>.
+List repositories requested to be accessed by a fine-grained personal
+access token. It takes the optional C<per_page> and C<page>, and
+returns a list of L<Ghojo::Type::Repository>, in pages. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-repositories-requested-to-be-accessed-by-a-fine-grained-personal-access-token>
 
 =item * orgs/list-pat-grant-requests
 
-C<GET /orgs/{org}/personal-access-token-requests>. List requests to access organization resources with fine-grained personal access tokens. Not implemented yet.
+C<GET /orgs/{org}/personal-access-token-requests>. List requests to
+access organization resources with fine-grained personal access
+tokens. It takes the optional C<owner>, C<repository>, C<permission>,
+C<last_used_before>, C<last_used_after>, C<token_id>, C<sort>,
+C<direction>, C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrantRequest>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens>
 
 =item * orgs/list-pat-grants
 
-C<GET /orgs/{org}/personal-access-tokens>. List fine-grained personal access tokens with access to organization resources. Not implemented yet.
+C<GET /orgs/{org}/personal-access-tokens>. List fine-grained personal
+access tokens with access to organization resources. It takes the
+optional C<owner>, C<repository>, C<permission>, C<last_used_before>,
+C<last_used_after>, C<token_id>, C<sort>, C<direction>, C<per_page>
+and C<page>, and returns a list of
+L<Ghojo::Type::Orgs::OrganizationProgrammaticAccessGrant>, in pages.
+Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#list-fine-grained-personal-access-tokens-with-access-to-organization-resources>
 
@@ -2087,25 +3246,33 @@ L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#list
 
 =item * orgs/list-webhook-deliveries
 
-C<GET /orgs/{org}/hooks/{hook_id}/deliveries>. List deliveries for an organization webhook. Not implemented yet.
+C<GET /orgs/{org}/hooks/{hook_id}/deliveries>. List deliveries for an
+organization webhook. It takes the optional C<status>, C<per_page> and
+C<cursor>, and returns a list of L<Ghojo::Type::Hook::Delivery>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-deliveries-for-an-organization-webhook>
 
 =item * orgs/list-webhooks
 
-C<GET /orgs/{org}/hooks>. List organization webhooks. Not implemented yet.
+C<GET /orgs/{org}/hooks>. List organization webhooks. It takes the
+optional C<per_page> and C<page>, and returns a list of
+L<Ghojo::Type::Hook>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#list-organization-webhooks>
 
 =item * orgs/ping-webhook
 
-C<POST /orgs/{org}/hooks/{hook_id}/pings>. Ping an organization webhook. Not implemented yet.
+C<POST /orgs/{org}/hooks/{hook_id}/pings>. Ping an organization
+webhook. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#ping-an-organization-webhook>
 
 =item * orgs/redeliver-webhook-delivery
 
-C<POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts>. Redeliver a delivery for an organization webhook. Not implemented yet.
+C<POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts>.
+Redeliver a delivery for an organization webhook. It returns no body.
+Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#redeliver-a-delivery-for-an-organization-webhook>
 
@@ -2141,13 +3308,20 @@ L<https://docs.github.com/rest/orgs/security-managers?apiVersion=2026-03-10#remo
 
 =item * orgs/review-pat-grant-request
 
-C<POST /orgs/{org}/personal-access-token-requests/{pat_request_id}>. Review a request to access organization resources with a fine-grained personal access token. Not implemented yet.
+C<POST /orgs/{org}/personal-access-token-requests/{pat_request_id}>.
+Review a request to access organization resources with a fine-grained
+personal access token. It takes a required C<action> and an optional
+C<reason>, and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token>
 
 =item * orgs/review-pat-grant-requests-in-bulk
 
-C<POST /orgs/{org}/personal-access-token-requests>. Review requests to access organization resources with fine-grained personal access tokens. Not implemented yet.
+C<POST /orgs/{org}/personal-access-token-requests>. Review requests to
+access organization resources with fine-grained personal access
+tokens. It takes a required C<action> and the optional
+C<pat_request_ids> and C<reason>, and returns no body. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#review-requests-to-access-organization-resources-with-fine-grained-personal-access-tokens>
 
@@ -2177,19 +3351,30 @@ L<https://docs.github.com/rest/orgs/organization-roles?apiVersion=2026-03-10#rem
 
 =item * orgs/set-cluster-deployment-records
 
-C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}>. Set cluster deployment records. Not implemented yet.
+C<POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}>.
+Set cluster deployment records. It takes the required
+C<logical_environment> and C<deployments> and the optional
+C<physical_environment>, C<partial_success> and C<return_records>, and
+returns a list of L<Ghojo::Type::Orgs::ArtifactDeploymentRecord>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-cluster-deployment-records>
 
 =item * orgs/set-immutable-releases-settings
 
-C<PUT /orgs/{org}/settings/immutable-releases>. Set immutable releases settings for an organization. Not implemented yet.
+C<PUT /orgs/{org}/settings/immutable-releases>. Set immutable releases
+settings for an organization. It takes a required
+C<enforced_repositories> and an optional C<selected_repository_ids>,
+and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-releases-settings-for-an-organization>
 
 =item * orgs/set-immutable-releases-settings-repositories
 
-C<PUT /orgs/{org}/settings/immutable-releases/repositories>. Set selected repositories for immutable releases enforcement. Not implemented yet.
+C<PUT /orgs/{org}/settings/immutable-releases/repositories>. Set
+selected repositories for immutable releases enforcement. It takes the
+required C<selected_repository_ids>, and returns no body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repositories-for-immutable-releases-enforcement>
 
@@ -2214,13 +3399,37 @@ L<https://docs.github.com/rest/orgs/blocking?apiVersion=2026-03-10#unblock-a-use
 
 =item * orgs/update
 
-C<PATCH /orgs/{org}>. Update an organization. Not implemented yet.
+C<PATCH /orgs/{org}>. Update an organization. It takes the optional
+C<billing_email>, C<company>, C<email>, C<twitter_username>,
+C<location>, C<name>, C<description>, C<has_organization_projects>,
+C<has_repository_projects>, C<default_repository_permission>,
+C<members_can_create_repositories>,
+C<members_can_create_internal_repositories>,
+C<members_can_create_private_repositories>,
+C<members_can_create_public_repositories>,
+C<members_allowed_repository_creation_type>,
+C<members_can_create_pages>, C<members_can_create_public_pages>,
+C<members_can_create_private_pages>,
+C<members_can_fork_private_repositories>,
+C<web_commit_signoff_required>, C<blog>,
+C<advanced_security_enabled_for_new_repositories>,
+C<dependabot_alerts_enabled_for_new_repositories>,
+C<dependabot_security_updates_enabled_for_new_repositories>,
+C<dependency_graph_enabled_for_new_repositories>,
+C<secret_scanning_enabled_for_new_repositories>,
+C<secret_scanning_push_protection_enabled_for_new_repositories>,
+C<secret_scanning_push_protection_custom_link> and
+C<deploy_keys_enabled_for_repositories>, and returns the organization
+as a L<Ghojo::Type::Organization>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organization>
 
 =item * orgs/update-issue-field
 
-C<PATCH /orgs/{org}/issue-fields/{issue_field_id}>. Update issue field for an organization. Not implemented yet.
+C<PATCH /orgs/{org}/issue-fields/{issue_field_id}>. Update issue field
+for an organization. It takes the optional C<name>, C<description>,
+C<visibility> and C<options>, and returns the field as a
+L<Ghojo::Type::Orgs::IssueField>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization>
 
@@ -2240,67 +3449,95 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#update-an-orga
 
 =item * orgs/update-pat-access
 
-C<POST /orgs/{org}/personal-access-tokens/{pat_id}>. Update the access a fine-grained personal access token has to organization resources. Not implemented yet.
+C<POST /orgs/{org}/personal-access-tokens/{pat_id}>. Update the access a
+fine-grained personal access token has to organization resources. It
+takes a required C<action>, and returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources>
 
 =item * orgs/update-pat-accesses
 
-C<POST /orgs/{org}/personal-access-tokens>. Update the access to organization resources via fine-grained personal access tokens. Not implemented yet.
+C<POST /orgs/{org}/personal-access-tokens>. Update the access to
+organization resources via fine-grained personal access tokens. It
+takes the required C<action> and C<pat_ids>, and returns no body. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10#update-the-access-to-organization-resources-via-fine-grained-personal-access-tokens>
 
 =item * orgs/update-webhook
 
-C<PATCH /orgs/{org}/hooks/{hook_id}>. Update an organization webhook. Not implemented yet.
+C<PATCH /orgs/{org}/hooks/{hook_id}>. Update an organization webhook.
+It takes the optional C<config>, C<events>, C<active> and C<name>, and
+returns the webhook as a L<Ghojo::Type::Hook>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-organization-webhook>
 
 =item * orgs/update-webhook-config-for-org
 
-C<PATCH /orgs/{org}/hooks/{hook_id}/config>. Update a webhook configuration for an organization. Not implemented yet.
+C<PATCH /orgs/{org}/hooks/{hook_id}/config>. Update a webhook
+configuration for an organization. It takes the optional C<url>,
+C<content_type>, C<secret> and C<insecure_ssl>, and returns a
+L<Ghojo::Type::Orgs::WebhookConfig>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization>
 
 =item * repos/create-org-ruleset
 
-C<POST /orgs/{org}/rulesets>. Create an organization repository ruleset. Not implemented yet.
+C<POST /orgs/{org}/rulesets>. Create an organization repository
+ruleset. It takes the required C<name> and C<enforcement> and the
+optional C<target>, C<bypass_actors>, C<conditions> and C<rules>, and
+returns the new ruleset as a L<Ghojo::Type::Ruleset>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset>
 
 =item * repos/delete-org-ruleset
 
-C<DELETE /orgs/{org}/rulesets/{ruleset_id}>. Delete an organization repository ruleset. Not implemented yet.
+C<DELETE /orgs/{org}/rulesets/{ruleset_id}>. Delete an organization
+repository ruleset. It returns no body. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset>
 
 =item * repos/get-org-rule-suite
 
-C<GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}>. Get an organization rule suite. Not implemented yet.
+C<GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}>. Get an
+organization rule suite. It takes an optional C<include_metadata>, and
+returns a L<Ghojo::Type::Orgs::RuleSuite>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite>
 
 =item * repos/get-org-rule-suites
 
-C<GET /orgs/{org}/rulesets/rule-suites>. List organization rule suites. Not implemented yet.
+C<GET /orgs/{org}/rulesets/rule-suites>. List organization rule suites.
+It takes the optional C<ref>, C<repository_name>, C<time_period>,
+C<actor_name>, C<rule_suite_result>, C<evaluate_status>, C<per_page>
+and C<page>, and returns a list of L<Ghojo::Type::Orgs::RuleSuite>, in
+pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites>
 
 =item * repos/get-org-ruleset
 
-C<GET /orgs/{org}/rulesets/{ruleset_id}>. Get an organization repository ruleset. Not implemented yet.
+C<GET /orgs/{org}/rulesets/{ruleset_id}>. Get an organization
+repository ruleset. It returns a L<Ghojo::Type::Ruleset>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset>
 
 =item * repos/get-org-rulesets
 
-C<GET /orgs/{org}/rulesets>. Get all organization repository rulesets. Not implemented yet.
+C<GET /orgs/{org}/rulesets>. Get all organization repository rulesets.
+It takes the optional C<targets>, C<per_page> and C<page>, and returns
+a list of L<Ghojo::Type::Ruleset>, in pages. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organization-repository-rulesets>
 
 =item * repos/update-org-ruleset
 
-C<PUT /orgs/{org}/rulesets/{ruleset_id}>. Update an organization repository ruleset. Not implemented yet.
+C<PUT /orgs/{org}/rulesets/{ruleset_id}>. Update an organization
+repository ruleset. It takes the optional C<name>, C<target>,
+C<enforcement>, C<bypass_actors>, C<conditions> and C<rules>, and
+returns the ruleset as a L<Ghojo::Type::Ruleset>. Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset>
 

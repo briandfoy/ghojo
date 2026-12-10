@@ -183,11 +183,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-a-pull-request',
 		},
 	'pulls/get-merge-async-result' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}',
-		stub    => true,
-		summary => 'Get the result of an asynchronous merge',
-		docs    => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-the-result-of-an-asynchronous-merge',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',       in => 'path', type => 'string',  required => true },
+			{ name => 'repo',        in => 'path', type => 'string',  required => true },
+			{ name => 'pull_number', in => 'path', type => 'integer', required => true },
+			{ name => 'uuid',        in => 'path', type => 'string',  required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::PullRequest::MergeAsyncResult',
+		scopes      => [],
+		summary     => 'Get the result of an asynchronous merge',
+		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-the-result-of-an-asynchronous-merge',
 		},
 	'pulls/get-review' => {
 		method      => 'GET',
@@ -306,11 +318,22 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#list-pull-requests-files',
 		},
 	'pulls/list-requested-reviewers' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers',
-		stub    => true,
-		summary => 'Get all requested reviewers for a pull request',
-		docs    => 'https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#get-all-requested-reviewers-for-a-pull-request',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',       in => 'path', type => 'string',  required => true },
+			{ name => 'repo',        in => 'path', type => 'string',  required => true },
+			{ name => 'pull_number', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::PullRequest::ReviewRequest',
+		scopes      => [],
+		summary     => 'Get all requested reviewers for a pull request',
+		docs        => 'https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#get-all-requested-reviewers-for-a-pull-request',
 		},
 	'pulls/list-review-comments' => {
 		method      => 'GET',
@@ -396,11 +419,28 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request',
 		},
 	'pulls/merge-async' => {
-		method  => 'PUT',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async',
-		stub    => true,
-		summary => 'Merge a pull request asynchronously',
-		docs    => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request-asynchronously',
+		method      => 'PUT',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',          in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',           in => 'path', type => 'string',  required => true  },
+			{ name => 'pull_number',    in => 'path', type => 'integer', required => true  },
+			{ name => 'commit_title',   in => 'body', type => 'string',  required => false },
+			{ name => 'commit_message', in => 'body', type => 'string',  required => false },
+			{ name => 'sha',            in => 'body', type => 'string',  required => false },
+			{ name => 'merge_method',   in => 'body', type => 'string',  required => false },
+			{ name => 'merge_action',   in => 'body', type => 'string',  required => false },
+			{ name => 'bypass_rules',   in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 200, 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::PullRequest::MergeAsyncResult',
+		scopes      => [],
+		summary     => 'Merge a pull request asynchronously',
+		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request-asynchronously',
 		},
 	'pulls/remove-requested-reviewers' => {
 		method      => 'DELETE',
@@ -422,11 +462,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#remove-requested-reviewers-from-a-pull-request',
 		},
 	'pulls/request-copilot-code-review' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review',
-		stub    => true,
-		summary => 'Request a Copilot code review for a pull request',
-		docs    => 'https://docs.github.com/rest/pulls/copilot-code-review?apiVersion=2026-03-10#request-a-copilot-code-review-for-a-pull-request',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',         in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',          in => 'path', type => 'string',  required => true  },
+			{ name => 'pull_number',   in => 'path', type => 'integer', required => true  },
+			{ name => 'review_effort', in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest',
+		scopes      => [],
+		summary     => 'Request a Copilot code review for a pull request',
+		docs        => 'https://docs.github.com/rest/pulls/copilot-code-review?apiVersion=2026-03-10#request-a-copilot-code-review-for-a-pull-request',
 		},
 	'pulls/request-reviewers' => {
 		method      => 'POST',
@@ -509,11 +561,23 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-request',
 		},
 	'pulls/update-branch' => {
-		method  => 'PUT',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/update-branch',
-		stub    => true,
-		summary => 'Update a pull request branch',
-		docs    => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-request-branch',
+		method      => 'PUT',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/update-branch',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
+			{ name => 'pull_number',       in => 'path', type => 'integer', required => true  },
+			{ name => 'expected_head_sha', in => 'body', type => 'string',  required => false },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::PullRequest::UpdateBranchResult',
+		scopes      => [],
+		summary     => 'Update a pull request branch',
+		docs        => 'https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-request-branch',
 		},
 	'pulls/update-review' => {
 		method      => 'PUT',
@@ -621,9 +685,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -728,7 +792,10 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-a-pull-requ
 =item * pulls/get-merge-async-result
 
 C<GET /repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}>.
-Get the result of an asynchronous merge. Not implemented yet.
+Get the result of an asynchronous merge. It takes the C<uuid> that
+GitHub gave when the merge was requested, and returns a
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-the-result-of-an-asynchronous-merge>
 
@@ -782,7 +849,9 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#list-pull-reque
 =item * pulls/list-requested-reviewers
 
 C<GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers>.
-Get all requested reviewers for a pull request. Not implemented yet.
+Get all requested reviewers for a pull request. It returns a
+L<Ghojo::Type::Repository::PullRequest::ReviewRequest> with the users
+and the teams. Not implemented yet.
 
 L<https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#get-all-requested-reviewers-for-a-pull-request>
 
@@ -821,7 +890,15 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-re
 =item * pulls/merge-async
 
 C<PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge-async>. Merge a
-pull request asynchronously. Not implemented yet.
+pull request asynchronously, either directly or through a merge queue.
+It takes these optional arguments: C<merge_action> (C<default>,
+C<direct_merge> or C<merge_queue>); C<sha>, the head the pull request
+must still have; C<bypass_rules>, to skip the repository rules the
+token user may bypass; and, for a direct merge only, C<commit_title>,
+C<commit_message> and C<merge_method> (C<merge>, C<squash> or
+C<rebase>). It returns a
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>, which has the
+C<uuid> to check on a merge that hasn't finished. Not implemented yet.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request-asynchronously>
 
@@ -836,7 +913,10 @@ L<https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#remov
 =item * pulls/request-copilot-code-review
 
 C<POST /repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review>.
-Request a Copilot code review for a pull request. Not implemented yet.
+Request a Copilot code review for a pull request, with an optional
+C<review_effort>. It returns a
+L<Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/pulls/copilot-code-review?apiVersion=2026-03-10#request-a-copilot-code-review-for-a-pull-request>
 
@@ -874,7 +954,10 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-r
 =item * pulls/update-branch
 
 C<PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch>. Update
-a pull request branch. Not implemented yet.
+a pull request branch by merging its base branch into it, optionally
+only if its head is still C<expected_head_sha>. It returns a
+L<Ghojo::Type::Repository::PullRequest::UpdateBranchResult>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-request-branch>
 

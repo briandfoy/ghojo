@@ -36,25 +36,67 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret',
 		},
 	'codespaces/check-permissions-for-devcontainer' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/codespaces/permissions_check',
-		stub    => true,
-		summary => 'Check if permissions defined by a devcontainer have been accepted by the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#check-if-permissions-defined-by-a-devcontainer-have-been-accepted-by-the-authenticated-user',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/codespaces/permissions_check',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',             in => 'path',  type => 'string', required => true },
+			{ name => 'repo',              in => 'path',  type => 'string', required => true },
+			{ name => 'ref',               in => 'query', type => 'string', required => true },
+			{ name => 'devcontainer_path', in => 'query', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::PermissionsCheckForDevcontainer',
+		scopes      => [ 'codespace' ],
+		summary     => 'Check if permissions defined by a devcontainer have been accepted by the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#check-if-permissions-defined-by-a-devcontainer-have-been-accepted-by-the-authenticated-user',
 		},
 	'codespaces/codespace-machines-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/codespaces/{codespace_name}/machines',
-		stub    => true,
-		summary => 'List machine types for a codespace',
-		docs    => 'https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-machine-types-for-a-codespace',
+		method      => 'GET',
+		path        => '/user/codespaces/{codespace_name}/machines',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => 'machines',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::Machine',
+		scopes      => [ 'codespace' ],
+		summary     => 'List machine types for a codespace',
+		docs        => 'https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-machine-types-for-a-codespace',
 		},
 	'codespaces/create-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/codespaces',
-		stub    => true,
-		summary => 'Create a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'repository_id',                  in => 'body', type => 'integer', required => false },
+			{ name => 'ref',                            in => 'body', type => 'string',  required => false },
+			{ name => 'location',                       in => 'body', type => 'string',  required => false },
+			{ name => 'geo',                            in => 'body', type => 'string',  required => false },
+			{ name => 'client_ip',                      in => 'body', type => 'string',  required => false },
+			{ name => 'machine',                        in => 'body', type => 'string',  required => false },
+			{ name => 'devcontainer_path',              in => 'body', type => 'string',  required => false },
+			{ name => 'multi_repo_permissions_opt_out', in => 'body', type => 'boolean', required => false },
+			{ name => 'working_directory',              in => 'body', type => 'string',  required => false },
+			{ name => 'idle_timeout_minutes',           in => 'body', type => 'integer', required => false },
+			{ name => 'display_name',                   in => 'body', type => 'string',  required => false },
+			{ name => 'retention_period_minutes',       in => 'body', type => 'integer', required => false },
+			{ name => 'pull_request',                   in => 'body', type => 'object',  required => false },
+			],
+		success     => [ 201, 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Create a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/create-or-update-org-secret' => {
 		method      => 'PUT',
@@ -114,39 +156,111 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#create-or-update-a-secret-for-the-authenticated-user',
 		},
 	'codespaces/create-with-pr-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/pulls/{pull_number}/codespaces',
-		stub    => true,
-		summary => 'Create a codespace from a pull request',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-from-a-pull-request',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
+			{ name => 'pull_number',                    in => 'path', type => 'integer', required => true  },
+			{ name => 'location',                       in => 'body', type => 'string',  required => false },
+			{ name => 'geo',                            in => 'body', type => 'string',  required => false },
+			{ name => 'client_ip',                      in => 'body', type => 'string',  required => false },
+			{ name => 'machine',                        in => 'body', type => 'string',  required => false },
+			{ name => 'devcontainer_path',              in => 'body', type => 'string',  required => false },
+			{ name => 'multi_repo_permissions_opt_out', in => 'body', type => 'boolean', required => false },
+			{ name => 'working_directory',              in => 'body', type => 'string',  required => false },
+			{ name => 'idle_timeout_minutes',           in => 'body', type => 'integer', required => false },
+			{ name => 'display_name',                   in => 'body', type => 'string',  required => false },
+			{ name => 'retention_period_minutes',       in => 'body', type => 'integer', required => false },
+			],
+		success     => [ 201, 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Create a codespace from a pull request',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-from-a-pull-request',
 		},
 	'codespaces/create-with-repo-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/repos/{owner}/{repo}/codespaces',
-		stub    => true,
-		summary => 'Create a codespace in a repository',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-in-a-repository',
+		method      => 'POST',
+		path        => '/repos/{owner}/{repo}/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
+			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
+			{ name => 'ref',                            in => 'body', type => 'string',  required => false },
+			{ name => 'location',                       in => 'body', type => 'string',  required => false },
+			{ name => 'geo',                            in => 'body', type => 'string',  required => false },
+			{ name => 'client_ip',                      in => 'body', type => 'string',  required => false },
+			{ name => 'machine',                        in => 'body', type => 'string',  required => false },
+			{ name => 'devcontainer_path',              in => 'body', type => 'string',  required => false },
+			{ name => 'multi_repo_permissions_opt_out', in => 'body', type => 'boolean', required => false },
+			{ name => 'working_directory',              in => 'body', type => 'string',  required => false },
+			{ name => 'idle_timeout_minutes',           in => 'body', type => 'integer', required => false },
+			{ name => 'display_name',                   in => 'body', type => 'string',  required => false },
+			{ name => 'retention_period_minutes',       in => 'body', type => 'integer', required => false },
+			],
+		success     => [ 201, 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Create a codespace in a repository',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-in-a-repository',
 		},
 	'codespaces/delete-codespaces-access-users' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/codespaces/access/selected_users',
-		stub    => true,
-		summary => 'Remove users from Codespaces access for an organization',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#remove-users-from-codespaces-access-for-an-organization',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/codespaces/access/selected_users',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                in => 'path', type => 'string', required => true },
+			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org' ],
+		summary     => 'Remove users from Codespaces access for an organization',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#remove-users-from-codespaces-access-for-an-organization',
 		},
 	'codespaces/delete-for-authenticated-user' => {
-		method  => 'DELETE',
-		path    => '/user/codespaces/{codespace_name}',
-		stub    => true,
-		summary => 'Delete a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user',
+		method      => 'DELETE',
+		path        => '/user/codespaces/{codespace_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 202, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => undef,
+		scopes      => [ 'codespace' ],
+		summary     => 'Delete a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/delete-from-organization' => {
-		method  => 'DELETE',
-		path    => '/orgs/{org}/members/{username}/codespaces/{codespace_name}',
-		stub    => true,
-		summary => 'Delete a codespace from the organization',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization',
+		method      => 'DELETE',
+		path        => '/orgs/{org}/members/{username}/codespaces/{codespace_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string', required => true },
+			{ name => 'username',       in => 'path', type => 'string', required => true },
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 202, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => undef,
+		scopes      => [ 'admin:org' ],
+		summary     => 'Delete a codespace from the organization',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization',
 		},
 	'codespaces/delete-org-secret' => {
 		method      => 'DELETE',
@@ -197,32 +311,72 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#delete-a-secret-for-the-authenticated-user',
 		},
 	'codespaces/export-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/codespaces/{codespace_name}/exports',
-		stub    => true,
-		summary => 'Export a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#export-a-codespace-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/codespaces/{codespace_name}/exports',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 202 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::ExportDetails',
+		scopes      => [ 'codespace' ],
+		summary     => 'Export a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#export-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/get-codespaces-for-user-in-org' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/members/{username}/codespaces',
-		stub    => true,
-		summary => 'List codespaces for a user in organization',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-a-user-in-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/members/{username}/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'username', in => 'path',  type => 'string',  required => true  },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => 'codespaces',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List codespaces for a user in organization',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-a-user-in-organization',
 		},
 	'codespaces/get-export-details-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/codespaces/{codespace_name}/exports/{export_id}',
-		stub    => true,
-		summary => 'Get details about a codespace export',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-details-about-a-codespace-export',
+		method      => 'GET',
+		path        => '/user/codespaces/{codespace_name}/exports/{export_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			{ name => 'export_id',      in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::ExportDetails',
+		scopes      => [ 'codespace' ],
+		summary     => 'Get details about a codespace export',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-details-about-a-codespace-export',
 		},
 	'codespaces/get-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/codespaces/{codespace_name}',
-		stub    => true,
-		summary => 'Get a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-a-codespace-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/codespaces/{codespace_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Get a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/get-org-public-key' => {
 		method      => 'GET',
@@ -317,32 +471,78 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#get-a-secret-for-the-authenticated-user',
 		},
 	'codespaces/list-devcontainers-in-repository-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/codespaces/devcontainers',
-		stub    => true,
-		summary => 'List devcontainer configurations in a repository for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-devcontainer-configurations-in-a-repository-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/codespaces/devcontainers',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'owner',    in => 'path',  type => 'string',  required => true  },
+			{ name => 'repo',     in => 'path',  type => 'string',  required => true  },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'devcontainers',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::Devcontainer',
+		scopes      => [ 'codespace' ],
+		summary     => 'List devcontainer configurations in a repository for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-devcontainer-configurations-in-a-repository-for-the-authenticated-user',
 		},
 	'codespaces/list-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/codespaces',
-		stub    => true,
-		summary => 'List codespaces for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/user/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page',      in => 'query', type => 'integer', required => false },
+			{ name => 'page',          in => 'query', type => 'integer', required => false },
+			{ name => 'repository_id', in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => 'codespaces',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'List codespaces for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-for-the-authenticated-user',
 		},
 	'codespaces/list-in-organization' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/codespaces',
-		stub    => true,
-		summary => 'List codespaces for the organization',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-the-organization',
+		method      => 'GET',
+		path        => '/orgs/{org}/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			],
+		success     => [ 200, 304 ],
+		pages       => true,
+		list_key    => 'codespaces',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List codespaces for the organization',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-the-organization',
 		},
 	'codespaces/list-in-repository-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/codespaces',
-		stub    => true,
-		summary => 'List codespaces in a repository for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-in-a-repository-for-the-authenticated-user',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/codespaces',
+		stub        => true,
+		parameters  => [
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'owner',    in => 'path',  type => 'string',  required => true  },
+			{ name => 'repo',     in => 'path',  type => 'string',  required => true  },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'codespaces',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'List codespaces in a repository for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-in-a-repository-for-the-authenticated-user',
 		},
 	'codespaces/list-org-secrets' => {
 		method      => 'GET',
@@ -380,11 +580,20 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#list-repository-secrets',
 		},
 	'codespaces/list-repositories-for-secret-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/user/codespaces/secrets/{secret_name}/repositories',
-		stub    => true,
-		summary => 'List selected repositories for a user secret',
-		docs    => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#list-selected-repositories-for-a-user-secret',
+		method      => 'GET',
+		path        => '/user/codespaces/secrets/{secret_name}/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'secret_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => 'repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [ 'codespace' ],
+		summary     => 'List selected repositories for a user secret',
+		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#list-selected-repositories-for-a-user-secret',
 		},
 	'codespaces/list-secrets-for-authenticated-user' => {
 		method      => 'GET',
@@ -403,25 +612,60 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#list-secrets-for-the-authenticated-user',
 		},
 	'codespaces/list-selected-repos-for-org-secret' => {
-		method  => 'GET',
-		path    => '/orgs/{org}/codespaces/secrets/{secret_name}/repositories',
-		stub    => true,
-		summary => 'List selected repositories for an organization secret',
-		docs    => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret',
+		method      => 'GET',
+		path        => '/orgs/{org}/codespaces/secrets/{secret_name}/repositories',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',         in => 'path',  type => 'string',  required => true  },
+			{ name => 'secret_name', in => 'path',  type => 'string',  required => true  },
+			{ name => 'page',        in => 'query', type => 'integer', required => false },
+			{ name => 'per_page',    in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => 'repositories',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository',
+		scopes      => [ 'admin:org' ],
+		summary     => 'List selected repositories for an organization secret',
+		docs        => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret',
 		},
 	'codespaces/pre-flight-with-repo-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/codespaces/new',
-		stub    => true,
-		summary => 'Get default attributes for a codespace',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-default-attributes-for-a-codespace',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/codespaces/new',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',     in => 'path',  type => 'string', required => true  },
+			{ name => 'repo',      in => 'path',  type => 'string', required => true  },
+			{ name => 'ref',       in => 'query', type => 'string', required => false },
+			{ name => 'client_ip', in => 'query', type => 'string', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::DefaultAttributes',
+		scopes      => [ 'codespace' ],
+		summary     => 'Get default attributes for a codespace',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-default-attributes-for-a-codespace',
 		},
 	'codespaces/publish-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/codespaces/{codespace_name}/publish',
-		stub    => true,
-		summary => 'Create a repository from an unpublished codespace',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-repository-from-an-unpublished-codespace',
+		method      => 'POST',
+		path        => '/user/codespaces/{codespace_name}/publish',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string',  required => true  },
+			{ name => 'name',           in => 'body', type => 'string',  required => false },
+			{ name => 'private',        in => 'body', type => 'boolean', required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Create a repository from an unpublished codespace',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-repository-from-an-unpublished-codespace',
 		},
 	'codespaces/remove-repository-for-secret-for-authenticated-user' => {
 		method      => 'DELETE',
@@ -457,25 +701,59 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret',
 		},
 	'codespaces/repo-machines-for-authenticated-user' => {
-		method  => 'GET',
-		path    => '/repos/{owner}/{repo}/codespaces/machines',
-		stub    => true,
-		summary => 'List available machine types for a repository',
-		docs    => 'https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-available-machine-types-for-a-repository',
+		method      => 'GET',
+		path        => '/repos/{owner}/{repo}/codespaces/machines',
+		stub        => true,
+		parameters  => [
+			{ name => 'owner',     in => 'path',  type => 'string', required => true  },
+			{ name => 'repo',      in => 'path',  type => 'string', required => true  },
+			{ name => 'location',  in => 'query', type => 'string', required => false },
+			{ name => 'client_ip', in => 'query', type => 'string', required => false },
+			{ name => 'ref',       in => 'query', type => 'string', required => false },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => 'machines',
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace::Machine',
+		scopes      => [ 'codespace' ],
+		summary     => 'List available machine types for a repository',
+		docs        => 'https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-available-machine-types-for-a-repository',
 		},
 	'codespaces/set-codespaces-access' => {
-		method  => 'PUT',
-		path    => '/orgs/{org}/codespaces/access',
-		stub    => true,
-		summary => 'Manage access control for organization codespaces',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#manage-access-control-for-organization-codespaces',
+		method      => 'PUT',
+		path        => '/orgs/{org}/codespaces/access',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                in => 'path', type => 'string', required => true  },
+			{ name => 'visibility',         in => 'body', type => 'string', required => true  },
+			{ name => 'selected_usernames', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org' ],
+		summary     => 'Manage access control for organization codespaces',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#manage-access-control-for-organization-codespaces',
 		},
 	'codespaces/set-codespaces-access-users' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/codespaces/access/selected_users',
-		stub    => true,
-		summary => 'Add users to Codespaces access for an organization',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#add-users-to-codespaces-access-for-an-organization',
+		method      => 'POST',
+		path        => '/orgs/{org}/codespaces/access/selected_users',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',                in => 'path', type => 'string', required => true },
+			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
+			],
+		success     => [ 204, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [ 'admin:org' ],
+		summary     => 'Add users to Codespaces access for an organization',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#add-users-to-codespaces-access-for-an-organization',
 		},
 	'codespaces/set-repositories-for-secret-for-authenticated-user' => {
 		method      => 'PUT',
@@ -511,32 +789,73 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret',
 		},
 	'codespaces/start-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/codespaces/{codespace_name}/start',
-		stub    => true,
-		summary => 'Start a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#start-a-codespace-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/codespaces/{codespace_name}/start',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Start a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#start-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/stop-for-authenticated-user' => {
-		method  => 'POST',
-		path    => '/user/codespaces/{codespace_name}/stop',
-		stub    => true,
-		summary => 'Stop a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#stop-a-codespace-for-the-authenticated-user',
+		method      => 'POST',
+		path        => '/user/codespaces/{codespace_name}/stop',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Stop a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#stop-a-codespace-for-the-authenticated-user',
 		},
 	'codespaces/stop-in-organization' => {
-		method  => 'POST',
-		path    => '/orgs/{org}/members/{username}/codespaces/{codespace_name}/stop',
-		stub    => true,
-		summary => 'Stop a codespace for an organization user',
-		docs    => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#stop-a-codespace-for-an-organization-user',
+		method      => 'POST',
+		path        => '/orgs/{org}/members/{username}/codespaces/{codespace_name}/stop',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string', required => true },
+			{ name => 'username',       in => 'path', type => 'string', required => true },
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
+			],
+		success     => [ 200, 304 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'admin:org' ],
+		summary     => 'Stop a codespace for an organization user',
+		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#stop-a-codespace-for-an-organization-user',
 		},
 	'codespaces/update-for-authenticated-user' => {
-		method  => 'PATCH',
-		path    => '/user/codespaces/{codespace_name}',
-		stub    => true,
-		summary => 'Update a codespace for the authenticated user',
-		docs    => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#update-a-codespace-for-the-authenticated-user',
+		method      => 'PATCH',
+		path        => '/user/codespaces/{codespace_name}',
+		stub        => true,
+		parameters  => [
+			{ name => 'codespace_name', in => 'path', type => 'string', required => true  },
+			{ name => 'machine',        in => 'body', type => 'string', required => false },
+			{ name => 'display_name',   in => 'body', type => 'string', required => false },
+			{ name => 'recent_folders', in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Codespace',
+		scopes      => [ 'codespace' ],
+		summary     => 'Update a codespace for the authenticated user',
+		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#update-a-codespace-for-the-authenticated-user',
 		},
 	);
 
@@ -604,9 +923,9 @@ An array reference of the classic token scopes the operation needs.
 
 =item * stub
 
-True if Ghojo doesn't implement the operation yet. A stub has only
-C<method>, C<path>, C<summary>, and C<docs>, and calling it returns a
-failure without sending anything.
+True if Ghojo doesn't implement the operation yet. A stub has every
+key a full entry has, and calling it returns a failure without sending
+anything.
 
 =item * summary
 
@@ -661,19 +980,31 @@ L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-0
 
 =item * codespaces/check-permissions-for-devcontainer
 
-C<GET /repos/{owner}/{repo}/codespaces/permissions_check>. Check if permissions defined by a devcontainer have been accepted by the authenticated user. Not implemented yet.
+C<GET /repos/{owner}/{repo}/codespaces/permissions_check>. Check
+whether the token user has accepted the permissions the devcontainer
+configuration at C<devcontainer_path> asks for, at the git reference
+C<ref>. It returns a
+L<Ghojo::Type::Codespace::PermissionsCheckForDevcontainer>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#check-if-permissions-defined-by-a-devcontainer-have-been-accepted-by-the-authenticated-user>
 
 =item * codespaces/codespace-machines-for-authenticated-user
 
-C<GET /user/codespaces/{codespace_name}/machines>. List machine types for a codespace. Not implemented yet.
+C<GET /user/codespaces/{codespace_name}/machines>. List the machine
+types the token user's codespace can change to. It returns a list of
+L<Ghojo::Type::Codespace::Machine>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-machine-types-for-a-codespace>
 
 =item * codespaces/create-for-authenticated-user
 
-C<POST /user/codespaces>. Create a codespace for the authenticated user. Not implemented yet.
+C<POST /user/codespaces>. Create a codespace for the token user. It
+takes either C<repository_id> or C<pull_request>, a hash reference
+with C<pull_request_number> and C<repository_id>, but not both, and
+optional settings such as C<ref>, C<geo>, C<machine>, and
+C<devcontainer_path>. It returns a L<Ghojo::Type::Codespace>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-for-the-authenticated-user>
 
@@ -700,31 +1031,43 @@ L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#create-o
 
 =item * codespaces/create-with-pr-for-authenticated-user
 
-C<POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces>. Create a codespace from a pull request. Not implemented yet.
+C<POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces>. Create
+a codespace for the token user from a pull request. It takes optional
+settings such as C<geo>, C<machine>, and C<devcontainer_path>. It
+returns a L<Ghojo::Type::Codespace>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-from-a-pull-request>
 
 =item * codespaces/create-with-repo-for-authenticated-user
 
-C<POST /repos/{owner}/{repo}/codespaces>. Create a codespace in a repository. Not implemented yet.
+C<POST /repos/{owner}/{repo}/codespaces>. Create a codespace for the
+token user in a repository. It takes optional settings such as
+C<ref>, C<geo>, C<machine>, and C<devcontainer_path>. It returns a
+L<Ghojo::Type::Codespace>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-codespace-in-a-repository>
 
 =item * codespaces/delete-codespaces-access-users
 
-C<DELETE /orgs/{org}/codespaces/access/selected_users>. Remove users from Codespaces access for an organization. Not implemented yet.
+C<DELETE /orgs/{org}/codespaces/access/selected_users>. Remove users
+from Codespaces access for an organization, so the organization no
+longer pays for their codespaces. It takes the usernames in
+C<selected_usernames>. It returns nothing. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#remove-users-from-codespaces-access-for-an-organization>
 
 =item * codespaces/delete-for-authenticated-user
 
-C<DELETE /user/codespaces/{codespace_name}>. Delete a codespace for the authenticated user. Not implemented yet.
+C<DELETE /user/codespaces/{codespace_name}>. Delete one of the token
+user's codespaces. It returns no object. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/delete-from-organization
 
-C<DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}>. Delete a codespace from the organization. Not implemented yet.
+C<DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}>.
+Delete an organization member's codespace. It returns no object. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization>
 
@@ -751,25 +1094,37 @@ L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#delete-a
 
 =item * codespaces/export-for-authenticated-user
 
-C<POST /user/codespaces/{codespace_name}/exports>. Export a codespace for the authenticated user. Not implemented yet.
+C<POST /user/codespaces/{codespace_name}/exports>. Start an export of
+one of the token user's codespaces. It returns a
+L<Ghojo::Type::Codespace::ExportDetails> that says where to check on
+the export. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#export-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/get-codespaces-for-user-in-org
 
-C<GET /orgs/{org}/members/{username}/codespaces>. List codespaces for a user in organization. Not implemented yet.
+C<GET /orgs/{org}/members/{username}/codespaces>. List an
+organization member's codespaces for the organization's repositories.
+It returns a paged list of L<Ghojo::Type::Codespace>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-a-user-in-organization>
 
 =item * codespaces/get-export-details-for-authenticated-user
 
-C<GET /user/codespaces/{codespace_name}/exports/{export_id}>. Get details about a codespace export. Not implemented yet.
+C<GET /user/codespaces/{codespace_name}/exports/{export_id}>. Get
+details about an export of one of the token user's codespaces.
+C<export_id> can be C<latest>, the only value GitHub supports now. It
+returns a L<Ghojo::Type::Codespace::ExportDetails>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-details-about-a-codespace-export>
 
 =item * codespaces/get-for-authenticated-user
 
-C<GET /user/codespaces/{codespace_name}>. Get a codespace for the authenticated user. Not implemented yet.
+C<GET /user/codespaces/{codespace_name}>. Get one of the token user's
+codespaces. It returns a L<Ghojo::Type::Codespace>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-a-codespace-for-the-authenticated-user>
 
@@ -817,25 +1172,34 @@ L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#get-a-se
 
 =item * codespaces/list-devcontainers-in-repository-for-authenticated-user
 
-C<GET /repos/{owner}/{repo}/codespaces/devcontainers>. List devcontainer configurations in a repository for the authenticated user. Not implemented yet.
+C<GET /repos/{owner}/{repo}/codespaces/devcontainers>. List the
+devcontainer configurations in a repository that the token user can
+use. It returns a paged list of L<Ghojo::Type::Codespace::Devcontainer>.
+Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-devcontainer-configurations-in-a-repository-for-the-authenticated-user>
 
 =item * codespaces/list-for-authenticated-user
 
-C<GET /user/codespaces>. List codespaces for the authenticated user. Not implemented yet.
+C<GET /user/codespaces>. List the token user's codespaces, optionally
+only those for the repository with C<repository_id>. It returns a
+paged list of L<Ghojo::Type::Codespace>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-for-the-authenticated-user>
 
 =item * codespaces/list-in-organization
 
-C<GET /orgs/{org}/codespaces>. List codespaces for the organization. Not implemented yet.
+C<GET /orgs/{org}/codespaces>. List the organization's codespaces. It
+returns a paged list of L<Ghojo::Type::Codespace>. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#list-codespaces-for-the-organization>
 
 =item * codespaces/list-in-repository-for-authenticated-user
 
-C<GET /repos/{owner}/{repo}/codespaces>. List codespaces in a repository for the authenticated user. Not implemented yet.
+C<GET /repos/{owner}/{repo}/codespaces>. List the token user's
+codespaces in a repository. It returns a paged list of
+L<Ghojo::Type::Codespace>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#list-codespaces-in-a-repository-for-the-authenticated-user>
 
@@ -855,7 +1219,9 @@ L<https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-
 
 =item * codespaces/list-repositories-for-secret-for-authenticated-user
 
-C<GET /user/codespaces/secrets/{secret_name}/repositories>. List selected repositories for a user secret. Not implemented yet.
+C<GET /user/codespaces/secrets/{secret_name}/repositories>. List the
+repositories that can use the token user's Codespaces secret. It
+returns a list of L<Ghojo::Type::Repository>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#list-selected-repositories-for-a-user-secret>
 
@@ -868,19 +1234,30 @@ L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#list-sec
 
 =item * codespaces/list-selected-repos-for-org-secret
 
-C<GET /orgs/{org}/codespaces/secrets/{secret_name}/repositories>. List selected repositories for an organization secret. Not implemented yet.
+C<GET /orgs/{org}/codespaces/secrets/{secret_name}/repositories>.
+List the repositories that can use an organization's Codespaces
+secret when its visibility is C<selected>. It returns a paged list of
+L<Ghojo::Type::Repository>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#list-selected-repositories-for-an-organization-secret>
 
 =item * codespaces/pre-flight-with-repo-for-authenticated-user
 
-C<GET /repos/{owner}/{repo}/codespaces/new>. Get default attributes for a codespace. Not implemented yet.
+C<GET /repos/{owner}/{repo}/codespaces/new>. Get the default
+attributes for a codespace the token user creates in a repository,
+optionally at the branch or commit C<ref>. It returns a
+L<Ghojo::Type::Codespace::DefaultAttributes>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#get-default-attributes-for-a-codespace>
 
 =item * codespaces/publish-for-authenticated-user
 
-C<POST /user/codespaces/{codespace_name}/publish>. Create a repository from an unpublished codespace. Not implemented yet.
+C<POST /user/codespaces/{codespace_name}/publish>. Create a repository
+from one of the token user's unpublished codespaces. It takes an
+optional repository C<name> and C<private>. It fails for a codespace
+that already has a repository. It returns the
+L<Ghojo::Type::Codespace> with its new repository. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#create-a-repository-from-an-unpublished-codespace>
 
@@ -901,19 +1278,30 @@ L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-0
 
 =item * codespaces/repo-machines-for-authenticated-user
 
-C<GET /repos/{owner}/{repo}/codespaces/machines>. List available machine types for a repository. Not implemented yet.
+C<GET /repos/{owner}/{repo}/codespaces/machines>. List the machine
+types available for a repository, optionally for a C<location> or the
+branch or commit C<ref>. It returns a list of
+L<Ghojo::Type::Codespace::Machine>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-available-machine-types-for-a-repository>
 
 =item * codespaces/set-codespaces-access
 
-C<PUT /orgs/{org}/codespaces/access>. Manage access control for organization codespaces. Not implemented yet.
+C<PUT /orgs/{org}/codespaces/access>. Set which users can use
+codespaces in an organization. It takes C<visibility>, and the
+usernames in C<selected_usernames> when C<visibility> is
+C<selected_members>. It returns nothing. GitHub has deprecated this
+operation. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#manage-access-control-for-organization-codespaces>
 
 =item * codespaces/set-codespaces-access-users
 
-C<POST /orgs/{org}/codespaces/access/selected_users>. Add users to Codespaces access for an organization. Not implemented yet.
+C<POST /orgs/{org}/codespaces/access/selected_users>. Add users to
+Codespaces access for an organization, so the organization pays for
+their codespaces. It takes the usernames in C<selected_usernames>. It
+returns nothing. GitHub has deprecated this operation. Not implemented
+yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#add-users-to-codespaces-access-for-an-organization>
 
@@ -933,25 +1321,35 @@ L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-0
 
 =item * codespaces/start-for-authenticated-user
 
-C<POST /user/codespaces/{codespace_name}/start>. Start a codespace for the authenticated user. Not implemented yet.
+C<POST /user/codespaces/{codespace_name}/start>. Start one of the
+token user's codespaces. It returns a L<Ghojo::Type::Codespace>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#start-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/stop-for-authenticated-user
 
-C<POST /user/codespaces/{codespace_name}/stop>. Stop a codespace for the authenticated user. Not implemented yet.
+C<POST /user/codespaces/{codespace_name}/stop>. Stop one of the token
+user's codespaces. It returns a L<Ghojo::Type::Codespace>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#stop-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/stop-in-organization
 
-C<POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop>. Stop a codespace for an organization user. Not implemented yet.
+C<POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop>.
+Stop an organization member's codespace. It returns a
+L<Ghojo::Type::Codespace>. Not implemented yet.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#stop-a-codespace-for-an-organization-user>
 
 =item * codespaces/update-for-authenticated-user
 
-C<PATCH /user/codespaces/{codespace_name}>. Update a codespace for the authenticated user. Not implemented yet.
+C<PATCH /user/codespaces/{codespace_name}>. Update one of the token
+user's codespaces. It takes optional C<machine>, C<display_name>, and
+C<recent_folders>; a new machine type applies the next time the
+codespace starts. It returns a L<Ghojo::Type::Codespace>. Not
+implemented yet.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#update-a-codespace-for-the-authenticated-user>
 

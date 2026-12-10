@@ -130,8 +130,9 @@ subtest 'implemented' => sub {
 
 =item * stubs
 
-Every other operation is a stub with only its method, path, summary,
-and docs.
+Every other operation is a stub. It has every key of a full entry
+and C<stub>, and it lists each placeholder in its path as a required
+path parameter.
 
 =cut
 
@@ -141,8 +142,14 @@ subtest 'stubs' => sub {
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ qw(docs method path stub summary) ], "$id has the stub keys";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
 		}
 	};
 

@@ -143,780 +143,780 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * actions_add_custom_labels_to_self_hosted_runner_for_org
+=item * actions_add_custom_labels_to_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
 
 Add custom labels to an organization's self-hosted runner.
 
-=item * actions_add_custom_labels_to_self_hosted_runner_for_repo
+=item * actions_add_custom_labels_to_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
 
 Add custom labels to a repository's self-hosted runner.
 
-=item * actions_add_repo_access_to_self_hosted_runner_group_in_org
+=item * actions_add_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
 
 Give a repository access to an organization's self-hosted runner
 group.
 
-=item * actions_add_selected_repo_to_org_variable
+=item * actions_add_selected_repo_to_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
 
 Give a repository access to an organization variable.
 
-=item * actions_add_self_hosted_runner_to_group_for_org
+=item * actions_add_self_hosted_runner_to_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
 
 Add a self-hosted runner to an organization's runner group.
 
-=item * actions_approve_workflow_run
+=item * actions_approve_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Approve a workflow run for a pull request from a fork.
 
-=item * actions_cancel_workflow_run
+=item * actions_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Cancel a workflow run.
 
-=item * actions_create_environment_variable
+=item * actions_create_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME, value => VALUE )
 
 Create an environment variable.
 
-=item * actions_create_hosted_runner_for_org
+=item * actions_create_hosted_runner_for_org( org => ORG, name => NAME, image => HASH_REF, size => SIZE, runner_group_id => RUNNER_GROUP_ID [, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, image_gen => BOOLEAN ] )
 
 Create a GitHub-hosted runner for an organization.
 
-=item * actions_create_org_actions_policy
+=item * actions_create_org_actions_policy( org => ORG, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Create an Actions policy for an organization.
 
-=item * actions_create_org_variable
+=item * actions_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
 
 Create an organization variable.
 
-=item * actions_create_registration_token_for_org
+=item * actions_create_registration_token_for_org( org => ORG )
 
 Create a token to register a self-hosted runner with an organization.
 
-=item * actions_create_registration_token_for_repo
+=item * actions_create_registration_token_for_repo( owner => OWNER, repo => REPO )
 
 Create a token to register a self-hosted runner with a repository.
 
-=item * actions_create_remove_token_for_org
+=item * actions_create_remove_token_for_org( org => ORG )
 
 Create a token to remove a self-hosted runner from an organization.
 
-=item * actions_create_remove_token_for_repo
+=item * actions_create_remove_token_for_repo( owner => OWNER, repo => REPO )
 
 Create a token to remove a self-hosted runner from a repository.
 
-=item * actions_create_repo_actions_policy
+=item * actions_create_repo_actions_policy( owner => OWNER, repo => REPO, name => NAME, enforcement => ENFORCEMENT [, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Create an Actions policy for a repository.
 
-=item * actions_create_repo_variable
+=item * actions_create_repo_variable( owner => OWNER, repo => REPO, name => NAME, value => VALUE )
 
 Create a repository variable.
 
-=item * actions_create_self_hosted_runner_group_for_org
+=item * actions_create_self_hosted_runner_group_for_org( org => ORG, name => NAME [, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF, runners => ARRAY_REF, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
 
 Create a self-hosted runner group for an organization.
 
-=item * actions_create_workflow_dispatch
+=item * actions_create_workflow_dispatch( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID, ref => REF [, inputs => HASH_REF ] )
 
 Start a workflow with a workflow dispatch event.
 
-=item * actions_delete_actions_cache_by_id
+=item * actions_delete_actions_cache_by_id( owner => OWNER, repo => REPO, cache_id => CACHE_ID )
 
 Delete one of a repository's Actions caches by its ID.
 
-=item * actions_delete_actions_cache_by_key
+=item * actions_delete_actions_cache_by_key( owner => OWNER, repo => REPO, key => KEY [, ref => REF ] )
 
 Delete a repository's Actions caches with a cache key.
 
-=item * actions_delete_artifact
+=item * actions_delete_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
 
 Delete a workflow artifact.
 
-=item * actions_delete_custom_image_from_org
+=item * actions_delete_custom_image_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
 
 Delete one of an organization's custom runner images.
 
-=item * actions_delete_custom_image_version_from_org
+=item * actions_delete_custom_image_version_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
 
 Delete a version of one of an organization's custom runner images.
 
-=item * actions_delete_environment_variable
+=item * actions_delete_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
 
 Delete an environment variable.
 
-=item * actions_delete_hosted_runner_for_org
+=item * actions_delete_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
 
 Delete one of an organization's GitHub-hosted runners.
 
-=item * actions_delete_org_actions_policy
+=item * actions_delete_org_actions_policy( org => ORG, policy_id => POLICY_ID )
 
 Delete one of an organization's Actions policies.
 
-=item * actions_delete_org_variable
+=item * actions_delete_org_variable( org => ORG, name => NAME )
 
 Delete an organization variable.
 
-=item * actions_delete_repo_actions_policy
+=item * actions_delete_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
 
 Delete one of a repository's Actions policies.
 
-=item * actions_delete_repo_variable
+=item * actions_delete_repo_variable( owner => OWNER, repo => REPO, name => NAME )
 
 Delete a repository variable.
 
-=item * actions_delete_self_hosted_runner_from_org
+=item * actions_delete_self_hosted_runner_from_org( org => ORG, runner_id => RUNNER_ID )
 
 Remove a self-hosted runner from an organization.
 
-=item * actions_delete_self_hosted_runner_from_repo
+=item * actions_delete_self_hosted_runner_from_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
 
 Remove a self-hosted runner from a repository.
 
-=item * actions_delete_self_hosted_runner_group_from_org
+=item * actions_delete_self_hosted_runner_group_from_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
 
 Delete one of an organization's self-hosted runner groups.
 
-=item * actions_delete_workflow_run
+=item * actions_delete_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Delete a workflow run.
 
-=item * actions_delete_workflow_run_logs
+=item * actions_delete_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Delete a workflow run's logs.
 
-=item * actions_disable_selected_repository_github_actions_organization
+=item * actions_disable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
 
 Remove a repository from the ones that can use GitHub Actions in an
 organization.
 
-=item * actions_disable_selected_repository_self_hosted_runners_organization
+=item * actions_disable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
 
 Remove a repository from the ones that can use an organization's
 self-hosted runners.
 
-=item * actions_disable_workflow
+=item * actions_disable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
 Disable a workflow.
 
-=item * actions_download_artifact
+=item * actions_download_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID, archive_format => ARCHIVE_FORMAT )
 
 Download a workflow artifact.
 
-=item * actions_download_job_logs_for_workflow_run
+=item * actions_download_job_logs_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
 
 Download the logs for a job in a workflow run.
 
-=item * actions_download_step_logs_for_workflow_run_job
+=item * actions_download_step_logs_for_workflow_run_job( owner => OWNER, repo => REPO, job_id => JOB_ID, step_number => STEP_NUMBER )
 
 Download the logs for one step of a workflow run's job.
 
-=item * actions_download_workflow_run_attempt_logs
+=item * actions_download_workflow_run_attempt_logs( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER )
 
 Download the logs for one attempt of a workflow run.
 
-=item * actions_download_workflow_run_logs
+=item * actions_download_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Download a workflow run's logs.
 
-=item * actions_enable_selected_repository_github_actions_organization
+=item * actions_enable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
 
 Add a repository to the ones that can use GitHub Actions in an
 organization.
 
-=item * actions_enable_selected_repository_self_hosted_runners_organization
+=item * actions_enable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
 
 Add a repository to the ones that can use an organization's
 self-hosted runners.
 
-=item * actions_enable_workflow
+=item * actions_enable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
 Enable a workflow.
 
-=item * actions_force_cancel_workflow_run
+=item * actions_force_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Force a workflow run to cancel.
 
-=item * actions_generate_runner_jitconfig_for_org
+=item * actions_generate_runner_jitconfig_for_org( org => ORG, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
 
 Create the configuration for a just-in-time runner for an
 organization.
 
-=item * actions_generate_runner_jitconfig_for_repo
+=item * actions_generate_runner_jitconfig_for_repo( owner => OWNER, repo => REPO, name => NAME, runner_group_id => RUNNER_GROUP_ID, labels => ARRAY_REF [, work_folder => WORK_FOLDER ] )
 
 Create the configuration for a just-in-time runner for a repository.
 
-=item * actions_get_actions_cache_list
+=item * actions_get_actions_cache_list( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, ref => REF, key => KEY, sort => SORT, direction => DIRECTION ] )
 
 List a repository's Actions caches.
 
-=item * actions_get_actions_cache_retention_limit_for_enterprise
+=item * actions_get_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE )
 
 Get an enterprise's Actions cache retention limit.
 
-=item * actions_get_actions_cache_retention_limit_for_organization
+=item * actions_get_actions_cache_retention_limit_for_organization( org => ORG )
 
 Get an organization's Actions cache retention limit.
 
-=item * actions_get_actions_cache_retention_limit_for_repository
+=item * actions_get_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO )
 
 Get a repository's Actions cache retention limit.
 
-=item * actions_get_actions_cache_storage_limit_for_enterprise
+=item * actions_get_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE )
 
 Get an enterprise's Actions cache storage limit.
 
-=item * actions_get_actions_cache_storage_limit_for_organization
+=item * actions_get_actions_cache_storage_limit_for_organization( org => ORG )
 
 Get an organization's Actions cache storage limit.
 
-=item * actions_get_actions_cache_storage_limit_for_repository
+=item * actions_get_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO )
 
 Get a repository's Actions cache storage limit.
 
-=item * actions_get_actions_cache_usage
+=item * actions_get_actions_cache_usage( owner => OWNER, repo => REPO )
 
 Get a repository's Actions cache usage.
 
-=item * actions_get_actions_cache_usage_by_repo_for_org
+=item * actions_get_actions_cache_usage_by_repo_for_org( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List the Actions cache usage of each repository in an organization.
 
-=item * actions_get_actions_cache_usage_for_org
+=item * actions_get_actions_cache_usage_for_org( org => ORG )
 
 Get an organization's Actions cache usage.
 
-=item * actions_get_allowed_actions_organization
+=item * actions_get_allowed_actions_organization( org => ORG )
 
 Get the actions and reusable workflows an organization allows.
 
-=item * actions_get_allowed_actions_repository
+=item * actions_get_allowed_actions_repository( owner => OWNER, repo => REPO )
 
 Get the actions and reusable workflows a repository allows.
 
-=item * actions_get_artifact
+=item * actions_get_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
 
 Get a workflow artifact.
 
-=item * actions_get_artifact_and_log_retention_settings_organization
+=item * actions_get_artifact_and_log_retention_settings_organization( org => ORG )
 
 Get an organization's artifact and log retention settings.
 
-=item * actions_get_artifact_and_log_retention_settings_repository
+=item * actions_get_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO )
 
 Get a repository's artifact and log retention settings.
 
-=item * actions_get_concurrency_group_for_repository
+=item * actions_get_concurrency_group_for_repository( owner => OWNER, repo => REPO, concurrency_group_name => CONCURRENCY_GROUP_NAME [, ahead_of_run => AHEAD_OF_RUN, ahead_of_job => AHEAD_OF_JOB ] )
 
 Get one of a repository's concurrency groups.
 
-=item * actions_get_custom_image_for_org
+=item * actions_get_custom_image_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
 
 Get one of an organization's custom runner images.
 
-=item * actions_get_custom_image_version_for_org
+=item * actions_get_custom_image_version_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
 
 Get a version of one of an organization's custom runner images.
 
-=item * actions_get_custom_oidc_sub_claim_for_repo
+=item * actions_get_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO )
 
 Get a repository's customization template for the OIDC subject claim.
 
-=item * actions_get_environment_variable
+=item * actions_get_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
 
 Get an environment variable.
 
-=item * actions_get_fork_pr_contributor_approval_permissions_organization
+=item * actions_get_fork_pr_contributor_approval_permissions_organization( org => ORG )
 
 Get an organization's approval settings for workflow runs from fork
 pull request contributors.
 
-=item * actions_get_fork_pr_contributor_approval_permissions_repository
+=item * actions_get_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO )
 
 Get a repository's approval settings for workflow runs from fork pull
 request contributors.
 
-=item * actions_get_github_actions_default_workflow_permissions_organization
+=item * actions_get_github_actions_default_workflow_permissions_organization( org => ORG )
 
 Get an organization's default workflow permissions.
 
-=item * actions_get_github_actions_default_workflow_permissions_repository
+=item * actions_get_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO )
 
 Get a repository's default workflow permissions.
 
-=item * actions_get_github_actions_permissions_organization
+=item * actions_get_github_actions_permissions_organization( org => ORG )
 
 Get an organization's GitHub Actions permissions.
 
-=item * actions_get_github_actions_permissions_repository
+=item * actions_get_github_actions_permissions_repository( owner => OWNER, repo => REPO )
 
 Get a repository's GitHub Actions permissions.
 
-=item * actions_get_hosted_runner_for_org
+=item * actions_get_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
 
 Get one of an organization's GitHub-hosted runners.
 
-=item * actions_get_hosted_runners_github_owned_images_for_org
+=item * actions_get_hosted_runners_github_owned_images_for_org( org => ORG )
 
 Get the GitHub-owned images for an organization's GitHub-hosted
 runners.
 
-=item * actions_get_hosted_runners_limits_for_org
+=item * actions_get_hosted_runners_limits_for_org( org => ORG )
 
 Get the limits on an organization's GitHub-hosted runners.
 
-=item * actions_get_hosted_runners_machine_specs_for_org
+=item * actions_get_hosted_runners_machine_specs_for_org( org => ORG )
 
 Get the machine specs for an organization's GitHub-hosted runners.
 
-=item * actions_get_hosted_runners_partner_images_for_org
+=item * actions_get_hosted_runners_partner_images_for_org( org => ORG )
 
 Get the partner images for an organization's GitHub-hosted runners.
 
-=item * actions_get_hosted_runners_platforms_for_org
+=item * actions_get_hosted_runners_platforms_for_org( org => ORG )
 
 Get the platforms for an organization's GitHub-hosted runners.
 
-=item * actions_get_job_for_workflow_run
+=item * actions_get_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
 
 Get a job in a workflow run.
 
-=item * actions_get_org_actions_policies
+=item * actions_get_org_actions_policies( org => ORG [, per_page => COUNT, page => PAGE, has_parents => BOOLEAN ] )
 
 List an organization's Actions policies.
 
-=item * actions_get_org_actions_policy
+=item * actions_get_org_actions_policy( org => ORG, policy_id => POLICY_ID )
 
 Get one of an organization's Actions policies.
 
-=item * actions_get_org_variable
+=item * actions_get_org_variable( org => ORG, name => NAME )
 
 Get an organization variable.
 
-=item * actions_get_pending_deployments_for_run
+=item * actions_get_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Get the deployments a workflow run is waiting on.
 
-=item * actions_get_private_repo_fork_pr_workflows_settings_organization
+=item * actions_get_private_repo_fork_pr_workflows_settings_organization( org => ORG )
 
 Get an organization's settings for fork pull request workflows in
 private repositories.
 
-=item * actions_get_private_repo_fork_pr_workflows_settings_repository
+=item * actions_get_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO )
 
 Get a private repository's settings for fork pull request workflows.
 
-=item * actions_get_repo_actions_policies
+=item * actions_get_repo_actions_policies( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, has_parents => BOOLEAN ] )
 
 List a repository's Actions policies.
 
-=item * actions_get_repo_actions_policy
+=item * actions_get_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
 
 Get one of a repository's Actions policies.
 
-=item * actions_get_repo_variable
+=item * actions_get_repo_variable( owner => OWNER, repo => REPO, name => NAME )
 
 Get a repository variable.
 
-=item * actions_get_reviews_for_run
+=item * actions_get_reviews_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Get a workflow run's review history.
 
-=item * actions_get_runner_version_deprecation_for_org
+=item * actions_get_runner_version_deprecation_for_org( org => ORG, version => VERSION )
 
 Get the end-of-life schedule for a runner version in an organization.
 
-=item * actions_get_runner_version_deprecation_for_repo
+=item * actions_get_runner_version_deprecation_for_repo( owner => OWNER, repo => REPO, version => VERSION )
 
 Get the end-of-life schedule for a runner version in a repository.
 
-=item * actions_get_self_hosted_runner_for_org
+=item * actions_get_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
 
 Get one of an organization's self-hosted runners.
 
-=item * actions_get_self_hosted_runner_for_repo
+=item * actions_get_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
 
 Get one of a repository's self-hosted runners.
 
-=item * actions_get_self_hosted_runner_group_for_org
+=item * actions_get_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
 
 Get one of an organization's self-hosted runner groups.
 
-=item * actions_get_self_hosted_runners_permissions_organization
+=item * actions_get_self_hosted_runners_permissions_organization( org => ORG )
 
 Get an organization's self-hosted runner settings.
 
-=item * actions_get_workflow
+=item * actions_get_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
 Get a workflow.
 
-=item * actions_get_workflow_access_to_repository
+=item * actions_get_workflow_access_to_repository( owner => OWNER, repo => REPO )
 
 Get how much access workflows outside a repository have to it.
 
-=item * actions_get_workflow_run
+=item * actions_get_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, exclude_pull_requests => BOOLEAN ] )
 
 Get a workflow run.
 
-=item * actions_get_workflow_run_attempt
+=item * actions_get_workflow_run_attempt( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER [, exclude_pull_requests => BOOLEAN ] )
 
 Get one attempt of a workflow run.
 
-=item * actions_get_workflow_run_usage
+=item * actions_get_workflow_run_usage( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Get a workflow run's usage.
 
-=item * actions_get_workflow_usage
+=item * actions_get_workflow_usage( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
 Get a workflow's usage.
 
-=item * actions_list_artifacts_for_repo
+=item * actions_list_artifacts_for_repo( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, name => NAME ] )
 
 List a repository's workflow artifacts.
 
-=item * actions_list_concurrency_groups_for_repository
+=item * actions_list_concurrency_groups_for_repository( owner => OWNER, repo => REPO [, per_page => COUNT, after => AFTER ] )
 
 List a repository's concurrency groups.
 
-=item * actions_list_concurrency_groups_for_workflow_run
+=item * actions_list_concurrency_groups_for_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, per_page => COUNT, before => BEFORE, after => AFTER ] )
 
 List a workflow run's concurrency groups.
 
-=item * actions_list_custom_image_versions_for_org
+=item * actions_list_custom_image_versions_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
 
 List the versions of one of an organization's custom runner images.
 
-=item * actions_list_custom_images_for_org
+=item * actions_list_custom_images_for_org( org => ORG )
 
 List an organization's custom runner images.
 
-=item * actions_list_environment_variables
+=item * actions_list_environment_variables( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT [, per_page => COUNT, page => PAGE ] )
 
 List an environment's variables.
 
-=item * actions_list_github_hosted_runners_in_group_for_org
+=item * actions_list_github_hosted_runners_in_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID [, per_page => COUNT, page => PAGE ] )
 
 List the GitHub-hosted runners in an organization's runner group.
 
-=item * actions_list_hosted_runners_for_org
+=item * actions_list_hosted_runners_for_org( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List an organization's GitHub-hosted runners.
 
-=item * actions_list_jobs_for_workflow_run
+=item * actions_list_jobs_for_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, filter => FILTER, per_page => COUNT, page => PAGE ] )
 
 List the jobs in a workflow run.
 
-=item * actions_list_jobs_for_workflow_run_attempt
+=item * actions_list_jobs_for_workflow_run_attempt( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER [, per_page => COUNT, page => PAGE ] )
 
 List the jobs in one attempt of a workflow run.
 
-=item * actions_list_labels_for_self_hosted_runner_for_org
+=item * actions_list_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
 
 List the labels on an organization's self-hosted runner.
 
-=item * actions_list_labels_for_self_hosted_runner_for_repo
+=item * actions_list_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
 
 List the labels on a repository's self-hosted runner.
 
-=item * actions_list_org_variables
+=item * actions_list_org_variables( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List an organization's variables.
 
-=item * actions_list_repo_access_to_self_hosted_runner_group_in_org
+=item * actions_list_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID [, page => PAGE, per_page => COUNT ] )
 
 List the repositories that can use an organization's self-hosted
 runner group.
 
-=item * actions_list_repo_organization_variables
+=item * actions_list_repo_organization_variables( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List the organization variables a repository can use.
 
-=item * actions_list_repo_variables
+=item * actions_list_repo_variables( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List a repository's variables.
 
-=item * actions_list_repo_workflows
+=item * actions_list_repo_workflows( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List a repository's workflows.
 
-=item * actions_list_runner_applications_for_org
+=item * actions_list_runner_applications_for_org( org => ORG )
 
 List the runner applications an organization can download.
 
-=item * actions_list_runner_applications_for_repo
+=item * actions_list_runner_applications_for_repo( owner => OWNER, repo => REPO )
 
 List the runner applications a repository can download.
 
-=item * actions_list_selected_repos_for_org_secret
+=item * actions_list_selected_repos_for_org_secret( org => ORG, secret_name => NAME [, page => PAGE, per_page => COUNT ] )
 
 List the repositories that can use an organization's Actions secret.
 
-=item * actions_list_selected_repos_for_org_variable
+=item * actions_list_selected_repos_for_org_variable( org => ORG, name => NAME [, page => PAGE, per_page => COUNT ] )
 
 List the repositories that can use an organization variable.
 
-=item * actions_list_selected_repositories_enabled_github_actions_organization
+=item * actions_list_selected_repositories_enabled_github_actions_organization( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List the repositories that can use GitHub Actions in an organization.
 
-=item * actions_list_selected_repositories_self_hosted_runners_organization
+=item * actions_list_selected_repositories_self_hosted_runners_organization( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List the repositories that can use an organization's self-hosted
 runners.
 
-=item * actions_list_self_hosted_runner_groups_for_org
+=item * actions_list_self_hosted_runner_groups_for_org( org => ORG [, per_page => COUNT, page => PAGE, visible_to_repository => VISIBLE_TO_REPOSITORY ] )
 
 List an organization's self-hosted runner groups.
 
-=item * actions_list_self_hosted_runners_for_org
+=item * actions_list_self_hosted_runners_for_org( org => ORG [, name => NAME, per_page => COUNT, page => PAGE ] )
 
 List an organization's self-hosted runners.
 
-=item * actions_list_self_hosted_runners_for_repo
+=item * actions_list_self_hosted_runners_for_repo( owner => OWNER, repo => REPO [, name => NAME, per_page => COUNT, page => PAGE ] )
 
 List a repository's self-hosted runners.
 
-=item * actions_list_self_hosted_runners_in_group_for_org
+=item * actions_list_self_hosted_runners_in_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID [, per_page => COUNT, page => PAGE ] )
 
 List the self-hosted runners in an organization's runner group.
 
-=item * actions_list_workflow_run_artifacts
+=item * actions_list_workflow_run_artifacts( owner => OWNER, repo => REPO, run_id => RUN_ID [, per_page => COUNT, page => PAGE, name => NAME, direction => DIRECTION ] )
 
 List a workflow run's artifacts.
 
-=item * actions_list_workflow_runs
+=item * actions_list_workflow_runs( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID [, actor => ACTOR, branch => BRANCH, event => EVENT, status => STATUS, per_page => COUNT, page => PAGE, created => CREATED, exclude_pull_requests => BOOLEAN, check_suite_id => CHECK_SUITE_ID, head_sha => HEAD_SHA ] )
 
 List a workflow's runs.
 
-=item * actions_list_workflow_runs_for_repo
+=item * actions_list_workflow_runs_for_repo( owner => OWNER, repo => REPO [, actor => ACTOR, branch => BRANCH, event => EVENT, status => STATUS, per_page => COUNT, page => PAGE, created => CREATED, exclude_pull_requests => BOOLEAN, check_suite_id => CHECK_SUITE_ID, head_sha => HEAD_SHA ] )
 
 List a repository's workflow runs.
 
-=item * actions_re_run_job_for_workflow_run
+=item * actions_re_run_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID [, enable_debug_logging => BOOLEAN, enable_debugger => BOOLEAN ] )
 
 Re-run a job in a workflow run.
 
-=item * actions_re_run_workflow
+=item * actions_re_run_workflow( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
 
 Re-run a workflow run.
 
-=item * actions_re_run_workflow_failed_jobs
+=item * actions_re_run_workflow_failed_jobs( owner => OWNER, repo => REPO, run_id => RUN_ID [, enable_debug_logging => BOOLEAN ] )
 
 Re-run the failed jobs in a workflow run.
 
-=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_org
+=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
 
 Remove all custom labels from an organization's self-hosted runner.
 
-=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_repo
+=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
 
 Remove all custom labels from a repository's self-hosted runner.
 
-=item * actions_remove_custom_label_from_self_hosted_runner_for_org
+=item * actions_remove_custom_label_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, name => NAME )
 
 Remove a custom label from an organization's self-hosted runner.
 
-=item * actions_remove_custom_label_from_self_hosted_runner_for_repo
+=item * actions_remove_custom_label_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, name => NAME )
 
 Remove a custom label from a repository's self-hosted runner.
 
-=item * actions_remove_repo_access_to_self_hosted_runner_group_in_org
+=item * actions_remove_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
 
 Take away a repository's access to an organization's self-hosted
 runner group.
 
-=item * actions_remove_selected_repo_from_org_variable
+=item * actions_remove_selected_repo_from_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
 
 Take away a repository's access to an organization variable.
 
-=item * actions_remove_self_hosted_runner_from_group_for_org
+=item * actions_remove_self_hosted_runner_from_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
 
 Remove a self-hosted runner from an organization's runner group.
 
-=item * actions_review_custom_gates_for_run
+=item * actions_review_custom_gates_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_name => ENVIRONMENT [, state => STATE, comment => COMMENT ] )
 
 Review the custom deployment protection rules for a workflow run.
 
-=item * actions_review_pending_deployments_for_run
+=item * actions_review_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_ids => ARRAY_REF, state => STATE, comment => COMMENT )
 
 Approve or reject the deployments a workflow run is waiting on.
 
-=item * actions_set_actions_cache_retention_limit_for_enterprise
+=item * actions_set_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
 
 Set an enterprise's Actions cache retention limit.
 
-=item * actions_set_actions_cache_retention_limit_for_organization
+=item * actions_set_actions_cache_retention_limit_for_organization( org => ORG [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
 
 Set an organization's Actions cache retention limit.
 
-=item * actions_set_actions_cache_retention_limit_for_repository
+=item * actions_set_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
 
 Set a repository's Actions cache retention limit.
 
-=item * actions_set_actions_cache_storage_limit_for_enterprise
+=item * actions_set_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
 
 Set an enterprise's Actions cache storage limit.
 
-=item * actions_set_actions_cache_storage_limit_for_organization
+=item * actions_set_actions_cache_storage_limit_for_organization( org => ORG [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
 
 Set an organization's Actions cache storage limit.
 
-=item * actions_set_actions_cache_storage_limit_for_repository
+=item * actions_set_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
 
 Set a repository's Actions cache storage limit.
 
-=item * actions_set_allowed_actions_organization
+=item * actions_set_allowed_actions_organization( org => ORG [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
 
 Set the actions and reusable workflows an organization allows.
 
-=item * actions_set_allowed_actions_repository
+=item * actions_set_allowed_actions_repository( owner => OWNER, repo => REPO [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
 
 Set the actions and reusable workflows a repository allows.
 
-=item * actions_set_artifact_and_log_retention_settings_organization
+=item * actions_set_artifact_and_log_retention_settings_organization( org => ORG, days => DAYS )
 
 Set an organization's artifact and log retention settings.
 
-=item * actions_set_artifact_and_log_retention_settings_repository
+=item * actions_set_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO, days => DAYS )
 
 Set a repository's artifact and log retention settings.
 
-=item * actions_set_custom_labels_for_self_hosted_runner_for_org
+=item * actions_set_custom_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
 
 Replace the custom labels on an organization's self-hosted runner.
 
-=item * actions_set_custom_labels_for_self_hosted_runner_for_repo
+=item * actions_set_custom_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
 
 Replace the custom labels on a repository's self-hosted runner.
 
-=item * actions_set_custom_oidc_sub_claim_for_repo
+=item * actions_set_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO, use_default => BOOLEAN [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
 
 Set a repository's customization template for the OIDC subject claim.
 
-=item * actions_set_fork_pr_contributor_approval_permissions_organization
+=item * actions_set_fork_pr_contributor_approval_permissions_organization( org => ORG, approval_policy => APPROVAL_POLICY )
 
 Set an organization's approval settings for workflow runs from fork
 pull request contributors.
 
-=item * actions_set_fork_pr_contributor_approval_permissions_repository
+=item * actions_set_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO, approval_policy => APPROVAL_POLICY )
 
 Set a repository's approval settings for workflow runs from fork pull
 request contributors.
 
-=item * actions_set_github_actions_default_workflow_permissions_organization
+=item * actions_set_github_actions_default_workflow_permissions_organization( org => ORG [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
 
 Set an organization's default workflow permissions.
 
-=item * actions_set_github_actions_default_workflow_permissions_repository
+=item * actions_set_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
 
 Set a repository's default workflow permissions.
 
-=item * actions_set_github_actions_permissions_organization
+=item * actions_set_github_actions_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
 
 Set an organization's GitHub Actions permissions.
 
-=item * actions_set_github_actions_permissions_repository
+=item * actions_set_github_actions_permissions_repository( owner => OWNER, repo => REPO, enabled => BOOLEAN [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
 
 Set a repository's GitHub Actions permissions.
 
-=item * actions_set_private_repo_fork_pr_workflows_settings_organization
+=item * actions_set_private_repo_fork_pr_workflows_settings_organization( org => ORG, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
 
 Set an organization's settings for fork pull request workflows in
 private repositories.
 
-=item * actions_set_private_repo_fork_pr_workflows_settings_repository
+=item * actions_set_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
 
 Set a private repository's settings for fork pull request workflows.
 
-=item * actions_set_repo_access_to_self_hosted_runner_group_in_org
+=item * actions_set_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use an organization's
 self-hosted runner group.
 
-=item * actions_set_selected_repos_for_org_variable
+=item * actions_set_selected_repos_for_org_variable( org => ORG, name => NAME, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use an organization
 variable.
 
-=item * actions_set_selected_repositories_enabled_github_actions_organization
+=item * actions_set_selected_repositories_enabled_github_actions_organization( org => ORG, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use GitHub Actions in an
 organization.
 
-=item * actions_set_selected_repositories_self_hosted_runners_organization
+=item * actions_set_selected_repositories_self_hosted_runners_organization( org => ORG, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use an organization's
 self-hosted runners.
 
-=item * actions_set_self_hosted_runners_in_group_for_org
+=item * actions_set_self_hosted_runners_in_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runners => ARRAY_REF )
 
 Replace the self-hosted runners in an organization's runner group.
 
-=item * actions_set_self_hosted_runners_permissions_organization
+=item * actions_set_self_hosted_runners_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES )
 
 Set an organization's self-hosted runner settings.
 
-=item * actions_set_workflow_access_to_repository
+=item * actions_set_workflow_access_to_repository( owner => OWNER, repo => REPO, access_level => ACCESS_LEVEL )
 
 Set how much access workflows outside a repository have to it.
 
-=item * actions_update_environment_variable
+=item * actions_update_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME [, value => VALUE ] )
 
 Update an environment variable.
 
-=item * actions_update_hosted_runner_for_org
+=item * actions_update_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID [, name => NAME, runner_group_id => RUNNER_GROUP_ID, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, size => SIZE, image_source => IMAGE_SOURCE, image_id => IMAGE_ID, image_version => IMAGE_VERSION, image_gen => BOOLEAN ] )
 
 Update one of an organization's GitHub-hosted runners.
 
-=item * actions_update_org_actions_policy
+=item * actions_update_org_actions_policy( org => ORG, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Update one of an organization's Actions policies.
 
-=item * actions_update_org_variable
+=item * actions_update_org_variable( org => ORG, name => NAME [, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
 
 Update an organization variable.
 
-=item * actions_update_repo_actions_policy
+=item * actions_update_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Update one of a repository's Actions policies.
 
-=item * actions_update_repo_variable
+=item * actions_update_repo_variable( owner => OWNER, repo => REPO, name => NAME [, value => VALUE ] )
 
 Update a repository variable.
 
-=item * actions_update_self_hosted_runner_group_for_org
+=item * actions_update_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, name => NAME [, visibility => VISIBILITY, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
 
 Update one of an organization's self-hosted runner groups.
 
-=item * oidc_create_oidc_custom_property_inclusion_for_enterprise
+=item * oidc_create_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
 
 Include a custom property in an enterprise's OIDC tokens.
 
-=item * oidc_create_oidc_custom_property_inclusion_for_org
+=item * oidc_create_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
 
 Include a custom property in an organization's OIDC tokens.
 
-=item * oidc_delete_oidc_custom_property_inclusion_for_enterprise
+=item * oidc_delete_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
 
 Stop including a custom property in an enterprise's OIDC tokens.
 
-=item * oidc_delete_oidc_custom_property_inclusion_for_org
+=item * oidc_delete_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
 
 Stop including a custom property in an organization's OIDC tokens.
 
-=item * oidc_get_oidc_custom_sub_template_for_org
+=item * oidc_get_oidc_custom_sub_template_for_org( org => ORG )
 
 Get an organization's customization template for the OIDC subject
 claim.
 
-=item * oidc_list_oidc_custom_property_inclusions_for_enterprise
+=item * oidc_list_oidc_custom_property_inclusions_for_enterprise( enterprise => ENTERPRISE )
 
 List the custom properties included in an enterprise's OIDC tokens.
 
-=item * oidc_list_oidc_custom_property_inclusions_for_org
+=item * oidc_list_oidc_custom_property_inclusions_for_org( org => ORG )
 
 List the custom properties included in an organization's OIDC tokens.
 
-=item * oidc_update_oidc_custom_sub_template_for_org
+=item * oidc_update_oidc_custom_sub_template_for_org( org => ORG [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
 
 Set an organization's customization template for the OIDC subject
 claim.
