@@ -6,84 +6,58 @@ use parent qw(Ghojo::Type::Base);
 
 =head1 NAME
 
-Ghojo::Type::Repository::Language - the languages in a repository and their byte counts
+Ghojo::Type::Repository::Language - a language in a repository and its byte count
 
 =head1 SYNOPSIS
 
 	use Ghojo::Type::Repository::Language;
 
-	my $languages = Ghojo::Type::Repository::Language->new(
-		{ C => 78769, Python => 7769 }
+	my $language = Ghojo::Type::Repository::Language->new(
+		{ key => 'Python', value => 7769 }
 		);
 
-	foreach my $language ( $languages->languages ) {
-		say "$language: ", $languages->count_for( $language );
-		}
-
-	say "Has Perl" if $languages->has_language( 'perl' );
+	say $language->name, ': ', $language->bytes;
 
 =head1 DESCRIPTION
 
-This represents the idea of "Repository Languages", in which GitHub tries to
-quantify the proportion of a repository's code that is in each language.
-It comes from the C</repos/{owner}/{repo}/languages> endpoint, which lists
-the languages GitHub detected in one repository.
+This represents one language GitHub detected in a repository, and how
+many bytes of the repository's code are in it. GitHub uses these
+counts to show what proportion of a repository is in each language.
+
+The C</repos/{owner}/{repo}/languages> endpoint answers with one
+object that maps each language's name to its byte count. Each name
+and count in it becomes one of these, with the name as C<key> and the
+count as C<value>.
 
 =over 4
 
 =item * new( HASH_REF )
 
-Create a new instance. HASH is a hash reference that GitHub uses to count the
-fractions in the repository:
-
-	my $hash = {
-		C      => 78769,
-		Python => 7769,
-		};
+Create a new language from HASH_REF, which has the language's name as
+C<key> and its byte count as C<value>.
 
 =cut
 
-sub _accepts ($class) { () }
+sub _accepts ( $class ) { qw(key value) }
 
-sub new ( $class, $hash = {} ) {
-	bless $hash, $class;
+=item * name
+
+Returns the language's name, such as C<Python>.
+
+=cut
+
+sub name ( $self ) {
+	$self->{key};
 	}
 
-=item * count_for( LANGUAGE )
+=item * bytes
 
-Returns the number of bytes for LANGUAGE, or C<undef> if the repository
-does not have that language. LANGUAGE is case insensitive, so C<perl>
-and C<Perl> are the same.
+Returns the number of bytes of the repository's code in this language.
 
 =cut
 
-sub count_for ( $self, $language ) {
-	my( $key ) = grep { fc $_ eq fc $language } keys $self->%*;
-	no warnings;
-	$self->{$key};
-	}
-
-=item * has_language( LANGUAGE )
-
-Returns true if the repository has LANGUAGE, and false otherwise.
-LANGUAGE is case insensitive, so C<perl> and C<Perl> are the same.
-If LANGUAGE has a count of 0, this still returns true because it
-is in the list.
-
-=cut
-
-sub has_language ( $self, $language ) {
-	defined $self->count_for($language) ? true : false;
-	}
-
-=item * languages
-
-Returns the sorted list of language names.
-
-=cut
-
-sub languages ( $self ) {
-	sort { fc $a cmp fc $b } keys $self->%*;
+sub bytes ( $self ) {
+	$self->{value};
 	}
 
 =back

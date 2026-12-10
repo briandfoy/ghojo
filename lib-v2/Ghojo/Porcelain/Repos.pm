@@ -126,8 +126,8 @@ objects.
 
 =item * repos_list_languages( owner => OWNER, repo => REPO )
 
-Get the repository's languages, as a
-L<Ghojo::Type::Repository::Language>.
+Get the repository's languages, as a list of
+L<Ghojo::Type::Repository::Language> objects.
 
 =item * repos_list_tags( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 

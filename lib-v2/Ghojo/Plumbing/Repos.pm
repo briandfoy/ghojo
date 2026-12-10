@@ -3025,6 +3025,7 @@ my %Endpoints = (
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
+		map         => true,
 		media_types => [ 'application/json' ],
 		returns     => 'Ghojo::Type::Repository::Language',
 		scopes      => [],
@@ -3999,6 +4000,13 @@ True if the response is a list that comes in pages.
 
 For a paged list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
+
+=item * map
+
+True if the response is an object that maps names to things, such as
+language names to byte counts. Each name and what it maps to becomes
+one C<returns> object, made from C<key> and C<value>. Only an entry
+with such a response has this key.
 
 =item * media_types
 
@@ -5402,7 +5410,8 @@ L<https://docs.github.com/rest/repos/issue-types?apiVersion=2026-03-10#list-issu
 =item * repos/list-languages
 
 C<GET /repos/{owner}/{repo}/languages>. List repository languages. It
-returns a L<Ghojo::Type::Repository::Language>.
+returns a list of L<Ghojo::Type::Repository::Language>, one for each
+language, with its name and byte count.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-repository-languages>
 

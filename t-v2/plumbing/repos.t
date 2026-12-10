@@ -72,6 +72,10 @@ my %paged = map { $_ => 1 } qw(
 	repos/list-tags
 	);
 
+my %mapped = map { $_ => 1 } qw(
+	repos/list-languages
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
 =item * sanity
@@ -108,8 +112,9 @@ subtest 'operations' => sub {
 Each of the 24 implemented operations has its method and path, every
 key of a full entry, its return type, a doc link pinned to the API
 version, and each placeholder in its path as a required path
-parameter, in order. The list operations come in pages, and only the
-environments list has a C<list_key>.
+parameter, in order. The list operations come in pages, only the
+environments list has a C<list_key>, and only the languages list is a
+C<map>, which adds that key to the entry.
 
 =cut
 
@@ -119,8 +124,9 @@ subtest 'implemented' => sub {
 		my( $method_path, $returns ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $mapped{$id} ? 'map' : () ) ], "$id has every key";
 		is $endpoint->{returns}, $returns, "$id return type";
+		is !! $endpoint->{map}, !! $mapped{$id}, "$id map";
 		ok scalar $endpoint->{success}->@*, "$id has a success status";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/\S+\?apiVersion=2026-03-10#}, "$id docs";
 		is !! $endpoint->{pages}, !! $paged{$id}, "$id pages";
@@ -204,8 +210,8 @@ subtest 'Ghojo methods' => sub {
 =item * unauthenticated
 
 Without a token, Ghojo gets the test repository, its commit at the
-default branch, its languages, and its topics, and can't find a
-repository that doesn't exist.
+default branch, its languages, each with a name and a byte count, and
+its topics, and can't find a repository that doesn't exist.
 
 =cut
 
@@ -230,6 +236,10 @@ subtest 'unauthenticated' => sub {
 		->can_call_ok( 'repos_list_languages' )
 		->call_ok( repos_list_languages => owner => $owner, repo => $repo )
 		->success_isa_ok( 'Ghojo::Type::Repository::Language' )
+		->interstitial( sub ( $ghojo, $result ) {
+			my $language = $result->objects->first;
+			length $language->name and $language->bytes =~ m/\A[0-9]+\z/;
+			}, 'got a language and its byte count' )
 
 		->can_call_ok( 'repos_get_all_topics' )
 		->call_ok( repos_get_all_topics => owner => $owner, repo => $repo )
