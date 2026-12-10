@@ -215,6 +215,52 @@ subtest 'yes or no' => sub {
 	is_deeply [ $result->objects->each ], [ false ], '404 holds false';
 	};
 
+=item * map
+
+For an endpoint whose C<map> is true, the success holds one of the
+endpoint's type for each name in the response, sorted by name, made
+from C<key> and C<value>. An empty object is a success with no
+objects. A pair that isn't the type is a mismatch.
+
+=cut
+
+subtest 'map' => sub {
+	my %emojis = (
+		%rate_limit,
+		path    => '/emojis',
+		map     => true,
+		returns => 'Ghojo::Type::Emoji',
+		);
+
+	my %json = (
+		smile => 'https://github.githubassets.com/images/icons/emoji/unicode/1f604.png?v8',
+		'+1'  => 'https://github.githubassets.com/images/icons/emoji/unicode/1f44d.png?v8',
+		);
+
+	%response = ( code => 200, json => \%json );
+	my $result = engine()->request( \%emojis );
+	ok $result->is_success, 'is a success';
+	is $result->objects->size, 2, 'one object for each name';
+	isa_ok $result->objects->first, 'Ghojo::Type::Emoji';
+	is_deeply [ $result->objects->map( 'key' )->each ], [ qw(+1 smile) ], 'keys, sorted';
+	is $result->objects->first->value, 'https://github.githubassets.com/images/icons/emoji/unicode/1f44d.png?v8', 'value';
+
+	%response = ( code => 200, json => {} );
+	$result = engine()->request( \%emojis );
+	ok $result->is_success, 'empty object is a success';
+	ok ! $result->has_objects, 'empty object has no objects';
+
+	no warnings qw(redefine);
+	local *Ghojo::Type::Emoji::_validate = sub ( $self ) { false };
+	%response = ( code => 200, json => \%json );
+	my $error = error_of( engine()->request( \%emojis ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'not the type';
+	is $error->expected, 'Ghojo::Type::Emoji', 'expected the type';
+	is_deeply $error->got,
+		{ key => '+1', value => 'https://github.githubassets.com/images/icons/emoji/unicode/1f44d.png?v8' },
+		'got the pair';
+	};
+
 =item * body
 
 The engine sends body values as a JSON object, with Perl's C<true> as a
