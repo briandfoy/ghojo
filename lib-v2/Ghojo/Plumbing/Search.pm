@@ -5,7 +5,6 @@ my %Endpoints = (
 	'search/code' => {
 		method      => 'GET',
 		path        => '/search/code',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',        in => 'query', type => 'string',  required => true  },
 			{ name => 'sort',     in => 'query', type => 'string',  required => false },
@@ -25,7 +24,6 @@ my %Endpoints = (
 	'search/commits' => {
 		method      => 'GET',
 		path        => '/search/commits',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',        in => 'query', type => 'string',  required => true  },
 			{ name => 'sort',     in => 'query', type => 'string',  required => false },
@@ -45,7 +43,6 @@ my %Endpoints = (
 	'search/issues-and-pull-requests' => {
 		method      => 'GET',
 		path        => '/search/issues',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',               in => 'query', type => 'string',  required => true  },
 			{ name => 'sort',            in => 'query', type => 'string',  required => false },
@@ -67,7 +64,6 @@ my %Endpoints = (
 	'search/labels' => {
 		method      => 'GET',
 		path        => '/search/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'repository_id', in => 'query', type => 'integer', required => true  },
 			{ name => 'q',             in => 'query', type => 'string',  required => true  },
@@ -88,7 +84,6 @@ my %Endpoints = (
 	'search/repos' => {
 		method      => 'GET',
 		path        => '/search/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',        in => 'query', type => 'string',  required => true  },
 			{ name => 'sort',     in => 'query', type => 'string',  required => false },
@@ -108,7 +103,6 @@ my %Endpoints = (
 	'search/topics' => {
 		method      => 'GET',
 		path        => '/search/topics',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',        in => 'query', type => 'string',  required => true  },
 			{ name => 'per_page', in => 'query', type => 'integer', required => false },
@@ -126,7 +120,6 @@ my %Endpoints = (
 	'search/users' => {
 		method      => 'GET',
 		path        => '/search/users',
-		stub        => true,
 		parameters  => [
 			{ name => 'q',        in => 'query', type => 'string',  required => true  },
 			{ name => 'sort',     in => 'query', type => 'string',  required => false },
@@ -254,7 +247,7 @@ sub endpoints ( $class ) { \%Endpoints }
 C<GET /search/code>. Search code. It takes a query C<q> and searches
 the files on the default branches of repositories. It needs an
 authenticated token. It returns a paged list of
-L<Ghojo::Type::Search::CodeResultItem>. Not implemented yet.
+L<Ghojo::Type::Search::CodeResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-code>
 
@@ -263,8 +256,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-code>
 C<GET /search/commits>. Search commits. It takes a query C<q> and
 searches the commits on the default branches of repositories,
 optionally sorted by C<author-date> or C<committer-date>. It returns a
-paged list of L<Ghojo::Type::Search::CommitResultItem>. Not
-implemented yet.
+paged list of L<Ghojo::Type::Search::CommitResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-commits>
 
@@ -273,8 +265,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-commit
 C<GET /search/issues>. Search issues and pull requests. It takes a
 query C<q>, and optionally C<advanced_search> and a C<search_type> of
 C<semantic> or C<hybrid> instead of the default lexical search. It
-returns a paged list of L<Ghojo::Type::Search::IssueResultItem>. Not
-implemented yet.
+returns a paged list of L<Ghojo::Type::Search::IssueResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-issues-and-pull-requests>
 
@@ -283,7 +274,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-issues
 C<GET /search/labels>. Search labels. It takes the C<repository_id>
 of one repository and a query C<q> of keywords, without qualifiers,
 to match against the label names and descriptions. It returns a paged
-list of L<Ghojo::Type::Search::LabelResultItem>. Not implemented yet.
+list of L<Ghojo::Type::Search::LabelResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-labels>
 
@@ -292,7 +283,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-labels
 C<GET /search/repositories>. Search repositories. It takes a query
 C<q>, optionally sorted by C<stars>, C<forks>, C<help-wanted-issues>
 or C<updated>. It returns a paged list of
-L<Ghojo::Type::Search::RepoResultItem>. Not implemented yet.
+L<Ghojo::Type::Search::RepoResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-repositories>
 
@@ -300,7 +291,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-reposi
 
 C<GET /search/topics>. Search topics. It takes a query C<q> and
 returns the best matches as a paged list of
-L<Ghojo::Type::Search::TopicResultItem>. Not implemented yet.
+L<Ghojo::Type::Search::TopicResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-topics>
 
@@ -309,7 +300,7 @@ L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-topics
 C<GET /search/users>. Search users. It takes a query C<q>, optionally
 sorted by C<followers>, C<repositories> or C<joined>, and finds only
 publicly visible users. It returns a paged list of
-L<Ghojo::Type::Search::UserResultItem>. Not implemented yet.
+L<Ghojo::Type::Search::UserResultItem>.
 
 L<https://docs.github.com/rest/search/search?apiVersion=2026-03-10#search-users>
 

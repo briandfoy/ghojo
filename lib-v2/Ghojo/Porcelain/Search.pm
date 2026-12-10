@@ -29,40 +29,49 @@ L<Mojo::Promise> that resolves to the same result. Every method
 returns a result; see L<Ghojo::Engine> for the errors a result can
 have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * search_code( q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N ] )
 
-Search the code in repositories' default branches.
+Search the code in repositories' default branches for QUERY, as a list
+of L<Ghojo::Type::Search::CodeResultItem> objects. It needs a token.
 
 =item * search_commits( q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N ] )
 
-Search the commits in repositories' default branches.
+Search the commits in repositories' default branches for QUERY, as a
+list of L<Ghojo::Type::Search::CommitResultItem> objects. SORT can be
+C<author-date> or C<committer-date>.
 
 =item * search_issues_and_pull_requests( q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N, advanced_search => BOOLEAN, search_type => TYPE ] )
 
-Search issues and pull requests.
+Search issues and pull requests for QUERY, as a list of
+L<Ghojo::Type::Search::IssueResultItem> objects. TYPE can be
+C<semantic> or C<hybrid> instead of the default lexical search.
 
 =item * search_labels( repository_id => ID, q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N ] )
 
-Search the labels in one repository.
+Search the names and descriptions of the labels in the repository with
+id ID for the keywords in QUERY, as a list of
+L<Ghojo::Type::Search::LabelResultItem> objects.
 
 =item * search_repos( q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N ] )
 
-Search repositories.
+Search repositories for QUERY, as a list of
+L<Ghojo::Type::Search::RepoResultItem> objects. SORT can be C<stars>,
+C<forks>, C<help-wanted-issues>, or C<updated>.
 
 =item * search_topics( q => QUERY [, per_page => N, page => N ] )
 
-Search topics.
+Search topics for QUERY, as a list of
+L<Ghojo::Type::Search::TopicResultItem> objects.
 
 =item * search_users( q => QUERY [, sort => SORT, order => ORDER, per_page => N, page => N ] )
 
-Search the publicly visible users.
+Search the publicly visible users for QUERY, as a list of
+L<Ghojo::Type::Search::UserResultItem> objects. SORT can be
+C<followers>, C<repositories>, or C<joined>.
 
 =back
 

@@ -105,9 +105,12 @@ without body parameters sends no body.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or holding nothing for an endpoint whose response has
-no body. For an endpoint that answers yes or no, the success holds
-true, or false when GitHub answered 404. Otherwise, it returns a
-L<Ghojo::Result::Failure> holding the error:
+no body. For an endpoint whose C<map> is true, the response is an
+object that maps names to things, and the success holds one of the
+endpoint's type for each name, made from C<key>, the name, and
+C<value>, what it maps to. For an endpoint that answers yes or no,
+the success holds true, or false when GitHub answered 404. Otherwise,
+it returns a L<Ghojo::Result::Failure> holding the error:
 
 =over 4
 
@@ -273,17 +276,27 @@ sub _result ( $self, $endpoint, $res ) {
 			);
 		}
 
-	my $object = load_module( $endpoint->{returns} )->new( $json );
-	unless( defined $object ) {
-		return _failure( 'Mismatch',
-			code     => $code,
-			message  => "The response is not a $endpoint->{returns}",
-			expected => $endpoint->{returns},
-			got      => $json,
-			);
+	my $type = load_module( $endpoint->{returns} );
+
+	my @hashes = $endpoint->{map}
+		? map { +{ key => $_, value => $json->{$_} } } sort keys $json->%*
+		: $json;
+
+	my @objects;
+	foreach my $hash ( @hashes ) {
+		my $object = $type->new( $hash );
+		unless( defined $object ) {
+			return _failure( 'Mismatch',
+				code     => $code,
+				message  => "The response is not a $endpoint->{returns}",
+				expected => $endpoint->{returns},
+				got      => $hash,
+				);
+			}
+		push @objects, $object;
 		}
 
-	return Ghojo::Result::Base->new( objects => [ $object ] );
+	return Ghojo::Result::Base->new( objects => \@objects );
 	}
 
 sub _error ( $self, $endpoint, $res ) {

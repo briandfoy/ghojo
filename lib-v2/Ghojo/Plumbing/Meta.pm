@@ -60,7 +60,6 @@ my %Endpoints = (
 	'meta/root' => {
 		method      => 'GET',
 		path        => '/',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200 ],
 		pages       => false,
@@ -201,8 +200,7 @@ L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#get-the-zen-of-gi
 =item * meta/root
 
 C<GET />. GitHub API Root, the URL templates for the resources in the
-REST API. It returns a L<Ghojo::Type::Meta::Root>. Not implemented
-yet.
+REST API. It returns a L<Ghojo::Type::Meta::Root>.
 
 L<https://docs.github.com/rest/meta/meta?apiVersion=2026-03-10#github-api-root>
 

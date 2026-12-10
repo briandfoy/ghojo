@@ -27,16 +27,14 @@ C<emojis_get_p>. The twin takes the same arguments and returns a
 L<Mojo::Promise> that resolves to the same result. Every method returns
 a result; see L<Ghojo::Engine> for the errors a result can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * emojis_get
 
-List every emoji available to use on GitHub, with its image URL.
+Get every emoji available to use on GitHub, as a list of
+L<Ghojo::Type::Emoji> objects.
 
 =back
 

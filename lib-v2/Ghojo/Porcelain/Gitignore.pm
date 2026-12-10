@@ -29,6 +29,17 @@ returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * gitignore_get_template( name => NAME )
+
+Get the gitignore template called NAME, such as C<Perl>, as a
+L<Ghojo::Type::GitignoreTemplate> with its name and contents.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -39,10 +50,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * gitignore_get_all_templates
 
 List the names of the gitignore templates GitHub offers.
-
-=item * gitignore_get_template( name => NAME )
-
-Get a gitignore template and its contents.
 
 =back
 

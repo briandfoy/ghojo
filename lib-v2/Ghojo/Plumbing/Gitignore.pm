@@ -19,7 +19,6 @@ my %Endpoints = (
 	'gitignore/get-template' => {
 		method      => 'GET',
 		path        => '/gitignore/templates/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'name', in => 'path', type => 'string', required => true },
 			],
@@ -150,7 +149,7 @@ L<https://docs.github.com/rest/gitignore/gitignore?apiVersion=2026-03-10#get-all
 
 C<GET /gitignore/templates/{name}>. Get the gitignore template called
 C<name>. It returns a L<Ghojo::Type::GitignoreTemplate> with the
-template's name and its contents. Not implemented yet.
+template's name and its contents.
 
 L<https://docs.github.com/rest/gitignore/gitignore?apiVersion=2026-03-10#get-a-gitignore-template>
 

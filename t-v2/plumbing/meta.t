@@ -34,6 +34,7 @@ my %implemented = (
 	'meta/get'         => [ 'GET /meta',    'Ghojo::Type::Meta' ],
 	'meta/get-octocat' => [ 'GET /octocat', 'Ghojo::Type::Value::Raw' ],
 	'meta/get-zen'     => [ 'GET /zen',     'Ghojo::Type::Value::Raw' ],
+	'meta/root'        => [ 'GET /',        'Ghojo::Type::Meta::Root' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -66,7 +67,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the three implemented operations has its method and path, every
+Each of the four implemented operations has its method and path, every
 key of a full entry, its type, and a C<meta> doc link pinned to the API
 version. It succeeds with a 200, needs no scopes, has no path parameters,
 and doesn't come in pages.
@@ -105,7 +106,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is_deeply \@stubs, [ qw(meta/get-all-versions meta/root) ], 'has the 2 stubs';
+	is_deeply \@stubs, [ qw(meta/get-all-versions) ], 'has the 1 stub';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -137,7 +138,7 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( 'meta_root' )
+		->call_ok( 'meta_get_all_versions' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
@@ -159,6 +160,25 @@ subtest 'get meta information' => sub {
 			my $meta = $result->objects->first;
 			ref $meta->hooks eq ref [] and ref $meta->api eq ref [];
 			}, 'has the hooks and api lists' );
+	};
+
+=item * get the API root
+
+Without a token, Ghojo gets the URL templates at the root of the API.
+
+=cut
+
+subtest 'get the API root' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->can_call_ok( 'meta_root' )
+		->call_ok( 'meta_root' )
+		->success_isa_ok( 'Ghojo::Type::Meta::Root' )
+		->interstitial( sub ( $ghojo, $result ) {
+			my $root = $result->objects->first;
+			$root->repository_url eq 'https://api.github.com/repos/{owner}/{repo}';
+			}, 'has the repository URL template' );
 	};
 
 =item * plain text

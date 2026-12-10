@@ -29,20 +29,19 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+=head2 Methods
 
 =over 4
 
 =item * codes_of_conduct_get_all_codes_of_conduct
 
-Get all of GitHub's codes of conduct.
+Get all of GitHub's codes of conduct, as a list of
+L<Ghojo::Type::CodeOfConduct> objects.
 
 =item * codes_of_conduct_get_conduct_code( key => KEY )
 
-Get one of GitHub's codes of conduct by its key.
+Get the code of conduct with key KEY, such as C<contributor_covenant>,
+as a L<Ghojo::Type::CodeOfConduct>.
 
 =back
 

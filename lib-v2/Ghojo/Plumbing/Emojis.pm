@@ -5,13 +5,13 @@ my %Endpoints = (
 	'emojis/get' => {
 		method      => 'GET',
 		path        => '/emojis',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200, 304 ],
 		pages       => false,
 		list_key    => undef,
+		map         => true,
 		media_types => [ 'application/json' ],
-		returns     => 'Ghojo::Type::Emojis',
+		returns     => 'Ghojo::Type::Emoji',
 		scopes      => [],
 		summary     => 'Get emojis',
 		docs        => 'https://docs.github.com/rest/emojis/emojis?apiVersion=2026-03-10#get-emojis',
@@ -70,6 +70,13 @@ True if the response is a list that comes in pages.
 For a list that GitHub wraps in an object, the key that holds the
 list. Otherwise C<undef>.
 
+=item * map
+
+True if the response is an object that maps names to things, such as
+emoji names to image URLs. Each name and what it maps to becomes one
+C<returns> object, made from C<key> and C<value>. Only an entry with
+such a response has this key.
+
 =item * media_types
 
 An array reference of the media types the response can have. It is
@@ -123,8 +130,8 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * emojis/get
 
 C<GET /emojis>. Get emojis, every emoji available to use on GitHub. It
-takes no arguments and returns a L<Ghojo::Type::Emojis>, which maps
-each emoji's name to the URL of its image. Not implemented yet.
+takes no arguments and returns a list of L<Ghojo::Type::Emoji>, one
+for each emoji, with its name and the URL of its image.
 
 L<https://docs.github.com/rest/emojis/emojis?apiVersion=2026-03-10#get-emojis>
 

@@ -5,7 +5,6 @@ my %Endpoints = (
 	'codes-of-conduct/get-all-codes-of-conduct' => {
 		method      => 'GET',
 		path        => '/codes_of_conduct',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200, 304 ],
 		pages       => false,
@@ -19,7 +18,6 @@ my %Endpoints = (
 	'codes-of-conduct/get-conduct-code' => {
 		method      => 'GET',
 		path        => '/codes_of_conduct/{key}',
-		stub        => true,
 		parameters  => [
 			{ name => 'key', in => 'path', type => 'string', required => true },
 			],
@@ -140,7 +138,7 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<GET /codes_of_conduct>. Get all codes of conduct. It takes no
 arguments and returns a list of L<Ghojo::Type::CodeOfConduct>, all at
-once rather than in pages. Not implemented yet.
+once rather than in pages.
 
 L<https://docs.github.com/rest/codes-of-conduct/codes-of-conduct?apiVersion=2026-03-10#get-all-codes-of-conduct>
 
@@ -148,7 +146,7 @@ L<https://docs.github.com/rest/codes-of-conduct/codes-of-conduct?apiVersion=2026
 
 C<GET /codes_of_conduct/{key}>. Get a code of conduct. It takes the
 code of conduct's C<key>, such as C<contributor_covenant>, and returns
-a L<Ghojo::Type::CodeOfConduct>. Not implemented yet.
+a L<Ghojo::Type::CodeOfConduct>.
 
 L<https://docs.github.com/rest/codes-of-conduct/codes-of-conduct?apiVersion=2026-03-10#get-a-code-of-conduct>
 

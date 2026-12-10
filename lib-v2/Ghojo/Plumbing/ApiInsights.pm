@@ -5,7 +5,6 @@ my %Endpoints = (
 	'api-insights/get-route-stats-by-actor' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path',  type => 'string',  required => true  },
 			{ name => 'actor_type',          in => 'path',  type => 'string',  required => true  },
@@ -30,7 +29,6 @@ my %Endpoints = (
 	'api-insights/get-subject-stats' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/subject-stats',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                    in => 'path',  type => 'string',  required => true  },
 			{ name => 'min_timestamp',          in => 'query', type => 'string',  required => true  },
@@ -53,7 +51,6 @@ my %Endpoints = (
 	'api-insights/get-summary-stats' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/summary-stats',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path',  type => 'string', required => true  },
 			{ name => 'min_timestamp', in => 'query', type => 'string', required => true  },
@@ -71,7 +68,6 @@ my %Endpoints = (
 	'api-insights/get-summary-stats-by-actor' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path',  type => 'string',  required => true  },
 			{ name => 'min_timestamp', in => 'query', type => 'string',  required => true  },
@@ -91,7 +87,6 @@ my %Endpoints = (
 	'api-insights/get-summary-stats-by-user' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/summary-stats/users/{user_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path',  type => 'string', required => true  },
 			{ name => 'user_id',       in => 'path',  type => 'string', required => true  },
@@ -110,7 +105,6 @@ my %Endpoints = (
 	'api-insights/get-time-stats' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/time-stats',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path',  type => 'string', required => true  },
 			{ name => 'min_timestamp',       in => 'query', type => 'string', required => true  },
@@ -129,7 +123,6 @@ my %Endpoints = (
 	'api-insights/get-time-stats-by-actor' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path',  type => 'string',  required => true  },
 			{ name => 'actor_type',          in => 'path',  type => 'string',  required => true  },
@@ -150,7 +143,6 @@ my %Endpoints = (
 	'api-insights/get-time-stats-by-user' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/time-stats/users/{user_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path',  type => 'string', required => true  },
 			{ name => 'user_id',             in => 'path',  type => 'string', required => true  },
@@ -170,7 +162,6 @@ my %Endpoints = (
 	'api-insights/get-user-stats' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/insights/api/user-stats/{user_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path',  type => 'string',  required => true  },
 			{ name => 'user_id',              in => 'path',  type => 'string',  required => true  },
@@ -302,8 +293,7 @@ C<GET /orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}>.
 Get route stats by actor. It takes a required C<min_timestamp> and the
 optional C<max_timestamp>, C<direction>, C<sort>,
 C<api_route_substring>, C<per_page> and C<page>, and returns a list of
-L<Ghojo::Type::Organization::ApiInsights::RouteStats>, in pages. Not
-implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::RouteStats>, in pages.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-route-stats-by-actor>
 
@@ -314,7 +304,6 @@ takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<subject_name_substring>, C<per_page> and
 C<page>, and returns a list of
 L<Ghojo::Type::Organization::ApiInsights::SubjectStats>, in pages.
-Not implemented yet.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subject-stats>
 
@@ -322,8 +311,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-subje
 
 C<GET /orgs/{org}/insights/api/summary-stats>. Get summary stats. It
 takes a required C<min_timestamp> and an optional C<max_timestamp>, and
-returns a L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
-implemented yet.
+returns a L<Ghojo::Type::Organization::ApiInsights::SummaryStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats>
 
@@ -332,8 +320,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}>.
 Get summary stats by actor. It takes a required C<min_timestamp> and an
 optional C<max_timestamp>, and returns a
-L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::SummaryStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-actor>
 
@@ -342,8 +329,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/summary-stats/users/{user_id}>. Get
 summary stats by user. It takes a required C<min_timestamp> and an
 optional C<max_timestamp>, and returns a
-L<Ghojo::Type::Organization::ApiInsights::SummaryStats>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::SummaryStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summary-stats-by-user>
 
@@ -352,8 +338,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-summa
 C<GET /orgs/{org}/insights/api/time-stats>. Get time stats. It takes
 the required C<min_timestamp> and C<timestamp_increment> and an
 optional C<max_timestamp>, and returns a list of
-L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not implemented
-yet.
+L<Ghojo::Type::Organization::ApiInsights::TimeStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats>
 
@@ -362,8 +347,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-
 C<GET /orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}>.
 Get time stats by actor. It takes the required C<min_timestamp> and
 C<timestamp_increment> and an optional C<max_timestamp>, and returns a
-list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not
-implemented yet.
+list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-actor>
 
@@ -372,8 +356,7 @@ L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-
 C<GET /orgs/{org}/insights/api/time-stats/users/{user_id}>. Get time
 stats by user. It takes the required C<min_timestamp> and
 C<timestamp_increment> and an optional C<max_timestamp>, and returns a
-list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>. Not
-implemented yet.
+list of L<Ghojo::Type::Organization::ApiInsights::TimeStats>.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-time-stats-by-user>
 
@@ -383,8 +366,7 @@ C<GET /orgs/{org}/insights/api/user-stats/{user_id}>. Get user stats.
 It takes a required C<min_timestamp> and the optional C<max_timestamp>,
 C<direction>, C<sort>, C<actor_name_substring>, C<per_page> and
 C<page>, and returns a list of
-L<Ghojo::Type::Organization::ApiInsights::UserStats>, in pages. Not
-implemented yet.
+L<Ghojo::Type::Organization::ApiInsights::UserStats>, in pages.
 
 L<https://docs.github.com/rest/orgs/api-insights?apiVersion=2026-03-10#get-user-stats>
 

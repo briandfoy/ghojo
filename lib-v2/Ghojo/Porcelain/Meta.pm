@@ -47,6 +47,11 @@ C<s>, the octocat says TEXT.
 Get a random sentence from the Zen of GitHub, as a
 L<Ghojo::Type::Value::Raw>.
 
+=item * meta_root
+
+Get the URL templates at the root of the API, as a
+L<Ghojo::Type::Meta::Root>.
+
 =back
 
 =head2 Stubs
@@ -60,11 +65,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 Get the REST API versions that GitHub supports, as a list of
 L<Ghojo::Type::Value::Date>.
-
-=item * meta_root
-
-Get the URL templates at the root of the API, as a
-L<Ghojo::Type::Meta::Root>.
 
 =back
 
