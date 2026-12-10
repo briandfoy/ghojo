@@ -271,10 +271,6 @@ Send a repository dispatch event.
 
 Fork a repository.
 
-=item * repos_create_org_ruleset
-
-Create a repository ruleset for an organization.
-
 =item * repos_create_pages_deployment
 
 Create a GitHub Pages deployment.
@@ -350,10 +346,6 @@ Delete a deployment branch policy.
 =item * repos_delete_invitation
 
 Delete a repository invitation.
-
-=item * repos_delete_org_ruleset
-
-Delete an organization's repository ruleset.
 
 =item * repos_delete_pages_site
 
@@ -530,22 +522,6 @@ Get the latest GitHub Pages build.
 =item * repos_get_latest_release
 
 Get a repository's latest release.
-
-=item * repos_get_org_rule_suite
-
-Get an organization rule suite.
-
-=item * repos_get_org_rule_suites
-
-List an organization's rule suites.
-
-=item * repos_get_org_ruleset
-
-Get an organization's repository ruleset.
-
-=item * repos_get_org_rulesets
-
-Get all of an organization's repository rulesets.
 
 =item * repos_get_pages
 
@@ -850,10 +826,6 @@ Update information about a GitHub Pages site.
 =item * repos_update_invitation
 
 Update a repository invitation.
-
-=item * repos_update_org_ruleset
-
-Update an organization's repository ruleset.
 
 =item * repos_update_pull_request_review_protection
 
