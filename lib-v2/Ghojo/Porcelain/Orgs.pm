@@ -531,34 +531,6 @@ Update an organization webhook.
 
 Update an organization webhook's configuration.
 
-=item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Create an organization repository ruleset.
-
-=item * repos_delete_org_ruleset( org => ORG, ruleset_id => ID )
-
-Delete an organization repository ruleset.
-
-=item * repos_get_org_rule_suite( org => ORG, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
-
-Get an organization rule suite.
-
-=item * repos_get_org_rule_suites( org => ORG [, ref => REF, repository_name => NAME, time_period => PERIOD, actor_name => NAME, rule_suite_result => RESULT, evaluate_status => STATUS, per_page => N, page => N ] )
-
-List an organization's rule suites.
-
-=item * repos_get_org_ruleset( org => ORG, ruleset_id => ID )
-
-Get an organization repository ruleset.
-
-=item * repos_get_org_rulesets( org => ORG [, per_page => N, page => N, targets => TARGETS ] )
-
-List an organization's repository rulesets.
-
-=item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Update an organization repository ruleset.
-
 =back
 
 =head1 SEE ALSO

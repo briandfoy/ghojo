@@ -117,21 +117,17 @@ subtest 'sanity' => sub {
 
 =item * operations
 
-The table has 114 operations in GitHub's C<orgs> category: 107
-C<orgs/> operations and 7 C<repos/>. The category's C<api-insights/>
-operations are in L<Ghojo::Plumbing::ApiInsights>, and its
-C<hosted-compute/> operations are in L<Ghojo::Plumbing::HostedCompute>.
+The table has all 107 operations whose C<operationId> starts with
+C<orgs/>. The rest of GitHub's C<orgs> category is in
+L<Ghojo::Plumbing::ApiInsights>, L<Ghojo::Plumbing::HostedCompute>,
+and L<Ghojo::Plumbing::Repos>.
 
 =cut
 
 subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
-	is scalar @operations, 114, 'has 114 operations';
-
-	my %prefixes = ( 'orgs' => 107, 'repos' => 7 );
-	foreach my $prefix ( sort keys %prefixes ) {
-		is scalar( grep { m{\A\Q$prefix\E/} } @operations ), $prefixes{$prefix}, "has $prefixes{$prefix} $prefix operations";
-		}
+	is scalar @operations, 107, 'has 107 operations';
+	is scalar( grep { ! m{\Aorgs/} } @operations ), 0, 'every one is an orgs operation';
 	};
 
 =item * implemented
@@ -198,7 +194,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 63, 'has 63 stubs';
+	is scalar @stubs, 56, 'has 56 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};

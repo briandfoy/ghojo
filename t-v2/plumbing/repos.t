@@ -90,17 +90,17 @@ subtest 'sanity' => sub {
 
 =item * operations
 
-The table has the 197 operations whose C<operationId> starts with
-C<repos/>, but not the organization ruleset and rule suite operations,
-which are in L<Ghojo::Plumbing::Orgs>.
+The table has all 204 operations whose C<operationId> starts with
+C<repos/>, including the 7 organization ruleset and rule suite
+operations in GitHub's C<orgs> category.
 
 =cut
 
 subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
-	is scalar @operations, 197, 'has 197 operations';
+	is scalar @operations, 204, 'has 204 operations';
 	is scalar( grep { ! m{\Arepos/} } @operations ), 0, 'every one is a repos operation';
-	is scalar( grep { m{\Arepos/[a-z-]+-org-rule} } @operations ), 0, 'no organization ruleset operations';
+	is scalar( grep { m{\Arepos/[a-z-]+-org-rule} } @operations ), 7, 'has 7 organization ruleset operations';
 	};
 
 =item * implemented
@@ -165,7 +165,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 173, 'has 173 stubs';
+	is scalar @stubs, 180, 'has 180 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};

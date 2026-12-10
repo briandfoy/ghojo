@@ -627,6 +627,28 @@ my %Endpoints = (
 		summary     => 'Create or update file contents',
 		docs        => 'https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#create-or-update-file-contents',
 		},
+	'repos/create-org-ruleset' => {
+		method      => 'POST',
+		path        => '/orgs/{org}/rulesets',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string', required => true  },
+			{ name => 'name',          in => 'body', type => 'string', required => true  },
+			{ name => 'target',        in => 'body', type => 'string', required => false },
+			{ name => 'enforcement',   in => 'body', type => 'string', required => true  },
+			{ name => 'bypass_actors', in => 'body', type => 'array',  required => false },
+			{ name => 'conditions',    in => 'body', type => 'object', required => false },
+			{ name => 'rules',         in => 'body', type => 'array',  required => false },
+			],
+		success     => [ 201 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Create an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset',
+		},
 	'repos/create-pages-deployment' => {
 		method      => 'POST',
 		path        => '/repos/{owner}/{repo}/pages/deployments',
@@ -1047,6 +1069,23 @@ my %Endpoints = (
 		scopes      => [],
 		summary     => 'Delete a repository invitation',
 		docs        => 'https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#delete-a-repository-invitation',
+		},
+	'repos/delete-org-ruleset' => {
+		method      => 'DELETE',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path', type => 'string',  required => true },
+			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 204 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [],
+		returns     => undef,
+		scopes      => [],
+		summary     => 'Delete an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset',
 		},
 	'repos/delete-pages-site' => {
 		method      => 'DELETE',
@@ -1940,6 +1979,84 @@ my %Endpoints = (
 		scopes      => [],
 		summary     => 'Get the latest release',
 		docs        => 'https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-the-latest-release',
+		},
+	'repos/get-org-rule-suite' => {
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/rule-suites/{rule_suite_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
+			{ name => 'rule_suite_id',    in => 'path',  type => 'integer', required => true  },
+			{ name => 'include_metadata', in => 'query', type => 'boolean', required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
+		scopes      => [],
+		summary     => 'Get an organization rule suite',
+		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite',
+		},
+	'repos/get-org-rule-suites' => {
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/rule-suites',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',               in => 'path',  type => 'string',  required => true  },
+			{ name => 'ref',               in => 'query', type => 'string',  required => false },
+			{ name => 'repository_name',   in => 'query', type => 'string',  required => false },
+			{ name => 'time_period',       in => 'query', type => 'string',  required => false },
+			{ name => 'actor_name',        in => 'query', type => 'string',  required => false },
+			{ name => 'rule_suite_result', in => 'query', type => 'string',  required => false },
+			{ name => 'evaluate_status',   in => 'query', type => 'string',  required => false },
+			{ name => 'per_page',          in => 'query', type => 'integer', required => false },
+			{ name => 'page',              in => 'query', type => 'integer', required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Repository::RuleSuite',
+		scopes      => [],
+		summary     => 'List organization rule suites',
+		docs        => 'https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites',
+		},
+	'repos/get-org-ruleset' => {
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',        in => 'path', type => 'string',  required => true },
+			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Get an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset',
+		},
+	'repos/get-org-rulesets' => {
+		method      => 'GET',
+		path        => '/orgs/{org}/rulesets',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',      in => 'path',  type => 'string',  required => true  },
+			{ name => 'per_page', in => 'query', type => 'integer', required => false },
+			{ name => 'page',     in => 'query', type => 'integer', required => false },
+			{ name => 'targets',  in => 'query', type => 'string',  required => false },
+			],
+		success     => [ 200 ],
+		pages       => true,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Get all organization repository rulesets',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organization-repository-rulesets',
 		},
 	'repos/get-pages' => {
 		method      => 'GET',
@@ -3625,6 +3742,29 @@ my %Endpoints = (
 		summary     => 'Update a repository invitation',
 		docs        => 'https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#update-a-repository-invitation',
 		},
+	'repos/update-org-ruleset' => {
+		method      => 'PUT',
+		path        => '/orgs/{org}/rulesets/{ruleset_id}',
+		stub        => true,
+		parameters  => [
+			{ name => 'org',           in => 'path', type => 'string',  required => true  },
+			{ name => 'ruleset_id',    in => 'path', type => 'integer', required => true  },
+			{ name => 'name',          in => 'body', type => 'string',  required => false },
+			{ name => 'target',        in => 'body', type => 'string',  required => false },
+			{ name => 'enforcement',   in => 'body', type => 'string',  required => false },
+			{ name => 'bypass_actors', in => 'body', type => 'array',   required => false },
+			{ name => 'conditions',    in => 'body', type => 'object',  required => false },
+			{ name => 'rules',         in => 'body', type => 'array',   required => false },
+			],
+		success     => [ 200 ],
+		pages       => false,
+		list_key    => undef,
+		media_types => [ 'application/json' ],
+		returns     => 'Ghojo::Type::Ruleset',
+		scopes      => [],
+		summary     => 'Update an organization repository ruleset',
+		docs        => 'https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset',
+		},
 	'repos/update-pull-request-review-protection' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews',
@@ -3823,9 +3963,10 @@ Ghojo::Plumbing::Repos - the repository operations
 
 =head1 DESCRIPTION
 
-This is the table of GitHub's operations whose C<operationId> starts with C<repos/>,
-except the organization ruleset and rule suite operations, which are in
-L<Ghojo::Plumbing::Orgs>.
+This is the table of GitHub's operations whose C<operationId> starts with
+C<repos/>, including the organization ruleset and rule suite operations
+that GitHub lists in its C<orgs> category.
+
 The endpoint table maps each operation's C<operationId> to what Ghojo needs
 to make the request and handle the response:
 
@@ -4178,6 +4319,16 @@ contents. It returns a L<Ghojo::Type::Repository::Content::FileCommit>.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#create-or-update-file-contents>
 
+=item * repos/create-org-ruleset
+
+C<POST /orgs/{org}/rulesets>. Create an organization repository
+ruleset. It takes the required C<name> and C<enforcement> and the
+optional C<target>, C<bypass_actors>, C<conditions> and C<rules>, and
+returns the new ruleset as a L<Ghojo::Type::Ruleset>. Not implemented
+yet.
+
+L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#create-an-organization-repository-ruleset>
+
 =item * repos/create-pages-deployment
 
 C<POST /repos/{owner}/{repo}/pages/deployments>. Create a GitHub Pages
@@ -4359,6 +4510,13 @@ repository invitation. GitHub's answer has no body. Not implemented
 yet.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#delete-a-repository-invitation>
+
+=item * repos/delete-org-ruleset
+
+C<DELETE /orgs/{org}/rulesets/{ruleset_id}>. Delete an organization
+repository ruleset. It returns no body. Not implemented yet.
+
+L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset>
 
 =item * repos/delete-pages-site
 
@@ -4778,6 +4936,40 @@ the newest published release that isn't a draft or a prerelease. It
 returns a L<Ghojo::Type::Repository::Release>. Not implemented yet.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-the-latest-release>
+
+=item * repos/get-org-rule-suite
+
+C<GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}>. Get an
+organization rule suite. It takes an optional C<include_metadata>, and
+returns a L<Ghojo::Type::Repository::RuleSuite>. Not implemented yet.
+
+L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite>
+
+=item * repos/get-org-rule-suites
+
+C<GET /orgs/{org}/rulesets/rule-suites>. List organization rule suites.
+It takes the optional C<ref>, C<repository_name>, C<time_period>,
+C<actor_name>, C<rule_suite_result>, C<evaluate_status>, C<per_page>
+and C<page>, and returns a list of
+L<Ghojo::Type::Repository::RuleSuite>, in pages. Not implemented yet.
+
+L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organization-rule-suites>
+
+=item * repos/get-org-ruleset
+
+C<GET /orgs/{org}/rulesets/{ruleset_id}>. Get an organization
+repository ruleset. It returns a L<Ghojo::Type::Ruleset>. Not
+implemented yet.
+
+L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset>
+
+=item * repos/get-org-rulesets
+
+C<GET /orgs/{org}/rulesets>. Get all organization repository rulesets.
+It takes the optional C<targets>, C<per_page> and C<page>, and returns
+a list of L<Ghojo::Type::Ruleset>, in pages. Not implemented yet.
+
+L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organization-repository-rulesets>
 
 =item * repos/get-pages
 
@@ -5527,6 +5719,15 @@ repository invitation's C<permissions>. It returns the updated
 L<Ghojo::Type::Repository::Invitation>. Not implemented yet.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#update-a-repository-invitation>
+
+=item * repos/update-org-ruleset
+
+C<PUT /orgs/{org}/rulesets/{ruleset_id}>. Update an organization
+repository ruleset. It takes the optional C<name>, C<target>,
+C<enforcement>, C<bypass_actors>, C<conditions> and C<rules>, and
+returns the ruleset as a L<Ghojo::Type::Ruleset>. Not implemented yet.
+
+L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset>
 
 =item * repos/update-pull-request-review-protection
 

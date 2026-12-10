@@ -271,6 +271,10 @@ Send a repository dispatch event.
 
 Fork a repository.
 
+=item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Create an organization repository ruleset.
+
 =item * repos_create_pages_deployment( owner => OWNER, repo => REPO, pages_build_version => VERSION, oidc_token => TOKEN [, artifact_id => ID, artifact_url => URL, environment => NAME ] )
 
 Create a GitHub Pages deployment.
@@ -346,6 +350,10 @@ Delete a deployment branch policy.
 =item * repos_delete_invitation( owner => OWNER, repo => REPO, invitation_id => ID )
 
 Delete a repository invitation.
+
+=item * repos_delete_org_ruleset( org => ORG, ruleset_id => ID )
+
+Delete an organization repository ruleset.
 
 =item * repos_delete_pages_site( owner => OWNER, repo => REPO )
 
@@ -522,6 +530,22 @@ Get the latest GitHub Pages build.
 =item * repos_get_latest_release( owner => OWNER, repo => REPO )
 
 Get a repository's latest release.
+
+=item * repos_get_org_rule_suite( org => ORG, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
+
+Get an organization rule suite.
+
+=item * repos_get_org_rule_suites( org => ORG [, ref => REF, repository_name => NAME, time_period => PERIOD, actor_name => NAME, rule_suite_result => RESULT, evaluate_status => STATUS, per_page => N, page => N ] )
+
+List an organization's rule suites.
+
+=item * repos_get_org_ruleset( org => ORG, ruleset_id => ID )
+
+Get an organization repository ruleset.
+
+=item * repos_get_org_rulesets( org => ORG [, per_page => N, page => N, targets => TARGETS ] )
+
+List an organization's repository rulesets.
 
 =item * repos_get_pages( owner => OWNER, repo => REPO )
 
@@ -826,6 +850,10 @@ Update information about a GitHub Pages site.
 =item * repos_update_invitation( owner => OWNER, repo => REPO, invitation_id => ID [, permissions => PERMISSION ] )
 
 Update a repository invitation.
+
+=item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Update an organization repository ruleset.
 
 =item * repos_update_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH [, dismissal_restrictions => HASH_REF, dismiss_stale_reviews => BOOLEAN, require_code_owner_reviews => BOOLEAN, required_approving_review_count => N, require_last_push_approval => BOOLEAN, bypass_pull_request_allowances => HASH_REF ] )
 
