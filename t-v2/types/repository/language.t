@@ -8,8 +8,8 @@ language.t - test Ghojo::Type::Repository::Language
 
 =head1 DESCRIPTION
 
-These tests check L<Ghojo::Type::Repository::Language>, which holds the
-languages GitHub detected in a repository and their byte counts.
+These tests check L<Ghojo::Type::Repository::Language>, one language
+GitHub detected in a repository and its byte count.
 
 =head1 TESTS
 
@@ -24,7 +24,7 @@ use lib qw(lib-v2);
 
 my $class = 'Ghojo::Type::Repository::Language';
 
-my %counts = ( C => 78769, Python => 7769 );
+my %python = ( key => 'Python', value => 7769 );
 
 =item * sanity
 
@@ -34,10 +34,10 @@ and has its methods.
 =cut
 
 subtest 'sanity' => sub {
-	use_ok( $class );
-	isa_ok( $class, 'Ghojo::Type::Base' );
-	isa_ok( $class, 'Hash::AsObject' );
-	can_ok( $class, qw(new count_for has_language languages) );
+	use_ok $class;
+	isa_ok $class, 'Ghojo::Type::Base';
+	isa_ok $class, 'Hash::AsObject';
+	can_ok $class, qw(new key value name bytes);
 	} or do {
 		diag 'sanity failed, cannot continue';
 		done_testing;
@@ -46,76 +46,38 @@ subtest 'sanity' => sub {
 
 =item * new
 
-The object keeps every language it is given, and has no languages when
-it is given nothing.
+The object keeps C<key> and C<value> without a warning and without
+changing the hash it is given.
 
 =cut
 
 subtest 'new' => sub {
-	my $languages = $class->new( { %counts } );
-	isa_ok( $languages, $class );
-	is_deeply( [ sort keys $languages->%* ], [ qw(C Python) ], 'keeps every language' );
-
-	my $empty = $class->new;
-	isa_ok( $empty, $class, 'with no argument' );
-	is_deeply( [ $empty->languages ], [], 'no argument has no languages' );
-	};
-
-=item * count_for
-
-C<count_for> finds a language's count in any case, and returns C<undef>
-without a warning for a missing language.
-
-=cut
-
-subtest 'count_for' => sub {
-	my $languages = $class->new( { %counts } );
-	is( $languages->count_for( 'Python' ), 7769, 'same case' );
-	is( $languages->count_for( 'python' ), 7769, 'lower case' );
-	is( $languages->count_for( 'PYTHON' ), 7769, 'upper case' );
-
 	my @warnings;
 	local $SIG{__WARN__} = sub { push @warnings, @_ };
-	ok( ! defined $languages->count_for( 'Perl' ), 'missing language is undef' );
-	is( scalar @warnings, 0, 'missing language does not warn' );
+
+	my $hash = { %python };
+	my $language = $class->new( $hash );
+	isa_ok $language, $class;
+	is_deeply [ sort keys $language->%* ], [ qw(key value) ], 'keeps key and value';
+	is scalar @warnings, 0, 'does not warn';
+	is ref $hash, 'HASH', 'leaves the hash unblessed';
 	};
 
-=item * has_language
+=item * name and bytes
 
-C<has_language> reports whether the object has a language, in any case.
+C<name> is the key and C<bytes> is the value, even when it is 0.
 
 =cut
 
-subtest 'has_language' => sub {
-	my $languages = $class->new( { %counts } );
-	ok( $languages->has_language( 'Python' ), 'same case' );
-	ok( $languages->has_language( 'python' ), 'lower case' );
-	ok( $languages->has_language( 'c' ),      'single letter, lower case' );
-	ok( ! $languages->has_language( 'Perl' ), 'missing language' );
+subtest 'name and bytes' => sub {
+	my $language = $class->new( { %python } );
+	is $language->name, 'Python', 'name';
+	is $language->bytes, 7769, 'bytes';
+
+	is $class->new( { key => 'Perl', value => 0 } )->bytes, 0, 'zero bytes';
 	};
 
-=item * languages
-
-C<languages> lists the languages sorted without regard to case.
-
-=cut
-
-subtest 'languages' => sub {
-	my $languages = $class->new( { Perl => 3, awk => 2, C => 1 } );
-	is_deeply( [ $languages->languages ], [ qw(awk C Perl) ], 'sorted without regard to case' );
-	};
-
-=item * no fixed fields
-
-The language names are the keys, so there is no fixed list of fields.
-
-=cut
-
-subtest 'no fixed fields' => sub {
-	is_deeply( [ $class->_accepts ], [], 'accepts no fixed fields' );
-	};
-
-done_testing();
+done_testing;
 
 =back
 
