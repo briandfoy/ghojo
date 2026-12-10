@@ -96,7 +96,11 @@ sub new ( $class, %args ) {
 
 Send the request that ENDPOINT, an entry from an endpoint table,
 describes, and wait for the answer. ARGS has a value for each
-placeholder in the endpoint's path, such as C<owner> and C<repo>.
+placeholder in the endpoint's path, such as C<owner> and C<repo>, and
+can have a value for any of the endpoint's query parameters, such as
+C<per_page>, which go in the URL's query string, and for any of its
+body parameters, such as C<title>, which go in a JSON object as the
+request's body. With no body values, the request has no body.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or a L<Ghojo::Result::Failure> holding the error:
@@ -109,8 +113,9 @@ ENDPOINT is a stub that Ghojo doesn't implement yet. Nothing is sent.
 
 =item * L<Ghojo::Error::Validation>
 
-ARGS is missing a path value, or has one the path doesn't use, and
-nothing is sent. Or GitHub answered 422 because it didn't accept what
+ARGS is missing a path value or a required query or body value, or has
+a value that is not one of the endpoint's path, query, or body
+parameters, and nothing is sent. Or GitHub answered 422 because it didn't accept what
 the request sent.
 
 =item * L<Ghojo::Error::NeedsAuth>
@@ -175,6 +180,25 @@ sub request_p ( $self, $endpoint, %args ) {
 			: do { push @errors, "Missing path value <$1>"; '' }
 		}gaer;
 
+	my %query;
+	my %body;
+	foreach my $parameter ( $endpoint->{parameters}->@* ) {
+		next if $parameter->{in} eq 'path';
+		my $name = $parameter->{name};
+
+		unless( exists $args{$name} ) {
+			push @errors, "Missing $parameter->{in} value <$name>" if $parameter->{required};
+			next;
+			}
+
+		if( $parameter->{in} eq 'query' ) {
+			$query{$name} = delete $args{$name};
+			}
+		elsif( $parameter->{in} eq 'body' ) {
+			$body{$name} = delete $args{$name};
+			}
+		}
+
 	push @errors, map { "Unknown argument <$_>" } sort keys %args;
 
 	if( @errors ) {
@@ -182,8 +206,9 @@ sub request_p ( $self, $endpoint, %args ) {
 		return Mojo::Promise->resolve( Ghojo::Result::Base->new( errors => \@validation ) );
 		}
 
-	my $url = $self->{base_url}->clone->path( $path );
-	my $tx  = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers );
+	my $url = $self->{base_url}->clone->path( $path )->query( \%query );
+	my @body = %body ? ( json => \%body ) : ();
+	my $tx  = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers => @body );
 
 	$self->{ua}->start_p( $tx )
 		->then( sub ( $tx ) { $self->_result( $endpoint, $tx->res ) } )
