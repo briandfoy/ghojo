@@ -181,31 +181,93 @@ Ghojo doesn't implement yet:
 
 =item * L<Ghojo::Porcelain::AgentAutomations>
 
+=item * L<Ghojo::Porcelain::AgentMerge>
+
+=item * L<Ghojo::Porcelain::AgentTasks>
+
+=item * L<Ghojo::Porcelain::Agents>
+
 =item * L<Ghojo::Porcelain::ApiInsights>
+
+=item * L<Ghojo::Porcelain::Apps>
+
+=item * L<Ghojo::Porcelain::Billing>
+
+=item * L<Ghojo::Porcelain::Campaigns>
+
+=item * L<Ghojo::Porcelain::Checks>
+
+=item * L<Ghojo::Porcelain::Classroom>
+
+=item * L<Ghojo::Porcelain::CodeQuality>
+
+=item * L<Ghojo::Porcelain::CodeScanning>
+
+=item * L<Ghojo::Porcelain::CodeSecurity>
+
+=item * L<Ghojo::Porcelain::CodesOfConduct>
 
 =item * L<Ghojo::Porcelain::Codespaces>
 
+=item * L<Ghojo::Porcelain::Copilot>
+
+=item * L<Ghojo::Porcelain::CopilotSpaces>
+
+=item * L<Ghojo::Porcelain::Credentials>
+
 =item * L<Ghojo::Porcelain::Dependabot>
+
+=item * L<Ghojo::Porcelain::DependencyGraph>
+
+=item * L<Ghojo::Porcelain::Emojis>
 
 =item * L<Ghojo::Porcelain::Gists>
 
+=item * L<Ghojo::Porcelain::Git>
+
+=item * L<Ghojo::Porcelain::Gitignore>
+
 =item * L<Ghojo::Porcelain::HostedCompute>
+
+=item * L<Ghojo::Porcelain::Interactions>
 
 =item * L<Ghojo::Porcelain::Issues>
 
 =item * L<Ghojo::Porcelain::Licenses>
 
+=item * L<Ghojo::Porcelain::Markdown>
+
 =item * L<Ghojo::Porcelain::Meta>
+
+=item * L<Ghojo::Porcelain::Migrations>
 
 =item * L<Ghojo::Porcelain::Oidc>
 
 =item * L<Ghojo::Porcelain::Orgs>
 
+=item * L<Ghojo::Porcelain::Packages>
+
+=item * L<Ghojo::Porcelain::PrivateRegistries>
+
+=item * L<Ghojo::Porcelain::Projects>
+
+=item * L<Ghojo::Porcelain::PullRequestStacks>
+
 =item * L<Ghojo::Porcelain::Pulls>
 
 =item * L<Ghojo::Porcelain::RateLimit>
 
+=item * L<Ghojo::Porcelain::Reactions>
+
 =item * L<Ghojo::Porcelain::Repos>
+
+=item * L<Ghojo::Porcelain::Search>
+
+=item * L<Ghojo::Porcelain::SecretScanning>
+
+=item * L<Ghojo::Porcelain::SecurityAdvisories>
+
+=item * L<Ghojo::Porcelain::Teams>
 
 =item * L<Ghojo::Porcelain::Users>
 
