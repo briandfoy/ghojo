@@ -45,6 +45,7 @@ Each one has an C<endpoints> method that returns its endpoint table.
 sub sections ( $class ) {
 	qw(
 		Actions
+		Activity
 		ApiInsights
 		Codespaces
 		Dependabot
@@ -73,6 +74,8 @@ sub sections ( $class ) {
 L<https://docs.github.com/en/rest/about-the-rest-api/api-versions?apiVersion=2026-03-10>
 
 =item * L<Ghojo::Plumbing::Actions>
+
+=item * L<Ghojo::Plumbing::Activity>
 
 =item * L<Ghojo::Plumbing::ApiInsights>
 

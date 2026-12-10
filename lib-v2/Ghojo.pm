@@ -177,6 +177,8 @@ Ghojo doesn't implement yet:
 
 =item * L<Ghojo::Porcelain::Actions>
 
+=item * L<Ghojo::Porcelain::Activity>
+
 =item * L<Ghojo::Porcelain::ApiInsights>
 
 =item * L<Ghojo::Porcelain::Codespaces>
