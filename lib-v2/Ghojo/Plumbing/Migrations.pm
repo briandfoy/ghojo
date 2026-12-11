@@ -245,7 +245,6 @@ my %Endpoints = (
 	'migrations/map-commit-author' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/import/authors/{author_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true  },
@@ -265,7 +264,6 @@ my %Endpoints = (
 	'migrations/set-lfs-preference' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/import/lfs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true },
 			{ name => 'repo',    in => 'path', type => 'string', required => true },
@@ -384,7 +382,6 @@ my %Endpoints = (
 	'migrations/update-import' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/import',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -644,9 +641,10 @@ L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#list-reposi
 
 C<PATCH /repos/{owner}/{repo}/import/authors/{author_id}>. Map a
 commit author from a source import to a new Git C<email> and C<name>.
-It returns the L<Ghojo::Type::Repository::Import::Author>. GitHub has
-deprecated this operation and no longer answers it. Not implemented
-yet.
+C<owner>, C<repo> and C<author_id> are required; C<email> and C<name>
+are optional. A success, a 200, holds the updated
+L<Ghojo::Type::Repository::Import::Author>. GitHub has deprecated this
+operation and no longer answers it.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#map-a-commit-author>
 
@@ -654,9 +652,10 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#m
 
 C<PATCH /repos/{owner}/{repo}/import/lfs>. Update Git LFS preference
 for a source import: C<use_lfs> is C<opt_in> to keep large files in Git
-LFS or C<opt_out> to remove them. It returns a
+LFS or C<opt_out> to remove them. C<owner>, C<repo> and C<use_lfs>
+are required. A success, a 200, holds the
 L<Ghojo::Type::Repository::Import>. GitHub has deprecated this
-operation and no longer answers it. Not implemented yet.
+operation and no longer answers it.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#update-git-lfs-preference>
 
@@ -732,10 +731,11 @@ L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#unlock-an-o
 
 C<PATCH /repos/{owner}/{repo}/import>. Update a source import with new
 credentials, C<vcs_username> and C<vcs_password>, or with a project
-choice, C<vcs> and C<tfvc_project>. With none of them, it restarts the
-import. It returns a L<Ghojo::Type::Repository::Import>. GitHub has
-deprecated this operation and no longer answers it. Not implemented
-yet.
+choice, C<vcs> and C<tfvc_project>. C<owner> and C<repo> are
+required; the others are optional, and with none of them it restarts
+the import. A success, a 200, holds the
+L<Ghojo::Type::Repository::Import>. GitHub has deprecated this
+operation and no longer answers it.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#update-an-import>
 

@@ -36,6 +36,7 @@ my $missing_org = 'ghojo-no-such-org';
 my %implemented = (
 	'hosted-compute/create-network-configuration-for-org'  => [ 'POST /orgs/{org}/settings/network-configurations', 'Ghojo::Type::Organization::NetworkConfiguration' ],
 	'hosted-compute/delete-network-configuration-from-org' => [ 'DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}', undef ],
+	'hosted-compute/update-network-configuration-for-org'  => [ 'PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}', 'Ghojo::Type::Organization::NetworkConfiguration' ],
 	);
 
 my %operations = (
@@ -48,6 +49,12 @@ my %operations = (
 	'hosted-compute/delete-network-configuration-from-org' => {
 		success  => [ 204 ],
 		body     => [],
+		required => [],
+		scopes   => [ 'write:network_configurations' ],
+		},
+	'hosted-compute/update-network-configuration-for-org' => {
+		success  => [ 200 ],
+		body     => [ qw(name compute_service network_settings_ids failover_network_settings_ids failover_network_enabled) ],
 		required => [],
 		scopes   => [ 'write:network_configurations' ],
 		},
@@ -112,8 +119,8 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a network configuration succeeds with a 201, and deleting one
-with a 204.
+Creating a network configuration succeeds with a 201, updating one with
+a 200, and deleting one with a 204.
 
 =cut
 
@@ -126,7 +133,8 @@ subtest 'success' => sub {
 =item * body parameters
 
 Each implemented operation lists what goes in its body, in GitHub's
-order, and which of those values it requires. Deleting a network
+order, and which of those values it requires. Updating a network
+configuration requires none of its values. Deleting a network
 configuration sends no body.
 
 =cut
@@ -141,7 +149,7 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Creating or deleting a network configuration needs
+Creating, updating or deleting a network configuration needs
 C<write:network_configurations>.
 
 =cut
@@ -182,7 +190,7 @@ parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 4, 'has 4 stubs';
+	is scalar @stubs, 3, 'has 3 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -238,8 +246,8 @@ subtest 'Ghojo methods' => sub {
 
 =item * authenticated
 
-With the token, creating or deleting a network configuration for an
-organization that doesn't exist gets a 404, so nothing changes.
+With the token, creating, updating or deleting a network configuration
+for an organization that doesn't exist gets a 404, so nothing changes.
 
 =cut
 
@@ -253,6 +261,14 @@ subtest 'authenticated' => sub {
 			org                  => $missing_org,
 			name                 => 'ghojo-no-such-configuration',
 			network_settings_ids => [ 'ghojo-no-such-settings' ],
+			)
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( hosted_compute_update_network_configuration_for_org =>
+			org                      => $missing_org,
+			network_configuration_id => 'ghojo-no-such-configuration',
+			name                     => 'ghojo-no-such-configuration',
 			)
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )

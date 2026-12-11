@@ -65,9 +65,11 @@ my %implemented = (
 	'users/get-public-ssh-key-for-authenticated-user'     => [ 'GET /user/keys/{key_id}',                                       'Ghojo::Type::User::SSHKey' ],
 	'users/get-ssh-signing-key-for-authenticated-user'    => [ 'GET /user/ssh_signing_keys/{ssh_signing_key_id}',               'Ghojo::Type::User::SSHSigningKey' ],
 	'users/list-attestations-bulk'                        => [ 'POST /users/{username}/attestations/bulk-list',                 'Ghojo::Type::Attestation::BulkList' ],
+	'users/set-primary-email-visibility-for-authenticated-user' => [ 'PATCH /user/email/visibility',                            'Ghojo::Type::User::Email' ],
 	'users/unblock'                                       => [ 'DELETE /user/blocks/{username}',                                undef ],
 	'users/unfollow'                                      => [ 'DELETE /user/following/{username}',                             undef ],
 	'users/update-authenticated'                          => [ 'PATCH /user',                                                   'Ghojo::Type::User' ],
+	'users/update-issue-field-for-authenticated-user'     => [ 'PATCH /user/issue-fields/{issue_field_id}',                     'Ghojo::Type::User::IssueField' ],
 	'users/update-issue-type-for-authenticated-user'      => [ 'PUT /user/issue-types/{issue_type_id}',                         'Ghojo::Type::Organization::IssueType' ],
 	);
 
@@ -105,7 +107,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 33 implemented operations has its method and path, every
+Each of the 35 implemented operations has its method and path, every
 key of a full entry, and a C<users> doc link pinned to the API version.
 It returns its type, C<undef> when it answers with no body, or
 C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
@@ -161,7 +163,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 22, 'has 22 stubs';
+	is scalar @stubs, 20, 'has 20 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -208,6 +210,7 @@ subtest 'success' => sub {
 		'users/get-gpg-key-for-authenticated-user'            => [ 200, 304 ],
 		'users/get-public-ssh-key-for-authenticated-user'     => [ 200, 304 ],
 		'users/get-ssh-signing-key-for-authenticated-user'    => [ 200, 304 ],
+		'users/set-primary-email-visibility-for-authenticated-user' => [ 200, 304 ],
 		'users/unblock'                                       => [ 204, 304 ],
 		'users/unfollow'                                      => [ 204, 304 ],
 		'users/update-authenticated'                          => [ 200, 304 ],
@@ -238,7 +241,9 @@ subtest 'body parameters' => sub {
 		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
 		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
 		'users/list-attestations-bulk'                        => [ qw(subject_digests predicate_type) ],
+		'users/set-primary-email-visibility-for-authenticated-user' => [ qw(visibility) ],
 		'users/update-authenticated'                          => [ qw(name email blog twitter_username company location hireable bio) ],
+		'users/update-issue-field-for-authenticated-user'     => [ qw(name description visibility options) ],
 		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled description color) ],
 		);
 
@@ -253,6 +258,7 @@ subtest 'body parameters' => sub {
 		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
 		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
 		'users/list-attestations-bulk'                        => [ qw(subject_digests) ],
+		'users/set-primary-email-visibility-for-authenticated-user' => [ qw(visibility) ],
 		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled) ],
 		);
 
@@ -291,6 +297,7 @@ subtest 'scopes' => sub {
 		'users/get-public-ssh-key-for-authenticated-user'     => [ 'read:public_key' ],
 		'users/get-ssh-signing-key-for-authenticated-user'    => [ 'read:ssh_signing_key' ],
 		'users/unfollow'                                      => [ 'user:follow' ],
+		'users/update-issue-field-for-authenticated-user'     => [ 'user' ],
 		'users/update-issue-type-for-authenticated-user'      => [ 'user' ],
 		);
 
@@ -303,8 +310,9 @@ subtest 'scopes' => sub {
 
 L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
 method returns a failure with L<Ghojo::Error::NoMethod>. Adding email
-addresses, adding social accounts, creating an issue field, or listing
-attestations in bulk without a required body value is a failure with
+addresses, adding social accounts, creating an issue field, listing
+attestations in bulk, or setting the primary email's visibility
+without a required body value is a failure with
 L<Ghojo::Error::Validation>, and sends nothing.
 
 =cut
@@ -336,6 +344,10 @@ subtest 'Ghojo methods' => sub {
 
 		->can_call_ok( 'users_list_attestations_bulk' )
 		->call_ok( users_list_attestations_bulk => username => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->can_call_ok( 'users_set_primary_email_visibility_for_authenticated_user' )
+		->call_ok( 'users_set_primary_email_visibility_for_authenticated_user' )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -382,6 +394,8 @@ account, and gets the test account by username and by id. Listing the
 test account's attestations for a digest that nothing has gets a
 L<Ghojo::Error::NotFound>, because GitHub answers 404 when none of the
 digests has an attestation. It only reads, so it changes nothing.
+Updating the token user's issue field with id 0, which no issue field
+has, gets a L<Ghojo::Error::NotFound>, so it changes nothing either.
 
 =cut
 
@@ -412,6 +426,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'users_list_attestations_bulk' )
 		->call_ok( users_list_attestations_bulk => username => $owner, subject_digests => [ $no_digest ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'users_update_issue_field_for_authenticated_user' )
+		->call_ok( users_update_issue_field_for_authenticated_user => issue_field_id => 0, name => 'ghojo-no-such-field' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -3481,7 +3481,6 @@ my %Endpoints = (
 	'actions/update-environment-variable' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/variables/{current_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string', required => true  },
 			{ name => 'repo',             in => 'path', type => 'string', required => true  },
@@ -3502,7 +3501,6 @@ my %Endpoints = (
 	'actions/update-hosted-runner-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/actions/hosted-runners/{hosted_runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true  },
 			{ name => 'hosted_runner_id', in => 'path', type => 'integer', required => true  },
@@ -3548,7 +3546,6 @@ my %Endpoints = (
 	'actions/update-org-variable' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/actions/variables/{current_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
 			{ name => 'current_name',            in => 'path', type => 'string', required => true  },
@@ -3591,7 +3588,6 @@ my %Endpoints = (
 	'actions/update-repo-variable' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/actions/variables/{current_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -3611,7 +3607,6 @@ my %Endpoints = (
 	'actions/update-self-hosted-runner-group-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                        in => 'path', type => 'string',  required => true  },
 			{ name => 'runner_group_id',            in => 'path', type => 'integer', required => true  },
@@ -5442,8 +5437,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-the
 C<PATCH /repos/{owner}/{repo}/environments/{environment_name}/variables/{current_name}>.
 Update an environment variable. C<current_name> is the variable's
 name now. It optionally takes C<new_name>, sent as GitHub's C<name>,
-and C<value>. This response returns no message body. Not implemented
-yet.
+and C<value>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#update-an-environment-variable>
 
@@ -5453,8 +5447,7 @@ C<PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>. Update
 a GitHub-hosted runner for an organization. It optionally takes
 C<name>, C<runner_group_id>, C<maximum_runners>, C<enable_static_ip>,
 C<size>, C<image_source>, C<image_id>, C<image_version> and
-C<image_gen>. It returns a L<Ghojo::Type::Organization::HostedRunner>. Not
-implemented yet.
+C<image_gen>. It returns a L<Ghojo::Type::Organization::HostedRunner>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#update-a-github-hosted-runner-for-an-organization>
 
@@ -5473,7 +5466,7 @@ C<PATCH /orgs/{org}/actions/variables/{current_name}>. Update an
 organization variable. C<current_name> is the variable's name now. It
 optionally takes C<new_name>, sent as GitHub's C<name>, C<value>,
 C<visibility> and C<selected_repository_ids>. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#update-an-organization-variable>
 
@@ -5491,7 +5484,7 @@ L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#update-a-r
 C<PATCH /repos/{owner}/{repo}/actions/variables/{current_name}>.
 Update a repository variable. C<current_name> is the variable's name
 now. It optionally takes C<new_name>, sent as GitHub's C<name>, and
-C<value>. This response returns no message body. Not implemented yet.
+C<value>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#update-a-repository-variable>
 
@@ -5502,7 +5495,7 @@ self-hosted runner group for an organization. It takes C<name>, and
 optionally C<visibility>, C<allows_public_repositories>,
 C<restricted_to_workflows>, C<selected_workflows> and
 C<network_configuration_id>. It returns a
-L<Ghojo::Type::Organization::RunnerGroup>. Not implemented yet.
+L<Ghojo::Type::Organization::RunnerGroup>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#update-a-self-hosted-runner-group-for-an-organization>
 

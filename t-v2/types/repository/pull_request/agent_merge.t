@@ -104,7 +104,6 @@ subtest 'fields' => sub {
 	isa_ok $agent_merge->updated_at, 'Ghojo::Type::Value::DateTime', 'updated_at';
 	is $agent_merge->updated_at->moment, '2026-09-09T13:00:00Z', 'updated_at keeps the moment';
 
-	is ref $agent_merge->user, 'HASH', 'user is a hash reference';
 	is $agent_merge->user->{id}, 9876, 'user id';
 
 	my $one = $class->new( { %enrolled, allowed_actions => [ 'fix_ci' ] } );

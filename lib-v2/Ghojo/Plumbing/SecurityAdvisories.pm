@@ -260,7 +260,6 @@ my %Endpoints = (
 	'security-advisories/update-repository-advisory' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/security-advisories/{ghsa_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string', required => true  },
 			{ name => 'repo',                in => 'path', type => 'string', required => true  },
@@ -289,7 +288,6 @@ my %Endpoints = (
 	'security-advisories/update-repository-advisory-comment' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments/{comment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -551,11 +549,16 @@ L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVers
 =item * security-advisories/update-repository-advisory
 
 C<PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}>. Update a
-repository security advisory. Every field is optional; an array such
-as C<vulnerabilities> or C<credits> replaces the whole list. Changing
-C<state> to C<published>, C<closed> or C<draft> needs more permission
-than changing the other fields. It returns the updated
-L<Ghojo::Type::Repository::Advisory>. Not implemented yet.
+repository security advisory. It needs C<owner>, C<repo> and
+C<ghsa_id>, and optionally takes C<summary>, C<description>,
+C<cve_id>, C<vulnerabilities>, C<cwe_ids>, C<credits>, either a
+C<severity> or a C<cvss_vector_string>, C<state>,
+C<collaborating_users> and C<collaborating_teams>; with none of them,
+it sends an empty body. An array such as C<vulnerabilities> or
+C<credits> replaces the whole list. Changing C<state> to C<published>,
+C<closed> or C<draft> needs more permission than changing the other
+fields. A success holds the updated
+L<Ghojo::Type::Repository::Advisory>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#update-a-repository-security-advisory>
 
@@ -563,8 +566,9 @@ L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVers
 
 C<PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments/{comment_id}>.
 Replace the C<body> of a comment on a repository security advisory. It
-returns the updated L<Ghojo::Type::Repository::Advisory::Comment>. Not
-implemented yet.
+needs C<owner>, C<repo>, C<ghsa_id>, C<comment_id> and the new
+C<body>. A success holds the updated
+L<Ghojo::Type::Repository::Advisory::Comment>.
 
 L<https://docs.github.com/rest/security-advisories/repository-advisories?apiVersion=2026-03-10#update-a-repository-advisory-comment>
 

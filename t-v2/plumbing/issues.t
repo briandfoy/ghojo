@@ -84,12 +84,14 @@ my %implemented = (
 	'issues/remove-label'                        => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}',
 	'issues/remove-relates-to'                   => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
 	'issues/remove-sub-issue'                    => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
+	'issues/reprioritize-sub-issue'              => 'PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority',
 	'issues/set-issue-field-values'              => 'PUT /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
 	'issues/set-labels'                          => 'PUT /repos/{owner}/{repo}/issues/{issue_number}/labels',
 	'issues/unlock'                              => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock',
 	'issues/unpin-comment'                       => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/pin',
 	'issues/update'                              => 'PATCH /repos/{owner}/{repo}/issues/{issue_number}',
 	'issues/update-comment'                      => 'PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}',
+	'issues/update-issue-artifact'               => 'PATCH /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
 	'issues/update-label'                        => 'PATCH /repos/{owner}/{repo}/labels/{name}',
 	'issues/update-milestone'                    => 'PATCH /repos/{owner}/{repo}/milestones/{milestone_number}',
 	);
@@ -128,21 +130,24 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 52 implemented operations has its method and path, every
+Each of the 54 implemented operations has its method and path, every
 key of a full entry, and an C<issues> doc link pinned to the API
-version. Each parameter goes in the path, the query, or the body, and
-each placeholder in its path is a required path parameter.
+version. Only updating an issue artifact has C<any_of>, which adds
+that key to the entry. Each parameter goes in the path, the query, or
+the body, and each placeholder in its path is a required path
+parameter.
 
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 52, 'has 52 implemented operations';
+	is scalar keys %implemented, 54, 'has 54 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 
 		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/issues/\S+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @misplaced = grep { $_->{in} !~ m/\A(?:path|query|body)\z/ } $endpoint->{parameters}->@*;
@@ -228,7 +233,9 @@ subtest 'returns' => sub {
 		'issues/remove-dependency-blocked-by' => 'Ghojo::Type::Repository::Issue',
 		'issues/remove-relates-to'            => 'Ghojo::Type::Repository::Issue',
 		'issues/remove-sub-issue'             => 'Ghojo::Type::Repository::Issue',
+		'issues/reprioritize-sub-issue'       => 'Ghojo::Type::Repository::Issue',
 		'issues/set-issue-field-values'       => 'Ghojo::Type::Repository::Issue::FieldValue',
+		'issues/update-issue-artifact'        => 'Ghojo::Type::Repository::Issue::Artifact',
 		'issues/check-user-can-be-assigned'   => 'boolean',
 		);
 	foreach my $id ( sort keys %returns ) {
@@ -343,10 +350,12 @@ subtest 'body parameters' => sub {
 		'issues/lock'                      => [ qw(lock_reason) ],
 		'issues/remove-assignees'          => [ qw(assignees) ],
 		'issues/remove-sub-issue'          => [ qw(sub_issue_id) ],
+		'issues/reprioritize-sub-issue'    => [ qw(sub_issue_id after_id before_id) ],
 		'issues/set-issue-field-values'    => [ qw(issue_field_values) ],
 		'issues/set-labels'                => [ qw(labels) ],
 		'issues/update'                    => [ qw(title body state status state_reason duplicate_issue_id milestone labels assignees issue_field_values type) ],
 		'issues/update-comment'            => [ qw(body) ],
+		'issues/update-issue-artifact'     => [ qw(name body) ],
 		'issues/update-label'              => [ qw(new_name color description archived) ],
 		'issues/update-milestone'          => [ qw(title state description due_on) ],
 		);
@@ -361,6 +370,7 @@ subtest 'body parameters' => sub {
 		'issues/create-label'              => [ qw(name) ],
 		'issues/create-milestone'          => [ qw(title) ],
 		'issues/remove-sub-issue'          => [ qw(sub_issue_id) ],
+		'issues/reprioritize-sub-issue'    => [ qw(sub_issue_id) ],
 		'issues/update-comment'            => [ qw(body) ],
 		);
 
@@ -388,19 +398,17 @@ subtest 'scopes' => sub {
 
 Every other operation is a stub. It has every key of a full entry
 and C<stub>, and it lists each placeholder in its path as a required
-path parameter. Only updating an issue artifact has C<any_of>, which
-adds that key to the entry.
+path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 14, 'has 14 stubs';
+	is scalar @stubs, 12, 'has 12 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
-		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -434,8 +442,9 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing body values
 
-Without a body value GitHub requires, a POST or a DELETE fails with
-L<Ghojo::Error::Validation> and sends nothing.
+Without a body value GitHub requires, a POST, a PATCH or a DELETE
+fails with L<Ghojo::Error::Validation> and sends nothing. So does
+updating an issue artifact with neither a C<name> nor a C<body>.
 
 =cut
 
@@ -461,6 +470,12 @@ subtest 'missing body values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( issues_remove_sub_issue => %where )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_reprioritize_sub_issue => %where, after_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_update_issue_artifact => %where, artifact_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -518,9 +533,9 @@ subtest 'issues live' => sub {
 
 =item * authenticated
 
-With the token, each POST, PUT or DELETE sent to a repository that
-doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches GitHub
-and changes nothing.
+With the token, each POST, PUT, PATCH or DELETE sent to a repository
+that doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches
+GitHub and changes nothing.
 
 =cut
 
@@ -593,8 +608,18 @@ subtest 'authenticated' => sub {
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 
+		->can_call_ok( 'issues_reprioritize_sub_issue' )
+		->call_ok( issues_reprioritize_sub_issue => %where, sub_issue_id => 1, after_id => 2 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
 		->can_call_ok( 'issues_set_issue_field_values' )
 		->call_ok( issues_set_issue_field_values => %where, issue_field_values => [ { field_id => 1, value => 'ghojo' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_update_issue_artifact' )
+		->call_ok( issues_update_issue_artifact => %where, artifact_number => 1, name => 'Ghojo test' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -519,7 +519,6 @@ my %Endpoints = (
 	'apps/reset-token' => {
 		method      => 'PATCH',
 		path        => '/applications/{client_id}/token',
-		stub        => true,
 		parameters  => [
 			{ name => 'client_id',    in => 'path', type => 'string', required => true },
 			{ name => 'access_token', in => 'body', type => 'string', required => true },
@@ -601,7 +600,6 @@ my %Endpoints = (
 	'apps/update-webhook-config-for-app' => {
 		method      => 'PATCH',
 		path        => '/app/hook/config',
-		stub        => true,
 		parameters  => [
 			{ name => 'url',          in => 'body', type => 'string', required => false },
 			{ name => 'content_type', in => 'body', type => 'string', required => false },
@@ -1035,9 +1033,12 @@ L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#remove-a
 =item * apps/reset-token
 
 C<PATCH /applications/{client_id}/token>. Replace the required
-C<access_token> with a new one at once. It returns a
-L<Ghojo::Type::App::Authorization> that holds the new C<token>, which
-the caller must save. Not implemented yet.
+C<access_token> with a new one at once. C<client_id> is also
+required. A success holds a L<Ghojo::Type::App::Authorization> with
+the new C<token>, which the caller must save, since the old one stops
+working right away. An invalid token is a not-found failure. GitHub
+wants the application's client ID and secret as basic authentication,
+which Ghojo doesn't send.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#reset-a-token>
 
@@ -1087,9 +1088,10 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#unsuspend-an-app-
 
 C<PATCH /app/hook/config>. Update the webhook configuration for the
 app. It takes the optional C<url>, C<content_type>, C<secret> and
-C<insecure_ssl>, and returns the updated
-L<Ghojo::Type::Hook::Config>. It needs the app's JWT. Not
-implemented yet.
+C<insecure_ssl>; none is required, and a call with none sends an
+empty body. A success holds the updated
+L<Ghojo::Type::Hook::Config>. It needs the app's JWT, which Ghojo
+doesn't make.
 
 L<https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-app>
 

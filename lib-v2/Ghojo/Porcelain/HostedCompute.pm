@@ -42,6 +42,11 @@ get it as a L<Ghojo::Type::Organization::NetworkConfiguration>.
 
 Delete one of an organization's hosted compute network configurations.
 
+=item * hosted_compute_update_network_configuration_for_org( org => ORG, network_configuration_id => ID [, name => NAME, compute_service => SERVICE, network_settings_ids => ARRAY_REF, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
+
+Update one of an organization's hosted compute network configurations,
+and get it as a L<Ghojo::Type::Organization::NetworkConfiguration>.
+
 =back
 
 =head2 Stubs
@@ -62,10 +67,6 @@ Get one of an organization's hosted compute network settings.
 =item * hosted_compute_list_network_configurations_for_org( org => ORG [, per_page => N, page => N ] )
 
 List an organization's hosted compute network configurations.
-
-=item * hosted_compute_update_network_configuration_for_org( org => ORG, network_configuration_id => ID [, name => NAME, compute_service => SERVICE, network_settings_ids => ARRAY_REF, failover_network_settings_ids => ARRAY_REF, failover_network_enabled => BOOLEAN ] )
-
-Update one of an organization's hosted compute network configurations.
 
 =back
 

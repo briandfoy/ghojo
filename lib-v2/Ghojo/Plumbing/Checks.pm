@@ -213,7 +213,6 @@ my %Endpoints = (
 	'checks/set-suites-preferences' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/check-suites/preferences',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string', required => true  },
 			{ name => 'repo',                in => 'path', type => 'string', required => true  },
@@ -231,7 +230,6 @@ my %Endpoints = (
 	'checks/update' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/check-runs/{check_run_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true  },
@@ -474,9 +472,12 @@ L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#rerequest-a-c
 
 C<PATCH /repos/{owner}/{repo}/check-suites/preferences>. Turn on or
 off the automatic creation of check suites for each GitHub App in
-C<auto_trigger_checks>, an array of C<app_id> and C<setting> pairs. It
-returns a L<Ghojo::Type::Repository::CheckSuite::Preference>. Not
-implemented yet.
+C<auto_trigger_checks>, an array reference of hash references, each
+with an C<app_id> and a boolean C<setting>. C<owner> and C<repo> are
+required; C<auto_trigger_checks> is optional. The token user must be
+an administrator of the repository. A success holds the repository's
+new preferences, a
+L<Ghojo::Type::Repository::CheckSuite::Preference>.
 
 L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#update-repository-preferences-for-check-suites>
 
@@ -484,10 +485,13 @@ L<https://docs.github.com/rest/checks/suites?apiVersion=2026-03-10#update-reposi
 
 C<PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}>. Update any
 of a check run's C<name>, C<details_url>, C<external_id>, C<status>,
-C<conclusion>, times, C<output> and C<actions>. Annotations in
-C<output> add to the ones the check run already has. It returns the
-updated L<Ghojo::Type::Repository::CheckSuite::Run>. Not implemented
-yet.
+C<conclusion>, times, C<output> and C<actions>. C<owner>, C<repo> and
+C<check_run_id> are required, and every body value is optional. A
+C<status> of C<completed>, or a C<completed_at>, needs a C<conclusion>
+too; GitHub, not Ghojo, checks that. Annotations in C<output> add to
+the ones the check run already has. Only a GitHub App can update a
+check run. A success holds the updated
+L<Ghojo::Type::Repository::CheckSuite::Run>.
 
 L<https://docs.github.com/rest/checks/runs?apiVersion=2026-03-10#update-a-check-run>
 

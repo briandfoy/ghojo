@@ -97,6 +97,16 @@ secret. The result has no objects.
 Replace the list of repositories that can use an organization's agent
 variable. The result has no objects.
 
+=item * agents_update_org_variable( org => ORG, current_name => NAME [, new_name => NEW_NAME, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
+
+Update an organization's agent variable NAME. NEW_NAME renames it. The
+result has no objects.
+
+=item * agents_update_repo_variable( owner => OWNER, repo => REPO, current_name => NAME [, new_name => NEW_NAME, value => VALUE ] )
+
+Update a repository's agent variable NAME. NEW_NAME renames it. The
+result has no objects.
+
 =back
 
 =head2 Stubs
@@ -161,14 +171,6 @@ List the repositories that can use an organization's agent secret.
 =item * agents_list_selected_repos_for_org_variable( org => ORG, name => NAME [, page => N, per_page => N ] )
 
 List the repositories that can use an organization's agent variable.
-
-=item * agents_update_org_variable( org => ORG, name => NAME [, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
-
-Update an organization's agent variable.
-
-=item * agents_update_repo_variable( owner => OWNER, repo => REPO, name => NAME [, value => VALUE ] )
-
-Update a repository's agent variable.
 
 =back
 

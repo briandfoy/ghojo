@@ -586,7 +586,6 @@ my %Endpoints = (
 	'orgs/external-properties-for-repos-create-or-update-organization-values' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/properties/installations/values',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string', required => true },
 			{ name => 'repository_names', in => 'body', type => 'array',  required => true },
@@ -604,7 +603,6 @@ my %Endpoints = (
 	'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/properties/installations/values/{property_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',               in => 'path', type => 'string', required => true },
 			{ name => 'property_name',     in => 'path', type => 'string', required => true },
@@ -1739,7 +1737,6 @@ my %Endpoints = (
 	'orgs/update' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                                                          in => 'path', type => 'string',  required => true  },
 			{ name => 'billing_email',                                                in => 'body', type => 'string',  required => false },
@@ -1784,7 +1781,6 @@ my %Endpoints = (
 	'orgs/update-issue-field' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/issue-fields/{issue_field_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string',  required => true  },
 			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true  },
@@ -1875,7 +1871,6 @@ my %Endpoints = (
 	'orgs/update-webhook' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/hooks/{hook_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',     in => 'path', type => 'string',  required => true  },
 			{ name => 'hook_id', in => 'path', type => 'integer', required => true  },
@@ -1896,7 +1891,6 @@ my %Endpoints = (
 	'orgs/update-webhook-config-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/hooks/{hook_id}/config',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path', type => 'string',  required => true  },
 			{ name => 'hook_id',      in => 'path', type => 'integer', required => true  },
@@ -2310,7 +2304,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected
 C<PATCH /orgs/{org}/properties/installations/values>. Create or update
 external custom property values for organization repositories. It
 takes the required C<repository_names> and C<properties>. This response
-returns no message body. Not implemented yet.
+returns no message body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-organization-repositories>
 
@@ -2319,7 +2313,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#crea
 C<PATCH /orgs/{org}/properties/installations/values/{property_name}>.
 Create or update external custom property values for a property across
 organization repositories. It takes the required C<repository_values>.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#create-or-update-external-custom-property-values-for-a-property-across-organization-repositories>
 
@@ -2880,7 +2874,7 @@ C<secret_scanning_enabled_for_new_repositories>,
 C<secret_scanning_push_protection_enabled_for_new_repositories>,
 C<secret_scanning_push_protection_custom_link> and
 C<deploy_keys_enabled_for_repositories>, and returns the organization
-as a L<Ghojo::Type::Organization>. Not implemented yet.
+as a L<Ghojo::Type::Organization>.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organization>
 
@@ -2889,7 +2883,8 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#update-an-organiz
 C<PATCH /orgs/{org}/issue-fields/{issue_field_id}>. Update issue field
 for an organization. It takes the optional C<name>, C<description>,
 C<visibility> and C<options>, and returns the field as a
-L<Ghojo::Type::Organization::IssueField>. Not implemented yet.
+L<Ghojo::Type::Organization::IssueField>. An C<options> replaces all
+of the field's options.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#update-issue-field-for-an-organization>
 
@@ -2931,7 +2926,9 @@ L<https://docs.github.com/rest/orgs/personal-access-tokens?apiVersion=2026-03-10
 
 C<PATCH /orgs/{org}/hooks/{hook_id}>. Update an organization webhook.
 It takes the optional C<config>, C<events>, C<active> and C<name>, and
-returns the webhook as a L<Ghojo::Type::Hook>. Not implemented yet.
+returns the webhook as a L<Ghojo::Type::Hook>. GitHub overwrites the
+webhook's secret on every update; give the same C<secret> in
+C<config> to keep it.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-organization-webhook>
 
@@ -2940,7 +2937,7 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-an-org
 C<PATCH /orgs/{org}/hooks/{hook_id}/config>. Update a webhook
 configuration for an organization. It takes the optional C<url>,
 C<content_type>, C<secret> and C<insecure_ssl>, and returns a
-L<Ghojo::Type::Hook::Config>. Not implemented yet.
+L<Ghojo::Type::Hook::Config>.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-an-organization>
 

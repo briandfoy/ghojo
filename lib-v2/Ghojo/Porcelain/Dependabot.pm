@@ -67,6 +67,12 @@ L<Ghojo::Type::Secret> objects.
 Set the runner Dependabot uses for the repository, and get the new
 settings as a L<Ghojo::Type::Repository::DependabotRunnerSettings>.
 
+=item * dependabot_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => COMMENT, assignees => ARRAY_REF, agent_assignment => HASH_REF ] )
+
+Update a Dependabot alert, and get the updated alert as a
+L<Ghojo::Type::Repository::DependabotAlert>. Give at least one of
+C<state> or C<assignees>.
+
 =back
 
 Each of these succeeds with a 201 or a 204. This response returns no
@@ -117,6 +123,16 @@ Set an enterprise's default repository access level for Dependabot.
 Replace the repositories that can use the organization's Dependabot
 secret NAME with the ones with those IDs.
 
+=item * dependabot_update_repository_access_for_enterprise( enterprise => ENTERPRISE [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
+
+Update the list of repositories Dependabot can access in an
+enterprise.
+
+=item * dependabot_update_repository_access_for_org( org => ORG [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
+
+Update the list of repositories Dependabot can access in an
+organization.
+
 =back
 
 =head2 Stubs
@@ -158,20 +174,6 @@ List the repositories Dependabot can access in an enterprise.
 =item * dependabot_repository_access_for_org( org => ORG [, page => PAGE, per_page => COUNT ] )
 
 List the repositories Dependabot can access in an organization.
-
-=item * dependabot_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => COMMENT, assignees => ARRAY_REF, agent_assignment => HASH_REF ] )
-
-Update a Dependabot alert.
-
-=item * dependabot_update_repository_access_for_enterprise( enterprise => ENTERPRISE [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
-
-Update the list of repositories Dependabot can access in an
-enterprise.
-
-=item * dependabot_update_repository_access_for_org( org => ORG [, repository_ids_to_add => ARRAY_REF, repository_ids_to_remove => ARRAY_REF ] )
-
-Update the list of repositories Dependabot can access in an
-organization.
 
 =back
 

@@ -65,6 +65,14 @@ Restrict who can interact with an organization's public repositories.
 
 Restrict who can interact with a repository.
 
+=item * interactions_update_pull_request_creation_cap_for_org( org => ORG, enabled => BOOLEAN [, max_open_pull_requests => COUNT, include_drafts => BOOLEAN ] )
+
+Change an organization's cap on open pull requests per user.
+
+=item * interactions_update_pull_request_creation_cap_for_repo( owner => OWNER, repo => REPO, enabled => BOOLEAN [, max_open_pull_requests => COUNT, include_drafts => BOOLEAN ] )
+
+Change a repository's cap on open pull requests per user.
+
 =back
 
 =head2 Stubs
@@ -97,14 +105,6 @@ Get the interaction restrictions on an organization's public repositories.
 =item * interactions_get_restrictions_for_repo( owner => OWNER, repo => REPO )
 
 Get the interaction restrictions on a repository.
-
-=item * interactions_update_pull_request_creation_cap_for_org( org => ORG, enabled => BOOLEAN [, max_open_pull_requests => COUNT, include_drafts => BOOLEAN ] )
-
-Change an organization's cap on open pull requests per user.
-
-=item * interactions_update_pull_request_creation_cap_for_repo( owner => OWNER, repo => REPO, enabled => BOOLEAN [, max_open_pull_requests => COUNT, include_drafts => BOOLEAN ] )
-
-Change a repository's cap on open pull requests per user.
 
 =back
 

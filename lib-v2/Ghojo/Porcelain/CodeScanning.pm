@@ -70,6 +70,31 @@ Upload code scanning results as SARIF, and get a
 L<Ghojo::Type::Repository::CodeScanningSarifsReceipt>. GitHub
 processes the upload later.
 
+=item * code_scanning_update_ai_scan_enablement( owner => OWNER, repo => REPO [, pr_scan => SETTING, repository_scan => SETTING ] )
+
+Turn AI Scan on or off for a repository, and get the updated
+L<Ghojo::Type::CodeScanning::AiScanEnablement>. Give at least one of
+C<pr_scan> and C<repository_scan>.
+
+=item * code_scanning_update_ai_scan_enablement_for_org( org => ORG [, pr_scan => SETTING, repository_scan => SETTING ] )
+
+Turn AI Scan on or off for an organization, and get the updated
+L<Ghojo::Type::CodeScanning::AiScanOrgSettings>. Give at least one of
+C<pr_scan> and C<repository_scan>.
+
+=item * code_scanning_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => TEXT, create_request => BOOLEAN, assignees => [ LOGIN ] ] )
+
+Dismiss or reopen a code scanning alert, or change who it's assigned
+to, and get the updated L<Ghojo::Type::Repository::CodeScanningAlert>.
+Give at least one of C<state> and C<assignees>.
+
+=item * code_scanning_update_default_setup( owner => OWNER, repo => REPO [, state => STATE, runner_type => TYPE, runner_label => LABEL, query_suite => SUITE, threat_model => MODEL, languages => [ LANGUAGE ] ] )
+
+Change a repository's code scanning default setup, and get a
+L<Ghojo::Type::Repository::CodeScanningDefaultSetup::UpdateResponse>.
+When the change starts a run, GitHub applies it later, and the object
+has the run's ID and URL; otherwise the object has no fields.
+
 =back
 
 =head2 Stubs
@@ -138,22 +163,6 @@ List a repository's CodeQL databases.
 =item * code_scanning_list_recent_analyses( owner => OWNER, repo => REPO [, tool_name => NAME, tool_guid => GUID, page => N, per_page => N, pr => NUMBER, ref => REF, sarif_id => ID, direction => DIRECTION, sort => SORT ] )
 
 List a repository's code scanning analyses, newest first.
-
-=item * code_scanning_update_ai_scan_enablement( owner => OWNER, repo => REPO [, pr_scan => SETTING, repository_scan => SETTING ] )
-
-Turn AI Scan on or off for a repository.
-
-=item * code_scanning_update_ai_scan_enablement_for_org( org => ORG [, pr_scan => SETTING, repository_scan => SETTING ] )
-
-Turn AI Scan on or off for an organization.
-
-=item * code_scanning_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => TEXT, create_request => BOOLEAN, assignees => [ LOGIN ] ] )
-
-Dismiss or reopen a code scanning alert, or change who it's assigned to.
-
-=item * code_scanning_update_default_setup( owner => OWNER, repo => REPO [, state => STATE, runner_type => TYPE, runner_label => LABEL, query_suite => SUITE, threat_model => MODEL, languages => [ LANGUAGE ] ] )
-
-Change a repository's code scanning default setup.
 
 =back
 

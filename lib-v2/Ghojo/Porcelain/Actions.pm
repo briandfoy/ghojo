@@ -265,6 +265,11 @@ L<Ghojo::Type::Runner::Label> objects.
 Set a repository's customization template for the OIDC subject claim.
 It succeeds with no object.
 
+=item * actions_update_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID [, name => NAME, runner_group_id => RUNNER_GROUP_ID, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, size => SIZE, image_source => IMAGE_SOURCE, image_id => IMAGE_ID, image_version => IMAGE_VERSION, image_gen => BOOLEAN ] )
+
+Update one of an organization's GitHub-hosted runners. The success
+holds the runner, as a L<Ghojo::Type::Organization::HostedRunner>.
+
 =item * actions_update_org_actions_policy( org => ORG, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Update one of an organization's Actions policies, as a
@@ -274,6 +279,11 @@ L<Ghojo::Type::Actions::Policy>.
 
 Update one of a repository's Actions policies, as a
 L<Ghojo::Type::Actions::Policy>.
+
+=item * actions_update_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, name => NAME [, visibility => VISIBILITY, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
+
+Update one of an organization's self-hosted runner groups. The
+success holds the group, as a L<Ghojo::Type::Organization::RunnerGroup>.
 
 =back
 
@@ -576,6 +586,18 @@ runners: C<all>, C<selected> or C<none>.
 Set how much access workflows outside a private repository have to
 its actions and reusable workflows: C<none>, C<user> or
 C<organization>.
+
+=item * actions_update_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, current_name => NAME [, new_name => NEW_NAME, value => VALUE ] )
+
+Update the environment's variable NAME. NEW_NAME renames it.
+
+=item * actions_update_org_variable( org => ORG, current_name => NAME [, new_name => NEW_NAME, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
+
+Update the organization's variable NAME. NEW_NAME renames it.
+
+=item * actions_update_repo_variable( owner => OWNER, repo => REPO, current_name => NAME [, new_name => NEW_NAME, value => VALUE ] )
+
+Update the repository's variable NAME. NEW_NAME renames it.
 
 =back
 
@@ -951,26 +973,6 @@ List a workflow's runs.
 =item * actions_list_workflow_runs_for_repo( owner => OWNER, repo => REPO [, actor => ACTOR, branch => BRANCH, event => EVENT, status => STATUS, per_page => COUNT, page => PAGE, created => CREATED, exclude_pull_requests => BOOLEAN, check_suite_id => CHECK_SUITE_ID, head_sha => HEAD_SHA ] )
 
 List a repository's workflow runs.
-
-=item * actions_update_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME [, value => VALUE ] )
-
-Update an environment variable.
-
-=item * actions_update_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID [, name => NAME, runner_group_id => RUNNER_GROUP_ID, maximum_runners => MAXIMUM_RUNNERS, enable_static_ip => BOOLEAN, size => SIZE, image_source => IMAGE_SOURCE, image_id => IMAGE_ID, image_version => IMAGE_VERSION, image_gen => BOOLEAN ] )
-
-Update one of an organization's GitHub-hosted runners.
-
-=item * actions_update_org_variable( org => ORG, name => NAME [, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
-
-Update an organization variable.
-
-=item * actions_update_repo_variable( owner => OWNER, repo => REPO, name => NAME [, value => VALUE ] )
-
-Update a repository variable.
-
-=item * actions_update_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, name => NAME [, visibility => VISIBILITY, allows_public_repositories => BOOLEAN, restricted_to_workflows => BOOLEAN, selected_workflows => ARRAY_REF, network_configuration_id => NETWORK_CONFIGURATION_ID ] )
-
-Update one of an organization's self-hosted runner groups.
 
 =back
 

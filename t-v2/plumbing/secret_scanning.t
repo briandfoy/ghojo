@@ -40,6 +40,8 @@ my $patterns = [ { name => 'Ghojo test pattern', pattern => 'ghojo_[a-z]{8}' } ]
 
 my $doomed_patterns = [ { pattern_id => 1 } ];
 
+my $pattern_version = 'ghojo0no0such0version';
+
 my $custom_pattern = 'Ghojo::Type::SecretScanning::CustomPattern';
 
 my %implemented = (
@@ -48,6 +50,10 @@ my %implemented = (
 	'secret-scanning/bulk-delete-org-custom-patterns'  => [ 'DELETE /orgs/{org}/secret-scanning/custom-patterns', undef ],
 	'secret-scanning/bulk-delete-repo-custom-patterns' => [ 'DELETE /repos/{owner}/{repo}/secret-scanning/custom-patterns', undef ],
 	'secret-scanning/create-push-protection-bypass'    => [ 'POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses', 'Ghojo::Type::Repository::SecretScanningPushProtectionBypass' ],
+	'secret-scanning/update-alert'                     => [ 'PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}', 'Ghojo::Type::Repository::SecretScanningAlert' ],
+	'secret-scanning/update-org-custom-pattern'        => [ 'PATCH /orgs/{org}/secret-scanning/custom-patterns/{pattern_id}', $custom_pattern ],
+	'secret-scanning/update-org-pattern-configs'       => [ 'PATCH /orgs/{org}/secret-scanning/pattern-configurations', 'Ghojo::Type::Organization::SecretScanningPatternConfiguration' ],
+	'secret-scanning/update-repo-custom-pattern'       => [ 'PATCH /repos/{owner}/{repo}/secret-scanning/custom-patterns/{pattern_id}', $custom_pattern ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -87,10 +93,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 5 implemented operations has its method and path, every
+Each of the 9 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<secret-scanning> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
-placeholder in its path as a required path parameter.
+placeholder in its path as a required path parameter. Only updating an
+alert and updating a custom pattern have C<any_of>, which adds that
+key to the entry.
 
 =cut
 
@@ -100,7 +108,8 @@ subtest 'implemented' => sub {
 		my $endpoint = $class->endpoints->{$id};
 
 		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key";
+		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/secret-scanning/\S+\?apiVersion=2026-03-10#}, "$id docs";
@@ -116,7 +125,7 @@ subtest 'implemented' => sub {
 =item * success
 
 The two bulk creates succeed with a 201, the two bulk deletes with a
-204, and creating a push protection bypass with a 200.
+204, and creating a push protection bypass and the updates with a 200.
 
 =cut
 
@@ -127,6 +136,10 @@ subtest 'success' => sub {
 		'secret-scanning/bulk-delete-org-custom-patterns'  => [ 204 ],
 		'secret-scanning/bulk-delete-repo-custom-patterns' => [ 204 ],
 		'secret-scanning/create-push-protection-bypass'    => [ 200 ],
+		'secret-scanning/update-alert'                     => [ 200 ],
+		'secret-scanning/update-org-custom-pattern'        => [ 200 ],
+		'secret-scanning/update-org-pattern-configs'       => [ 200 ],
+		'secret-scanning/update-repo-custom-pattern'       => [ 200 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -148,6 +161,10 @@ subtest 'body parameters' => sub {
 		'secret-scanning/bulk-delete-org-custom-patterns'  => [ qw(patterns post_delete_action) ],
 		'secret-scanning/bulk-delete-repo-custom-patterns' => [ qw(patterns post_delete_action) ],
 		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
+		'secret-scanning/update-alert'                     => [ qw(state resolution resolution_comment assignee validity) ],
+		'secret-scanning/update-org-custom-pattern'        => [ qw(pattern start_delimiter end_delimiter must_match must_not_match custom_pattern_version) ],
+		'secret-scanning/update-org-pattern-configs'       => [ qw(pattern_config_version provider_pattern_settings custom_pattern_settings) ],
+		'secret-scanning/update-repo-custom-pattern'       => [ qw(pattern start_delimiter end_delimiter must_match must_not_match custom_pattern_version) ],
 		);
 
 	my %required = (
@@ -156,6 +173,10 @@ subtest 'body parameters' => sub {
 		'secret-scanning/bulk-delete-org-custom-patterns'  => [ qw(patterns) ],
 		'secret-scanning/bulk-delete-repo-custom-patterns' => [ qw(patterns) ],
 		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
+		'secret-scanning/update-alert'                     => [],
+		'secret-scanning/update-org-custom-pattern'        => [ qw(custom_pattern_version) ],
+		'secret-scanning/update-org-pattern-configs'       => [],
+		'secret-scanning/update-repo-custom-pattern'       => [ qw(custom_pattern_version) ],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -179,6 +200,10 @@ subtest 'scopes' => sub {
 		'secret-scanning/bulk-delete-org-custom-patterns'  => [ 'write:org' ],
 		'secret-scanning/bulk-delete-repo-custom-patterns' => [ 'repo' ],
 		'secret-scanning/create-push-protection-bypass'    => [ 'repo' ],
+		'secret-scanning/update-alert'                     => [ 'repo', 'security_events' ],
+		'secret-scanning/update-org-custom-pattern'        => [ 'write:org' ],
+		'secret-scanning/update-org-pattern-configs'       => [ 'write:org' ],
+		'secret-scanning/update-repo-custom-pattern'       => [ 'repo' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -191,19 +216,16 @@ subtest 'scopes' => sub {
 Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<secret-scanning> doc link pinned to the API version, and
 it lists each placeholder in its path as a required path parameter.
-Only updating an alert and updating a custom pattern have C<any_of>,
-which adds that key to the entry.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 12, 'has 12 stubs';
+	is scalar @stubs, 8, 'has 8 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $any_of{$id} ? 'any_of' : () ) ], "$id has every key and stub";
-		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/secret-scanning/\S+\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -259,7 +281,8 @@ subtest 'Ghojo methods' => sub {
 =item * missing values
 
 Each implemented operation called without one of its required body
-values returns a L<Ghojo::Error::Validation> and sends nothing.
+values, or without one of its C<any_of> sets, returns a
+L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
 
@@ -283,6 +306,21 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, reason => 'used_in_tests' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_update_alert => owner => $owner, repo => $missing_repo, alert_number => 1, resolution_comment => 'Ghojo test' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_update_org_custom_pattern => org => $missing_org, pattern_id => 1, pattern => 'ghojo_[a-z]{8}' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_update_org_custom_pattern => org => $missing_org, pattern_id => 1, custom_pattern_version => $pattern_version )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_update_repo_custom_pattern => owner => $owner, repo => $missing_repo, pattern_id => 1, pattern => 'ghojo_[a-z]{8}' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_update_repo_custom_pattern => owner => $owner, repo => $missing_repo, pattern_id => 1, custom_pattern_version => $pattern_version )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -322,6 +360,26 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'secret_scanning_create_push_protection_bypass' )
 		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, reason => 'used_in_tests', placeholder_id => 'ghojo0no0such0placeholder' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_update_alert' )
+		->call_ok( secret_scanning_update_alert => owner => $owner, repo => $missing_repo, alert_number => 1, state => 'open' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_update_org_custom_pattern' )
+		->call_ok( secret_scanning_update_org_custom_pattern => org => $missing_org, pattern_id => 1, custom_pattern_version => $pattern_version, pattern => 'ghojo_[a-z]{8}' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_update_org_pattern_configs' )
+		->call_ok( secret_scanning_update_org_pattern_configs => org => $missing_org, pattern_config_version => $pattern_version )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_update_repo_custom_pattern' )
+		->call_ok( secret_scanning_update_repo_custom_pattern => owner => $owner, repo => $missing_repo, pattern_id => 1, custom_pattern_version => $pattern_version, pattern => 'ghojo_[a-z]{8}' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

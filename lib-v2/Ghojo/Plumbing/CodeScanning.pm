@@ -398,13 +398,13 @@ my %Endpoints = (
 	'code-scanning/update-ai-scan-enablement' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/code-scanning/ai-scan',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string', required => true  },
 			{ name => 'repo',            in => 'path', type => 'string', required => true  },
 			{ name => 'pr_scan',         in => 'body', type => 'string', required => false },
 			{ name => 'repository_scan', in => 'body', type => 'string', required => false },
 			],
+		any_of      => [ [ 'pr_scan' ], [ 'repository_scan' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
@@ -417,12 +417,12 @@ my %Endpoints = (
 	'code-scanning/update-ai-scan-enablement-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/code-scanning/ai-scan',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string', required => true  },
 			{ name => 'pr_scan',         in => 'body', type => 'string', required => false },
 			{ name => 'repository_scan', in => 'body', type => 'string', required => false },
 			],
+		any_of      => [ [ 'pr_scan' ], [ 'repository_scan' ] ],
 		success     => [ 200 ],
 		pages       => false,
 		list_key    => undef,
@@ -435,7 +435,6 @@ my %Endpoints = (
 	'code-scanning/update-alert' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
@@ -459,7 +458,6 @@ my %Endpoints = (
 	'code-scanning/update-default-setup' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/code-scanning/default-setup',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -844,50 +842,53 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 =item * code-scanning/update-ai-scan-enablement
 
 C<PATCH /repos/{owner}/{repo}/code-scanning/ai-scan>. Turn AI Scan on
-or off for a repository. It takes at least one of C<pr_scan> and
-C<repository_scan>, each C<enabled> or C<disabled>. It returns the
-updated L<Ghojo::Type::CodeScanning::AiScanEnablement>. Not implemented
-yet.
+or off for a repository. It requires C<owner>, C<repo>, and at least
+one of C<pr_scan> and C<repository_scan>, each C<enabled> or
+C<disabled>. It returns the updated
+L<Ghojo::Type::CodeScanning::AiScanEnablement>.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#update-ai-scan-enablement-for-a-repository>
 
 =item * code-scanning/update-ai-scan-enablement-for-org
 
 C<PATCH /orgs/{org}/code-scanning/ai-scan>. Update the AI Scan setting
-for an organization. It takes at least one of C<pr_scan> and
-C<repository_scan>, each C<enabled> or C<disabled>. GitHub refuses to
-enable AI Scan when the enterprise doesn't allow it. It returns the
-updated L<Ghojo::Type::CodeScanning::AiScanOrgSettings>. Not
-implemented yet.
+for an organization. It requires C<org>, and at least one of
+C<pr_scan> and C<repository_scan>, each C<enabled> or C<disabled>.
+GitHub refuses to enable AI Scan when the enterprise doesn't allow it.
+It returns the updated
+L<Ghojo::Type::CodeScanning::AiScanOrgSettings>.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#update-the-ai-scan-setting-for-an-organization>
 
 =item * code-scanning/update-alert
 
 C<PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}>.
-Update a code scanning alert. It takes a C<state> (C<open> or
-C<dismissed>), C<assignees> (a list of logins; an empty list removes
-them all), or both. Dismissing an alert needs a C<dismissed_reason>
+Update a code scanning alert. It requires C<owner>, C<repo>,
+C<alert_number>, and at least one of C<state> (C<open> or
+C<dismissed>) and C<assignees> (a list of logins; an empty list
+removes them all). Dismissing an alert needs a C<dismissed_reason>
 (C<false positive>, C<won't fix>, C<used in tests> or C<mitigated>),
 and can have a C<dismissed_comment> and C<create_request>, to ask for
 the dismissal to be approved. It returns the updated
-L<Ghojo::Type::Repository::CodeScanningAlert>. Not implemented yet.
+L<Ghojo::Type::Repository::CodeScanningAlert>.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#update-a-code-scanning-alert>
 
 =item * code-scanning/update-default-setup
 
 C<PATCH /repos/{owner}/{repo}/code-scanning/default-setup>. Update a
-repository's code scanning default setup configuration. It takes these
-optional arguments: C<state> (C<configured> or C<not-configured>);
-C<runner_type> (C<standard> or C<labeled>) and, for a labeled runner,
-C<runner_label>; C<query_suite> (C<default> or C<extended>);
-C<threat_model> (C<remote> or C<remote_and_local>); and C<languages>,
-a list of CodeQL languages. When GitHub starts a run to apply the
-change, it returns a
-L<Ghojo::Type::Repository::CodeScanningDefaultSetup::UpdateResponse>
-with the run's ID and URL; otherwise the response is an empty
-object. Not implemented yet.
+repository's code scanning default setup configuration. It requires
+C<owner> and C<repo>, and takes these optional arguments: C<state>
+(C<configured> or C<not-configured>); C<runner_type> (C<standard> or
+C<labeled>) and, for a labeled runner, C<runner_label>; C<query_suite>
+(C<default> or C<extended>); C<threat_model> (C<remote> or
+C<remote_and_local>); and C<languages>, a list of CodeQL languages.
+It returns a
+L<Ghojo::Type::Repository::CodeScanningDefaultSetup::UpdateResponse>.
+When GitHub starts a run to apply the change, it answers with a 202
+and does the work later; the object has the run's ID and URL, for
+following the run. Otherwise it answers with a 200 and an empty
+object, and the returned object has no fields.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#update-a-code-scanning-default-setup-configuration>
 

@@ -68,6 +68,16 @@ response returns no message body.
 Remove an automation from a tag, and get the automation's remaining
 tags as a L<Ghojo::Type::Repository::Automation::TagMembership>.
 
+=item * agent_automations_edit_repo_automation( owner => OWNER, repo => REPO, automation_id => ID [, name => NAME, enabled => BOOLEAN, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN, model => MODEL, reasoning_effort => EFFORT, triggers => HASH_REF, prompt => TEXT, tools => ARRAY_REF ] )
+
+Update an automation, and get the updated
+L<Ghojo::Type::Repository::Automation>.
+
+=item * agent_automations_update_repo_automation_tag( owner => OWNER, repo => REPO, tag_id => ID, expected_tag_version => VERSION [, name => NAME, description => TEXT ] )
+
+Rename an automation tag or change its description, and get the
+updated L<Ghojo::Type::Repository::Automation::Tag>.
+
 =back
 
 =head2 Stubs
@@ -76,10 +86,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * agent_automations_edit_repo_automation( owner => OWNER, repo => REPO, automation_id => ID [, name => NAME, enabled => BOOLEAN, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN, model => MODEL, reasoning_effort => EFFORT, triggers => HASH_REF, prompt => TEXT, tools => ARRAY_REF ] )
-
-Update an automation.
 
 =item * agent_automations_get_automation_revision( owner => OWNER, repo => REPO, automation_id => ID, revision_id => ID )
 
@@ -120,10 +126,6 @@ List the tasks an automation has run.
 =item * agent_automations_list_repo_automations( owner => OWNER, repo => REPO [, page => N, per_page => N, type => TYPE, tag_id => ID, is_tag_membership_included => BOOLEAN ] )
 
 List the automations in a repository.
-
-=item * agent_automations_update_repo_automation_tag( owner => OWNER, repo => REPO, tag_id => ID, expected_tag_version => VERSION [, name => NAME, description => TEXT ] )
-
-Rename an automation tag or change its description.
 
 =back
 

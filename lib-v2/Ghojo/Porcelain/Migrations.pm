@@ -45,6 +45,16 @@ Delete one of the token user's migration archives.
 
 Delete an organization migration's archive.
 
+=item * migrations_map_commit_author( owner => OWNER, repo => REPO, author_id => ID [, email => EMAIL, name => NAME ] )
+
+Map a source import's commit author to a Git identity. GitHub has
+deprecated this.
+
+=item * migrations_set_lfs_preference( owner => OWNER, repo => REPO, use_lfs => PREFERENCE )
+
+Choose whether a source import keeps large files in Git LFS. GitHub
+has deprecated this.
+
 =item * migrations_start_for_authenticated_user( repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
 
 Start a migration of the token user's repositories. GitHub makes the
@@ -66,6 +76,10 @@ Unlock one of the token user's repositories locked for a migration.
 =item * migrations_unlock_repo_for_org( org => ORG, migration_id => ID, repo_name => NAME )
 
 Unlock an organization repository locked for a migration.
+
+=item * migrations_update_import( owner => OWNER, repo => REPO [, vcs_username => USERNAME, vcs_password => PASSWORD, vcs => VCS, tfvc_project => PROJECT ] )
+
+Update or restart a source import. GitHub has deprecated this.
 
 =back
 
@@ -121,20 +135,6 @@ List the repositories in one of the token user's migrations.
 =item * migrations_list_repos_for_org( org => ORG, migration_id => ID [, per_page => N, page => N ] )
 
 List the repositories in an organization migration.
-
-=item * migrations_map_commit_author( owner => OWNER, repo => REPO, author_id => ID [, email => EMAIL, name => NAME ] )
-
-Map a source import's commit author to a Git identity. GitHub has
-deprecated this.
-
-=item * migrations_set_lfs_preference( owner => OWNER, repo => REPO, use_lfs => PREFERENCE )
-
-Choose whether a source import keeps large files in Git LFS. GitHub
-has deprecated this.
-
-=item * migrations_update_import( owner => OWNER, repo => REPO [, vcs_username => USERNAME, vcs_password => PASSWORD, vcs => VCS, tfvc_project => PROJECT ] )
-
-Update or restart a source import. GitHub has deprecated this.
 
 =back
 

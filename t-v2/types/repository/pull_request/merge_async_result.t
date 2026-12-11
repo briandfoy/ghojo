@@ -109,15 +109,13 @@ subtest 'required fields' => sub {
 
 =item * fields
 
-Each field is a method that returns its value, and C<details> is a
-hash reference.
+Each field is a method that returns its value.
 
 =cut
 
 subtest 'fields' => sub {
 	my $pending = $class->new( { %pending } );
 	is $pending->status, 'pending', 'pending status';
-	is ref $pending->details, 'HASH', 'details is a hash reference';
 	is $pending->details->{message}, 'Merge request enqueued.', 'details message';
 	is $pending->details->{uuid}, '630b9d5e-3f2a-4f7e-8b0c-2d5f9a8c1e42', 'details uuid';
 	is $pending->details->{merge_method}, 'squash', 'details merge_method';

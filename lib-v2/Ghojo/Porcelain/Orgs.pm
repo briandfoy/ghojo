@@ -206,6 +206,21 @@ objects. The success's C<extras> has C<total_count>. With a true
 C<partial_success>, GitHub may set only some records; then C<extras>
 also has C<errors>, the deployments it skipped.
 
+=item * orgs_update( org => ORG [, ... ] )
+
+Update ORG's profile and member privileges, and get it as a
+L<Ghojo::Type::Organization>. The optional arguments are the
+organization's settings, such as C<billing_email>, C<company>,
+C<email>, C<name>, C<description>, and
+C<default_repository_permission>; L<Ghojo::Plumbing::Orgs> lists
+them all.
+
+=item * orgs_update_issue_field( org => ORG, issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
+
+Update one of ORG's issue fields, and get it as a
+L<Ghojo::Type::Organization::IssueField>. An C<options> replaces all
+of the field's options.
+
 =item * orgs_update_issue_type( org => ORG, issue_type_id => ID, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
 
 Update one of ORG's issue types, and get it as a
@@ -215,6 +230,17 @@ L<Ghojo::Type::Organization::IssueType>.
 
 Change the token user's membership in ORG, such as accepting an
 invitation, and get it as a L<Ghojo::Type::Organization::Membership>.
+
+=item * orgs_update_webhook( org => ORG, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN, name => NAME ] )
+
+Update one of ORG's webhooks, and get it as a L<Ghojo::Type::Hook>.
+GitHub overwrites the webhook's secret on every update; give the same
+C<secret> in C<config> to keep it.
+
+=item * orgs_update_webhook_config_for_org( org => ORG, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
+
+Update the configuration of one of ORG's webhooks, and get it as a
+L<Ghojo::Type::Hook::Config>.
 
 =back
 
@@ -301,6 +327,14 @@ deprecated this in favor of code security configurations.
 
 Add the repository to ORG's selected repositories for immutable
 releases.
+
+=item * orgs_external_properties_for_repos_create_or_update_organization_values( org => ORG, repository_names => ARRAY_REF, properties => ARRAY_REF )
+
+Set external custom property values on those of ORG's repositories.
+
+=item * orgs_external_properties_for_repos_create_or_update_values_for_organization_property( org => ORG, property_name => NAME, repository_values => ARRAY_REF )
+
+Set one external custom property's values across ORG's repositories.
 
 =item * orgs_external_properties_for_repos_delete_organization_values( org => ORG, property_name => NAME )
 
@@ -428,15 +462,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 List the custom property values of an organization's repositories.
 
-=item * orgs_external_properties_for_repos_create_or_update_organization_values( org => ORG, repository_names => ARRAY_REF, properties => ARRAY_REF )
-
-Set external custom property values on an organization's repositories.
-
-=item * orgs_external_properties_for_repos_create_or_update_values_for_organization_property( org => ORG, property_name => NAME, repository_values => ARRAY_REF )
-
-Set one external custom property's values across an organization's
-repositories.
-
 =item * orgs_external_properties_for_repos_get_organization_app_installations( org => ORG )
 
 Get the app installations registered for an organization's external
@@ -539,26 +564,6 @@ List the deliveries for an organization webhook.
 =item * orgs_list_webhooks( org => ORG [, per_page => N, page => N ] )
 
 List an organization's webhooks.
-
-=item * orgs_update( org => ORG [, ... ] )
-
-Update an organization. The optional arguments are the
-organization's settings, such as C<billing_email>, C<company>,
-C<email>, C<name>, C<description>, and
-C<default_repository_permission>; L<Ghojo::Plumbing::Orgs> lists
-them all.
-
-=item * orgs_update_issue_field( org => ORG, issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
-
-Update one of an organization's issue fields.
-
-=item * orgs_update_webhook( org => ORG, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, active => BOOLEAN, name => NAME ] )
-
-Update an organization webhook.
-
-=item * orgs_update_webhook_config_for_org( org => ORG, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
-
-Update an organization webhook's configuration.
 
 =back
 

@@ -38,17 +38,21 @@ my $missing_repo  = 'ghojo-no-such-repo';
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
 my %implemented = (
-	'checks/create'          => 'POST /repos/{owner}/{repo}/check-runs',
-	'checks/create-suite'    => 'POST /repos/{owner}/{repo}/check-suites',
-	'checks/rerequest-run'   => 'POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest',
-	'checks/rerequest-suite' => 'POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest',
+	'checks/create'                 => 'POST /repos/{owner}/{repo}/check-runs',
+	'checks/create-suite'           => 'POST /repos/{owner}/{repo}/check-suites',
+	'checks/rerequest-run'          => 'POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest',
+	'checks/rerequest-suite'        => 'POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest',
+	'checks/set-suites-preferences' => 'PATCH /repos/{owner}/{repo}/check-suites/preferences',
+	'checks/update'                 => 'PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}',
 	);
 
 my %returns = (
-	'checks/create'          => 'Ghojo::Type::Repository::CheckSuite::Run',
-	'checks/create-suite'    => 'Ghojo::Type::Repository::CheckSuite',
-	'checks/rerequest-run'   => 'empty_object',
-	'checks/rerequest-suite' => 'empty_object',
+	'checks/create'                 => 'Ghojo::Type::Repository::CheckSuite::Run',
+	'checks/create-suite'           => 'Ghojo::Type::Repository::CheckSuite',
+	'checks/rerequest-run'          => 'empty_object',
+	'checks/rerequest-suite'        => 'empty_object',
+	'checks/set-suites-preferences' => 'Ghojo::Type::Repository::CheckSuite::Preference',
+	'checks/update'                 => 'Ghojo::Type::Repository::CheckSuite::Run',
 	);
 
 my %private_scopes = map { $_ => [ 'repo' ] } qw(
@@ -85,15 +89,15 @@ subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
 	is scalar @operations, 12, 'has 12 operations';
 	is scalar( grep { ! m{\Achecks/} } @operations ), 0, 'every one is a checks operation';
-	is scalar( grep { $class->endpoints->{$_}{stub} } @operations ), 8, '8 are stubs';
+	is scalar( grep { $class->endpoints->{$_}{stub} } @operations ), 6, '6 are stubs';
 	};
 
 =item * implemented
 
-The four POST operations are implemented. Each has its method and
-path, every key of a full entry and no C<stub>, the type it returns,
-and a C<checks> doc link pinned to the API version. It lists each
-placeholder in its path as a required path parameter.
+The four POST and two PATCH operations are implemented. Each has its
+method and path, every key of a full entry and no C<stub>, the type it
+returns, and a C<checks> doc link pinned to the API version. It lists
+each placeholder in its path as a required path parameter.
 
 =cut
 
@@ -271,8 +275,8 @@ subtest 'missing body values' => sub {
 
 =item * authenticated
 
-With the token, GitHub can't find the repository, so each POST fails
-with L<Ghojo::Error::NotFound> and changes nothing.
+With the token, GitHub can't find the repository, so each POST and
+PATCH fails with L<Ghojo::Error::NotFound> and changes nothing.
 
 =cut
 
@@ -303,6 +307,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'checks_rerequest_suite' )
 		->call_ok( checks_rerequest_suite => %where, check_suite_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'checks_set_suites_preferences' )
+		->call_ok( checks_set_suites_preferences => %where, auto_trigger_checks => [ { app_id => 1, setting => true } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'checks_update' )
+		->call_ok( checks_update => %where, check_run_id => 1, name => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

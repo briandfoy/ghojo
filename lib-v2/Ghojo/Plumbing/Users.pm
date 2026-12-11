@@ -804,7 +804,6 @@ my %Endpoints = (
 	'users/set-primary-email-visibility-for-authenticated-user' => {
 		method      => 'PATCH',
 		path        => '/user/email/visibility',
-		stub        => true,
 		parameters  => [
 			{ name => 'visibility', in => 'body', type => 'string', required => true },
 			],
@@ -872,7 +871,6 @@ my %Endpoints = (
 	'users/update-issue-field-for-authenticated-user' => {
 		method      => 'PATCH',
 		path        => '/user/issue-fields/{issue_field_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true  },
 			{ name => 'name',           in => 'body', type => 'string',  required => false },
@@ -1440,9 +1438,9 @@ L<https://docs.github.com/rest/users/ssh-signing-keys?apiVersion=2026-03-10#list
 =item * users/set-primary-email-visibility-for-authenticated-user
 
 C<PATCH /user/email/visibility>. Set primary email visibility for the
-token user. It takes C<visibility>, either C<public> or C<private>,
-and returns a list of L<Ghojo::Type::User::Email>. Not implemented
-yet.
+token user. It needs C<visibility>, either C<public> or C<private>.
+A success holds a list of the token user's
+L<Ghojo::Type::User::Email> addresses.
 
 L<https://docs.github.com/rest/users/emails?apiVersion=2026-03-10#set-primary-email-visibility-for-the-authenticated-user>
 
@@ -1472,11 +1470,12 @@ L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#update-the-auth
 =item * users/update-issue-field-for-authenticated-user
 
 C<PATCH /user/issue-fields/{issue_field_id}>. Update an issue field.
-It takes any of C<name>, C<description>, C<visibility>, and
-C<options>, and returns the updated L<Ghojo::Type::User::IssueField>.
-A new C<options> replaces all of the field's options; include an
-option's C<id> to keep it. A classic token needs the C<user> scope.
-Not implemented yet.
+It needs C<issue_field_id>, and takes any of C<name>,
+C<description>, C<visibility>, and C<options>; with none of them, it
+sends an empty update. A new C<options> replaces all of the field's
+options; include an option's C<id> to keep it. A success holds the
+updated L<Ghojo::Type::User::IssueField>. A classic token needs the
+C<user> scope.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#update-an-issue-field>
 

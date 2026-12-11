@@ -210,6 +210,11 @@ the issue as a L<Ghojo::Type::Repository::Issue>.
 Remove the sub-issue with id ID from the issue, and get the parent
 issue as a L<Ghojo::Type::Repository::Issue>.
 
+=item * issues_reprioritize_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, after_id => ID, before_id => ID ] )
+
+Change the order of an issue's sub-issues, and get the parent issue as
+a L<Ghojo::Type::Repository::Issue>.
+
 =item * issues_set_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
 
 Replace the issue's field values with the ones in ARRAY_REF, and get
@@ -232,6 +237,12 @@ L<Ghojo::Type::Repository::Issue>.
 
 Replace an issue comment's text, and get the comment as a
 L<Ghojo::Type::Repository::Issue::Comment>.
+
+=item * issues_update_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, name => NAME, body => TEXT ] )
+
+Update an artifact on an issue, giving at least one of C<name> and
+C<body>, and get the updated
+L<Ghojo::Type::Repository::Issue::Artifact>.
 
 =item * issues_update_label( owner => OWNER, repo => REPO, name => NAME, new_name => NAME, color => COLOR, ... )
 
@@ -355,14 +366,6 @@ List an issue's sub-issues.
 =item * issues_list_suggestions( owner => OWNER, repo => REPO, issue_number => NUMBER [, state => STATE, action => ACTION, per_page => COUNT, page => PAGE ] )
 
 List the suggestions on an issue.
-
-=item * issues_reprioritize_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, after_id => ID, before_id => ID ] )
-
-Change the order of an issue's sub-issues.
-
-=item * issues_update_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, name => NAME, body => TEXT ] )
-
-Update an artifact on an issue.
 
 =back
 

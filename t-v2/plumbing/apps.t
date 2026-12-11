@@ -16,8 +16,9 @@ repository to, and remove one from, an installation that doesn't
 exist.
 
 The other implemented operations get no live test: the C</app/...>
-ones, including suspending an installation, need the app's JWT, which Ghojo can't make; checking, scoping or
-deleting a token or a grant needs the application's client ID and
+ones, including suspending an installation and updating the app's
+webhook configuration, need the app's JWT, which Ghojo can't make;
+checking, resetting, scoping or deleting a token or a grant needs the application's client ID and
 secret as basic authentication, which Ghojo doesn't send; and revoking
 an installation token acts on the token that makes the request.
 
@@ -54,10 +55,12 @@ my %implemented = (
 	'apps/delete-token'                                          => [ 'DELETE /applications/{client_id}/token', undef ],
 	'apps/redeliver-webhook-delivery'                            => [ 'POST /app/hook/deliveries/{delivery_id}/attempts', 'empty_object' ],
 	'apps/remove-repo-from-installation-for-authenticated-user'  => [ 'DELETE /user/installations/{installation_id}/repositories/{repository_id}', undef ],
+	'apps/reset-token'                                           => [ 'PATCH /applications/{client_id}/token', 'Ghojo::Type::App::Authorization' ],
 	'apps/revoke-installation-access-token'                      => [ 'DELETE /installation/token', undef ],
 	'apps/scope-token'                                           => [ 'POST /applications/{client_id}/token/scoped', 'Ghojo::Type::App::Authorization' ],
 	'apps/suspend-installation'                                  => [ 'PUT /app/installations/{installation_id}/suspended', undef ],
 	'apps/unsuspend-installation'                               => [ 'DELETE /app/installations/{installation_id}/suspended', undef ],
+	'apps/update-webhook-config-for-app'                         => [ 'PATCH /app/hook/config', 'Ghojo::Type::Hook::Config' ],
 	);
 
 my %any_of = (
@@ -95,7 +98,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 13 implemented operations has its method and path, every
+Each of the 15 implemented operations has its method and path, every
 key of a full entry, what it returns (C<undef> for one that sends no
 body), and an C<apps> doc link pinned to the API version. It doesn't
 come in pages, and it lists each placeholder in its path as a required
@@ -105,7 +108,7 @@ key to the entry.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 13, 'has 13 implemented operations';
+	is scalar keys %implemented, 15, 'has 15 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my( $route, $returns ) = $implemented{$id}->@*;
@@ -128,7 +131,8 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Checking and scoping a token succeed with a 200, creating an app or an
+Checking, resetting and scoping a token, and updating the app's
+webhook configuration, succeed with a 200, creating an app or an
 installation token with a 201, and asking for a redelivery or deleting
 an installation with a 202. Deleting a grant or a token, revoking an
 installation token, and suspending or unsuspending an installation
@@ -148,10 +152,12 @@ subtest 'success' => sub {
 		'apps/delete-token'                                         => [ 204 ],
 		'apps/redeliver-webhook-delivery'                           => [ 202 ],
 		'apps/remove-repo-from-installation-for-authenticated-user' => [ 204, 304 ],
+		'apps/reset-token'                                          => [ 200 ],
 		'apps/revoke-installation-access-token'                     => [ 204 ],
 		'apps/scope-token'                                          => [ 200 ],
 		'apps/suspend-installation'                                 => [ 204 ],
 		'apps/unsuspend-installation'                               => [ 204 ],
+		'apps/update-webhook-config-for-app'                        => [ 200 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -177,10 +183,12 @@ subtest 'body parameters' => sub {
 		'apps/delete-token'                                         => [ qw(access_token) ],
 		'apps/redeliver-webhook-delivery'                           => [],
 		'apps/remove-repo-from-installation-for-authenticated-user' => [],
+		'apps/reset-token'                                          => [ qw(access_token) ],
 		'apps/revoke-installation-access-token'                     => [],
 		'apps/scope-token'                                          => [ qw(access_token target target_id repositories repository_ids permissions) ],
 		'apps/suspend-installation'                                 => [],
 		'apps/unsuspend-installation'                               => [],
+		'apps/update-webhook-config-for-app'                        => [ qw(url content_type secret insecure_ssl) ],
 		);
 
 	my %required = (
@@ -193,10 +201,12 @@ subtest 'body parameters' => sub {
 		'apps/delete-token'                                         => [ qw(access_token) ],
 		'apps/redeliver-webhook-delivery'                           => [],
 		'apps/remove-repo-from-installation-for-authenticated-user' => [],
+		'apps/reset-token'                                          => [ qw(access_token) ],
 		'apps/revoke-installation-access-token'                     => [],
 		'apps/scope-token'                                          => [ qw(access_token) ],
 		'apps/suspend-installation'                                 => [],
 		'apps/unsuspend-installation'                               => [],
+		'apps/update-webhook-config-for-app'                        => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -234,7 +244,7 @@ each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 24, 'has 24 stubs';
+	is scalar @stubs, 22, 'has 22 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -330,6 +340,9 @@ subtest 'missing values' => sub {
 
 		->call_ok( apps_remove_repo_from_installation_for_authenticated_user => installation_id => $missing_installation_id )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'remove-repo-from-installation-for-authenticated-user without repository_id' )
+
+		->call_ok( apps_reset_token => client_id => 'Iv1.ghojo' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'reset-token without access_token' )
 
 		->call_ok( apps_scope_token => client_id => 'Iv1.ghojo', target => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'scope-token without access_token' )

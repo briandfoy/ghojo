@@ -49,6 +49,8 @@ my %implemented = (
 	'code-security/detach-configuration'                        => [ 'DELETE /orgs/{org}/code-security/configurations/detach', undef ],
 	'code-security/set-configuration-as-default'                => [ 'PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults', $default ],
 	'code-security/set-configuration-as-default-for-enterprise' => [ 'PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults', $default ],
+	'code-security/update-configuration'                        => [ 'PATCH /orgs/{org}/code-security/configurations/{configuration_id}', $configuration ],
+	'code-security/update-enterprise-configuration'             => [ 'PATCH /enterprises/{enterprise}/code-security/configurations/{configuration_id}', $configuration ],
 	);
 
 my %writes = (
@@ -140,6 +142,52 @@ my %writes = (
 		required => [],
 		scopes   => [ 'admin:enterprise' ],
 		},
+	'code-security/update-configuration' => {
+		success  => [ 200, 204 ],
+		body     => [ qw(
+			name description advanced_security code_security
+			dependency_graph dependency_graph_autosubmit_action
+			dependency_graph_autosubmit_action_options dependabot_alerts
+			dependabot_reachability dependabot_security_updates
+			dependabot_delegated_alert_dismissal code_scanning_default_setup
+			code_scanning_default_setup_options code_scanning_options
+			code_scanning_delegated_alert_dismissal secret_protection
+			secret_scanning secret_scanning_push_protection
+			secret_scanning_delegated_bypass
+			secret_scanning_delegated_bypass_options
+			secret_scanning_validity_checks
+			secret_scanning_non_provider_patterns
+			secret_scanning_generic_secrets
+			secret_scanning_generic_secrets_push_protection
+			secret_scanning_delegated_alert_dismissal
+			secret_scanning_extended_metadata
+			private_vulnerability_reporting enforcement
+			) ],
+		required => [],
+		scopes   => [ 'write:org' ],
+		},
+	'code-security/update-enterprise-configuration' => {
+		success  => [ 200, 304 ],
+		body     => [ qw(
+			name description advanced_security code_security
+			dependency_graph dependency_graph_autosubmit_action
+			dependency_graph_autosubmit_action_options dependabot_alerts
+			dependabot_reachability dependabot_security_updates
+			code_scanning_default_setup code_scanning_default_setup_options
+			code_scanning_options code_scanning_delegated_alert_dismissal
+			secret_protection secret_scanning
+			secret_scanning_push_protection
+			secret_scanning_validity_checks
+			secret_scanning_non_provider_patterns
+			secret_scanning_generic_secrets
+			secret_scanning_generic_secrets_push_protection
+			secret_scanning_delegated_alert_dismissal
+			secret_scanning_extended_metadata
+			private_vulnerability_reporting enforcement
+			) ],
+		required => [],
+		scopes   => [ 'admin:enterprise' ],
+		},
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -173,13 +221,14 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the nine implemented operations has its method and path,
+Each of the eleven implemented operations has its method and path,
 every key of a full entry, the type it returns, and a C<code-security>
 doc link pinned to the API version. It lists each placeholder in its
 path as a required path parameter. The two that attach a configuration
-return C<empty_object>, since GitHub's 202 body is C<{}>, the two that
-create one return a L<Ghojo::Type::CodeSecurity::Configuration>, the
-two that make one a default return a
+return C<empty_object>, since GitHub's 202 body is C<{}>, the four
+that create or update one return a
+L<Ghojo::Type::CodeSecurity::Configuration>, the two that make one a
+default return a
 L<Ghojo::Type::CodeSecurity::DefaultConfiguration>, and the three that
 delete or detach one return nothing.
 
@@ -209,7 +258,9 @@ subtest 'implemented' => sub {
 Attaching a configuration succeeds with a 202, because GitHub does
 the work later, creating one succeeds with a 201, making one a default
 succeeds with a 200, and deleting or detaching one succeeds with a
-204.
+204. Updating an organization's configuration succeeds with a 200, or
+a 204 when nothing changed, and updating an enterprise's succeeds with
+a 200 or a 304.
 
 =cut
 
@@ -286,7 +337,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 11, 'has 11 stubs';
+	is scalar @stubs, 9, 'has 9 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -353,7 +404,7 @@ subtest 'Ghojo methods' => sub {
 
 With the token, each implemented operation goes to an organization or
 enterprise that doesn't exist, and GitHub answers 404. None of them
-can attach, create, delete, detach or set as a default a real
+can attach, create, delete, detach, set as a default or update a real
 configuration.
 
 =cut
@@ -398,6 +449,14 @@ subtest 'authenticated' => sub {
 		->http_status_is( 404 )
 
 		->call_ok( code_security_set_configuration_as_default_for_enterprise => enterprise => $missing_enterprise, configuration_id => 1, default_for_new_repos => 'all' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_update_configuration => org => $missing_org, configuration_id => 1, description => 'ghojo-no-such-configuration' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_update_enterprise_configuration => enterprise => $missing_enterprise, configuration_id => 1, description => 'ghojo-no-such-configuration' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

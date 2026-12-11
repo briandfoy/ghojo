@@ -39,6 +39,7 @@ my $missing_budget = '2066deda-923f-43f9-88d2-62395a28c0e9';
 my %implemented = (
 	'billing/create-organization-budget' => [ 'POST /organizations/{org}/settings/billing/budgets', 'Ghojo::Type::Billing::CreateBudget' ],
 	'billing/delete-budget-org'          => [ 'DELETE /organizations/{org}/settings/billing/budgets/{budget_id}', 'Ghojo::Type::Billing::DeleteBudget' ],
+	'billing/update-budget-org'          => [ 'PATCH /organizations/{org}/settings/billing/budgets/{budget_id}', 'Ghojo::Type::Billing::UpdateBudget' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -72,7 +73,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 2 implemented operations has its method and path, every
+Each of the 3 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<billing/budgets> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -100,7 +101,7 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a budget and deleting one each succeed with a 200 and a
+Creating, updating and deleting a budget each succeed with a 200 and a
 JSON body.
 
 =cut
@@ -114,8 +115,9 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-Creating a budget can send nine values in the body, and requires none
-of them. Deleting a budget sends no body.
+Creating a budget can send nine values in the body, and updating one
+four, and neither requires any of them. Deleting a budget sends no
+body.
 
 =cut
 
@@ -127,6 +129,13 @@ subtest 'body parameters' => sub {
 		'billing/create-organization-budget body parameters';
 	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], 'billing/create-organization-budget requires no body parameters';
 
+	my @update = grep { $_->{in} eq 'body' } $class->endpoints->{'billing/update-budget-org'}{parameters}->@*;
+	is_deeply
+		[ map { $_->{name} } @update ],
+		[ qw(budget_amount prevent_further_usage budget_alerting expires_at) ],
+		'billing/update-budget-org body parameters';
+	is_deeply [ map { $_->{name} } grep { $_->{required} } @update ], [], 'billing/update-budget-org requires no body parameters';
+
 	is_deeply
 		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'billing/delete-budget-org'}{parameters}->@* ],
 		[],
@@ -135,7 +144,7 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-GitHub names no scope for either implemented operation.
+GitHub names no scope for any implemented operation.
 
 =cut
 
@@ -155,7 +164,7 @@ placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 11, 'has 11 stubs';
+	is scalar @stubs, 10, 'has 10 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -232,8 +241,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating or deleting a budget for an organization that
-doesn't exist gets a 404, and changes nothing.
+With the token, creating, updating or deleting a budget for an
+organization that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -251,6 +260,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'billing_delete_budget_org' )
 		->call_ok( billing_delete_budget_org => org => $missing_org, budget_id => $missing_budget )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'billing_update_budget_org' )
+		->call_ok( billing_update_budget_org => org => $missing_org, budget_id => $missing_budget, budget_amount => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

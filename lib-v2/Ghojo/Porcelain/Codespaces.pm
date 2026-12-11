@@ -155,6 +155,12 @@ L<Ghojo::Type::Codespace>.
 Stop the organization member's codespace CODESPACE, and get it as a
 L<Ghojo::Type::Codespace>.
 
+=item * codespaces_update_for_authenticated_user( codespace_name => CODESPACE [, machine => MACHINE, display_name => NAME, recent_folders => ARRAY_REF ] )
+
+Update the token user's codespace CODESPACE, and get it as a
+L<Ghojo::Type::Codespace>. A new machine type applies the next time
+the codespace starts.
+
 =back
 
 Each of these succeeds with a 201 or a 204. This response returns no
@@ -285,10 +291,6 @@ Get the default attributes for a new codespace in a repository.
 =item * codespaces_repo_machines_for_authenticated_user( owner => OWNER, repo => REPO [, location => LOCATION, client_ip => IP, ref => REF ] )
 
 List the machine types available for a repository.
-
-=item * codespaces_update_for_authenticated_user( codespace_name => CODESPACE [, machine => MACHINE, display_name => NAME, recent_folders => ARRAY_REF ] )
-
-Update one of the token user's codespaces.
 
 =back
 

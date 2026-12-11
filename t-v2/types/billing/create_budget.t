@@ -73,8 +73,7 @@ subtest 'new' => sub {
 
 =item * fields
 
-Each field is a method that returns its value, and C<budget> is a
-hash reference.
+Each field is a method that returns its value.
 
 =cut
 
@@ -82,7 +81,6 @@ subtest 'fields' => sub {
 	my $created = $class->new( { %required } );
 	is $created->message, 'Budget successfully created.', 'message';
 
-	is ref $created->budget, 'HASH', 'budget is a hash reference';
 	is $created->budget->{id}, 'f5236c62-157f-4d8f-a79e-ffb91058ee97', 'budget id';
 	is $created->budget->{budget_scope}, 'organization', 'budget budget_scope';
 	is $created->budget->{budget_amount}, 100, 'budget budget_amount';

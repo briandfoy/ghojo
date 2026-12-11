@@ -46,6 +46,8 @@ my %implemented = (
 	'interactions/set-restrictions-for-authenticated-user'    => [ 'PUT /user/interaction-limits',                                       'Ghojo::Type::InteractionLimit' ],
 	'interactions/set-restrictions-for-org'                   => [ 'PUT /orgs/{org}/interaction-limits',                                 'Ghojo::Type::InteractionLimit' ],
 	'interactions/set-restrictions-for-repo'                  => [ 'PUT /repos/{owner}/{repo}/interaction-limits',                       'Ghojo::Type::InteractionLimit' ],
+	'interactions/update-pull-request-creation-cap-for-org'   => [ 'PATCH /orgs/{org}/interaction-limits/pulls/creation-cap',            'Ghojo::Type::Interactions::PullRequestCreationCap' ],
+	'interactions/update-pull-request-creation-cap-for-repo'  => [ 'PATCH /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap',  'Ghojo::Type::Interactions::PullRequestCreationCap' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -107,8 +109,9 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Setting interaction restrictions succeeds with a 200 and a JSON body.
-Every other implemented operation succeeds with a 204 and no body.
+Setting interaction restrictions and updating a pull request creation
+cap succeed with a 200 and a JSON body. Every other implemented
+operation succeeds with a 204 and no body.
 
 =cut
 
@@ -117,6 +120,8 @@ subtest 'success' => sub {
 		interactions/set-restrictions-for-authenticated-user
 		interactions/set-restrictions-for-org
 		interactions/set-restrictions-for-repo
+		interactions/update-pull-request-creation-cap-for-org
+		interactions/update-pull-request-creation-cap-for-repo
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -136,25 +141,31 @@ subtest 'success' => sub {
 
 Adding or removing users on the bypass list requires C<users> in the
 body. Setting interaction restrictions requires C<limit> and takes an
-optional C<expiry>. The other implemented operations send no body.
+optional C<expiry>. Updating a pull request creation cap requires
+C<enabled> and takes an optional C<max_open_pull_requests> and
+C<include_drafts>. The other implemented operations send no body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'interactions/remove-pull-request-bypass-list-for-repo' => [ qw(users) ],
-		'interactions/set-pull-request-bypass-list-for-repo'    => [ qw(users) ],
-		'interactions/set-restrictions-for-authenticated-user'  => [ qw(limit expiry) ],
-		'interactions/set-restrictions-for-org'                 => [ qw(limit expiry) ],
-		'interactions/set-restrictions-for-repo'                => [ qw(limit expiry) ],
+		'interactions/remove-pull-request-bypass-list-for-repo'  => [ qw(users) ],
+		'interactions/set-pull-request-bypass-list-for-repo'     => [ qw(users) ],
+		'interactions/set-restrictions-for-authenticated-user'   => [ qw(limit expiry) ],
+		'interactions/set-restrictions-for-org'                  => [ qw(limit expiry) ],
+		'interactions/set-restrictions-for-repo'                 => [ qw(limit expiry) ],
+		'interactions/update-pull-request-creation-cap-for-org'  => [ qw(enabled max_open_pull_requests include_drafts) ],
+		'interactions/update-pull-request-creation-cap-for-repo' => [ qw(enabled max_open_pull_requests include_drafts) ],
 		);
 
 	my %required = (
-		'interactions/remove-pull-request-bypass-list-for-repo' => [ qw(users) ],
-		'interactions/set-pull-request-bypass-list-for-repo'    => [ qw(users) ],
-		'interactions/set-restrictions-for-authenticated-user'  => [ qw(limit) ],
-		'interactions/set-restrictions-for-org'                 => [ qw(limit) ],
-		'interactions/set-restrictions-for-repo'                => [ qw(limit) ],
+		'interactions/remove-pull-request-bypass-list-for-repo'  => [ qw(users) ],
+		'interactions/set-pull-request-bypass-list-for-repo'     => [ qw(users) ],
+		'interactions/set-restrictions-for-authenticated-user'   => [ qw(limit) ],
+		'interactions/set-restrictions-for-org'                  => [ qw(limit) ],
+		'interactions/set-restrictions-for-repo'                 => [ qw(limit) ],
+		'interactions/update-pull-request-creation-cap-for-org'  => [ qw(enabled) ],
+		'interactions/update-pull-request-creation-cap-for-repo' => [ qw(enabled) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -186,7 +197,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 8, 'has 8 stubs';
+	is scalar @stubs, 6, 'has 6 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -238,8 +249,9 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Adding or removing users on the bypass list without C<users>, or
-setting interaction restrictions without C<limit>, returns a
+Adding or removing users on the bypass list without C<users>,
+setting interaction restrictions without C<limit>, or updating a pull
+request creation cap without C<enabled>, returns a
 L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
@@ -261,15 +273,21 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( interactions_set_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_update_pull_request_creation_cap_for_org => org => $missing_org, max_open_pull_requests => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_update_pull_request_creation_cap_for_repo => owner => $missing_owner, repo => $missing_repo, max_open_pull_requests => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * authenticated
 
 With the token, removing or setting the restrictions or bypass list
-users of a repository that doesn't exist, or removing or setting the
-restrictions of an organization that doesn't exist, gets a 404, and
-changes nothing.
+users of a repository that doesn't exist, removing or setting the
+restrictions of an organization that doesn't exist, or updating the
+pull request creation cap of either, gets a 404, and changes nothing.
 
 =cut
 
@@ -307,6 +325,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'interactions_set_restrictions_for_repo' )
 		->call_ok( interactions_set_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo, limit => 'collaborators_only' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_update_pull_request_creation_cap_for_org' )
+		->call_ok( interactions_update_pull_request_creation_cap_for_org => org => $missing_org, enabled => false )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_update_pull_request_creation_cap_for_repo' )
+		->call_ok( interactions_update_pull_request_creation_cap_for_repo => owner => $missing_owner, repo => $missing_repo, enabled => false )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

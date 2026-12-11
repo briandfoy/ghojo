@@ -830,7 +830,6 @@ my %Endpoints = (
 	'codespaces/update-for-authenticated-user' => {
 		method      => 'PATCH',
 		path        => '/user/codespaces/{codespace_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string', required => true  },
 			{ name => 'machine',        in => 'body', type => 'string', required => false },
@@ -1386,10 +1385,11 @@ L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#st
 =item * codespaces/update-for-authenticated-user
 
 C<PATCH /user/codespaces/{codespace_name}>. Update one of the token
-user's codespaces. It takes optional C<machine>, C<display_name>, and
-C<recent_folders>; a new machine type applies the next time the
-codespace starts. It returns a L<Ghojo::Type::Codespace>. Not
-implemented yet.
+user's codespaces. It requires C<codespace_name>, and takes optional
+C<machine>, C<display_name>, and C<recent_folders>; with none of
+them, it sends an empty update. A new machine type applies the next
+time the codespace starts. A success holds the updated
+L<Ghojo::Type::Codespace>.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#update-a-codespace-for-the-authenticated-user>
 

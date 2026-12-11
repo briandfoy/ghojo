@@ -41,6 +41,11 @@ Create a private registry for an organization.
 
 Delete one of an organization's private registries.
 
+=item * private_registries_update_org_private_registry( org => ORG, secret_name => NAME [, registry_type => TYPE, url => URL, username => USERNAME, replaces_base => BOOLEAN, encrypted_value => VALUE, key_id => KEY_ID, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF, auth_type => AUTH_TYPE, tenant_id => ID, client_id => ID, aws_region => REGION, account_id => ID, role_name => NAME, domain => DOMAIN, domain_owner => ID, jfrog_oidc_provider_name => NAME, audience => AUDIENCE, identity_mapping_name => NAME, namespace => NAMESPACE, service_slug => SLUG, api_host => HOST, workload_identity_provider => NAME, service_account => EMAIL ] )
+
+Update one of an organization's private registries. You encrypt the
+C<encrypted_value> yourself. GitHub returns no message body.
+
 =back
 
 =head2 Stubs
@@ -62,10 +67,6 @@ secrets.
 =item * private_registries_list_org_private_registries( org => ORG [, per_page => N, page => N ] )
 
 List an organization's private registries.
-
-=item * private_registries_update_org_private_registry( org => ORG, secret_name => NAME [, registry_type => TYPE, url => URL, username => USERNAME, replaces_base => BOOLEAN, encrypted_value => VALUE, key_id => KEY_ID, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF, auth_type => AUTH_TYPE, tenant_id => ID, client_id => ID, aws_region => REGION, account_id => ID, role_name => NAME, domain => DOMAIN, domain_owner => ID, jfrog_oidc_provider_name => NAME, audience => AUDIENCE, identity_mapping_name => NAME, namespace => NAMESPACE, service_slug => SLUG, api_host => HOST, workload_identity_provider => NAME, service_account => EMAIL ] )
-
-Update one of an organization's private registries.
 
 =back
 

@@ -369,7 +369,6 @@ my %Endpoints = (
 	'code-security/update-configuration' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/code-security/configurations/{configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                                             in => 'path', type => 'string',  required => true  },
 			{ name => 'configuration_id',                                in => 'path', type => 'integer', required => true  },
@@ -414,7 +413,6 @@ my %Endpoints = (
 	'code-security/update-enterprise-configuration' => {
 		method      => 'PATCH',
 		path        => '/enterprises/{enterprise}/code-security/configurations/{configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',                                      in => 'path', type => 'string',  required => true  },
 			{ name => 'configuration_id',                                in => 'path', type => 'integer', required => true  },
@@ -801,25 +799,28 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 =item * code-security/update-configuration
 
 C<PATCH /orgs/{org}/code-security/configurations/{configuration_id}>.
-Update a code security configuration in an organization. It takes any
-of the settings that L</code-security/create-configuration> takes,
-and changes only the ones given. The token user must be an
-administrator or security manager of the organization. It returns the
-updated L<Ghojo::Type::CodeSecurity::Configuration>. GitHub answers
-204 when nothing changed. This response returns no message body. Not
-implemented yet.
+Update a code security configuration in an organization. It requires
+the C<org> and the C<configuration_id>, and takes any of the settings
+that L</code-security/create-configuration> takes, all optional; it
+changes only the ones given. The token user must be an administrator
+or security manager of the organization. A success holds the updated
+L<Ghojo::Type::CodeSecurity::Configuration>. GitHub answers 204 when
+nothing changed. This response returns no message body, and the
+success holds nothing.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#update-a-code-security-configuration>
 
 =item * code-security/update-enterprise-configuration
 
 C<PATCH /enterprises/{enterprise}/code-security/configurations/{configuration_id}>.
-Update a custom code security configuration in an enterprise. It takes
-any of the settings that
-L</code-security/create-configuration-for-enterprise> takes, and
-changes only the ones given. The token user must be an administrator of
-the enterprise. It returns the updated
-L<Ghojo::Type::CodeSecurity::Configuration>. Not implemented yet.
+Update a custom code security configuration in an enterprise. It
+requires the C<enterprise> and the C<configuration_id>, and takes any
+of the settings that
+L</code-security/create-configuration-for-enterprise> takes, all
+optional; it changes only the ones given. The token user must be an
+administrator of the enterprise. A success holds the updated
+L<Ghojo::Type::CodeSecurity::Configuration>. A success may also be a
+C<304 Not Modified>, meaning nothing changed, with no body.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#update-a-custom-code-security-configuration-for-an-enterprise>
 

@@ -44,6 +44,8 @@ my %implemented = (
 	'security-advisories/create-repository-advisory'             => [ 'POST /repos/{owner}/{repo}/security-advisories', $advisory ],
 	'security-advisories/create-repository-advisory-comment'     => [ 'POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments', 'Ghojo::Type::Repository::Advisory::Comment' ],
 	'security-advisories/create-repository-advisory-cve-request' => [ 'POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve', 'empty_object' ],
+	'security-advisories/update-repository-advisory'             => [ 'PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}', $advisory ],
+	'security-advisories/update-repository-advisory-comment'     => [ 'PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}/comments/{comment_id}', 'Ghojo::Type::Repository::Advisory::Comment' ],
 	);
 
 my %private_scopes = (
@@ -83,7 +85,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 5 implemented operations has its method and path, every
+Each of the 7 implemented operations has its method and path, every
 key of a full entry, what it returns, and a doc link pinned to the API
 version. It doesn't come in pages, its response is JSON, and it lists
 each placeholder in its path as a required path parameter.
@@ -114,7 +116,8 @@ subtest 'implemented' => sub {
 
 Making a fork and requesting a CVE succeed with a 202, since GitHub
 does that work later. Creating an advisory, a report or a comment
-succeeds with a 201.
+succeeds with a 201. Updating an advisory or a comment succeeds with a
+200.
 
 =cut
 
@@ -125,6 +128,8 @@ subtest 'success' => sub {
 		'security-advisories/create-repository-advisory'             => [ 201 ],
 		'security-advisories/create-repository-advisory-comment'     => [ 201 ],
 		'security-advisories/create-repository-advisory-cve-request' => [ 202 ],
+		'security-advisories/update-repository-advisory'             => [ 200 ],
+		'security-advisories/update-repository-advisory-comment'     => [ 200 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -146,6 +151,8 @@ subtest 'body parameters' => sub {
 		'security-advisories/create-repository-advisory'             => [ qw(summary description cve_id vulnerabilities cwe_ids credits severity cvss_vector_string start_private_fork) ],
 		'security-advisories/create-repository-advisory-comment'     => [ qw(body) ],
 		'security-advisories/create-repository-advisory-cve-request' => [],
+		'security-advisories/update-repository-advisory'             => [ qw(summary description cve_id vulnerabilities cwe_ids credits severity cvss_vector_string state collaborating_users collaborating_teams) ],
+		'security-advisories/update-repository-advisory-comment'     => [ qw(body) ],
 		);
 
 	my %required = (
@@ -154,6 +161,8 @@ subtest 'body parameters' => sub {
 		'security-advisories/create-repository-advisory'             => [ qw(summary description vulnerabilities) ],
 		'security-advisories/create-repository-advisory-comment'     => [ qw(body) ],
 		'security-advisories/create-repository-advisory-cve-request' => [],
+		'security-advisories/update-repository-advisory'             => [],
+		'security-advisories/update-repository-advisory-comment'     => [ qw(body) ],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -165,8 +174,9 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Creating an advisory and requesting a CVE list the classic scopes
-GitHub names for them. GitHub names no scope for the others.
+Creating or updating an advisory, updating a comment, and requesting a
+CVE list the classic scopes GitHub names for them. GitHub names no
+scope for the others.
 
 =cut
 
@@ -177,6 +187,8 @@ subtest 'scopes' => sub {
 		'security-advisories/create-repository-advisory'             => [ 'repo', 'repository_advisories:write' ],
 		'security-advisories/create-repository-advisory-comment'     => [],
 		'security-advisories/create-repository-advisory-cve-request' => [ 'repo', 'repository_advisories:write' ],
+		'security-advisories/update-repository-advisory'             => [ 'repo', 'repository_advisories:write' ],
+		'security-advisories/update-repository-advisory-comment'     => [ 'repo', 'repository_advisories:write' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -196,7 +208,7 @@ C<private_scopes>, which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 9, 'has 9 stubs';
+	is scalar @stubs, 7, 'has 7 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -252,6 +264,9 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( security_advisories_create_repository_advisory_comment => owner => $owner, repo => $missing_repo, ghsa_id => $ghsa_id )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( security_advisories_update_repository_advisory_comment => owner => $owner, repo => $missing_repo, ghsa_id => $ghsa_id, comment_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -293,6 +308,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'security_advisories_create_repository_advisory_cve_request' )
 		->call_ok( security_advisories_create_repository_advisory_cve_request => owner => $owner, repo => $missing_repo, ghsa_id => $ghsa_id )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'security_advisories_update_repository_advisory' )
+		->call_ok( security_advisories_update_repository_advisory => owner => $owner, repo => $missing_repo, ghsa_id => $ghsa_id, summary => 'Ghojo test advisory' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'security_advisories_update_repository_advisory_comment' )
+		->call_ok( security_advisories_update_repository_advisory_comment => owner => $owner, repo => $missing_repo, ghsa_id => $ghsa_id, comment_id => 1, body => 'Ghojo test comment' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

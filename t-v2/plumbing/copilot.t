@@ -9,8 +9,8 @@ copilot.t - test Ghojo::Plumbing::Copilot
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Copilot>,
-then send each implemented operation to an organization or enterprise
-that doesn't exist.
+then send each implemented operation to an organization, enterprise
+or repository that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -34,11 +34,15 @@ my $class = 'Ghojo::Plumbing::Copilot';
 
 my $missing_org        = 'ghojo-no-such-org';
 my $missing_enterprise = 'ghojo-no-such-enterprise';
+my $missing_owner      = 'briandfoy';
+my $missing_repo       = 'ghojo-no-such-repo';
 
 my $seats          = 'Ghojo::Type::Copilot::SeatsCreated';
 my $cancelled      = 'Ghojo::Type::Copilot::SeatsCancelled';
 my $customizations = 'Ghojo::Type::Organization::Team::CopilotCustomizations';
 my $runner         = 'Ghojo::Type::Organization::CopilotCodeReviewRunner';
+my $org_review     = 'Ghojo::Type::Organization::CopilotCodeReviewSettings';
+my $repo_review    = 'Ghojo::Type::Repository::CopilotCodeReviewSettings';
 
 my %implemented = (
 	'copilot/add-copilot-seats-for-teams'                                     => [ 'POST /orgs/{org}/copilot/billing/selected_teams', $seats ],
@@ -57,6 +61,8 @@ my %implemented = (
 	'copilot/set-enterprise-coding-agent-policy'                              => [ 'PUT /enterprises/{enterprise}/copilot/policies/coding_agent', undef ],
 	'copilot/set-organization-code-review-policy'                             => [ 'PUT /orgs/{org}/copilot/policies/code-review', undef ],
 	'copilot/set-organization-code-review-runner'                             => [ 'PUT /orgs/{org}/copilot/code-review/runner', $runner ],
+	'copilot/update-organization-code-review-settings'                        => [ 'PATCH /orgs/{org}/copilot/code-review/settings', $org_review ],
+	'copilot/update-repository-code-review-settings'                          => [ 'PATCH /repos/{owner}/{repo}/copilot/code-review/settings', $repo_review ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -94,7 +100,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 16 implemented operations has its method and path, every
+Each of the 18 implemented operations has its method and path, every
 key of a full entry, what it returns, its media types, and a
 C<copilot> doc link pinned to the API version. It doesn't come in
 pages, and it lists each placeholder in its path as a required path
@@ -120,6 +126,8 @@ subtest 'implemented' => sub {
 		'copilot/set-enterprise-coding-agent-policy'                              => { 204 => [] },
 		'copilot/set-organization-code-review-policy'                             => { 204 => [] },
 		'copilot/set-organization-code-review-runner'                             => { 200 => [ 'application/json' ] },
+		'copilot/update-organization-code-review-settings'                        => { 200 => [ 'application/json' ] },
+		'copilot/update-repository-code-review-settings'                          => { 200 => [ 'application/json' ] },
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -144,8 +152,9 @@ subtest 'implemented' => sub {
 =item * success
 
 Adding seats succeeds with a 201, and cancelling them with a 200.
-Setting a team's customizations or the code review runner succeeds
-with a 200. Adding organizations to or removing them from the
+Setting a team's customizations or the code review runner, or updating
+an organization's or repository's code review settings, succeeds with
+a 200. Adding organizations to or removing them from the
 enterprise's cloud agent policy, deleting a team's customizations,
 enabling or disabling a repository for the cloud agent, and setting
 the cloud agent permissions, its selected repositories, or a code
@@ -171,6 +180,8 @@ subtest 'success' => sub {
 		'copilot/set-enterprise-coding-agent-policy'                              => [ 204 ],
 		'copilot/set-organization-code-review-policy'                             => [ 204 ],
 		'copilot/set-organization-code-review-runner'                             => [ 200 ],
+		'copilot/update-organization-code-review-settings'                        => [ 200 ],
+		'copilot/update-repository-code-review-settings'                          => [ 200 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -203,6 +214,8 @@ subtest 'body parameters' => sub {
 		'copilot/set-enterprise-coding-agent-policy'                              => [ qw(policy_state) ],
 		'copilot/set-organization-code-review-policy'                             => [ qw(state) ],
 		'copilot/set-organization-code-review-runner'                             => [ qw(runner_type runner_labels runner_group_name allow_repository_customization) ],
+		'copilot/update-organization-code-review-settings'                        => [ qw(default_review_effort) ],
+		'copilot/update-repository-code-review-settings'                          => [ qw(review_effort severity_filter custom_instructions_enabled mcp_enabled cross_repo_context_enabled) ],
 		);
 
 	my %required = (
@@ -222,6 +235,8 @@ subtest 'body parameters' => sub {
 		'copilot/set-enterprise-coding-agent-policy'                              => [ qw(policy_state) ],
 		'copilot/set-organization-code-review-policy'                             => [ qw(state) ],
 		'copilot/set-organization-code-review-runner'                             => [ qw(runner_type) ],
+		'copilot/update-organization-code-review-settings'                        => [],
+		'copilot/update-repository-code-review-settings'                          => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -256,6 +271,8 @@ subtest 'scopes' => sub {
 		'copilot/set-enterprise-coding-agent-policy'                              => [ 'manage_billing:copilot', 'admin:enterprise' ],
 		'copilot/set-organization-code-review-policy'                             => [ 'manage_billing:copilot', 'admin:org' ],
 		'copilot/set-organization-code-review-runner'                             => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/update-organization-code-review-settings'                        => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/update-repository-code-review-settings'                          => [ 'repo' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -274,7 +291,7 @@ content exclusion rules are a C<map>, which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 28, 'has 28 stubs';
+	is scalar @stubs, 26, 'has 26 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -382,10 +399,12 @@ subtest 'missing values' => sub {
 With the token, adding or cancelling seats, setting or deleting a
 team's customizations, enabling or disabling a repository for the
 cloud agent, setting the cloud agent permissions or its selected
-repositories, or setting the code review policy or runner in an
-organization that doesn't exist, or adding or removing organizations
-in the policy of an enterprise that doesn't exist, or setting its code
-review or cloud agent policy, gets a 404, and changes nothing.
+repositories, or setting the code review policy or runner or updating
+the code review settings in an organization that doesn't exist, or
+adding or removing organizations in the policy of an enterprise that
+doesn't exist, or setting its code review or cloud agent policy, or
+updating the code review settings of a repository that doesn't exist,
+gets a 404, and changes nothing.
 
 =cut
 
@@ -473,6 +492,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'copilot_set_organization_code_review_runner' )
 		->call_ok( copilot_set_organization_code_review_runner => org => $missing_org, runner_type => 'standard' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_update_organization_code_review_settings' )
+		->call_ok( copilot_update_organization_code_review_settings => org => $missing_org, default_review_effort => 'inherit' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_update_repository_code_review_settings' )
+		->call_ok( copilot_update_repository_code_review_settings => owner => $missing_owner, repo => $missing_repo, review_effort => 'inherit' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

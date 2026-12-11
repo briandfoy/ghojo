@@ -93,7 +93,6 @@ my %Endpoints = (
 	'hosted-compute/update-network-configuration-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                           in => 'path', type => 'string',  required => true  },
 			{ name => 'network_configuration_id',      in => 'path', type => 'string',  required => true  },
@@ -276,10 +275,14 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 
 C<PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
 Update a hosted compute network configuration for an organization. It
-takes the optional C<name>, C<compute_service>, C<network_settings_ids>,
-C<failover_network_settings_ids> and C<failover_network_enabled>, and
-returns the configuration as a
-L<Ghojo::Type::Organization::NetworkConfiguration>. Not implemented yet.
+takes the required C<org> and C<network_configuration_id>, and the
+optional C<name>, C<compute_service>, C<network_settings_ids>,
+C<failover_network_settings_ids> and C<failover_network_enabled>; a
+call with none of the optional values sends an empty body.
+C<network_settings_ids> and C<failover_network_settings_ids> are each
+an array reference of exactly one ID; Ghojo doesn't check how many IDs
+you pass. A success is a 200 and holds the configuration as a
+L<Ghojo::Type::Organization::NetworkConfiguration>.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#update-a-hosted-compute-network-configuration-for-an-organization>
 

@@ -5,7 +5,6 @@ my %Endpoints = (
 	'repos/accept-invitation-for-authenticated-user' => {
 		method      => 'PATCH',
 		path        => '/user/repository_invitations/{invitation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'invitation_id', in => 'path', type => 'integer', required => true },
 			],
@@ -769,7 +768,6 @@ my %Endpoints = (
 	'repos/custom-properties-for-repos-create-or-update-repository-values' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/properties/values',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string', required => true },
 			{ name => 'repo',       in => 'path', type => 'string', required => true },
@@ -3617,7 +3615,6 @@ my %Endpoints = (
 	'repos/update-commit-comment' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/comments/{comment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -3676,7 +3673,6 @@ my %Endpoints = (
 	'repos/update-invitation' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/invitations/{invitation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true  },
@@ -3717,7 +3713,6 @@ my %Endpoints = (
 	'repos/update-pull-request-review-protection' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                           in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                            in => 'path', type => 'string',  required => true  },
@@ -3741,7 +3736,6 @@ my %Endpoints = (
 	'repos/update-release' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                     in => 'path', type => 'string',  required => true  },
@@ -3767,7 +3761,6 @@ my %Endpoints = (
 	'repos/update-release-asset' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/releases/assets/{asset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true  },
@@ -3811,7 +3804,6 @@ my %Endpoints = (
 	'repos/update-status-check-protection' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true  },
@@ -3832,7 +3824,6 @@ my %Endpoints = (
 	'repos/update-webhook' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true  },
@@ -3855,7 +3846,6 @@ my %Endpoints = (
 	'repos/update-webhook-config-for-repo' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/config',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true  },
@@ -4050,9 +4040,9 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * repos/accept-invitation-for-authenticated-user
 
 C<PATCH /user/repository_invitations/{invitation_id}>. Accept a
-repository invitation. It takes the C<invitation_id> of an invitation
-to the token user. This response returns no message body. Not
-implemented yet.
+repository invitation. It takes the required C<invitation_id> of an
+invitation to the token user. GitHub answers 204, or 304 (not
+modified). This response returns no message body.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#accept-a-repository-invitation>
 
@@ -4395,9 +4385,9 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#create-a-rep
 =item * repos/custom-properties-for-repos-create-or-update-repository-values
 
 C<PATCH /repos/{owner}/{repo}/properties/values>. Create or update
-custom property values for a repository. C<properties> is an array of
-property names and values; a C<null> value unsets the property.
-This response returns no message body. Not implemented yet.
+custom property values for a repository. The required C<properties>
+is an array of property names and values; an C<undef> value unsets
+the property. This response returns no message body.
 
 L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#create-or-update-custom-property-values-for-a-repository>
 
@@ -5702,8 +5692,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 =item * repos/update-commit-comment
 
 C<PATCH /repos/{owner}/{repo}/comments/{comment_id}>. Update a commit
-comment's C<body>. It returns the updated
-L<Ghojo::Type::Repository::Commit::Comment>. Not implemented yet.
+comment's C<body>, which is required. It returns the updated
+L<Ghojo::Type::Repository::Commit::Comment>.
 
 L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#update-a-commit-comment>
 
@@ -5728,8 +5718,8 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#update-informat
 =item * repos/update-invitation
 
 C<PATCH /repos/{owner}/{repo}/invitations/{invitation_id}>. Update a
-repository invitation's C<permissions>. It returns the updated
-L<Ghojo::Type::Repository::Invitation>. Not implemented yet.
+repository invitation's optional C<permissions>. It returns the updated
+L<Ghojo::Type::Repository::Invitation>.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#update-a-repository-invitation>
 
@@ -5746,25 +5736,32 @@ L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organi
 
 C<PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Update pull request review protection, changing any of the review
-settings of a protected branch. It returns the updated
-L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>. Not
-implemented yet.
+settings of a protected branch. Every body value is optional:
+C<dismissal_restrictions>, C<dismiss_stale_reviews>,
+C<require_code_owner_reviews>, C<required_approving_review_count>,
+C<require_last_push_approval> and C<bypass_pull_request_allowances>.
+New C<users> and C<teams> lists replace the old ones. It returns the
+updated L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-pull-request-review-protection>
 
 =item * repos/update-release
 
 C<PATCH /repos/{owner}/{repo}/releases/{release_id}>. Update a release,
-changing any of its settings. It returns the updated
-L<Ghojo::Type::Repository::Release>. Not implemented yet.
+changing any of its settings. Every body value is optional:
+C<tag_name>, C<target_commitish>, C<name>, C<body>, C<draft>,
+C<prerelease>, C<make_latest> and C<discussion_category_name>. When the
+release's target commit changes a file under F<.github/workflows/>,
+the token also needs the C<workflow> scope. It returns the updated
+L<Ghojo::Type::Repository::Release>.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#update-a-release>
 
 =item * repos/update-release-asset
 
 C<PATCH /repos/{owner}/{repo}/releases/assets/{asset_id}>. Update a
-release asset's file C<name> or C<label>. It returns the updated
-L<Ghojo::Type::Repository::Release::Asset>. Not implemented yet.
+release asset's file C<name>, C<label> or C<state>, each optional. It
+returns the updated L<Ghojo::Type::Repository::Release::Asset>.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#update-a-release-asset>
 
@@ -5781,26 +5778,32 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#update-a-reposi
 
 C<PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Update status check protection: whether the branch must be up to date
-(C<strict>) and which checks it requires. It returns the updated
-L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>. Not
-implemented yet.
+(C<strict>) and which checks it requires (C<checks>, an array of hashes
+each with a C<context> and an optional C<app_id>, or the closing-down
+C<contexts>, an array of names). Every body value is optional. It
+returns the updated
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-status-check-protection>
 
 =item * repos/update-webhook
 
 C<PATCH /repos/{owner}/{repo}/hooks/{hook_id}>. Update a repository
-webhook: its configuration, its events, or whether it is active. It
-returns the updated L<Ghojo::Type::Hook>. Not implemented yet.
+webhook: its C<config>, its C<events> (a new list replaces the old
+one), the C<add_events> and C<remove_events> to change that list by,
+or whether it is C<active>. Every body value is optional. If the
+webhook has a secret, give it again in C<config>, or a new one, or
+GitHub removes it. It returns the updated L<Ghojo::Type::Hook>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-repository-webhook>
 
 =item * repos/update-webhook-config-for-repo
 
 C<PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config>. Update a webhook
-configuration for a repository: its URL, content type, secret or SSL
-setting. It returns the updated L<Ghojo::Type::Hook::Config>. Not
-implemented yet.
+configuration for a repository: its C<url>, C<content_type>, C<secret>
+or C<insecure_ssl> setting, each optional. It needs the C<repo> and
+C<write:repo_hook> scopes. It returns the updated
+L<Ghojo::Type::Hook::Config>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-a-repository>
 

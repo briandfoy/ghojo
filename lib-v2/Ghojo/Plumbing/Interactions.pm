@@ -231,7 +231,6 @@ my %Endpoints = (
 	'interactions/update-pull-request-creation-cap-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/interaction-limits/pulls/creation-cap',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'enabled',                in => 'body', type => 'boolean', required => true  },
@@ -250,7 +249,6 @@ my %Endpoints = (
 	'interactions/update-pull-request-creation-cap-for-repo' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/interaction-limits/pulls/creation-cap',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                   in => 'path', type => 'string',  required => true  },
@@ -530,10 +528,10 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#set-inte
 C<PATCH /orgs/{org}/interaction-limits/pulls/creation-cap>. Turn the
 organization's pull request creation cap on or off with C<enabled>,
 optionally setting C<max_open_pull_requests> (1 to 1000) and whether
-drafts count, C<include_drafts>. The token user must have admin
-access to the organization. It returns the
-L<Ghojo::Type::Interactions::PullRequestCreationCap>. Not implemented
-yet.
+drafts count, C<include_drafts>. It requires C<org> and C<enabled>.
+The token user must have admin access to the organization. It returns
+the organization's new cap as a
+L<Ghojo::Type::Interactions::PullRequestCreationCap>.
 
 L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#update-pull-request-creation-cap-for-an-org>
 
@@ -542,10 +540,10 @@ L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#update-pu
 C<PATCH /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap>.
 Turn the repository's pull request creation cap on or off with
 C<enabled>, optionally setting C<max_open_pull_requests> (1 to 1000)
-and whether drafts count, C<include_drafts>. The token user must have
-admin access to the repository. It returns the
-L<Ghojo::Type::Interactions::PullRequestCreationCap>. Not implemented
-yet.
+and whether drafts count, C<include_drafts>. It requires C<owner>,
+C<repo> and C<enabled>. The token user must have admin access to the
+repository. It returns the repository's new cap as a
+L<Ghojo::Type::Interactions::PullRequestCreationCap>.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#update-pull-request-creation-cap-for-a-repository>
 

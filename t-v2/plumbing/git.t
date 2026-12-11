@@ -9,8 +9,8 @@ git.t - test Ghojo::Plumbing::Git
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Git>, then
-ask GitHub to create Git objects in, and delete a reference from, a
-repository that doesn't exist.
+ask GitHub to create Git objects in, and update or delete a reference
+in, a repository that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -43,6 +43,7 @@ my %implemented = (
 	'git/create-tag'    => 'POST /repos/{owner}/{repo}/git/tags',
 	'git/create-tree'   => 'POST /repos/{owner}/{repo}/git/trees',
 	'git/delete-ref'    => 'DELETE /repos/{owner}/{repo}/git/refs/{ref}',
+	'git/update-ref'    => 'PATCH /repos/{owner}/{repo}/git/refs/{ref}',
 	);
 
 my %returns = (
@@ -52,6 +53,7 @@ my %returns = (
 	'git/create-tag'    => 'Ghojo::Type::Repository::GitTag',
 	'git/create-tree'   => 'Ghojo::Type::Repository::Tree',
 	'git/delete-ref'    => undef,
+	'git/update-ref'    => 'Ghojo::Type::Repository::GitRef',
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -86,11 +88,11 @@ subtest 'operations' => sub {
 =item * implemented
 
 Each of the five operations that create a Git object or a reference,
-and the one that deletes a reference, has its method and path, every
-key of a full entry, the type it returns, doesn't come in pages, has
-no C<list_key>, and has a C<git> doc link pinned to the API version.
-It lists each placeholder in its path as a required path parameter,
-and takes nothing in the query.
+and the ones that update or delete a reference, has its method and
+path, every key of a full entry, the type it returns, doesn't come in
+pages, has no C<list_key>, and has a C<git> doc link pinned to the API
+version. It lists each placeholder in its path as a required path
+parameter, and takes nothing in the query.
 
 =cut
 
@@ -117,18 +119,21 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Every create succeeds with a 201 and JSON. Deleting a reference
-succeeds with a 204 and no body.
+Every create succeeds with a 201 and JSON. Updating a reference
+succeeds with a 200 and JSON. Deleting a reference succeeds with a 204
+and no body.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
 		'git/delete-ref' => [ 204 ],
+		'git/update-ref' => [ 200 ],
 		);
 
 	my %media_types = (
 		'git/delete-ref' => { 204 => [] },
+		'git/update-ref' => { 200 => [ 'application/json' ] },
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -140,8 +145,8 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-Each create lists what goes in its body, and which of those are
-required. Deleting a reference sends no body.
+Each create, and updating a reference, lists what goes in its body,
+and which of those are required. Deleting a reference sends no body.
 
 =cut
 
@@ -153,6 +158,7 @@ subtest 'body parameters' => sub {
 		'git/create-tag'    => [ qw(tag message object type tagger) ],
 		'git/create-tree'   => [ qw(tree base_tree) ],
 		'git/delete-ref'    => [],
+		'git/update-ref'    => [ qw(sha force) ],
 		);
 
 	my %required = (
@@ -162,6 +168,7 @@ subtest 'body parameters' => sub {
 		'git/create-tag'    => [ qw(tag message object type) ],
 		'git/create-tree'   => [ qw(tree) ],
 		'git/delete-ref'    => [],
+		'git/update-ref'    => [ qw(sha) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -173,8 +180,8 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-GitHub names no scope for any create or for deleting a reference, so
-none lists one.
+GitHub names no scope for any create or for updating or deleting a
+reference, so none lists one.
 
 =cut
 
@@ -194,7 +201,7 @@ each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 7, 'has 7 stubs';
+	is scalar @stubs, 6, 'has 6 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -233,8 +240,9 @@ subtest 'Ghojo methods' => sub {
 
 =item * validation
 
-A create without one of its required body values fails with
-L<Ghojo::Error::Validation> and sends nothing.
+A create without one of its required body values, or updating a
+reference without a C<sha>, fails with L<Ghojo::Error::Validation>
+and sends nothing.
 
 =cut
 
@@ -255,14 +263,17 @@ subtest 'validation' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( git_create_tree => owner => $owner, repo => $missing_repo, base_tree => $sha )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( git_update_ref => owner => $owner, repo => $missing_repo, ref => 'heads/ghojo-no-such-branch', force => false )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * authenticated
 
 With the token, Ghojo can't create a blob, commit, reference, tag or
-tree in a repository that doesn't exist, or delete a reference from
-it, so nothing changes.
+tree in a repository that doesn't exist, or update or delete a
+reference in it, so nothing changes.
 
 =cut
 
@@ -300,6 +311,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'git_delete_ref' )
 		->call_ok( git_delete_ref => owner => $owner, repo => $missing_repo, ref => 'heads/ghojo-no-such-branch' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'git_update_ref' )
+		->call_ok( git_update_ref => owner => $owner, repo => $missing_repo, ref => 'heads/ghojo-no-such-branch', sha => $sha )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

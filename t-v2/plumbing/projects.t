@@ -48,6 +48,8 @@ my %implemented = (
 	'projects/create-view-for-user'                     => [ 'POST /users/{user_id}/projectsV2/{project_number}/views',  'Ghojo::Type::Project::View' ],
 	'projects/delete-item-for-org'                      => [ 'DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}',       undef ],
 	'projects/delete-item-for-user'                     => [ 'DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}', undef ],
+	'projects/update-item-for-org'                      => [ 'PATCH /orgs/{org}/projectsV2/{project_number}/items/{item_id}',        'Ghojo::Type::Project::Item' ],
+	'projects/update-item-for-user'                     => [ 'PATCH /users/{username}/projectsV2/{project_number}/items/{item_id}',  'Ghojo::Type::Project::Item' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -87,7 +89,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the ten implemented operations has its method and path,
+Each of the twelve implemented operations has its method and path,
 every key of a full entry, the type it returns (if any), and a
 C<projects> doc link pinned to the API version. It lists each
 placeholder in its path as a required path parameter, in placeholder
@@ -129,7 +131,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 16, 'has 16 stubs';
+	is scalar @stubs, 14, 'has 14 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -184,18 +186,24 @@ subtest 'cursor paging' => sub {
 
 Each implemented operation that adds something succeeds with a 201
 that holds JSON, or a 304 with no body. Deleting an item succeeds with
-a 204 and no body.
+a 204 and no body. Updating an item succeeds with a 200 that holds
+JSON.
 
 =cut
 
 subtest 'success' => sub {
 	my %deletes = map { $_ => 1 } qw(projects/delete-item-for-org projects/delete-item-for-user);
+	my %updates = map { $_ => 1 } qw(projects/update-item-for-org projects/update-item-for-user);
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		if( $deletes{$id} ) {
 			is_deeply $endpoint->{success}, [ 204 ], "$id succeeds with 204";
 			is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
+			}
+		elsif( $updates{$id} ) {
+			is_deeply $endpoint->{success}, [ 200 ], "$id succeeds with 200";
+			is_deeply $endpoint->{media_types}, { 200 => [ 'application/json' ] }, "$id media types";
 			}
 		else {
 			is_deeply $endpoint->{success}, [ 201, 304 ], "$id succeeds with 201 or 304";
@@ -223,6 +231,8 @@ subtest 'body parameters' => sub {
 		'projects/create-view-for-user'                     => [ qw(name layout filter visible_fields sort_by group_by vertical_group_by) ],
 		'projects/delete-item-for-org'                      => [],
 		'projects/delete-item-for-user'                     => [],
+		'projects/update-item-for-org'                      => [ qw(fields) ],
+		'projects/update-item-for-user'                     => [ qw(fields) ],
 		);
 
 	my %required = (
@@ -236,6 +246,8 @@ subtest 'body parameters' => sub {
 		'projects/create-view-for-user'                     => [ qw(name layout) ],
 		'projects/delete-item-for-org'                      => [],
 		'projects/delete-item-for-user'                     => [],
+		'projects/update-item-for-org'                      => [ qw(fields) ],
+		'projects/update-item-for-user'                     => [ qw(fields) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -322,14 +334,20 @@ subtest 'validation' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation', 'create-view-for-org without layout' )
 
 		->call_ok( projects_create_view_for_user => user_id => $missing_user_id, project_number => 1, name => 'Board' )
-		->error_isa_ok( 'Ghojo::Error::Validation', 'create-view-for-user without layout' );
+		->error_isa_ok( 'Ghojo::Error::Validation', 'create-view-for-user without layout' )
+
+		->call_ok( projects_update_item_for_org => org => $missing_org, project_number => 1, item_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'update-item-for-org without fields' )
+
+		->call_ok( projects_update_item_for_user => username => $missing_user, project_number => 1, item_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'update-item-for-user without fields' );
 	};
 
 =item * authenticated
 
 With the token, Ghojo can't add a field, an item, a draft issue or a
 view to a project of an organization or a user that doesn't exist, or
-delete an item from one.
+update or delete an item in one.
 
 =cut
 
@@ -387,6 +405,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'projects_delete_item_for_user' )
 		->call_ok( projects_delete_item_for_user => username => $missing_user, project_number => 1, item_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'projects_update_item_for_org' )
+		->call_ok( projects_update_item_for_org => org => $missing_org, project_number => 1, item_id => 1, fields => [ { id => 1, value => 'Notes' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'projects_update_item_for_user' )
+		->call_ok( projects_update_item_for_user => username => $missing_user, project_number => 1, item_id => 1, fields => [ { id => 1, value => 'Notes' } ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

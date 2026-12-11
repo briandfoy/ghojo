@@ -37,6 +37,7 @@ my $missing_org = 'ghojo-no-such-org';
 my %implemented = (
 	'private-registries/create-org-private-registry' => [ 'POST /orgs/{org}/private-registries', 'Ghojo::Type::Organization::PrivateRegistry' ],
 	'private-registries/delete-org-private-registry' => [ 'DELETE /orgs/{org}/private-registries/{secret_name}', undef ],
+	'private-registries/update-org-private-registry' => [ 'PATCH /orgs/{org}/private-registries/{secret_name}', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -70,7 +71,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 2 implemented operations has its method and path, every
+Each of the 3 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<private-registries> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -99,7 +100,7 @@ subtest 'implemented' => sub {
 =item * success
 
 Creating a private registry succeeds with a 201 and a JSON body, and
-deleting one with a 204 and no body.
+updating or deleting one with a 204 and no body.
 
 =cut
 
@@ -111,34 +112,53 @@ subtest 'success' => sub {
 	my $delete = $class->endpoints->{'private-registries/delete-org-private-registry'};
 	is_deeply $delete->{success}, [ 204 ], 'private-registries/delete-org-private-registry success statuses';
 	is_deeply $delete->{media_types}, { 204 => [] }, 'private-registries/delete-org-private-registry media types';
+
+	my $update = $class->endpoints->{'private-registries/update-org-private-registry'};
+	is_deeply $update->{success}, [ 204 ], 'private-registries/update-org-private-registry success statuses';
+	is_deeply $update->{media_types}, { 204 => [] }, 'private-registries/update-org-private-registry media types';
 	};
 
 =item * body parameters
 
 Creating a private registry sends the registry's settings in the body,
-and requires C<registry_type>, C<url> and C<visibility>. Deleting a
-private registry sends no body.
+and requires C<registry_type>, C<url> and C<visibility>. Updating one
+sends the same settings and requires none of them. Deleting a private
+registry sends no body.
 
 =cut
 
 subtest 'body parameters' => sub {
+	my @settings = qw(
+		registry_type url username replaces_base encrypted_value key_id
+		visibility selected_repository_ids auth_type tenant_id client_id
+		aws_region account_id role_name domain domain_owner
+		jfrog_oidc_provider_name audience identity_mapping_name namespace
+		service_slug api_host workload_identity_provider service_account
+		);
+
 	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'private-registries/create-org-private-registry'}{parameters}->@*;
 
 	is_deeply
 		[ map { $_->{name} } @body ],
-		[ qw(
-			registry_type url username replaces_base encrypted_value key_id
-			visibility selected_repository_ids auth_type tenant_id client_id
-			aws_region account_id role_name domain domain_owner
-			jfrog_oidc_provider_name audience identity_mapping_name namespace
-			service_slug api_host workload_identity_provider service_account
-			) ],
+		\@settings,
 		'private-registries/create-org-private-registry body parameters';
 
 	is_deeply
 		[ map { $_->{name} } grep { $_->{required} } @body ],
 		[ qw(registry_type url visibility) ],
 		'private-registries/create-org-private-registry required body parameters';
+
+	my @update = grep { $_->{in} eq 'body' } $class->endpoints->{'private-registries/update-org-private-registry'}{parameters}->@*;
+
+	is_deeply
+		[ map { $_->{name} } @update ],
+		\@settings,
+		'private-registries/update-org-private-registry body parameters';
+
+	is_deeply
+		[ map { $_->{name} } grep { $_->{required} } @update ],
+		[],
+		'private-registries/update-org-private-registry required body parameters';
 
 	is_deeply
 		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'private-registries/delete-org-private-registry'}{parameters}->@* ],
@@ -148,8 +168,8 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-A classic token needs C<admin:org> to create or delete a private
-registry.
+A classic token needs C<admin:org> to create, update or delete a
+private registry.
 
 =cut
 
@@ -170,7 +190,7 @@ parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 4, 'has 4 stubs';
+	is scalar @stubs, 3, 'has 3 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -242,8 +262,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating or deleting a private registry for an
-organization that doesn't exist gets a 404, and changes nothing.
+With the token, creating, updating or deleting a private registry for
+an organization that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -261,6 +281,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'private_registries_delete_org_private_registry' )
 		->call_ok( private_registries_delete_org_private_registry => org => $missing_org, secret_name => 'GHOJO_NO_SUCH_REGISTRY' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'private_registries_update_org_private_registry' )
+		->call_ok( private_registries_update_org_private_registry => org => $missing_org, secret_name => 'GHOJO_NO_SUCH_REGISTRY', visibility => 'private' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -520,7 +520,6 @@ my %Endpoints = (
 	'agents/update-org-variable' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/agents/variables/{current_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
 			{ name => 'current_name',            in => 'path', type => 'string', required => true  },
@@ -542,7 +541,6 @@ my %Endpoints = (
 	'agents/update-repo-variable' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/agents/variables/{current_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -925,19 +923,22 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#set-select
 =item * agents/update-org-variable
 
 C<PATCH /orgs/{org}/agents/variables/{current_name}>. Update an
-organization variable. C<current_name> is the variable's name now. It
-optionally takes C<new_name>, sent as GitHub's C<name>, C<value>,
-C<visibility> and C<selected_repository_ids>. This response returns no
-message body. Not implemented yet.
+organization variable. It requires C<org> and C<current_name>, the
+variable's name now. It optionally takes C<new_name>, sent as GitHub's
+C<name>, C<value>, C<visibility> (C<all>, C<private> or C<selected>)
+and C<selected_repository_ids>, which GitHub takes only with a
+C<visibility> of C<selected>. A call with none of these sends an empty
+body. This response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#update-an-organization-variable>
 
 =item * agents/update-repo-variable
 
 C<PATCH /repos/{owner}/{repo}/agents/variables/{current_name}>.
-Update a repository variable. C<current_name> is the variable's name
-now. It optionally takes C<new_name>, sent as GitHub's C<name>, and
-C<value>. This response returns no message body. Not implemented yet.
+Update a repository variable. It requires C<owner>, C<repo> and
+C<current_name>, the variable's name now. It optionally takes
+C<new_name>, sent as GitHub's C<name>, and C<value>. A call with
+neither sends an empty body. This response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#update-a-repository-variable>
 

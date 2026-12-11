@@ -111,7 +111,6 @@ my %Endpoints = (
 	'private-registries/update-org-private-registry' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/private-registries/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                        in => 'path', type => 'string',  required => true  },
 			{ name => 'secret_name',                in => 'path', type => 'string',  required => true  },
@@ -311,10 +310,17 @@ L<https://docs.github.com/rest/private-registries/organization-configurations?ap
 =item * private-registries/update-org-private-registry
 
 C<PATCH /orgs/{org}/private-registries/{secret_name}>. Update a
-private registry for an organization. It takes the same fields as
-C<private-registries/create-org-private-registry>, all optional. The
-C<auth_type> can't change; if given, it must match the registry's.
-This response returns no message body. Not implemented yet.
+private registry for an organization. It requires the C<org> and the
+registry's C<secret_name>, and takes the same fields as
+C<private-registries/create-org-private-registry>, all optional; a
+call with none of them sends an empty body. You must encrypt the
+C<encrypted_value> yourself, with the key from
+C<private-registries/get-org-public-key>, and pass that key's
+C<key_id>. OIDC registries take their provider fields instead of
+C<encrypted_value> and C<key_id>, and C<anonymous> registries take no
+C<username>, C<encrypted_value> or C<key_id>. The C<auth_type> can't
+change; if given, it must match the registry's. This response returns
+no message body.
 
 L<https://docs.github.com/rest/private-registries/organization-configurations?apiVersion=2026-03-10#update-a-private-registry-for-an-organization>
 

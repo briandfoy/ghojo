@@ -42,6 +42,10 @@ one of C<code_scanning_alerts> or C<secret_scanning_alerts>.
 
 Delete a security campaign.
 
+=item * campaigns_update_campaign( org => ORG, campaign_number => NUMBER [, name => NAME, description => TEXT, managers => [ LOGIN ], team_managers => [ SLUG ], ends_at => DATETIME, contact_link => URL, state => STATE ] )
+
+Change a security campaign's details, or open or close it.
+
 =back
 
 =head2 Stubs
@@ -58,10 +62,6 @@ Get one of an organization's security campaigns and its alert counts.
 =item * campaigns_list_org_campaigns( org => ORG [, page => N, per_page => N, direction => DIRECTION, state => STATE, sort => SORT ] )
 
 List an organization's security campaigns.
-
-=item * campaigns_update_campaign( org => ORG, campaign_number => NUMBER [, name => NAME, description => TEXT, managers => [ LOGIN ], team_managers => [ SLUG ], ends_at => DATETIME, contact_link => URL, state => STATE ] )
-
-Change a security campaign's details, or open or close it.
 
 =back
 

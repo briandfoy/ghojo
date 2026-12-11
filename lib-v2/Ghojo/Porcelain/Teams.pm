@@ -88,6 +88,14 @@ Remove a repository from a team.
 
 Remove a repository from a team by the team's ID (closing down).
 
+=item * teams_update_in_org( org => ORG, team_slug => SLUG [, name => NAME, description => TEXT, privacy => PRIVACY, notification_setting => SETTING, permission => PERMISSION, parent_team_id => ID, parent_team_slug => SLUG ] )
+
+Update a team.
+
+=item * teams_update_legacy( team_id => ID, name => NAME [, description => TEXT, privacy => PRIVACY, notification_setting => SETTING, permission => PERMISSION, parent_team_id => ID, parent_team_slug => SLUG ] )
+
+Update a team by its ID (closing down).
+
 =back
 
 =head2 Stubs
@@ -165,14 +173,6 @@ List a team's repositories.
 =item * teams_list_repos_legacy( team_id => ID [, per_page => N, page => N ] )
 
 List a team's repositories by its ID (closing down).
-
-=item * teams_update_in_org( org => ORG, team_slug => SLUG [, name => NAME, description => TEXT, privacy => PRIVACY, notification_setting => SETTING, permission => PERMISSION, parent_team_id => ID, parent_team_slug => SLUG ] )
-
-Update a team.
-
-=item * teams_update_legacy( team_id => ID, name => NAME [, description => TEXT, privacy => PRIVACY, notification_setting => SETTING, permission => PERMISSION, parent_team_id => ID, parent_team_slug => SLUG ] )
-
-Update a team by its ID (closing down).
 
 =back
 

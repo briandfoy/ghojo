@@ -526,7 +526,6 @@ my %Endpoints = (
 	'activity/mark-thread-as-read' => {
 		method      => 'PATCH',
 		path        => '/notifications/threads/{thread_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'thread_id', in => 'path', type => 'integer', required => true },
 			],
@@ -990,8 +989,8 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark
 =item * activity/mark-thread-as-read
 
 C<PATCH /notifications/threads/{thread_id}>. Mark a notification thread
-as read. It takes the C<thread_id>. This response returns no message
-body. Not implemented yet.
+as read. It requires the C<thread_id>. This response returns no
+message body.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-a-thread-as-read>
 

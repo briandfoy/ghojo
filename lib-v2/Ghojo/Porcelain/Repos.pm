@@ -367,19 +367,62 @@ Replace all of a branch's protection settings, and get them as a
 L<Ghojo::Type::Repository::Branch::Protection>. Give C<undef> for any
 of the four required settings to turn it off.
 
+=item * repos_update_commit_comment( owner => OWNER, repo => REPO, comment_id => ID, body => TEXT )
+
+Change a commit comment's text, and get the comment as a
+L<Ghojo::Type::Repository::Commit::Comment>.
+
 =item * repos_update_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, branch_policy_id => ID, name => PATTERN )
 
 Change a deployment branch policy's name pattern, and get the policy
 as a L<Ghojo::Type::Repository::Environment::BranchPolicy>.
+
+=item * repos_update_invitation( owner => OWNER, repo => REPO, invitation_id => ID [, permissions => PERMISSION ] )
+
+Change the permissions a repository invitation offers, and get the
+invitation as a L<Ghojo::Type::Repository::Invitation>.
 
 =item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Change an organization repository ruleset, and get it as a
 L<Ghojo::Type::Ruleset>.
 
+=item * repos_update_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH [, dismissal_restrictions => HASH_REF, dismiss_stale_reviews => BOOLEAN, require_code_owner_reviews => BOOLEAN, required_approving_review_count => N, require_last_push_approval => BOOLEAN, bypass_pull_request_allowances => HASH_REF ] )
+
+Change any of the pull request review settings of a protected branch,
+and get them as a
+L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>.
+
+=item * repos_update_release( owner => OWNER, repo => REPO, release_id => ID [, tag_name => TAG, target_commitish => COMMITISH, name => NAME, body => TEXT, draft => BOOLEAN, prerelease => BOOLEAN, make_latest => LATEST, discussion_category_name => CATEGORY ] )
+
+Change any of a release's settings, and get the release as a
+L<Ghojo::Type::Repository::Release>.
+
+=item * repos_update_release_asset( owner => OWNER, repo => REPO, asset_id => ID [, name => NAME, label => LABEL, state => STATE ] )
+
+Change a release asset's file name, label or state, and get the asset
+as a L<Ghojo::Type::Repository::Release::Asset>.
+
 =item * repos_update_repo_ruleset( owner => OWNER, repo => REPO, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
 
 Change a repository ruleset, and get it as a L<Ghojo::Type::Ruleset>.
+
+=item * repos_update_status_check_protection( owner => OWNER, repo => REPO, branch => BRANCH [, strict => BOOLEAN, contexts => ARRAY_REF, checks => ARRAY_REF ] )
+
+Change whether a protected branch must be up to date before merging
+and which status checks it requires, and get the policy as a
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>.
+
+=item * repos_update_webhook( owner => OWNER, repo => REPO, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, add_events => ARRAY_REF, remove_events => ARRAY_REF, active => BOOLEAN ] )
+
+Change a repository webhook's configuration, events, or whether it is
+active, and get it as a L<Ghojo::Type::Hook>. Give the webhook's
+secret again in C<config>, or GitHub removes it.
+
+=item * repos_update_webhook_config_for_repo( owner => OWNER, repo => REPO, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
+
+Change a repository webhook's URL, content type, secret or SSL
+setting, and get its configuration as a L<Ghojo::Type::Hook::Config>.
 
 =item * repos_upload_release_asset( owner => OWNER, repo => REPO, release_id => ID, name => NAME [, content => BYTES, label => LABEL, content_type => TYPE ] )
 
@@ -394,6 +437,11 @@ body.
 
 =over 4
 
+=item * repos_accept_invitation_for_authenticated_user( invitation_id => ID )
+
+Accept a repository invitation for the token user. GitHub may answer
+304 instead, and that success holds no objects either.
+
 =item * repos_cancel_pages_deployment( owner => OWNER, repo => REPO, pages_deployment_id => ID )
 
 Cancel a GitHub Pages deployment.
@@ -401,6 +449,11 @@ Cancel a GitHub Pages deployment.
 =item * repos_create_dispatch_event( owner => OWNER, repo => REPO, event_type => TYPE [, client_payload => HASH_REF ] )
 
 Send a C<repository_dispatch> event named TYPE.
+
+=item * repos_custom_properties_for_repos_create_or_update_repository_values( owner => OWNER, repo => REPO, properties => ARRAY_REF )
+
+Set or change a repository's custom property values. A property whose
+value is C<undef> is unset.
 
 =item * repos_decline_invitation_for_authenticated_user( invitation_id => ID )
 
@@ -554,10 +607,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * repos_accept_invitation_for_authenticated_user( invitation_id => ID )
-
-Accept a repository invitation for the token user.
-
 =item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
 
 Check whether Dependabot security updates are on for a repository.
@@ -585,10 +634,6 @@ List the errors in a repository's CODEOWNERS file.
 =item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
 
 Compare two commits.
-
-=item * repos_custom_properties_for_repos_create_or_update_repository_values( owner => OWNER, repo => REPO, properties => ARRAY_REF )
-
-Create or update a repository's custom property values.
 
 =item * repos_custom_properties_for_repos_get_repository_values( owner => OWNER, repo => REPO )
 
@@ -929,38 +974,6 @@ List the deliveries for a repository webhook.
 =item * repos_list_webhooks( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 List a repository's webhooks.
-
-=item * repos_update_commit_comment( owner => OWNER, repo => REPO, comment_id => ID, body => TEXT )
-
-Update a commit comment.
-
-=item * repos_update_invitation( owner => OWNER, repo => REPO, invitation_id => ID [, permissions => PERMISSION ] )
-
-Update a repository invitation.
-
-=item * repos_update_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH [, dismissal_restrictions => HASH_REF, dismiss_stale_reviews => BOOLEAN, require_code_owner_reviews => BOOLEAN, required_approving_review_count => N, require_last_push_approval => BOOLEAN, bypass_pull_request_allowances => HASH_REF ] )
-
-Update the pull request review protection on a protected branch.
-
-=item * repos_update_release( owner => OWNER, repo => REPO, release_id => ID [, tag_name => TAG, target_commitish => COMMITISH, name => NAME, body => TEXT, draft => BOOLEAN, prerelease => BOOLEAN, make_latest => LATEST, discussion_category_name => CATEGORY ] )
-
-Update a release.
-
-=item * repos_update_release_asset( owner => OWNER, repo => REPO, asset_id => ID [, name => NAME, label => LABEL, state => STATE ] )
-
-Update a release asset.
-
-=item * repos_update_status_check_protection( owner => OWNER, repo => REPO, branch => BRANCH [, strict => BOOLEAN, contexts => ARRAY_REF, checks => ARRAY_REF ] )
-
-Update the status check protection on a protected branch.
-
-=item * repos_update_webhook( owner => OWNER, repo => REPO, hook_id => ID [, config => HASH_REF, events => ARRAY_REF, add_events => ARRAY_REF, remove_events => ARRAY_REF, active => BOOLEAN ] )
-
-Update a repository webhook.
-
-=item * repos_update_webhook_config_for_repo( owner => OWNER, repo => REPO, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
-
-Update a repository webhook's configuration.
 
 =back
 

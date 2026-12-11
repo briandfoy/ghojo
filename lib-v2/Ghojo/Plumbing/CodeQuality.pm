@@ -62,7 +62,6 @@ my %Endpoints = (
 	'code-quality/update-setup' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/code-quality/setup',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string', required => true  },
 			{ name => 'repo',               in => 'path', type => 'string', required => true  },
@@ -233,15 +232,19 @@ L<https://docs.github.com/rest/code-quality/code-quality?apiVersion=2026-03-10#l
 =item * code-quality/update-setup
 
 C<PATCH /repos/{owner}/{repo}/code-quality/setup>. Update a code
-quality setup configuration. It takes the C<owner> and C<repo>, and at
-least one of: C<state> (C<configured> or C<not-configured>);
+quality setup configuration. It requires the C<owner> and C<repo>,
+and at least one of: C<state> (C<configured> or C<not-configured>);
 C<runner_type> (C<standard> or C<labeled>); C<runner_label>, the
 runner label for a labeled runner; C<languages>, an array reference
 of the languages to analyze; and C<ai_findings_option> (C<disabled>
-or C<on_push>). When the change starts an analysis run, it returns a
-L<Ghojo::Type::Repository::CodeQualitySetup::UpdateResponse> with
-the run's ID and URL; otherwise the response is an empty object. Not
-implemented yet.
+or C<on_push>). A success holds a
+L<Ghojo::Type::Repository::CodeQualitySetup::UpdateResponse>. When
+the change starts an analysis run, GitHub answers 202 and the object
+has the run's ID and URL; the run happens later, so track it with
+C<run_url>. Otherwise GitHub answers 200 with an empty object, and
+the success holds an
+L<Ghojo::Type::Repository::CodeQualitySetup::UpdateResponse> with no
+fields.
 
 L<https://docs.github.com/rest/code-quality/code-quality?apiVersion=2026-03-10#update-a-code-quality-setup-configuration>
 

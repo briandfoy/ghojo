@@ -78,6 +78,19 @@ Make a code security configuration the organization's default for new repositori
 
 Make a code security configuration the enterprise's default for new repositories.
 
+=item * code_security_update_configuration( org => ORG, configuration_id => ID [, name => NAME, description => TEXT, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
+
+Change any of the settings of an organization's code security
+configuration, and get the updated
+L<Ghojo::Type::CodeSecurity::Configuration>, or nothing if nothing
+changed.
+
+=item * code_security_update_enterprise_configuration( enterprise => ENTERPRISE, configuration_id => ID [, name => NAME, description => TEXT, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
+
+Change any of the settings of an enterprise's code security
+configuration, and get the updated
+L<Ghojo::Type::CodeSecurity::Configuration>.
+
 =back
 
 =head2 Stubs
@@ -122,14 +135,6 @@ Get the repositories an enterprise code security configuration is attached to.
 =item * code_security_get_single_configuration_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID )
 
 Get one of an enterprise's code security configurations.
-
-=item * code_security_update_configuration( org => ORG, configuration_id => ID [, name => NAME, description => TEXT, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
-
-Change any of the settings of an organization's code security configuration.
-
-=item * code_security_update_enterprise_configuration( enterprise => ENTERPRISE, configuration_id => ID [, name => NAME, description => TEXT, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
-
-Change any of the settings of an enterprise's code security configuration.
 
 =back
 

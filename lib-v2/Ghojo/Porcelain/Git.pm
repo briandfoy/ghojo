@@ -63,6 +63,10 @@ L<Ghojo::Type::Repository::Tree>.
 
 Delete a reference, such as C<heads/feature>.
 
+=item * git_update_ref( owner => OWNER, repo => REPO, ref => REF, sha => SHA [, force => BOOLEAN ] )
+
+Point a reference at a new SHA.
+
 =back
 
 =head2 Stubs
@@ -95,10 +99,6 @@ Get a tree object, optionally with everything under it.
 =item * git_list_matching_refs( owner => OWNER, repo => REPO, ref => REF )
 
 List the references whose names start with REF.
-
-=item * git_update_ref( owner => OWNER, repo => REPO, ref => REF, sha => SHA [, force => BOOLEAN ] )
-
-Point a reference at a new SHA.
 
 =back
 

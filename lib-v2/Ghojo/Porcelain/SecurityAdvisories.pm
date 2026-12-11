@@ -57,6 +57,14 @@ Comment on a repository security advisory.
 Ask GitHub for a CVE number for a repository security advisory.
 GitHub handles the request later.
 
+=item * security_advisories_update_repository_advisory( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID [, summary => TEXT, description => TEXT, cve_id => CVE_ID, vulnerabilities => ARRAY_REF, cwe_ids => ARRAY_REF, credits => ARRAY_REF, severity => SEVERITY, cvss_vector_string => VECTOR, state => STATE, collaborating_users => ARRAY_REF, collaborating_teams => ARRAY_REF ] )
+
+Update a repository security advisory.
+
+=item * security_advisories_update_repository_advisory_comment( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID, comment_id => ID, body => TEXT )
+
+Change a comment on a repository security advisory.
+
 =back
 
 =head2 Stubs
@@ -93,14 +101,6 @@ List a repository's security advisories.
 =item * security_advisories_list_repository_advisory_comments( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID [, since => TIMESTAMP, per_page => N, page => N ] )
 
 List the comments on a repository security advisory.
-
-=item * security_advisories_update_repository_advisory( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID [, summary => TEXT, description => TEXT, cve_id => CVE_ID, vulnerabilities => ARRAY_REF, cwe_ids => ARRAY_REF, credits => ARRAY_REF, severity => SEVERITY, cvss_vector_string => VECTOR, state => STATE, collaborating_users => ARRAY_REF, collaborating_teams => ARRAY_REF ] )
-
-Update a repository security advisory.
-
-=item * security_advisories_update_repository_advisory_comment( owner => OWNER, repo => REPO, ghsa_id => GHSA_ID, comment_id => ID, body => TEXT )
-
-Change a comment on a repository security advisory.
 
 =back
 

@@ -541,7 +541,6 @@ my %Endpoints = (
 	'teams/update-in-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/teams/{team_slug}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'team_slug',            in => 'path', type => 'string',  required => true  },
@@ -565,7 +564,6 @@ my %Endpoints = (
 	'teams/update-legacy' => {
 		method      => 'PATCH',
 		path        => '/teams/{team_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',              in => 'path', type => 'integer', required => true  },
 			{ name => 'name',                 in => 'body', type => 'string',  required => true  },
@@ -994,19 +992,22 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-reposi
 
 C<PATCH /orgs/{org}/teams/{team_slug}>. Update any of a team's C<name>,
 C<description>, C<privacy>, C<notification_setting>, C<permission>,
-and parent team (C<parent_team_id> or C<parent_team_slug>). It returns
-the updated L<Ghojo::Type::Organization::Team>. Not implemented yet.
+and parent team (C<parent_team_id> or C<parent_team_slug>). It
+requires the C<org> and the C<team_slug>; every other value is
+optional, and a value left out stays as it is. It returns the updated
+L<Ghojo::Type::Organization::Team>.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#update-a-team>
 
 =item * teams/update-legacy
 
-C<PATCH /teams/{team_id}>. Update a team by its C<team_id>. It takes
-the team's C<name>, and optionally its C<description>, C<privacy>,
+C<PATCH /teams/{team_id}>. Update a team by its C<team_id>. It
+requires the C<team_id> and the team's C<name>, and optionally takes
+its C<description>, C<privacy>,
 C<notification_setting>, C<permission>, and parent team
 (C<parent_team_id> or C<parent_team_slug>). GitHub is closing this
 route down; C<teams/update-in-org> replaces it. It returns the updated
-L<Ghojo::Type::Organization::Team>. Not implemented yet.
+L<Ghojo::Type::Organization::Team>.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#update-a-team-legacy>
 

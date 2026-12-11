@@ -483,10 +483,9 @@ my %Endpoints = (
 	'projects/update-item-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/projectsV2/{project_number}/items/{item_id}',
-		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'org',            in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'item_id',        in => 'path', type => 'integer', required => true },
 			{ name => 'fields',         in => 'body', type => 'array',   required => true },
 			],
@@ -502,10 +501,9 @@ my %Endpoints = (
 	'projects/update-item-for-user' => {
 		method      => 'PATCH',
 		path        => '/users/{username}/projectsV2/{project_number}/items/{item_id}',
-		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'username',       in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'item_id',        in => 'path', type => 'integer', required => true },
 			{ name => 'fields',         in => 'body', type => 'array',   required => true },
 			],
@@ -872,22 +870,22 @@ L<https://docs.github.com/rest/projects/items?apiVersion=2026-03-10#list-items-f
 =item * projects/update-item-for-org
 
 C<PATCH /orgs/{org}/projectsV2/{project_number}/items/{item_id}>.
-Update project item for organization. It takes C<fields>, an array of
-hashes that each have a field's C<id> and its new C<value> (C<undef>
-to clear it); only text, number, date, single select and iteration
-fields can change. It returns the updated
-L<Ghojo::Type::Project::Item>. Not implemented yet.
+Update project item for organization. It requires C<org>,
+C<project_number>, C<item_id> and C<fields>, an array of hashes that
+each have a field's C<id> and its new C<value> (C<undef> to clear it);
+only text, number, date, single select and iteration fields can
+change. It returns the updated L<Ghojo::Type::Project::Item>.
 
 L<https://docs.github.com/rest/projects/items?apiVersion=2026-03-10#update-project-item-for-organization>
 
 =item * projects/update-item-for-user
 
 C<PATCH /users/{username}/projectsV2/{project_number}/items/{item_id}>.
-Update project item for user. It takes C<fields>, an array of hashes
-that each have a field's C<id> and its new C<value> (C<undef> to clear
-it); only text, number, date, single select and iteration fields can
-change. It returns the updated L<Ghojo::Type::Project::Item>. Not
-implemented yet.
+Update project item for user. It requires C<username>,
+C<project_number>, C<item_id> and C<fields>, an array of hashes that
+each have a field's C<id> and its new C<value> (C<undef> to clear it);
+only text, number, date, single select and iteration fields can
+change. It returns the updated L<Ghojo::Type::Project::Item>.
 
 L<https://docs.github.com/rest/projects/items?apiVersion=2026-03-10#update-project-item-for-user>
 

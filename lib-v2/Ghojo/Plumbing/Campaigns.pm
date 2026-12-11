@@ -84,7 +84,6 @@ my %Endpoints = (
 	'campaigns/update-campaign' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/campaigns/{campaign_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true  },
 			{ name => 'campaign_number', in => 'path', type => 'integer', required => true  },
@@ -267,9 +266,11 @@ L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#list-ca
 =item * campaigns/update-campaign
 
 C<PATCH /orgs/{org}/campaigns/{campaign_number}>. Update a campaign's
-C<name>, C<description>, C<managers>, C<team_managers>, C<ends_at>,
-C<contact_link> or C<state> (C<open> or C<closed>). It returns the
-updated L<Ghojo::Type::Organization::Campaign>. Not implemented yet.
+C<name>, C<description>, C<managers> (user logins), C<team_managers>
+(team slugs), C<ends_at>, C<contact_link> or C<state> (C<open> or
+C<closed>). It requires the C<org> and the C<campaign_number>; every
+other value is optional, and a value left out stays as it is. A
+success holds the updated L<Ghojo::Type::Organization::Campaign>.
 
 L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#update-a-campaign>
 

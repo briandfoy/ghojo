@@ -38,82 +38,88 @@ my $missing_org = 'ghojo-no-such-org';
 my $digest      = 'sha256:' . ( '0' x 64 );
 
 my %implemented = (
-	'orgs/add-security-manager-team'                                             => 'PUT /orgs/{org}/security-managers/teams/{team_slug}',
-	'orgs/assign-team-to-org-role'                                               => 'PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}',
-	'orgs/assign-user-to-org-role'                                               => 'PUT /orgs/{org}/organization-roles/users/{username}/{role_id}',
-	'orgs/block-user'                                                            => 'PUT /orgs/{org}/blocks/{username}',
-	'orgs/cancel-invitation'                                                     => 'DELETE /orgs/{org}/invitations/{invitation_id}',
-	'orgs/check-blocked-user'                                                    => 'GET /orgs/{org}/blocks/{username}',
-	'orgs/check-membership-for-user'                                             => 'GET /orgs/{org}/members/{username}',
-	'orgs/check-public-membership-for-user'                                      => 'GET /orgs/{org}/public_members/{username}',
-	'orgs/convert-member-to-outside-collaborator'                                => 'PUT /orgs/{org}/outside_collaborators/{username}',
-	'orgs/create-artifact-deployment-record'                                     => 'POST /orgs/{org}/artifacts/metadata/deployment-record',
-	'orgs/create-artifact-storage-record'                                        => 'POST /orgs/{org}/artifacts/metadata/storage-record',
-	'orgs/create-cluster-deployment-records-job'                                 => 'POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs',
-	'orgs/create-invitation'                                                     => 'POST /orgs/{org}/invitations',
-	'orgs/create-issue-field'                                                    => 'POST /orgs/{org}/issue-fields',
-	'orgs/create-issue-type'                                                     => 'POST /orgs/{org}/issue-types',
-	'orgs/create-webhook'                                                        => 'POST /orgs/{org}/hooks',
-	'orgs/custom-properties-for-repos-create-or-update-organization-definition'  => 'PUT /orgs/{org}/properties/schema/{custom_property_name}',
-	'orgs/custom-properties-for-repos-create-or-update-organization-definitions' => 'PATCH /orgs/{org}/properties/schema',
-	'orgs/custom-properties-for-repos-create-or-update-organization-values'      => 'PATCH /orgs/{org}/properties/values',
-	'orgs/custom-properties-for-repos-delete-organization-definition'            => 'DELETE /orgs/{org}/properties/schema/{custom_property_name}',
-	'orgs/custom-properties-for-repos-get-organization-definition'               => 'GET /orgs/{org}/properties/schema/{custom_property_name}',
-	'orgs/custom-properties-for-repos-get-organization-definitions'              => 'GET /orgs/{org}/properties/schema',
-	'orgs/delete'                                                                => 'DELETE /orgs/{org}',
-	'orgs/delete-attestations-bulk'                                              => 'POST /orgs/{org}/attestations/delete-request',
-	'orgs/delete-attestations-by-id'                                             => 'DELETE /orgs/{org}/attestations/{attestation_id}',
-	'orgs/delete-attestations-by-subject-digest'                                 => 'DELETE /orgs/{org}/attestations/digest/{subject_digest}',
-	'orgs/delete-issue-field'                                                    => 'DELETE /orgs/{org}/issue-fields/{issue_field_id}',
-	'orgs/delete-issue-type'                                                     => 'DELETE /orgs/{org}/issue-types/{issue_type_id}',
-	'orgs/delete-webhook'                                                        => 'DELETE /orgs/{org}/hooks/{hook_id}',
-	'orgs/disable-selected-repository-immutable-releases-organization'           => 'DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-	'orgs/enable-or-disable-security-product-on-all-org-repos'                   => 'POST /orgs/{org}/{security_product}/{enablement}',
-	'orgs/enable-selected-repository-immutable-releases-organization'            => 'PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-	'orgs/external-properties-for-repos-delete-organization-values'              => 'DELETE /orgs/{org}/properties/installations/values/{property_name}',
-	'orgs/external-properties-for-repos-register-organization-app-installation'  => 'POST /orgs/{org}/properties/installations',
-	'orgs/get'                                                                   => 'GET /orgs/{org}',
-	'orgs/get-membership-for-authenticated-user'                                 => 'GET /user/memberships/orgs/{org}',
-	'orgs/get-membership-for-user'                                               => 'GET /orgs/{org}/memberships/{username}',
-	'orgs/get-org-role'                                                          => 'GET /orgs/{org}/organization-roles/{role_id}',
-	'orgs/list'                                                                  => 'GET /organizations',
-	'orgs/list-attestations-bulk'                                                => 'POST /orgs/{org}/attestations/bulk-list',
-	'orgs/list-blocked-users'                                                    => 'GET /orgs/{org}/blocks',
-	'orgs/list-failed-invitations'                                               => 'GET /orgs/{org}/failed_invitations',
-	'orgs/list-for-authenticated-user'                                           => 'GET /user/orgs',
-	'orgs/list-for-user'                                                         => 'GET /users/{username}/orgs',
-	'orgs/list-invitation-teams'                                                 => 'GET /orgs/{org}/invitations/{invitation_id}/teams',
-	'orgs/list-issue-types'                                                      => 'GET /orgs/{org}/issue-types',
-	'orgs/list-members'                                                          => 'GET /orgs/{org}/members',
-	'orgs/list-memberships-for-authenticated-user'                               => 'GET /user/memberships/orgs',
-	'orgs/list-org-roles'                                                        => 'GET /orgs/{org}/organization-roles',
-	'orgs/list-outside-collaborators'                                            => 'GET /orgs/{org}/outside_collaborators',
-	'orgs/list-pending-invitations'                                              => 'GET /orgs/{org}/invitations',
-	'orgs/list-public-members'                                                   => 'GET /orgs/{org}/public_members',
-	'orgs/list-security-manager-teams'                                           => 'GET /orgs/{org}/security-managers',
-	'orgs/ping-webhook'                                                          => 'POST /orgs/{org}/hooks/{hook_id}/pings',
-	'orgs/redeliver-webhook-delivery'                                            => 'POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
-	'orgs/remove-member'                                                         => 'DELETE /orgs/{org}/members/{username}',
-	'orgs/remove-membership-for-user'                                            => 'DELETE /orgs/{org}/memberships/{username}',
-	'orgs/remove-outside-collaborator'                                           => 'DELETE /orgs/{org}/outside_collaborators/{username}',
-	'orgs/remove-public-membership-for-authenticated-user'                       => 'DELETE /orgs/{org}/public_members/{username}',
-	'orgs/remove-security-manager-team'                                          => 'DELETE /orgs/{org}/security-managers/teams/{team_slug}',
-	'orgs/review-pat-grant-request'                                              => 'POST /orgs/{org}/personal-access-token-requests/{pat_request_id}',
-	'orgs/review-pat-grant-requests-in-bulk'                                     => 'POST /orgs/{org}/personal-access-token-requests',
-	'orgs/revoke-all-org-roles-team'                                             => 'DELETE /orgs/{org}/organization-roles/teams/{team_slug}',
-	'orgs/revoke-all-org-roles-user'                                             => 'DELETE /orgs/{org}/organization-roles/users/{username}',
-	'orgs/revoke-org-role-team'                                                  => 'DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}',
-	'orgs/revoke-org-role-user'                                                  => 'DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}',
-	'orgs/set-cluster-deployment-records'                                        => 'POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
-	'orgs/set-immutable-releases-settings'                                       => 'PUT /orgs/{org}/settings/immutable-releases',
-	'orgs/set-immutable-releases-settings-repositories'                          => 'PUT /orgs/{org}/settings/immutable-releases/repositories',
-	'orgs/set-membership-for-user'                                               => 'PUT /orgs/{org}/memberships/{username}',
-	'orgs/set-public-membership-for-authenticated-user'                          => 'PUT /orgs/{org}/public_members/{username}',
-	'orgs/unblock-user'                                                          => 'DELETE /orgs/{org}/blocks/{username}',
-	'orgs/update-issue-type'                                                     => 'PUT /orgs/{org}/issue-types/{issue_type_id}',
-	'orgs/update-membership-for-authenticated-user'                              => 'PATCH /user/memberships/orgs/{org}',
-	'orgs/update-pat-access'                                                     => 'POST /orgs/{org}/personal-access-tokens/{pat_id}',
-	'orgs/update-pat-accesses'                                                   => 'POST /orgs/{org}/personal-access-tokens',
+	'orgs/add-security-manager-team'                                                       => 'PUT /orgs/{org}/security-managers/teams/{team_slug}',
+	'orgs/assign-team-to-org-role'                                                         => 'PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}',
+	'orgs/assign-user-to-org-role'                                                         => 'PUT /orgs/{org}/organization-roles/users/{username}/{role_id}',
+	'orgs/block-user'                                                                      => 'PUT /orgs/{org}/blocks/{username}',
+	'orgs/cancel-invitation'                                                               => 'DELETE /orgs/{org}/invitations/{invitation_id}',
+	'orgs/check-blocked-user'                                                              => 'GET /orgs/{org}/blocks/{username}',
+	'orgs/check-membership-for-user'                                                       => 'GET /orgs/{org}/members/{username}',
+	'orgs/check-public-membership-for-user'                                                => 'GET /orgs/{org}/public_members/{username}',
+	'orgs/convert-member-to-outside-collaborator'                                          => 'PUT /orgs/{org}/outside_collaborators/{username}',
+	'orgs/create-artifact-deployment-record'                                               => 'POST /orgs/{org}/artifacts/metadata/deployment-record',
+	'orgs/create-artifact-storage-record'                                                  => 'POST /orgs/{org}/artifacts/metadata/storage-record',
+	'orgs/create-cluster-deployment-records-job'                                           => 'POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}/jobs',
+	'orgs/create-invitation'                                                               => 'POST /orgs/{org}/invitations',
+	'orgs/create-issue-field'                                                              => 'POST /orgs/{org}/issue-fields',
+	'orgs/create-issue-type'                                                               => 'POST /orgs/{org}/issue-types',
+	'orgs/create-webhook'                                                                  => 'POST /orgs/{org}/hooks',
+	'orgs/custom-properties-for-repos-create-or-update-organization-definition'            => 'PUT /orgs/{org}/properties/schema/{custom_property_name}',
+	'orgs/custom-properties-for-repos-create-or-update-organization-definitions'           => 'PATCH /orgs/{org}/properties/schema',
+	'orgs/custom-properties-for-repos-create-or-update-organization-values'                => 'PATCH /orgs/{org}/properties/values',
+	'orgs/custom-properties-for-repos-delete-organization-definition'                      => 'DELETE /orgs/{org}/properties/schema/{custom_property_name}',
+	'orgs/custom-properties-for-repos-get-organization-definition'                         => 'GET /orgs/{org}/properties/schema/{custom_property_name}',
+	'orgs/custom-properties-for-repos-get-organization-definitions'                        => 'GET /orgs/{org}/properties/schema',
+	'orgs/delete'                                                                          => 'DELETE /orgs/{org}',
+	'orgs/delete-attestations-bulk'                                                        => 'POST /orgs/{org}/attestations/delete-request',
+	'orgs/delete-attestations-by-id'                                                       => 'DELETE /orgs/{org}/attestations/{attestation_id}',
+	'orgs/delete-attestations-by-subject-digest'                                           => 'DELETE /orgs/{org}/attestations/digest/{subject_digest}',
+	'orgs/delete-issue-field'                                                              => 'DELETE /orgs/{org}/issue-fields/{issue_field_id}',
+	'orgs/delete-issue-type'                                                               => 'DELETE /orgs/{org}/issue-types/{issue_type_id}',
+	'orgs/delete-webhook'                                                                  => 'DELETE /orgs/{org}/hooks/{hook_id}',
+	'orgs/disable-selected-repository-immutable-releases-organization'                     => 'DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
+	'orgs/enable-or-disable-security-product-on-all-org-repos'                             => 'POST /orgs/{org}/{security_product}/{enablement}',
+	'orgs/enable-selected-repository-immutable-releases-organization'                      => 'PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
+	'orgs/external-properties-for-repos-create-or-update-organization-values'              => 'PATCH /orgs/{org}/properties/installations/values',
+	'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => 'PATCH /orgs/{org}/properties/installations/values/{property_name}',
+	'orgs/external-properties-for-repos-delete-organization-values'                        => 'DELETE /orgs/{org}/properties/installations/values/{property_name}',
+	'orgs/external-properties-for-repos-register-organization-app-installation'            => 'POST /orgs/{org}/properties/installations',
+	'orgs/get'                                                                             => 'GET /orgs/{org}',
+	'orgs/get-membership-for-authenticated-user'                                           => 'GET /user/memberships/orgs/{org}',
+	'orgs/get-membership-for-user'                                                         => 'GET /orgs/{org}/memberships/{username}',
+	'orgs/get-org-role'                                                                    => 'GET /orgs/{org}/organization-roles/{role_id}',
+	'orgs/list'                                                                            => 'GET /organizations',
+	'orgs/list-attestations-bulk'                                                          => 'POST /orgs/{org}/attestations/bulk-list',
+	'orgs/list-blocked-users'                                                              => 'GET /orgs/{org}/blocks',
+	'orgs/list-failed-invitations'                                                         => 'GET /orgs/{org}/failed_invitations',
+	'orgs/list-for-authenticated-user'                                                     => 'GET /user/orgs',
+	'orgs/list-for-user'                                                                   => 'GET /users/{username}/orgs',
+	'orgs/list-invitation-teams'                                                           => 'GET /orgs/{org}/invitations/{invitation_id}/teams',
+	'orgs/list-issue-types'                                                                => 'GET /orgs/{org}/issue-types',
+	'orgs/list-members'                                                                    => 'GET /orgs/{org}/members',
+	'orgs/list-memberships-for-authenticated-user'                                         => 'GET /user/memberships/orgs',
+	'orgs/list-org-roles'                                                                  => 'GET /orgs/{org}/organization-roles',
+	'orgs/list-outside-collaborators'                                                      => 'GET /orgs/{org}/outside_collaborators',
+	'orgs/list-pending-invitations'                                                        => 'GET /orgs/{org}/invitations',
+	'orgs/list-public-members'                                                             => 'GET /orgs/{org}/public_members',
+	'orgs/list-security-manager-teams'                                                     => 'GET /orgs/{org}/security-managers',
+	'orgs/ping-webhook'                                                                    => 'POST /orgs/{org}/hooks/{hook_id}/pings',
+	'orgs/redeliver-webhook-delivery'                                                      => 'POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts',
+	'orgs/remove-member'                                                                   => 'DELETE /orgs/{org}/members/{username}',
+	'orgs/remove-membership-for-user'                                                      => 'DELETE /orgs/{org}/memberships/{username}',
+	'orgs/remove-outside-collaborator'                                                     => 'DELETE /orgs/{org}/outside_collaborators/{username}',
+	'orgs/remove-public-membership-for-authenticated-user'                                 => 'DELETE /orgs/{org}/public_members/{username}',
+	'orgs/remove-security-manager-team'                                                    => 'DELETE /orgs/{org}/security-managers/teams/{team_slug}',
+	'orgs/review-pat-grant-request'                                                        => 'POST /orgs/{org}/personal-access-token-requests/{pat_request_id}',
+	'orgs/review-pat-grant-requests-in-bulk'                                               => 'POST /orgs/{org}/personal-access-token-requests',
+	'orgs/revoke-all-org-roles-team'                                                       => 'DELETE /orgs/{org}/organization-roles/teams/{team_slug}',
+	'orgs/revoke-all-org-roles-user'                                                       => 'DELETE /orgs/{org}/organization-roles/users/{username}',
+	'orgs/revoke-org-role-team'                                                            => 'DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}',
+	'orgs/revoke-org-role-user'                                                            => 'DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}',
+	'orgs/set-cluster-deployment-records'                                                  => 'POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
+	'orgs/set-immutable-releases-settings'                                                 => 'PUT /orgs/{org}/settings/immutable-releases',
+	'orgs/set-immutable-releases-settings-repositories'                                    => 'PUT /orgs/{org}/settings/immutable-releases/repositories',
+	'orgs/set-membership-for-user'                                                         => 'PUT /orgs/{org}/memberships/{username}',
+	'orgs/set-public-membership-for-authenticated-user'                                    => 'PUT /orgs/{org}/public_members/{username}',
+	'orgs/unblock-user'                                                                    => 'DELETE /orgs/{org}/blocks/{username}',
+	'orgs/update'                                                                          => 'PATCH /orgs/{org}',
+	'orgs/update-issue-field'                                                              => 'PATCH /orgs/{org}/issue-fields/{issue_field_id}',
+	'orgs/update-issue-type'                                                               => 'PUT /orgs/{org}/issue-types/{issue_type_id}',
+	'orgs/update-membership-for-authenticated-user'                                        => 'PATCH /user/memberships/orgs/{org}',
+	'orgs/update-pat-access'                                                               => 'POST /orgs/{org}/personal-access-tokens/{pat_id}',
+	'orgs/update-pat-accesses'                                                             => 'POST /orgs/{org}/personal-access-tokens',
+	'orgs/update-webhook'                                                                  => 'PATCH /orgs/{org}/hooks/{hook_id}',
+	'orgs/update-webhook-config-for-org'                                                   => 'PATCH /orgs/{org}/hooks/{hook_id}/config',
 	);
 
 my %returns = (
@@ -146,6 +152,12 @@ my %returns = (
 	'orgs/update-pat-access'                                                     => undef,
 	'orgs/update-pat-accesses'                                                   => 'empty_object',
 	'orgs/convert-member-to-outside-collaborator'                                => 'empty_object',
+	'orgs/external-properties-for-repos-create-or-update-organization-values'    => undef,
+	'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => undef,
+	'orgs/update'                                                                => 'Ghojo::Type::Organization',
+	'orgs/update-issue-field'                                                    => 'Ghojo::Type::Organization::IssueField',
+	'orgs/update-webhook'                                                        => 'Ghojo::Type::Hook',
+	'orgs/update-webhook-config-for-org'                                         => 'Ghojo::Type::Hook::Config',
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -265,43 +277,49 @@ subtest 'lists' => sub {
 
 =item * success
 
-Each operation that changes something with a POST, and each DELETE
-and immutable releases PUT implemented with them, succeeds with the
-statuses GitHub lists, and each status says what its body holds: JSON,
-or nothing. Deleting attestations by ID or by subject digest succeeds
-with a 200 or a 204, neither with a body.
+Each operation that changes something with a POST, and each DELETE,
+PATCH and immutable releases PUT implemented with them, succeeds with
+the statuses GitHub lists, and each status says what its body holds:
+JSON, or nothing. Deleting attestations by ID or by subject digest
+succeeds with a 200 or a 204, neither with a body.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
-		'orgs/create-artifact-deployment-record'                                    => [ 200 ],
-		'orgs/create-artifact-storage-record'                                       => [ 200 ],
-		'orgs/create-cluster-deployment-records-job'                                => [ 202 ],
-		'orgs/create-invitation'                                                    => [ 201 ],
-		'orgs/create-issue-field'                                                   => [ 200 ],
-		'orgs/create-issue-type'                                                    => [ 200 ],
-		'orgs/create-webhook'                                                       => [ 201 ],
-		'orgs/delete-attestations-bulk'                                             => [ 200 ],
-		'orgs/delete-attestations-by-id'                                            => [ 200, 204 ],
-		'orgs/delete-attestations-by-subject-digest'                                => [ 200, 204 ],
-		'orgs/delete-issue-field'                                                   => [ 204 ],
-		'orgs/delete-webhook'                                                       => [ 204 ],
-		'orgs/disable-selected-repository-immutable-releases-organization'          => [ 204 ],
-		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ 204 ],
-		'orgs/enable-selected-repository-immutable-releases-organization'           => [ 204 ],
-		'orgs/external-properties-for-repos-delete-organization-values'             => [ 204 ],
-		'orgs/external-properties-for-repos-register-organization-app-installation' => [ 201 ],
-		'orgs/list-attestations-bulk'                                               => [ 200 ],
-		'orgs/ping-webhook'                                                         => [ 204 ],
-		'orgs/redeliver-webhook-delivery'                                           => [ 202 ],
-		'orgs/review-pat-grant-request'                                             => [ 204 ],
-		'orgs/review-pat-grant-requests-in-bulk'                                    => [ 202 ],
-		'orgs/set-cluster-deployment-records'                                       => [ 200, 207 ],
-		'orgs/set-immutable-releases-settings'                                      => [ 204 ],
-		'orgs/set-immutable-releases-settings-repositories'                         => [ 204 ],
-		'orgs/update-pat-access'                                                    => [ 204 ],
-		'orgs/update-pat-accesses'                                                  => [ 202 ],
+		'orgs/create-artifact-deployment-record'                                               => [ 200 ],
+		'orgs/create-artifact-storage-record'                                                  => [ 200 ],
+		'orgs/create-cluster-deployment-records-job'                                           => [ 202 ],
+		'orgs/create-invitation'                                                               => [ 201 ],
+		'orgs/create-issue-field'                                                              => [ 200 ],
+		'orgs/create-issue-type'                                                               => [ 200 ],
+		'orgs/create-webhook'                                                                  => [ 201 ],
+		'orgs/delete-attestations-bulk'                                                        => [ 200 ],
+		'orgs/delete-attestations-by-id'                                                       => [ 200, 204 ],
+		'orgs/delete-attestations-by-subject-digest'                                           => [ 200, 204 ],
+		'orgs/delete-issue-field'                                                              => [ 204 ],
+		'orgs/delete-webhook'                                                                  => [ 204 ],
+		'orgs/disable-selected-repository-immutable-releases-organization'                     => [ 204 ],
+		'orgs/enable-or-disable-security-product-on-all-org-repos'                             => [ 204 ],
+		'orgs/enable-selected-repository-immutable-releases-organization'                      => [ 204 ],
+		'orgs/external-properties-for-repos-create-or-update-organization-values'              => [ 204 ],
+		'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => [ 204 ],
+		'orgs/external-properties-for-repos-delete-organization-values'                        => [ 204 ],
+		'orgs/external-properties-for-repos-register-organization-app-installation'            => [ 201 ],
+		'orgs/list-attestations-bulk'                                                          => [ 200 ],
+		'orgs/ping-webhook'                                                                    => [ 204 ],
+		'orgs/redeliver-webhook-delivery'                                                      => [ 202 ],
+		'orgs/review-pat-grant-request'                                                        => [ 204 ],
+		'orgs/review-pat-grant-requests-in-bulk'                                               => [ 202 ],
+		'orgs/set-cluster-deployment-records'                                                  => [ 200, 207 ],
+		'orgs/set-immutable-releases-settings'                                                 => [ 204 ],
+		'orgs/set-immutable-releases-settings-repositories'                                    => [ 204 ],
+		'orgs/update'                                                                          => [ 200 ],
+		'orgs/update-issue-field'                                                              => [ 200 ],
+		'orgs/update-pat-access'                                                               => [ 204 ],
+		'orgs/update-pat-accesses'                                                             => [ 202 ],
+		'orgs/update-webhook'                                                                  => [ 200 ],
+		'orgs/update-webhook-config-for-org'                                                   => [ 200 ],
 		);
 
 	my %no_body = map { $_ => true } qw(
@@ -313,6 +331,8 @@ subtest 'success' => sub {
 		orgs/disable-selected-repository-immutable-releases-organization
 		orgs/enable-or-disable-security-product-on-all-org-repos
 		orgs/enable-selected-repository-immutable-releases-organization
+		orgs/external-properties-for-repos-create-or-update-organization-values
+		orgs/external-properties-for-repos-create-or-update-values-for-organization-property
 		orgs/external-properties-for-repos-delete-organization-values
 		orgs/ping-webhook
 		orgs/review-pat-grant-request
@@ -350,72 +370,102 @@ subtest 'other statuses' => sub {
 
 =item * body parameters
 
-Each operation that changes something with a POST lists what goes in
-its body, and requires the values GitHub requires, and so does each
-immutable releases PUT. The DELETEs implemented with them send no
-body.
+Each operation that changes something with a POST or a PATCH lists
+what goes in its body, and requires the values GitHub requires, and so
+does each immutable releases PUT. The DELETEs implemented with them
+send no body.
 
 =cut
 
 subtest 'body parameters' => sub {
+	my @update = qw(
+		billing_email company email twitter_username location name description
+		has_organization_projects has_repository_projects default_repository_permission
+		members_can_create_repositories members_can_create_internal_repositories
+		members_can_create_private_repositories members_can_create_public_repositories
+		members_allowed_repository_creation_type members_can_create_pages
+		members_can_create_public_pages members_can_create_private_pages
+		members_can_fork_private_repositories web_commit_signoff_required blog
+		advanced_security_enabled_for_new_repositories
+		dependabot_alerts_enabled_for_new_repositories
+		dependabot_security_updates_enabled_for_new_repositories
+		dependency_graph_enabled_for_new_repositories
+		secret_scanning_enabled_for_new_repositories
+		secret_scanning_push_protection_enabled_for_new_repositories
+		secret_scanning_push_protection_custom_link
+		deploy_keys_enabled_for_repositories
+		);
+
 	my %body = (
-		'orgs/create-artifact-deployment-record'                                    => [ qw(name digest version status logical_environment physical_environment cluster deployment_name tags runtime_risks github_repository return_records) ],
-		'orgs/create-artifact-storage-record'                                       => [ qw(name digest version artifact_url path registry_url repository status github_repository return_records) ],
-		'orgs/create-cluster-deployment-records-job'                                => [ qw(logical_environment physical_environment deployments) ],
-		'orgs/create-invitation'                                                    => [ qw(invitee_id email role team_ids) ],
-		'orgs/create-issue-field'                                                   => [ qw(name description data_type visibility options) ],
-		'orgs/create-issue-type'                                                    => [ qw(name is_enabled description color) ],
-		'orgs/create-webhook'                                                       => [ qw(name config events active) ],
-		'orgs/delete-attestations-bulk'                                             => [ qw(subject_digests attestation_ids) ],
-		'orgs/delete-attestations-by-id'                                            => [],
-		'orgs/delete-attestations-by-subject-digest'                                => [],
-		'orgs/delete-issue-field'                                                   => [],
-		'orgs/delete-webhook'                                                       => [],
-		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
-		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ qw(query_suite) ],
-		'orgs/enable-selected-repository-immutable-releases-organization'           => [],
-		'orgs/external-properties-for-repos-delete-organization-values'             => [],
-		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(installation_id display_name) ],
-		'orgs/list-attestations-bulk'                                               => [ qw(subject_digests predicate_type) ],
-		'orgs/ping-webhook'                                                         => [],
-		'orgs/redeliver-webhook-delivery'                                           => [],
-		'orgs/review-pat-grant-request'                                             => [ qw(action reason) ],
-		'orgs/review-pat-grant-requests-in-bulk'                                    => [ qw(pat_request_ids action reason) ],
-		'orgs/set-cluster-deployment-records'                                       => [ qw(logical_environment physical_environment deployments partial_success return_records) ],
-		'orgs/set-immutable-releases-settings'                                      => [ qw(enforced_repositories selected_repository_ids) ],
-		'orgs/set-immutable-releases-settings-repositories'                         => [ qw(selected_repository_ids) ],
-		'orgs/update-pat-access'                                                    => [ qw(action) ],
-		'orgs/update-pat-accesses'                                                  => [ qw(action pat_ids) ],
+		'orgs/create-artifact-deployment-record'                                               => [ qw(name digest version status logical_environment physical_environment cluster deployment_name tags runtime_risks github_repository return_records) ],
+		'orgs/create-artifact-storage-record'                                                  => [ qw(name digest version artifact_url path registry_url repository status github_repository return_records) ],
+		'orgs/create-cluster-deployment-records-job'                                           => [ qw(logical_environment physical_environment deployments) ],
+		'orgs/create-invitation'                                                               => [ qw(invitee_id email role team_ids) ],
+		'orgs/create-issue-field'                                                              => [ qw(name description data_type visibility options) ],
+		'orgs/create-issue-type'                                                               => [ qw(name is_enabled description color) ],
+		'orgs/create-webhook'                                                                  => [ qw(name config events active) ],
+		'orgs/delete-attestations-bulk'                                                        => [ qw(subject_digests attestation_ids) ],
+		'orgs/delete-attestations-by-id'                                                       => [],
+		'orgs/delete-attestations-by-subject-digest'                                           => [],
+		'orgs/delete-issue-field'                                                              => [],
+		'orgs/delete-webhook'                                                                  => [],
+		'orgs/disable-selected-repository-immutable-releases-organization'                     => [],
+		'orgs/enable-or-disable-security-product-on-all-org-repos'                             => [ qw(query_suite) ],
+		'orgs/enable-selected-repository-immutable-releases-organization'                      => [],
+		'orgs/external-properties-for-repos-create-or-update-organization-values'              => [ qw(repository_names properties) ],
+		'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => [ qw(repository_values) ],
+		'orgs/external-properties-for-repos-delete-organization-values'                        => [],
+		'orgs/external-properties-for-repos-register-organization-app-installation'            => [ qw(installation_id display_name) ],
+		'orgs/list-attestations-bulk'                                                          => [ qw(subject_digests predicate_type) ],
+		'orgs/ping-webhook'                                                                    => [],
+		'orgs/redeliver-webhook-delivery'                                                      => [],
+		'orgs/review-pat-grant-request'                                                        => [ qw(action reason) ],
+		'orgs/review-pat-grant-requests-in-bulk'                                               => [ qw(pat_request_ids action reason) ],
+		'orgs/set-cluster-deployment-records'                                                  => [ qw(logical_environment physical_environment deployments partial_success return_records) ],
+		'orgs/set-immutable-releases-settings'                                                 => [ qw(enforced_repositories selected_repository_ids) ],
+		'orgs/set-immutable-releases-settings-repositories'                                    => [ qw(selected_repository_ids) ],
+		'orgs/update'                                                                          => \@update,
+		'orgs/update-issue-field'                                                              => [ qw(name description visibility options) ],
+		'orgs/update-pat-access'                                                               => [ qw(action) ],
+		'orgs/update-pat-accesses'                                                             => [ qw(action pat_ids) ],
+		'orgs/update-webhook'                                                                  => [ qw(config events active name) ],
+		'orgs/update-webhook-config-for-org'                                                   => [ qw(url content_type secret insecure_ssl) ],
 		);
 
 	my %required = (
-		'orgs/create-artifact-deployment-record'                                    => [ qw(name digest status logical_environment deployment_name) ],
-		'orgs/create-artifact-storage-record'                                       => [ qw(name digest registry_url) ],
-		'orgs/create-cluster-deployment-records-job'                                => [ qw(logical_environment deployments) ],
-		'orgs/create-invitation'                                                    => [],
-		'orgs/create-issue-field'                                                   => [ qw(name data_type) ],
-		'orgs/create-issue-type'                                                    => [ qw(name is_enabled) ],
-		'orgs/create-webhook'                                                       => [ qw(name config) ],
-		'orgs/delete-attestations-bulk'                                             => [],
-		'orgs/delete-attestations-by-id'                                            => [],
-		'orgs/delete-attestations-by-subject-digest'                                => [],
-		'orgs/delete-issue-field'                                                   => [],
-		'orgs/delete-webhook'                                                       => [],
-		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
-		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [],
-		'orgs/enable-selected-repository-immutable-releases-organization'           => [],
-		'orgs/external-properties-for-repos-delete-organization-values'             => [],
-		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(display_name) ],
-		'orgs/list-attestations-bulk'                                               => [ qw(subject_digests) ],
-		'orgs/ping-webhook'                                                         => [],
-		'orgs/redeliver-webhook-delivery'                                           => [],
-		'orgs/review-pat-grant-request'                                             => [ qw(action) ],
-		'orgs/review-pat-grant-requests-in-bulk'                                    => [ qw(action) ],
-		'orgs/set-cluster-deployment-records'                                       => [ qw(logical_environment deployments) ],
-		'orgs/set-immutable-releases-settings'                                      => [ qw(enforced_repositories) ],
-		'orgs/set-immutable-releases-settings-repositories'                         => [ qw(selected_repository_ids) ],
-		'orgs/update-pat-access'                                                    => [ qw(action) ],
-		'orgs/update-pat-accesses'                                                  => [ qw(action pat_ids) ],
+		'orgs/create-artifact-deployment-record'                                               => [ qw(name digest status logical_environment deployment_name) ],
+		'orgs/create-artifact-storage-record'                                                  => [ qw(name digest registry_url) ],
+		'orgs/create-cluster-deployment-records-job'                                           => [ qw(logical_environment deployments) ],
+		'orgs/create-invitation'                                                               => [],
+		'orgs/create-issue-field'                                                              => [ qw(name data_type) ],
+		'orgs/create-issue-type'                                                               => [ qw(name is_enabled) ],
+		'orgs/create-webhook'                                                                  => [ qw(name config) ],
+		'orgs/delete-attestations-bulk'                                                        => [],
+		'orgs/delete-attestations-by-id'                                                       => [],
+		'orgs/delete-attestations-by-subject-digest'                                           => [],
+		'orgs/delete-issue-field'                                                              => [],
+		'orgs/delete-webhook'                                                                  => [],
+		'orgs/disable-selected-repository-immutable-releases-organization'                     => [],
+		'orgs/enable-or-disable-security-product-on-all-org-repos'                             => [],
+		'orgs/enable-selected-repository-immutable-releases-organization'                      => [],
+		'orgs/external-properties-for-repos-create-or-update-organization-values'              => [ qw(repository_names properties) ],
+		'orgs/external-properties-for-repos-create-or-update-values-for-organization-property' => [ qw(repository_values) ],
+		'orgs/external-properties-for-repos-delete-organization-values'                        => [],
+		'orgs/external-properties-for-repos-register-organization-app-installation'            => [ qw(display_name) ],
+		'orgs/list-attestations-bulk'                                                          => [ qw(subject_digests) ],
+		'orgs/ping-webhook'                                                                    => [],
+		'orgs/redeliver-webhook-delivery'                                                      => [],
+		'orgs/review-pat-grant-request'                                                        => [ qw(action) ],
+		'orgs/review-pat-grant-requests-in-bulk'                                               => [ qw(action) ],
+		'orgs/set-cluster-deployment-records'                                                  => [ qw(logical_environment deployments) ],
+		'orgs/set-immutable-releases-settings'                                                 => [ qw(enforced_repositories) ],
+		'orgs/set-immutable-releases-settings-repositories'                                    => [ qw(selected_repository_ids) ],
+		'orgs/update'                                                                          => [],
+		'orgs/update-issue-field'                                                              => [],
+		'orgs/update-pat-access'                                                               => [ qw(action) ],
+		'orgs/update-pat-accesses'                                                             => [ qw(action pat_ids) ],
+		'orgs/update-webhook'                                                                  => [],
+		'orgs/update-webhook-config-for-org'                                                   => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -427,11 +477,11 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-The operations that change something with a POST, and the DELETEs and
-immutable releases PUTs implemented with them, list the classic scopes
-GitHub names for them. Turning a security feature on or off lists
-three, and each immutable releases operation lists two, which GitHub
-gives as alternatives.
+The operations that change something with a POST, and the DELETEs,
+PATCHes and immutable releases PUTs implemented with them, list the
+classic scopes GitHub names for them. Turning a security feature on or
+off lists three, and each immutable releases operation and updating an
+organization lists two, which GitHub gives as alternatives.
 
 =cut
 
@@ -449,6 +499,10 @@ subtest 'scopes' => sub {
 		'orgs/redeliver-webhook-delivery'                                  => [ 'admin:org_hook' ],
 		'orgs/set-immutable-releases-settings'                             => [ 'admin:org', 'repo' ],
 		'orgs/set-immutable-releases-settings-repositories'                => [ 'admin:org', 'repo' ],
+		'orgs/update'                                                      => [ 'admin:org', 'repo' ],
+		'orgs/update-issue-field'                                          => [ 'admin:org' ],
+		'orgs/update-webhook'                                              => [ 'admin:org_hook' ],
+		'orgs/update-webhook-config-for-org'                               => [ 'admin:org_hook' ],
 		);
 
 	my @deletes = qw(
@@ -466,7 +520,16 @@ subtest 'scopes' => sub {
 		orgs/set-immutable-releases-settings-repositories
 		);
 
-	foreach my $id ( sort @deletes, @puts, grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
+	my @patches = qw(
+		orgs/external-properties-for-repos-create-or-update-organization-values
+		orgs/external-properties-for-repos-create-or-update-values-for-organization-property
+		orgs/update
+		orgs/update-issue-field
+		orgs/update-webhook
+		orgs/update-webhook-config-for-org
+		);
+
+	foreach my $id ( sort @deletes, @puts, @patches, grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
 		}
 	};
@@ -481,7 +544,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 31, 'has 31 stubs';
+	is scalar @stubs, 25, 'has 25 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -513,14 +576,14 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( orgs_update => org => $org )
+		->call_ok( orgs_list_issue_fields => org => $org )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
 =item * validation
 
 Without sending anything, Ghojo refuses a call to an operation that
-changes something with a POST or an immutable releases PUT, or to
+changes something with a POST, a PATCH or an immutable releases PUT, or to
 listing attestations in bulk, when it leaves out a required body value,
 and a call to delete attestations in bulk that gives neither or
 both of C<subject_digests> and C<attestation_ids>.
@@ -550,6 +613,14 @@ subtest 'validation' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation', 'delete-attestations-bulk with no set' )
 		->call_ok( orgs_delete_attestations_bulk => org => $missing_org, subject_digests => [ $digest ], attestation_ids => [ 1 ] )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'delete-attestations-bulk with two sets' )
+
+		->call_ok( orgs_external_properties_for_repos_create_or_update_organization_values => org => $missing_org, repository_names => [ 'ghojo' ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'external-properties-for-repos-create-or-update-organization-values without properties' )
+		->call_ok( orgs_external_properties_for_repos_create_or_update_organization_values => org => $missing_org, properties => [ { property_name => 'ghojo', value => 'ghojo' } ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'external-properties-for-repos-create-or-update-organization-values without repository_names' )
+
+		->call_ok( orgs_external_properties_for_repos_create_or_update_values_for_organization_property => org => $missing_org, property_name => 'ghojo' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'external-properties-for-repos-create-or-update-values-for-organization-property without repository_values' )
 
 		->call_ok( orgs_external_properties_for_repos_register_organization_app_installation => org => $missing_org, installation_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'external-properties-for-repos-register-organization-app-installation without display_name' )
@@ -605,10 +676,11 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the C<github> organization. Each operation
-that changes something with a POST, and each DELETE and immutable
-releases PUT implemented with them, and listing attestations in bulk,
-reaches GitHub, which can't find the organization that doesn't exist. The fine-grained token operations are for GitHub Apps only, so
-they aren't sent.
+that changes something with a POST, and each DELETE, PATCH and
+immutable releases PUT implemented with them, and listing attestations
+in bulk, reaches GitHub, which can't find the organization that
+doesn't exist. The fine-grained token operations are for GitHub Apps
+only, so they aren't sent.
 
 =cut
 
@@ -730,6 +802,36 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'orgs_set_immutable_releases_settings_repositories' )
 		->call_ok( orgs_set_immutable_releases_settings_repositories => org => $missing_org, selected_repository_ids => [ 1 ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_external_properties_for_repos_create_or_update_organization_values' )
+		->call_ok( orgs_external_properties_for_repos_create_or_update_organization_values => org => $missing_org, repository_names => [ 'ghojo' ], properties => [ { property_name => 'ghojo', value => 'ghojo' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_external_properties_for_repos_create_or_update_values_for_organization_property' )
+		->call_ok( orgs_external_properties_for_repos_create_or_update_values_for_organization_property => org => $missing_org, property_name => 'ghojo', repository_values => [ { repository_name => 'ghojo', value => 'ghojo' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_update' )
+		->call_ok( orgs_update => org => $missing_org, description => 'Ghojo' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_update_issue_field' )
+		->call_ok( orgs_update_issue_field => org => $missing_org, issue_field_id => 1, name => 'Ghojo' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_update_webhook' )
+		->call_ok( orgs_update_webhook => org => $missing_org, hook_id => 1, active => false )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_update_webhook_config_for_org' )
+		->call_ok( orgs_update_webhook_config_for_org => org => $missing_org, hook_id => 1, content_type => 'json' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

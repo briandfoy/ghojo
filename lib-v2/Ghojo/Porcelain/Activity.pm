@@ -57,6 +57,10 @@ L<Ghojo::Type::User::Notification::MarkAsReadResult>.
 
 Mark a notification thread as done.
 
+=item * activity_mark_thread_as_read( thread_id => ID )
+
+Mark a notification thread as read.
+
 =item * activity_set_repo_subscription( owner => OWNER, repo => REPO [, subscribed => BOOLEAN, ignored => BOOLEAN ] )
 
 Watch or ignore a repository.
@@ -177,10 +181,6 @@ List the repositories the token user watches.
 =item * activity_list_watchers_for_repo( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 List the users watching a repository.
-
-=item * activity_mark_thread_as_read( thread_id => ID )
-
-Mark a notification thread as read.
 
 =back
 

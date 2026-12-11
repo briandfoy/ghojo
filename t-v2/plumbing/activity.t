@@ -41,6 +41,7 @@ my %implemented = (
 	'activity/mark-notifications-as-read'         => 'PUT /notifications',
 	'activity/mark-repo-notifications-as-read'    => 'PUT /repos/{owner}/{repo}/notifications',
 	'activity/mark-thread-as-done'                => 'DELETE /notifications/threads/{thread_id}',
+	'activity/mark-thread-as-read'                => 'PATCH /notifications/threads/{thread_id}',
 	'activity/set-repo-subscription'              => 'PUT /repos/{owner}/{repo}/subscription',
 	'activity/set-thread-subscription'            => 'PUT /notifications/threads/{thread_id}/subscription',
 	'activity/star-repo-for-authenticated-user'   => 'PUT /user/starred/{owner}/{repo}',
@@ -85,7 +86,8 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The four delete operations and five put operations are implemented.
+The four delete operations, five put operations, and one patch
+operation are implemented.
 Each has its method and path, every key of a full entry and no
 C<stub>, and the type it returns, if any. Each has an C<activity> doc
 link pinned to the API version, and lists each placeholder in its path
@@ -113,7 +115,7 @@ subtest 'implemented' => sub {
 
 =item * stubs
 
-The other 25 operations are stubs. Each has every key of a full entry
+The other 24 operations are stubs. Each has every key of a full entry
 and C<stub>, an C<activity> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
@@ -121,7 +123,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 25, 'has 25 stubs';
+	is scalar @stubs, 24, 'has 24 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -158,7 +160,8 @@ a 200 and a JSON body. Deleting or setting a thread subscription and
 starring or unstarring a repository may also answer 304 with no body.
 Marking notifications as read succeeds with a 202 and a JSON body when
 GitHub marks them later, or a 205 with no body; marking all of them
-may also answer 304 with no body.
+may also answer 304 with no body. Marking a thread as read succeeds
+with a 205 or a 304, both with no body.
 
 =cut
 
@@ -169,6 +172,7 @@ subtest 'success' => sub {
 		'activity/mark-notifications-as-read'         => { 202 => [ 'application/json' ], 205 => [], 304 => [] },
 		'activity/mark-repo-notifications-as-read'    => { 202 => [ 'application/json' ], 205 => [] },
 		'activity/mark-thread-as-done'                => { 204 => [] },
+		'activity/mark-thread-as-read'                => { 205 => [], 304 => [] },
 		'activity/set-repo-subscription'              => { 200 => [ 'application/json' ] },
 		'activity/set-thread-subscription'            => { 200 => [ 'application/json' ], 304 => [] },
 		'activity/star-repo-for-authenticated-user'   => { 204 => [], 304 => [] },
@@ -247,7 +251,8 @@ With the token, watching, stopping watching, starring and unstarring a
 repository that doesn't exist, and marking its notifications as read,
 gets a L<Ghojo::Error::NotFound>, so each reaches GitHub and changes
 nothing. Marking all the token user's notifications as read would
-change them, so it has no live test.
+change them, so it has no live test. Neither has marking a thread as
+read, since GitHub documents no 404 for a thread that doesn't exist.
 
 =cut
 

@@ -281,7 +281,6 @@ my %Endpoints = (
 	'secret-scanning/update-alert' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true  },
@@ -305,7 +304,6 @@ my %Endpoints = (
 	'secret-scanning/update-org-custom-pattern' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/secret-scanning/custom-patterns/{pattern_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'pattern_id',             in => 'path', type => 'integer', required => true  },
@@ -329,7 +327,6 @@ my %Endpoints = (
 	'secret-scanning/update-org-pattern-configs' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/secret-scanning/pattern-configurations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                       in => 'path', type => 'string', required => true  },
 			{ name => 'pattern_config_version',    in => 'body', type => 'string', required => false },
@@ -348,7 +345,6 @@ my %Endpoints = (
 	'secret-scanning/update-repo-custom-pattern' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/secret-scanning/custom-patterns/{pattern_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                   in => 'path', type => 'string',  required => true  },
@@ -639,52 +635,56 @@ L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-0
 =item * secret-scanning/update-alert
 
 C<PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}>.
-Update a secret scanning alert. It takes at least one of C<state>,
-C<assignee> and C<validity>: C<state> is C<open> or C<resolved>, and
-resolving needs a C<resolution> (C<false_positive>, C<wont_fix>,
-C<revoked> or C<used_in_tests>) and takes an optional
-C<resolution_comment>; C<assignee> is a login, or C<undef> to unassign
-the alert; C<validity> is C<active>, C<inactive>, or C<undef> to clear
-the override. It returns the updated
-L<Ghojo::Type::Repository::SecretScanningAlert>. Not implemented yet.
+Update a secret scanning alert. It requires C<owner>, C<repo> and
+C<alert_number>, and at least one of C<state>, C<assignee> and
+C<validity>: C<state> is C<open> or C<resolved>, and resolving needs a
+C<resolution> (C<false_positive>, C<wont_fix>, C<revoked> or
+C<used_in_tests>) and takes an optional C<resolution_comment>;
+C<assignee> is a login, or C<undef> to unassign the alert; C<validity>
+is C<active>, C<inactive>, or C<undef> to clear the override. The
+token user must be an administrator for the repository or its
+organization. A success holds the updated
+L<Ghojo::Type::Repository::SecretScanningAlert>.
 
 L<https://docs.github.com/rest/secret-scanning/secret-scanning?apiVersion=2026-03-10#update-a-secret-scanning-alert>
 
 =item * secret-scanning/update-org-custom-pattern
 
 C<PATCH /orgs/{org}/secret-scanning/custom-patterns/{pattern_id}>.
-Update an organization's custom pattern. It takes the pattern's current
-C<custom_pattern_version> and at least one of C<pattern>,
-C<start_delimiter>, C<end_delimiter>, C<must_match> and
-C<must_not_match>. It returns the updated
-L<Ghojo::Type::SecretScanning::CustomPattern>. Not implemented yet.
+Update an organization's custom pattern. It requires C<org>,
+C<pattern_id>, the pattern's current C<custom_pattern_version>, and at
+least one of C<pattern>, C<start_delimiter>, C<end_delimiter>,
+C<must_match> and C<must_not_match>; the last two are array
+references of regular expressions. A success holds the updated
+L<Ghojo::Type::SecretScanning::CustomPattern>.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#update-an-organization-custom-pattern>
 
 =item * secret-scanning/update-org-pattern-configs
 
 C<PATCH /orgs/{org}/secret-scanning/pattern-configurations>. Update an
-organization's push protection settings for its patterns. It takes
-these optional arguments: C<pattern_config_version>, the version being
-updated; C<provider_pattern_settings>, an array reference of hash
-references with a C<token_type> and a C<push_protection_setting>
-(C<not-set>, C<disabled> or C<enabled>); and
-C<custom_pattern_settings>, the same for custom patterns, each with
-its C<custom_pattern_version>. It returns a
+organization's push protection settings for its patterns. It requires
+C<org>, and takes these optional arguments: C<pattern_config_version>,
+the version being updated; C<provider_pattern_settings>, an array
+reference of hash references with a C<token_type> and a
+C<push_protection_setting> (C<not-set>, C<disabled> or C<enabled>);
+and C<custom_pattern_settings>, the same for custom patterns
+(C<disabled> or C<enabled>), each with its C<custom_pattern_version>.
+A call with none of them sends an empty object. A success holds a
 L<Ghojo::Type::Organization::SecretScanningPatternConfiguration>
-that holds only the new C<pattern_config_version>. Not implemented
-yet.
+that holds only the new C<pattern_config_version>.
 
 L<https://docs.github.com/rest/secret-scanning/push-protection?apiVersion=2026-03-10#update-organization-pattern-configurations>
 
 =item * secret-scanning/update-repo-custom-pattern
 
 C<PATCH /repos/{owner}/{repo}/secret-scanning/custom-patterns/{pattern_id}>.
-Update a repository's custom pattern. It takes the pattern's current
-C<custom_pattern_version> and at least one of C<pattern>,
-C<start_delimiter>, C<end_delimiter>, C<must_match> and
-C<must_not_match>. It returns the updated
-L<Ghojo::Type::SecretScanning::CustomPattern>. Not implemented yet.
+Update a repository's custom pattern. It requires C<owner>, C<repo>,
+C<pattern_id>, the pattern's current C<custom_pattern_version>, and at
+least one of C<pattern>, C<start_delimiter>, C<end_delimiter>,
+C<must_match> and C<must_not_match>, like
+C<secret-scanning/update-org-custom-pattern>. A success holds the
+updated L<Ghojo::Type::SecretScanning::CustomPattern>.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#update-a-repository-custom-pattern>
 

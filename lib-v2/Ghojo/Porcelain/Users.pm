@@ -100,11 +100,21 @@ L<Ghojo::Type::User::SSHSigningKey>.
 Get one page of a user's artifact attestations for several subject
 digests, as a L<Ghojo::Type::Attestation::BulkList>.
 
+=item * users_set_primary_email_visibility_for_authenticated_user( visibility => VISIBILITY )
+
+Set the visibility of the token user's primary email address, and get
+a L<Ghojo::Type::User::Email> for each of the token user's addresses.
+
 =item * users_update_authenticated( name => NAME, bio => BIO, ... )
 
 Update any of the token user's C<name>, C<email>, C<blog>,
 C<twitter_username>, C<company>, C<location>, C<hireable>, and C<bio>,
 and get the updated L<Ghojo::Type::User>.
+
+=item * users_update_issue_field_for_authenticated_user( issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
+
+Update one of the token user's issue fields, and get it as a
+L<Ghojo::Type::User::IssueField>.
 
 =item * users_update_issue_type_for_authenticated_user( issue_type_id => ID, name => NAME, is_enabled => BOOLEAN [, description => TEXT, color => COLOR ] )
 
@@ -286,14 +296,6 @@ List the token user's SSH signing keys.
 =item * users_list_ssh_signing_keys_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's SSH signing keys.
-
-=item * users_set_primary_email_visibility_for_authenticated_user( visibility => VISIBILITY )
-
-Set the visibility of the token user's primary email address.
-
-=item * users_update_issue_field_for_authenticated_user( issue_field_id => ID [, name => NAME, description => TEXT, visibility => VISIBILITY, options => ARRAY_REF ] )
-
-Update one of the token user's issue fields.
 
 =back
 

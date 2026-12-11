@@ -10,8 +10,8 @@ actions.t - test Ghojo::Plumbing::Actions
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Actions>,
 then read a repository's Actions secrets setup from GitHub, and send
-each POST, DELETE and PUT operation to an organization, enterprise or
-repository that doesn't exist.
+each POST, DELETE, PUT and PATCH operation to an organization,
+enterprise or repository that doesn't exist.
 
 The tests that contact GitHub use the real test repository that
 C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see F<t-v2/.env>) and
@@ -137,7 +137,13 @@ my %implemented = (
 	'actions/update-org-actions-policy'                                   => [ 'PUT /orgs/{org}/actions/policies/{policy_id}', $policy, 200 ],
 	'actions/update-repo-actions-policy'                                  => [ 'PUT /repos/{owner}/{repo}/actions/policies/{policy_id}', $policy, 200 ],
 
-	'actions/add-selected-repo-to-org-secret'    => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
+	'actions/update-environment-variable'             => [ 'PATCH /repos/{owner}/{repo}/environments/{environment_name}/variables/{current_name}', undef, 204 ],
+	'actions/update-hosted-runner-for-org'            => [ 'PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}', 'Ghojo::Type::Organization::HostedRunner', 200 ],
+	'actions/update-org-variable'                     => [ 'PATCH /orgs/{org}/actions/variables/{current_name}', undef, 204 ],
+	'actions/update-repo-variable'                    => [ 'PATCH /repos/{owner}/{repo}/actions/variables/{current_name}', undef, 204 ],
+	'actions/update-self-hosted-runner-group-for-org' => [ 'PATCH /orgs/{org}/actions/runner-groups/{runner_group_id}', 'Ghojo::Type::Organization::RunnerGroup', 200 ],
+
+	'actions/add-selected-repo-to-org-secret'     => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'actions/create-or-update-environment-secret' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', 'empty_object', 201 ],
 	'actions/create-or-update-org-secret'         => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}', 'empty_object', 201 ],
 	'actions/create-or-update-repo-secret'        => [ 'PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}', 'empty_object', 201 ],
@@ -256,7 +262,7 @@ my %list_key = (
 		) ),
 	);
 
-# What the POST, DELETE and PUT operations expect: success statuses, body
+# What the POST, DELETE, PUT and PATCH operations expect: success statuses, body
 # parameters, the required body parameters, and scopes
 my %sends = (
 	'actions/add-custom-labels-to-self-hosted-runner-for-org'  => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'admin:org' ] ],
@@ -347,9 +353,15 @@ my %sends = (
 	'actions/set-workflow-access-to-repository'                           => [ [ 204 ], [ qw(access_level) ], [ qw(access_level) ], [ 'repo' ] ],
 	'actions/update-org-actions-policy'                                   => [ [ 200 ], [ qw(name enforcement conditions rules) ], [], [] ],
 	'actions/update-repo-actions-policy'                                  => [ [ 200 ], [ qw(name enforcement conditions rules) ], [], [] ],
+
+	'actions/update-environment-variable'             => [ [ 204 ], [ qw(new_name value) ], [], [ 'repo' ] ],
+	'actions/update-hosted-runner-for-org'            => [ [ 200 ], [ qw(name runner_group_id maximum_runners enable_static_ip size image_source image_id image_version image_gen) ], [], [ 'manage_runners:org' ] ],
+	'actions/update-org-variable'                     => [ [ 204 ], [ qw(new_name value visibility selected_repository_ids) ], [], [ 'admin:org' ] ],
+	'actions/update-repo-variable'                    => [ [ 204 ], [ qw(new_name value) ], [], [ 'repo' ] ],
+	'actions/update-self-hosted-runner-group-for-org' => [ [ 200 ], [ qw(name visibility allows_public_repositories restricted_to_workflows selected_workflows network_configuration_id) ], [ qw(name) ], [ 'admin:org' ] ],
 	);
 
-# Arguments for each POST, DELETE and PUT method that GitHub would
+# Arguments for each POST, DELETE, PUT and PATCH method that GitHub would
 # accept, sent to an organization, enterprise or repository that
 # doesn't exist
 my %live = (
@@ -441,6 +453,12 @@ my %live = (
 	actions_set_workflow_access_to_repository                           => { @missing_repo, access_level => 'none' },
 	actions_update_org_actions_policy                                   => { org => $missing_org, policy_id => 1, enforcement => 'disabled' },
 	actions_update_repo_actions_policy                                  => { @missing_repo, policy_id => 1, enforcement => 'disabled' },
+
+	actions_update_environment_variable             => { @missing_repo, environment_name => 'ghojo', current_name => 'GHOJO', value => 'ghojo' },
+	actions_update_hosted_runner_for_org            => { org => $missing_org, hosted_runner_id => 1, maximum_runners => 1 },
+	actions_update_org_variable                     => { org => $missing_org, current_name => 'GHOJO', value => 'ghojo' },
+	actions_update_repo_variable                    => { @missing_repo, current_name => 'GHOJO', value => 'ghojo' },
+	actions_update_self_hosted_runner_group_for_org => { org => $missing_org, runner_group_id => 1, name => 'ghojo' },
 	);
 
 # A required body or query value to leave out of each method's arguments
@@ -479,6 +497,8 @@ my %drop = (
 	actions_set_self_hosted_runners_in_group_for_org             => 'runners',
 	actions_set_self_hosted_runners_permissions_organization     => 'enabled_repositories',
 	actions_set_workflow_access_to_repository                    => 'access_level',
+
+	actions_update_self_hosted_runner_group_for_org => 'name',
 	);
 
 =item * sanity
@@ -511,7 +531,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 105 implemented operations has its method and path, every
+Each of the 110 implemented operations has its method and path, every
 key of a full entry, the scopes a private repository needs as well
 (only where GitHub names them), the sets of body values it needs (only
 for reviewing a run's custom deployment protection rules), what it
@@ -597,7 +617,8 @@ remaining labels, and 202 for deleting a GitHub-hosted runner, which
 GitHub does later. The PUT operations checked here succeed with 204
 for most, 200 for setting a runner's custom labels and updating an
 Actions policy, and 201 for setting a repository's OIDC subject claim
-template.
+template. A PATCH succeeds with 204 for updating a variable, and 200
+for updating a GitHub-hosted runner or a self-hosted runner group.
 
 =cut
 
@@ -609,9 +630,9 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-Each POST, DELETE and PUT operation checked here lists what goes in
-its body, in GitHub's order, and which of those it requires. No DELETE
-sends a body.
+Each POST, DELETE, PUT and PATCH operation checked here lists what
+goes in its body, in GitHub's order, and which of those it requires.
+No DELETE sends a body.
 
 =cut
 
@@ -625,8 +646,8 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Each POST, DELETE and PUT operation checked here lists the classic
-token scopes GitHub names for it. The Actions policy operations,
+Each POST, DELETE, PUT and PATCH operation checked here lists the
+classic token scopes GitHub names for it. The Actions policy operations,
 reviewing a run's custom deployment protection rules, deleting a
 GitHub-hosted runner, deleting a workflow run, and setting an
 organization's private repository fork pull request workflow settings
@@ -642,8 +663,8 @@ subtest 'scopes' => sub {
 
 =item * validation
 
-Without contacting GitHub, each POST or PUT method that leaves out a
-required body value fails with L<Ghojo::Error::Validation>, as does deleting
+Without contacting GitHub, each POST, PUT or PATCH method that leaves
+out a required body value fails with L<Ghojo::Error::Validation>, as does deleting
 caches by key without the C<key> query value, and so does
 reviewing a run's custom deployment protection rules with neither a
 C<state> nor a C<comment>.
@@ -682,7 +703,7 @@ repository has C<private_scopes>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 95, 'has 95 stubs';
+	is scalar @stubs, 90, 'has 90 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -747,9 +768,9 @@ subtest 'Ghojo methods' => sub {
 
 With the token, Ghojo gets the test repository's public key for
 Actions secrets, and can't find a secret that doesn't exist. Each
-POST, DELETE and PUT method checked here, sent to an organization,
-enterprise or repository that doesn't exist, gets a 404, so it changes
-nothing.
+POST, DELETE, PUT and PATCH method checked here, sent to an
+organization, enterprise or repository that doesn't exist, gets a
+404, so it changes nothing.
 
 =cut
 

@@ -142,7 +142,6 @@ my %Endpoints = (
 	'agent-automations/edit-repo-automation' => {
 		method      => 'PATCH',
 		path        => '/agents/repos/{owner}/{repo}/automations/{automation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                           in => 'path', type => 'string',  required => true  },
@@ -362,7 +361,6 @@ my %Endpoints = (
 	'agent-automations/update-repo-automation-tag' => {
 		method      => 'PATCH',
 		path        => '/agents/repos/{owner}/{repo}/automation-tags/{tag_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                in => 'path', type => 'string', required => true  },
 			{ name => 'repo',                 in => 'path', type => 'string', required => true  },
@@ -570,8 +568,12 @@ C<PATCH /agents/repos/{owner}/{repo}/automations/{automation_id}>.
 Update any of an automation's C<name>, C<prompt>, C<triggers>,
 C<tools>, C<model>, C<reasoning_effort>, C<enabled>,
 C<require_actor_write_permission>, and C<continuous_history>, leaving
-the rest unchanged. It returns the updated
-L<Ghojo::Type::Repository::Automation>. Not implemented yet.
+the rest unchanged. It requires the C<owner>, C<repo>, and
+C<automation_id>; none of the other values is required, and a call
+with none of them sends an empty body. An empty string for C<model> or
+C<reasoning_effort> clears it, and an empty array reference for
+C<tools> clears the tools. A success holds the updated
+L<Ghojo::Type::Repository::Automation>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#update-an-automation>
 
@@ -674,10 +676,11 @@ L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=20
 =item * agent-automations/update-repo-automation-tag
 
 C<PATCH /agents/repos/{owner}/{repo}/automation-tags/{tag_id}>. Update
-an automation tag's C<name> or C<description>. It takes the
-C<expected_tag_version> from the tag as last read, and returns the
-updated L<Ghojo::Type::Repository::Automation::Tag>. Not implemented
-yet.
+an automation tag's C<name> or C<description>, leaving the other
+unchanged; an empty C<description> clears it. It requires the
+C<owner>, C<repo>, and C<tag_id>, and the C<expected_tag_version> from
+the tag as last read. A success holds the updated
+L<Ghojo::Type::Repository::Automation::Tag>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#update-an-automation-tag-in-a-repository>
 

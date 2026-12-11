@@ -53,6 +53,22 @@ Delete several of a repository's custom patterns.
 
 Allow a secret that push protection blocked.
 
+=item * secret_scanning_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, resolution => RESOLUTION, resolution_comment => TEXT, assignee => LOGIN, validity => VALIDITY ] )
+
+Resolve, reopen, assign or set the validity of a secret scanning alert.
+
+=item * secret_scanning_update_org_custom_pattern( org => ORG, pattern_id => ID, custom_pattern_version => VERSION [, pattern => REGEX, start_delimiter => REGEX, end_delimiter => REGEX, must_match => ARRAY_REF, must_not_match => ARRAY_REF ] )
+
+Update an organization's custom pattern.
+
+=item * secret_scanning_update_org_pattern_configs( org => ORG [, pattern_config_version => VERSION, provider_pattern_settings => ARRAY_REF, custom_pattern_settings => ARRAY_REF ] )
+
+Update an organization's push protection settings for its patterns.
+
+=item * secret_scanning_update_repo_custom_pattern( owner => OWNER, repo => REPO, pattern_id => ID, custom_pattern_version => VERSION [, pattern => REGEX, start_delimiter => REGEX, end_delimiter => REGEX, must_match => ARRAY_REF, must_not_match => ARRAY_REF ] )
+
+Update a repository's custom pattern.
+
 =back
 
 =head2 Stubs
@@ -93,22 +109,6 @@ Get an organization's push protection settings for its patterns.
 =item * secret_scanning_list_repo_custom_patterns( owner => OWNER, repo => REPO [, state => STATE, push_protection => SETTING, sort => SORT, direction => DIRECTION, before => CURSOR, after => CURSOR ] )
 
 List a repository's secret scanning custom patterns.
-
-=item * secret_scanning_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, resolution => RESOLUTION, resolution_comment => TEXT, assignee => LOGIN, validity => VALIDITY ] )
-
-Resolve, reopen, assign or set the validity of a secret scanning alert.
-
-=item * secret_scanning_update_org_custom_pattern( org => ORG, pattern_id => ID, custom_pattern_version => VERSION [, pattern => REGEX, start_delimiter => REGEX, end_delimiter => REGEX, must_match => ARRAY_REF, must_not_match => ARRAY_REF ] )
-
-Update an organization's custom pattern.
-
-=item * secret_scanning_update_org_pattern_configs( org => ORG [, pattern_config_version => VERSION, provider_pattern_settings => ARRAY_REF, custom_pattern_settings => ARRAY_REF ] )
-
-Update an organization's push protection settings for its patterns.
-
-=item * secret_scanning_update_repo_custom_pattern( owner => OWNER, repo => REPO, pattern_id => ID, custom_pattern_version => VERSION [, pattern => REGEX, start_delimiter => REGEX, end_delimiter => REGEX, must_match => ARRAY_REF, must_not_match => ARRAY_REF ] )
-
-Update a repository's custom pattern.
 
 =back
 

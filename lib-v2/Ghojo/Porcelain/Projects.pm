@@ -85,6 +85,16 @@ message body.
 
 Remove an item from a user's project. GitHub returns no message body.
 
+=item * projects_update_item_for_org( org => ORG, project_number => NUMBER, item_id => ID, fields => ARRAY_REF )
+
+Change the field values of an item in an organization's project, and
+get the item as a L<Ghojo::Type::Project::Item>.
+
+=item * projects_update_item_for_user( username => USERNAME, project_number => NUMBER, item_id => ID, fields => ARRAY_REF )
+
+Change the field values of an item in a user's project, and get the
+item as a L<Ghojo::Type::Project::Item>.
+
 =back
 
 =head2 Stubs
@@ -149,14 +159,6 @@ List the items an organization project's view shows.
 =item * projects_list_view_items_for_user( username => USERNAME, project_number => NUMBER, view_number => NUMBER [, fields => FIELD_IDS, before => CURSOR, after => CURSOR, per_page => N ] )
 
 List the items a user project's view shows.
-
-=item * projects_update_item_for_org( org => ORG, project_number => NUMBER, item_id => ID, fields => ARRAY_REF )
-
-Change the field values of an item in an organization's project.
-
-=item * projects_update_item_for_user( username => USERNAME, project_number => NUMBER, item_id => ID, fields => ARRAY_REF )
-
-Change the field values of an item in a user's project.
 
 =back
 

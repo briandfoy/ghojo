@@ -29,6 +29,20 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * code_quality_update_setup( owner => OWNER, repo => REPO [, state => STATE, runner_type => TYPE, runner_label => LABEL, languages => ARRAY_REF, ai_findings_option => OPTION ] )
+
+Change a repository's code quality setup; give at least one of the
+optional values. A success holds a
+L<Ghojo::Type::Repository::CodeQualitySetup::UpdateResponse>, with the
+run's ID and URL when the change starts an analysis run that happens
+later.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -47,10 +61,6 @@ Get a repository's code quality setup.
 =item * code_quality_list_findings_for_repo( owner => OWNER, repo => REPO [, per_page => N, direction => DIRECTION, before => CURSOR, after => CURSOR, state => STATE ] )
 
 List a repository's code quality findings.
-
-=item * code_quality_update_setup( owner => OWNER, repo => REPO [, state => STATE, runner_type => TYPE, runner_label => LABEL, languages => ARRAY_REF, ai_findings_option => OPTION ] )
-
-Change a repository's code quality setup.
 
 =back
 

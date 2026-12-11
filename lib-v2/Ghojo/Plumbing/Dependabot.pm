@@ -467,7 +467,6 @@ my %Endpoints = (
 	'dependabot/update-alert' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/dependabot/alerts/{alert_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
@@ -491,7 +490,6 @@ my %Endpoints = (
 	'dependabot/update-repository-access-for-enterprise' => {
 		method      => 'PATCH',
 		path        => '/enterprises/{enterprise}/dependabot/repository-access',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',               in => 'path', type => 'string', required => true  },
 			{ name => 'repository_ids_to_add',    in => 'body', type => 'array',  required => false },
@@ -509,7 +507,6 @@ my %Endpoints = (
 	'dependabot/update-repository-access-for-org' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/dependabot/repository-access',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                      in => 'path', type => 'string', required => true  },
 			{ name => 'repository_ids_to_add',    in => 'body', type => 'array',  required => false },
@@ -874,7 +871,7 @@ replaces the alert's assignees. Dismissing an alert needs a
 C<dismissed_reason> and can take an optional C<dismissed_comment>. It
 can also take an optional C<agent_assignment> hash reference for an AI
 agent in C<assignees>. It returns the updated alert as a
-L<Ghojo::Type::Repository::DependabotAlert>. Not implemented yet.
+L<Ghojo::Type::Repository::DependabotAlert>.
 
 L<https://docs.github.com/rest/dependabot/alerts?apiVersion=2026-03-10#update-a-dependabot-alert>
 
@@ -884,7 +881,7 @@ C<PATCH /enterprises/{enterprise}/dependabot/repository-access>. Updates
 Dependabot's repository access list for an enterprise. It takes the
 required C<enterprise>, and an optional C<repository_ids_to_add> and
 C<repository_ids_to_remove>, each an array reference of repository
-IDs. This response returns no message body. Not implemented yet.
+IDs. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-enterprise>
 
@@ -894,7 +891,7 @@ C<PATCH /orgs/{org}/dependabot/repository-access>. Updates Dependabot's
 repository access list for an organization. It takes the required
 C<org>, and an optional C<repository_ids_to_add> and
 C<repository_ids_to_remove>, each an array reference of repository
-IDs. This response returns no message body. Not implemented yet.
+IDs. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#updates-dependabots-repository-access-list-for-an-organization>
 

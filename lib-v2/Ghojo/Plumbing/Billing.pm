@@ -250,7 +250,6 @@ my %Endpoints = (
 	'billing/update-budget-org' => {
 		method      => 'PATCH',
 		path        => '/organizations/{org}/settings/billing/budgets/{budget_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                   in => 'path', type => 'string',  required => true  },
 			{ name => 'budget_id',             in => 'path', type => 'string',  required => true  },
@@ -525,13 +524,14 @@ L<https://docs.github.com/rest/billing/usage?apiVersion=2026-03-10#get-billing-u
 
 C<PATCH /organizations/{org}/settings/billing/budgets/{budget_id}>.
 Update a budget for an organization. The token user must be an
-organization owner or billing manager. It takes these optional
-arguments: C<budget_amount>, C<prevent_further_usage>,
-C<budget_alerting>, a hash reference of C<will_alert> and
-C<alert_recipients>, and, for a C<user> budget, C<expires_at>, a
-C<YYYY-MM-DD> date, or C<undef> or C<0> to remove the expiration. It
-returns a L<Ghojo::Type::Billing::UpdateBudget> with a message and the
-updated budget. Not implemented yet.
+organization owner or billing manager. It needs C<org> and
+C<budget_id>, and takes these optional arguments: C<budget_amount>,
+C<prevent_further_usage>, C<budget_alerting>, a hash reference of
+C<will_alert> and C<alert_recipients>, and, for a C<user> budget,
+C<expires_at>, a C<YYYY-MM-DD> date, or C<undef> or C<0> to remove the
+expiration. With none of them, it sends an empty body. A success holds
+a L<Ghojo::Type::Billing::UpdateBudget> with a message and the updated
+budget.
 
 L<https://docs.github.com/rest/billing/budgets?apiVersion=2026-03-10#update-a-budget-for-an-organization>
 

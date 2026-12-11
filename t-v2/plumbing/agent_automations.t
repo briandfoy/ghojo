@@ -47,6 +47,8 @@ my %implemented = (
 	'agent-automations/delete-repo-automation'      => 'DELETE /agents/repos/{owner}/{repo}/automations/{automation_id}',
 	'agent-automations/delete-repo-automation-tag'  => 'DELETE /agents/repos/{owner}/{repo}/automation-tags/{tag_id}',
 	'agent-automations/detach-automation-tag'       => 'DELETE /agents/repos/{owner}/{repo}/automations/{automation_id}/tags/{tag_id}',
+	'agent-automations/edit-repo-automation'        => 'PATCH /agents/repos/{owner}/{repo}/automations/{automation_id}',
+	'agent-automations/update-repo-automation-tag'  => 'PATCH /agents/repos/{owner}/{repo}/automation-tags/{tag_id}',
 	);
 
 my %returns = (
@@ -57,6 +59,8 @@ my %returns = (
 	'agent-automations/delete-repo-automation'      => undef,
 	'agent-automations/delete-repo-automation-tag'  => undef,
 	'agent-automations/detach-automation-tag'       => 'Ghojo::Type::Repository::Automation::TagMembership',
+	'agent-automations/edit-repo-automation'        => 'Ghojo::Type::Repository::Automation',
+	'agent-automations/update-repo-automation-tag'  => 'Ghojo::Type::Repository::Automation::Tag',
 	);
 
 my %media_types = (
@@ -67,6 +71,8 @@ my %media_types = (
 	'agent-automations/delete-repo-automation'      => { 204 => [] },
 	'agent-automations/delete-repo-automation-tag'  => { 204 => [] },
 	'agent-automations/detach-automation-tag'       => { 200 => [ 'application/json' ] },
+	'agent-automations/edit-repo-automation'        => { 200 => [ 'application/json' ] },
+	'agent-automations/update-repo-automation-tag'  => { 200 => [ 'application/json' ] },
 	);
 
 =item * sanity
@@ -94,12 +100,13 @@ subtest 'operations' => sub {
 	my @operations = keys $class->endpoints->%*;
 	is scalar @operations, 19, 'has 19 operations';
 	is scalar( grep { ! m{\Aagent-automations/} } @operations ), 0, 'every one is an agent-automations operation';
-	is scalar( grep { $class->endpoints->{$_}{stub} } @operations ), 12, '12 are stubs';
+	is scalar( grep { $class->endpoints->{$_}{stub} } @operations ), 10, '10 are stubs';
 	};
 
 =item * implemented
 
-The three POST, three DELETE, and one PUT operations are implemented.
+The three POST, three DELETE, two PATCH, and one PUT operations are
+implemented.
 Each has
 its method and path, every key of a full entry and no C<stub>, the
 type it returns, its media types, and an C<agent-automations> doc link
@@ -277,8 +284,9 @@ subtest 'Ghojo methods' => sub {
 =item * missing body values
 
 Without a body value GitHub requires, creating an automation or a
-tag, running an automation, or adding an automation to a tag, fails
-with L<Ghojo::Error::Validation> and sends nothing.
+tag, running an automation, adding an automation to a tag, or
+updating a tag, fails with L<Ghojo::Error::Validation> and sends
+nothing.
 
 =cut
 
@@ -304,13 +312,17 @@ subtest 'missing body values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( agent_automations_attach_automation_tag => %where, automation_id => $missing_automation, tag_id => $missing_tag )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agent_automations_update_repo_automation_tag => %where, tag_id => $missing_tag, name => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * authenticated
 
 With the token, GitHub can't find the repository, so each POST, PUT,
-and DELETE fails with L<Ghojo::Error::NotFound> and changes nothing.
+PATCH, and DELETE fails with L<Ghojo::Error::NotFound> and changes
+nothing.
 
 =cut
 
@@ -355,6 +367,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'agent_automations_detach_automation_tag' )
 		->call_ok( agent_automations_detach_automation_tag => %where, automation_id => $missing_automation, tag_id => $missing_tag, expected_tag_membership_version => 'ghojo' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agent_automations_edit_repo_automation' )
+		->call_ok( agent_automations_edit_repo_automation => %where, automation_id => $missing_automation, enabled => false )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agent_automations_update_repo_automation_tag' )
+		->call_ok( agent_automations_update_repo_automation_tag => %where, tag_id => $missing_tag, name => 'ghojo', expected_tag_version => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -71,6 +71,10 @@ redelivers it later.
 
 Remove a repository from an installation.
 
+=item * apps_reset_token( client_id => CLIENT_ID, access_token => TOKEN )
+
+Replace a token with a new one.
+
 =item * apps_revoke_installation_access_token
 
 Revoke the installation token used to make the request.
@@ -86,6 +90,10 @@ Suspend one of the app's installations.
 =item * apps_unsuspend_installation( installation_id => ID )
 
 Lift the suspension of one of the app's installations.
+
+=item * apps_update_webhook_config_for_app( [ url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
+
+Update the app's webhook configuration.
 
 =back
 
@@ -183,14 +191,6 @@ List the token user's Marketplace subscriptions, stubbed.
 =item * apps_list_webhook_deliveries( [ per_page => N, cursor => CURSOR, status => STATUS ] )
 
 List the deliveries for the app's webhook.
-
-=item * apps_reset_token( client_id => CLIENT_ID, access_token => TOKEN )
-
-Replace a token with a new one.
-
-=item * apps_update_webhook_config_for_app( [ url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
-
-Update the app's webhook configuration.
 
 =back
 

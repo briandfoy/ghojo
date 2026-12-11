@@ -701,7 +701,6 @@ my %Endpoints = (
 	'copilot/update-organization-code-review-settings' => {
 		method      => 'PATCH',
 		path        => '/orgs/{org}/copilot/code-review/settings',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                   in => 'path', type => 'string', required => true  },
 			{ name => 'default_review_effort', in => 'body', type => 'string', required => false },
@@ -718,7 +717,6 @@ my %Endpoints = (
 	'copilot/update-repository-code-review-settings' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/copilot/code-review/settings',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                       in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                        in => 'path', type => 'string',  required => true  },
@@ -1312,26 +1310,28 @@ L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10
 =item * copilot/update-organization-code-review-settings
 
 C<PATCH /orgs/{org}/copilot/code-review/settings>. Update an
-organization's Copilot code review settings. It takes the C<org> and
-an optional C<default_review_effort>, one of the efforts the settings
-list as available, or C<inherit> to clear the organization's value.
-It returns the updated
-L<Ghojo::Type::Organization::CopilotCodeReviewSettings>. Not
-implemented yet.
+organization's Copilot code review settings, leaving alone any not
+given. It requires the C<org> and takes an optional
+C<default_review_effort>, one of the efforts the settings list as
+available, or C<inherit> to clear the organization's value. The token
+user must be an owner of the organization. It fails with a conflict
+when the organization can't change a setting given. It returns the
+updated L<Ghojo::Type::Organization::CopilotCodeReviewSettings>.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#update-copilot-code-review-settings-for-an-organization>
 
 =item * copilot/update-repository-code-review-settings
 
 C<PATCH /repos/{owner}/{repo}/copilot/code-review/settings>. Update a
-repository's Copilot code review settings. It takes the C<owner> and
-C<repo>, and any of: C<review_effort>, one of the efforts the settings
-list as available, or C<inherit> to clear the repository's value;
-C<severity_filter>, C<no_filter>, C<low> or C<low_and_medium>;
+repository's Copilot code review settings, leaving alone any not
+given. It requires the C<owner> and C<repo>, and takes any of:
+C<review_effort>, one of the efforts the settings list as available,
+or C<inherit> to clear the repository's value; C<severity_filter>,
+C<no_filter>, C<low> or C<low_and_medium>;
 C<custom_instructions_enabled>; C<mcp_enabled>; and
-C<cross_repo_context_enabled>. It returns the updated
-L<Ghojo::Type::Repository::CopilotCodeReviewSettings>. Not implemented
-yet.
+C<cross_repo_context_enabled>. The token user must be an administrator
+of the repository. It returns the updated
+L<Ghojo::Type::Repository::CopilotCodeReviewSettings>.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#update-copilot-code-review-settings-for-a-repository>
 

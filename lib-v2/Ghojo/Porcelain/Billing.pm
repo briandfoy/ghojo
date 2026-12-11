@@ -43,6 +43,12 @@ budget.
 
 Delete one of an organization's budgets.
 
+=item * billing_update_budget_org( org => ORG, budget_id => ID [, budget_amount => AMOUNT, prevent_further_usage => BOOLEAN, budget_alerting => HASH_REF, expires_at => DATE ] )
+
+Change one of an organization's budgets, and get a
+L<Ghojo::Type::Billing::UpdateBudget> with a message and the updated
+budget.
+
 =back
 
 =head2 Stubs
@@ -91,10 +97,6 @@ Get a summary of an organization's usage.
 =item * billing_get_github_billing_usage_summary_report_user( username => USERNAME [, year => YEAR, month => MONTH, day => DAY, repository => REPOSITORY, product => PRODUCT, sku => SKU ] )
 
 Get a summary of a user's usage.
-
-=item * billing_update_budget_org( org => ORG, budget_id => ID [, budget_amount => AMOUNT, prevent_further_usage => BOOLEAN, budget_alerting => HASH_REF, expires_at => DATE ] )
-
-Change one of an organization's budgets.
 
 =back
 

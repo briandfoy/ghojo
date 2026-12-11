@@ -228,7 +228,6 @@ my %Endpoints = (
 	'git/update-ref' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/git/refs/{ref}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',  in => 'path', type => 'string',  required => true  },
@@ -474,9 +473,10 @@ L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#list-matching-refe
 =item * git/update-ref
 
 C<PATCH /repos/{owner}/{repo}/git/refs/{ref}>. Point a reference at
-a new C<sha>. Without a true C<force>, the update must be a
-fast-forward. It returns the L<Ghojo::Type::Repository::GitRef>. Not
-implemented yet.
+a new C<sha>. It requires the C<owner>, the C<repo>, the C<ref>,
+named as C<heads/BRANCH> or C<tags/TAG>, and the C<sha>. Without a
+true C<force>, the update must be a fast-forward. A success is a 200
+that holds the updated L<Ghojo::Type::Repository::GitRef>.
 
 L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#update-a-reference>
 

@@ -98,6 +98,14 @@ Set an organization's Copilot code review policy.
 
 Set the runner configuration Copilot code review uses for an organization.
 
+=item * copilot_update_organization_code_review_settings( org => ORG [, default_review_effort => EFFORT ] )
+
+Update an organization's Copilot code review settings.
+
+=item * copilot_update_repository_code_review_settings( owner => OWNER, repo => REPO [, review_effort => EFFORT, severity_filter => FILTER, custom_instructions_enabled => BOOLEAN, mcp_enabled => BOOLEAN, cross_repo_context_enabled => BOOLEAN ] )
+
+Update a repository's Copilot code review settings.
+
 =back
 
 =head2 Stubs
@@ -210,14 +218,6 @@ List the Copilot seats an organization is billed for.
 =item * copilot_set_copilot_content_exclusion_for_organization( org => ORG, REPO_NAME => ARRAY_REF [, ... ] )
 
 Set an organization's Copilot content exclusion rules.
-
-=item * copilot_update_organization_code_review_settings( org => ORG [, default_review_effort => EFFORT ] )
-
-Update an organization's Copilot code review settings.
-
-=item * copilot_update_repository_code_review_settings( owner => OWNER, repo => REPO [, review_effort => EFFORT, severity_filter => FILTER, custom_instructions_enabled => BOOLEAN, mcp_enabled => BOOLEAN, cross_repo_context_enabled => BOOLEAN ] )
-
-Update a repository's Copilot code review settings.
 
 =back
 

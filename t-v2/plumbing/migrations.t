@@ -36,16 +36,20 @@ my $missing_org  = 'ghojo-no-such-org';
 my $missing_repo = 'ghojo-no-such-repo';
 
 my $migration = 'Ghojo::Type::Migration';
+my $import    = 'Ghojo::Type::Repository::Import';
 
 my %implemented = (
 	'migrations/cancel-import'                         => [ 'DELETE /repos/{owner}/{repo}/import', undef ],
 	'migrations/delete-archive-for-authenticated-user' => [ 'DELETE /user/migrations/{migration_id}/archive', undef ],
 	'migrations/delete-archive-for-org'                => [ 'DELETE /orgs/{org}/migrations/{migration_id}/archive', undef ],
+	'migrations/map-commit-author'                     => [ 'PATCH /repos/{owner}/{repo}/import/authors/{author_id}', 'Ghojo::Type::Repository::Import::Author' ],
+	'migrations/set-lfs-preference'                    => [ 'PATCH /repos/{owner}/{repo}/import/lfs', $import ],
 	'migrations/start-for-authenticated-user'          => [ 'POST /user/migrations', $migration ],
 	'migrations/start-for-org'                         => [ 'POST /orgs/{org}/migrations', $migration ],
-	'migrations/start-import'                          => [ 'PUT /repos/{owner}/{repo}/import', 'Ghojo::Type::Repository::Import' ],
+	'migrations/start-import'                          => [ 'PUT /repos/{owner}/{repo}/import', $import ],
 	'migrations/unlock-repo-for-authenticated-user'   => [ 'DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
 	'migrations/unlock-repo-for-org'                   => [ 'DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
+	'migrations/update-import'                         => [ 'PATCH /repos/{owner}/{repo}/import', $import ],
 	);
 
 my @deletes = qw(
@@ -89,7 +93,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 8 implemented operations has its method and path, every
+Each of the 11 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<migrations> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -117,9 +121,11 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Starting a migration or an import succeeds with a 201. Canceling an import,
-deleting an archive and unlocking a repository succeed with a 204 and
-no body. The token user's operations may also answer 304 with no body.
+Starting a migration or an import succeeds with a 201. Updating an
+import, its Git LFS preference or a commit author succeeds with a 200.
+Canceling an import, deleting an archive and unlocking a repository
+succeed with a 204 and no body. The token user's operations may also
+answer 304 with no body.
 
 =cut
 
@@ -128,22 +134,28 @@ subtest 'success' => sub {
 		'migrations/cancel-import'                         => [ 204 ],
 		'migrations/delete-archive-for-authenticated-user' => [ 204, 304 ],
 		'migrations/delete-archive-for-org'                => [ 204 ],
+		'migrations/map-commit-author'                     => [ 200 ],
+		'migrations/set-lfs-preference'                    => [ 200 ],
 		'migrations/start-for-authenticated-user'          => [ 201, 304 ],
 		'migrations/start-for-org'                         => [ 201 ],
 		'migrations/start-import'                          => [ 201 ],
 		'migrations/unlock-repo-for-authenticated-user'    => [ 204, 304 ],
 		'migrations/unlock-repo-for-org'                   => [ 204 ],
+		'migrations/update-import'                         => [ 200 ],
 		);
 
 	my %media_types = (
 		'migrations/cancel-import'                         => { 204 => [] },
 		'migrations/delete-archive-for-authenticated-user' => { 204 => [], 304 => [] },
 		'migrations/delete-archive-for-org'                => { 204 => [] },
+		'migrations/map-commit-author'                     => { 200 => [ 'application/json' ] },
+		'migrations/set-lfs-preference'                    => { 200 => [ 'application/json' ] },
 		'migrations/start-for-authenticated-user'          => { 201 => [ 'application/json' ], 304 => [] },
 		'migrations/start-for-org'                         => { 201 => [ 'application/json' ] },
 		'migrations/start-import'                          => { 201 => [ 'application/json' ] },
 		'migrations/unlock-repo-for-authenticated-user'    => { 204 => [], 304 => [] },
 		'migrations/unlock-repo-for-org'                   => { 204 => [] },
+		'migrations/update-import'                         => { 200 => [ 'application/json' ] },
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -156,22 +168,31 @@ subtest 'success' => sub {
 
 Starting a migration requires C<repositories> in the body and takes
 eight optional settings. Starting an import requires C<vcs_url> and
-takes four optional settings. Canceling an import, deleting an archive
-and unlocking a repository take no body.
+takes four optional settings. Updating an import takes four optional
+settings, and mapping a commit author takes an optional C<email> and
+C<name>. Updating the Git LFS preference requires C<use_lfs>.
+Canceling an import, deleting an archive and unlocking a repository
+take no body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
+		'migrations/map-commit-author'            => [ qw(email name) ],
+		'migrations/set-lfs-preference'           => [ 'use_lfs' ],
 		'migrations/start-for-authenticated-user' => [ @start_body, 'repositories' ],
 		'migrations/start-for-org'                => [ 'repositories', @start_body ],
 		'migrations/start-import'                 => [ qw(vcs_url vcs vcs_username vcs_password tfvc_project) ],
+		'migrations/update-import'                => [ qw(vcs_username vcs_password vcs tfvc_project) ],
 		);
 
 	my %required = (
+		'migrations/map-commit-author'            => [],
+		'migrations/set-lfs-preference'           => [ 'use_lfs' ],
 		'migrations/start-for-authenticated-user' => [ 'repositories' ],
 		'migrations/start-for-org'                => [ 'repositories' ],
 		'migrations/start-import'                 => [ 'vcs_url' ],
+		'migrations/update-import'                => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -208,7 +229,7 @@ placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 14, 'has 14 stubs';
+	is scalar @stubs, 11, 'has 11 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -273,8 +294,9 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Starting a migration without C<repositories>, or an import without
-C<vcs_url>, returns a L<Ghojo::Error::Validation> and sends nothing.
+Starting a migration without C<repositories>, an import without
+C<vcs_url>, or updating the Git LFS preference without C<use_lfs>,
+returns a L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
 
@@ -289,6 +311,9 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( migrations_start_import => owner => 'briandfoy', repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( migrations_set_lfs_preference => owner => 'briandfoy', repo => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -296,8 +321,9 @@ subtest 'missing values' => sub {
 
 With the token, starting a migration, deleting an archive and
 unlocking a repository for an organization that doesn't exist each get
-a 404, as do starting and canceling an import into a repository that
-doesn't exist. Deleting an archive and unlocking a repository for the token
+a 404, as do starting, updating and canceling an import into a
+repository that doesn't exist, updating its Git LFS preference, and
+mapping one of its commit authors. Deleting an archive and unlocking a repository for the token
 user use migration 0, which can't exist because GitHub's ids start at
 1, and the unlock names a repository that doesn't exist; each gets a
 404. None of them changes anything. Starting a migration for the token
@@ -319,6 +345,21 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'migrations_start_import' )
 		->call_ok( migrations_start_import => owner => 'briandfoy', repo => $missing_repo, vcs_url => 'https://example.com/ghojo-no-such-source.git' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_update_import' )
+		->call_ok( migrations_update_import => owner => 'briandfoy', repo => $missing_repo, vcs => 'git' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_set_lfs_preference' )
+		->call_ok( migrations_set_lfs_preference => owner => 'briandfoy', repo => $missing_repo, use_lfs => 'opt_out' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_map_commit_author' )
+		->call_ok( migrations_map_commit_author => owner => 'briandfoy', repo => $missing_repo, author_id => 1, name => 'Ghojo Test' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

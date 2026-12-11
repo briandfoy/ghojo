@@ -53,6 +53,18 @@ Run a check run again. The success holds nothing.
 
 Run a check suite again. The success holds nothing.
 
+=item * checks_set_suites_preferences( owner => OWNER, repo => REPO [, auto_trigger_checks => ARRAY_REF ] )
+
+Choose which GitHub Apps create check suites automatically, and get
+the new preferences as a
+L<Ghojo::Type::Repository::CheckSuite::Preference>.
+
+=item * checks_update( owner => OWNER, repo => REPO, check_run_id => ID [, name => NAME, details_url => URL, external_id => ID, started_at => TIMESTAMP, status => STATUS, conclusion => CONCLUSION, completed_at => TIMESTAMP, output => HASH_REF, actions => ARRAY_REF ] )
+
+Update a check run, and get it as a
+L<Ghojo::Type::Repository::CheckSuite::Run>. Only a GitHub App can
+do this.
+
 =back
 
 =head2 Stubs
@@ -85,14 +97,6 @@ List the check runs in a check suite.
 =item * checks_list_suites_for_ref( owner => OWNER, repo => REPO, ref => REF [, app_id => ID, check_name => NAME, per_page => N, page => N ] )
 
 List the check suites for a Git reference.
-
-=item * checks_set_suites_preferences( owner => OWNER, repo => REPO [, auto_trigger_checks => ARRAY_REF ] )
-
-Choose which GitHub Apps create check suites automatically.
-
-=item * checks_update( owner => OWNER, repo => REPO, check_run_id => ID [, name => NAME, details_url => URL, external_id => ID, started_at => TIMESTAMP, status => STATUS, conclusion => CONCLUSION, completed_at => TIMESTAMP, output => HASH_REF, actions => ARRAY_REF ] )
-
-Update a check run.
 
 =back
 

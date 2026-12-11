@@ -1080,7 +1080,6 @@ my %Endpoints = (
 	'issues/reprioritize-sub-issue' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -1217,7 +1216,6 @@ my %Endpoints = (
 	'issues/update-issue-artifact' => {
 		method      => 'PATCH',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string',  required => true },
 			{ name => 'repo',            in => 'path', type => 'string',  required => true },
@@ -1856,9 +1854,11 @@ L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#remove-su
 =item * issues/reprioritize-sub-issue
 
 C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority>.
-Reprioritize sub-issue. It takes the C<sub_issue_id> to move and
-either C<after_id> or C<before_id>, and returns the parent issue as a
-L<Ghojo::Type::Repository::Issue>. Not implemented yet.
+Move a sub-issue to a different place in its parent's list. It
+requires C<owner>, C<repo>, C<issue_number>, and the C<sub_issue_id>
+to move, and takes either C<after_id> or C<before_id>, the id of the
+sub-issue to put it after or before. A success holds the parent issue
+as a L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#reprioritize-sub-issue>
 
@@ -1913,9 +1913,10 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#update-an-i
 =item * issues/update-issue-artifact
 
 C<PATCH /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
-Update an issue artifact. It takes a new C<name>, a new C<body>, or
-both, and returns the updated artifact as a
-L<Ghojo::Type::Repository::Issue::Artifact>. Not implemented yet.
+Update an issue artifact. It requires C<owner>, C<repo>,
+C<issue_number> and C<artifact_number>, and at least one of a new
+C<name> and a new C<body>. A success holds the updated artifact as a
+L<Ghojo::Type::Repository::Issue::Artifact>.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#update-an-issue-artifact>
 
