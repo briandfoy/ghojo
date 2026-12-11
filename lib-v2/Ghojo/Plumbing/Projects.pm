@@ -209,9 +209,9 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}/fields/{field_id}',
 		stub        => true,
 		parameters  => [
+			{ name => 'org',            in => 'path', type => 'string',  required => true },
 			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'field_id',       in => 'path', type => 'integer', required => true },
-			{ name => 'org',            in => 'path', type => 'string',  required => true },
 			],
 		success     => [ 200, 304 ],
 		pages       => false,
@@ -227,9 +227,9 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}/fields/{field_id}',
 		stub        => true,
 		parameters  => [
+			{ name => 'username',       in => 'path', type => 'string',  required => true },
 			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'field_id',       in => 'path', type => 'integer', required => true },
-			{ name => 'username',       in => 'path', type => 'string',  required => true },
 			],
 		success     => [ 200, 304 ],
 		pages       => false,
@@ -245,8 +245,8 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'org',            in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			],
 		success     => [ 200, 304 ],
 		pages       => false,
@@ -262,8 +262,8 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'username',       in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			],
 		success     => [ 200, 304 ],
 		pages       => false,
@@ -279,8 +279,8 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}/items/{item_id}',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'item_id',        in => 'path',  type => 'integer', required => true  },
 			{ name => 'fields',         in => 'query', type => 'string',  required => false },
 			],
@@ -298,8 +298,8 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}/items/{item_id}',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'username',       in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'item_id',        in => 'path',  type => 'integer', required => true  },
 			{ name => 'fields',         in => 'query', type => 'string',  required => false },
 			],
@@ -317,8 +317,8 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}/fields',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },
 			{ name => 'after',          in => 'query', type => 'string',  required => false },
@@ -337,8 +337,8 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}/fields',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'username',       in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },
 			{ name => 'after',          in => 'query', type => 'string',  required => false },
@@ -397,8 +397,8 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}/items',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'q',              in => 'query', type => 'string',  required => false },
 			{ name => 'fields',         in => 'query', type => 'string',  required => false },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },
@@ -419,8 +419,8 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}/items',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'username',       in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },
 			{ name => 'after',          in => 'query', type => 'string',  required => false },
 			{ name => 'per_page',       in => 'query', type => 'integer', required => false },
@@ -441,8 +441,8 @@ my %Endpoints = (
 		path        => '/orgs/{org}/projectsV2/{project_number}/views/{view_number}/items',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'org',            in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'view_number',    in => 'path',  type => 'integer', required => true  },
 			{ name => 'fields',         in => 'query', type => 'string',  required => false },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },
@@ -463,8 +463,8 @@ my %Endpoints = (
 		path        => '/users/{username}/projectsV2/{project_number}/views/{view_number}/items',
 		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'username',       in => 'path',  type => 'string',  required => true  },
+			{ name => 'project_number', in => 'path',  type => 'integer', required => true  },
 			{ name => 'view_number',    in => 'path',  type => 'integer', required => true  },
 			{ name => 'fields',         in => 'query', type => 'string',  required => false },
 			{ name => 'before',         in => 'query', type => 'string',  required => false },

@@ -481,9 +481,9 @@ subtest 'missing body values' => sub {
 
 =item * labels live
 
-With the token, Ghojo gets the C<bug> label from the test repository,
-which every new repository starts with, and can't get a label that
-doesn't exist.
+With the token, Ghojo gets the C<duplicate> label from the test
+repository, which every new repository starts with, and can't get a
+label that doesn't exist.
 
 =cut
 
@@ -495,11 +495,11 @@ subtest 'labels live' => sub {
 		->ghojo_ok
 
 		->can_call_ok( 'issues_get_label' )
-		->call_ok( issues_get_label => owner => $owner, repo => $repo, name => 'bug' )
+		->call_ok( issues_get_label => owner => $owner, repo => $repo, name => 'duplicate' )
 		->success_isa_ok( 'Ghojo::Type::Repository::Label' )
 		->interstitial( sub ( $ghojo, $result ) {
-			$result->objects->first->name eq 'bug';
-			}, 'got the bug label' )
+			$result->objects->first->name eq 'duplicate';
+			}, 'got the duplicate label' )
 
 		->call_ok( issues_get_label => owner => $owner, repo => $repo, name => 'ghojo-no-such-label-' . time )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )

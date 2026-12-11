@@ -59,6 +59,10 @@ my %private_scopes = (
 	'teams/check-permissions-for-repo-in-org' => [ 'repo', 'admin:org' ],
 	);
 
+my %accept = (
+	'teams/check-permissions-for-repo-in-org' => [ 'application/vnd.github.v3.repository+json' ],
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
 =item * sanity
@@ -213,8 +217,8 @@ subtest 'scopes' => sub {
 Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<teams> doc link pinned to the API version, and it lists
 each placeholder in its path as a required path parameter. Only
-checking a team's permissions for a repository has C<private_scopes>,
-which adds that key to the entry.
+checking a team's permissions for a repository has C<private_scopes>
+and C<accept>, which add those keys to the entry.
 
 =cut
 
@@ -224,8 +228,9 @@ subtest 'stubs' => sub {
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $private_scopes{$id} ? 'private_scopes' : () ), ( $accept{$id} ? 'accept' : () ) ], "$id has every key and stub";
 		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
+		is_deeply $endpoint->{accept}, $accept{$id}, "$id accept";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/teams/\w+\?apiVersion=2026-03-10#}, "$id docs";
 

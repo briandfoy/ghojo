@@ -370,7 +370,7 @@ subtest 'missing values' => sub {
 
 =item * unauthenticated
 
-Without a token, Ghojo gets pull request 1347 in C<octocat/Hello-World>,
+Without a token, Ghojo gets pull request 1 in C<octocat/Hello-World>,
 and can't find a pull request that doesn't exist.
 
 =cut
@@ -380,11 +380,11 @@ subtest 'unauthenticated' => sub {
 		->ghojo_ok
 
 		->can_call_ok( 'pulls_get' )
-		->call_ok( pulls_get => owner => 'octocat', repo => 'Hello-World', pull_number => 1347 )
+		->call_ok( pulls_get => owner => 'octocat', repo => 'Hello-World', pull_number => 1 )
 		->success_isa_ok( $pull_type )
 		->interstitial( sub ( $ghojo, $result ) {
-			$result->objects->first->number == 1347;
-			}, 'got pull request 1347' )
+			$result->objects->first->number == 1;
+			}, 'got pull request 1' )
 
 		->call_ok( pulls_get => owner => 'octocat', repo => 'Hello-World', pull_number => 999_999_999 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
@@ -393,7 +393,7 @@ subtest 'unauthenticated' => sub {
 
 =item * authenticated
 
-With the token, Ghojo gets pull request 1347 in C<octocat/Hello-World>.
+With the token, Ghojo gets pull request 1 in C<octocat/Hello-World>.
 Requesting a Copilot code review, an asynchronous merge, or a branch
 update in a repository that doesn't exist gets a 404, and changes
 nothing.
@@ -408,7 +408,7 @@ subtest 'authenticated' => sub {
 		->ghojo_ok
 
 		->can_call_ok( 'pulls_get' )
-		->call_ok( pulls_get => owner => 'octocat', repo => 'Hello-World', pull_number => 1347 )
+		->call_ok( pulls_get => owner => 'octocat', repo => 'Hello-World', pull_number => 1 )
 		->success_isa_ok( $pull_type )
 		->interstitial( sub ( $ghojo, $result ) {
 			$result->objects->first->base->{repo}->full_name eq 'octocat/Hello-World';

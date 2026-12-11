@@ -107,7 +107,7 @@ subtest 'implemented' => sub {
 		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
-		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot-spaces/\w+\?apiVersion=2026-03-10#}, "$id docs";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot-spaces/[\w-]+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply
@@ -263,7 +263,7 @@ subtest 'stubs' => sub {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
-		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot-spaces/\w+\?apiVersion=2026-03-10#}, "$id docs";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/copilot-spaces/[\w-]+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply

@@ -55,6 +55,10 @@ my %returns = (
 	'activity/set-thread-subscription'         => 'Ghojo::Type::User::Notification::Subscription',
 	);
 
+my %accept = (
+	'activity/list-repos-starred-by-authenticated-user' => [ 'application/vnd.github.v3.star+json' ],
+	);
+
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
 =item * sanity
@@ -117,7 +121,9 @@ subtest 'implemented' => sub {
 
 The other 24 operations are stubs. Each has every key of a full entry
 and C<stub>, an C<activity> doc link pinned to the API version, and it
-lists each placeholder in its path as a required path parameter.
+lists each placeholder in its path as a required path parameter. Only
+listing the repositories the token user starred has C<accept>, which
+adds that key to the entry.
 
 =cut
 
@@ -127,7 +133,8 @@ subtest 'stubs' => sub {
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $accept{$id} ? 'accept' : () ) ], "$id has every key and stub";
+		is_deeply $endpoint->{accept}, $accept{$id}, "$id accept";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/activity/\w+\?apiVersion=2026-03-10#}, "$id docs";
 

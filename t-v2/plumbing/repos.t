@@ -787,8 +787,9 @@ subtest 'required values' => sub {
 =item * unauthenticated
 
 Without a token, Ghojo gets the test repository, its commit at the
-default branch, its languages, each with a name and a byte count, and
-its topics, and can't find a repository that doesn't exist.
+default branch, and its topics; the languages of
+C<octocat/Spoon-Knife>, each with a name and a byte count; and can't
+find a repository that doesn't exist.
 
 =cut
 
@@ -811,7 +812,7 @@ subtest 'unauthenticated' => sub {
 		->success_isa_ok( 'Ghojo::Type::Repository::Commit' )
 
 		->can_call_ok( 'repos_list_languages' )
-		->call_ok( repos_list_languages => owner => $owner, repo => $repo )
+		->call_ok( repos_list_languages => owner => 'octocat', repo => 'Spoon-Knife' )
 		->success_isa_ok( 'Ghojo::Type::Repository::Language' )
 		->interstitial( sub ( $ghojo, $result ) {
 			my $language = $result->objects->first;
@@ -927,7 +928,7 @@ subtest 'authenticated' => sub {
 		'repos/set-team-access-restrictions'       => [ @no_repo, branch => 'main', teams => [ 'ghojo' ] ],
 		'repos/set-user-access-restrictions'       => [ @no_repo, branch => 'main', users => [ 'ghojo' ] ],
 		'repos/test-push-webhook'                  => [ @no_repo, hook_id => 1 ],
-		'repos/transfer'                           => [ @no_repo, new_owner => 'ghojo-no-such-user' ],
+		'repos/transfer'                           => [ @no_repo, new_owner => 'octocat' ],
 		'repos/update-branch-protection'           => [ @no_repo, branch => 'main', required_status_checks => undef, enforce_admins => undef, required_pull_request_reviews => undef, restrictions => undef ],
 		'repos/update-commit-comment'              => [ @no_repo, comment_id => 1, body => 'ghojo' ],
 		'repos/update-deployment-branch-policy'    => [ @no_repo, environment_name => 'production', branch_policy_id => 1, name => 'main' ],
