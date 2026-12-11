@@ -33,6 +33,8 @@ use Local::Test::Ghojo;
 my $class = 'Ghojo::Plumbing::Users';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 
+my $no_digest = 'sha256:' . '0' x 64;
+
 my %implemented = (
 	'users/add-email-for-authenticated-user'              => [ 'POST /user/emails',                                             'Ghojo::Type::User::Email' ],
 	'users/add-social-account-for-authenticated-user'     => [ 'POST /user/social_accounts',                                    'Ghojo::Type::User::SocialAccount' ],
@@ -62,6 +64,7 @@ my %implemented = (
 	'users/get-gpg-key-for-authenticated-user'            => [ 'GET /user/gpg_keys/{gpg_key_id}',                               'Ghojo::Type::User::GPGKey' ],
 	'users/get-public-ssh-key-for-authenticated-user'     => [ 'GET /user/keys/{key_id}',                                       'Ghojo::Type::User::SSHKey' ],
 	'users/get-ssh-signing-key-for-authenticated-user'    => [ 'GET /user/ssh_signing_keys/{ssh_signing_key_id}',               'Ghojo::Type::User::SSHSigningKey' ],
+	'users/list-attestations-bulk'                        => [ 'POST /users/{username}/attestations/bulk-list',                 'Ghojo::Type::Attestation::BulkList' ],
 	'users/unblock'                                       => [ 'DELETE /user/blocks/{username}',                                undef ],
 	'users/unfollow'                                      => [ 'DELETE /user/following/{username}',                             undef ],
 	'users/update-authenticated'                          => [ 'PATCH /user',                                                   'Ghojo::Type::User' ],
@@ -102,14 +105,16 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 32 implemented operations has its method and path, every
+Each of the 33 implemented operations has its method and path, every
 key of a full entry, and a C<users> doc link pinned to the API version.
 It returns its type, C<undef> when it answers with no body, or
 C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
 204, a yes-or-no operation also succeeds with a 404, it lists each
 placeholder in its path as a required path parameter, and every
-parameter goes in the path or the body. Only deleting attestations in
-bulk has C<one_of>, which adds that key to the entry.
+parameter goes in the path or the body, except that listing
+attestations in bulk also takes C<per_page>, C<before> and C<after> in
+the query and comes in pages. Only deleting attestations in bulk has
+C<one_of>, which adds that key to the entry.
 
 =cut
 
@@ -132,9 +137,18 @@ subtest 'implemented' => sub {
 			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
 			\@placeholders,
 			"$id lists its path parameters";
+		next if $id eq 'users/list-attestations-bulk';
 		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
 			"$id parameters go in the path or the body";
 		}
+
+	my $bulk = $class->endpoints->{'users/list-attestations-bulk'};
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'query' } $bulk->{parameters}->@* ],
+		[ qw(per_page before after) ],
+		'users/list-attestations-bulk query parameters';
+	ok $bulk->{pages}, 'users/list-attestations-bulk comes in pages';
+	ok ! defined $bulk->{list_key}, 'users/list-attestations-bulk has no list_key';
 	};
 
 =item * stubs
@@ -147,7 +161,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 23, 'has 23 stubs';
+	is scalar @stubs, 22, 'has 22 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -223,6 +237,7 @@ subtest 'body parameters' => sub {
 		'users/delete-attestations-bulk'                      => [ qw(subject_digests attestation_ids) ],
 		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
 		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
+		'users/list-attestations-bulk'                        => [ qw(subject_digests predicate_type) ],
 		'users/update-authenticated'                          => [ qw(name email blog twitter_username company location hireable bio) ],
 		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled description color) ],
 		);
@@ -237,6 +252,7 @@ subtest 'body parameters' => sub {
 		'users/create-ssh-signing-key-for-authenticated-user' => [ qw(key) ],
 		'users/delete-email-for-authenticated-user'           => [ qw(emails) ],
 		'users/delete-social-account-for-authenticated-user'  => [ qw(account_urls) ],
+		'users/list-attestations-bulk'                        => [ qw(subject_digests) ],
 		'users/update-issue-type-for-authenticated-user'      => [ qw(name is_enabled) ],
 		);
 
@@ -287,9 +303,9 @@ subtest 'scopes' => sub {
 
 L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
 method returns a failure with L<Ghojo::Error::NoMethod>. Adding email
-addresses, adding social accounts, or creating an issue field without a
-required body value is a failure with L<Ghojo::Error::Validation>, and
-sends nothing.
+addresses, adding social accounts, creating an issue field, or listing
+attestations in bulk without a required body value is a failure with
+L<Ghojo::Error::Validation>, and sends nothing.
 
 =cut
 
@@ -316,6 +332,10 @@ subtest 'Ghojo methods' => sub {
 
 		->can_call_ok( 'users_create_issue_field_for_authenticated_user' )
 		->call_ok( users_create_issue_field_for_authenticated_user => name => 'Priority' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->can_call_ok( 'users_list_attestations_bulk' )
+		->call_ok( users_list_attestations_bulk => username => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -358,7 +378,9 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the authenticated user, which is the test
-account, and gets the test account by username and by id.
+account, and gets the test account by username and by id. Listing the
+test account's attestations for a digest that nothing has gets one
+page with no bundles for it. It only reads, so it changes nothing.
 
 =cut
 
@@ -385,7 +407,18 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'users_get_by_id' )
 		->call_ok( users_get_by_id => account_id => $id )
-		->user_is( $owner );
+		->user_is( $owner )
+
+		->can_call_ok( 'users_list_attestations_bulk' )
+		->call_ok( users_list_attestations_bulk => username => $owner, subject_digests => [ $no_digest ] )
+		->success_isa_ok( 'Ghojo::Type::Attestation::BulkList' )
+		->interstitial( sub ( $ghojo, $result ) {
+			$result->objects->size == 1;
+			}, 'the success holds one page' )
+		->interstitial( sub ( $ghojo, $result ) {
+			my $bundles = ( $result->objects->first->attestations_subject_digests // {} )->{$no_digest};
+			! defined $bundles or ! $bundles->@*;
+			}, 'the digest has no bundles' );
 	};
 
 done_testing;

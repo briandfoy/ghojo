@@ -495,7 +495,6 @@ my %Endpoints = (
 	'users/list-attestations-bulk' => {
 		method      => 'POST',
 		path        => '/users/{username}/attestations/bulk-list',
-		stub        => true,
 		parameters  => [
 			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
 			{ name => 'before',          in => 'query', type => 'string',  required => false },
@@ -1291,10 +1290,12 @@ L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#list-att
 
 C<POST /users/{username}/attestations/bulk-list>. List attestations
 by bulk subject digests. It takes C<subject_digests>, an array
-reference of up to 1024, and an optional C<predicate_type>, and
-returns a L<Ghojo::Type::Attestation::BulkList>, which maps each
-subject digest to its attestations. It leaves out attestations from
-repositories the token user can't read. Not implemented yet.
+reference of up to 1024, and the optional C<predicate_type>,
+C<per_page>, C<before> and C<after>. A success holds one
+L<Ghojo::Type::Attestation::BulkList> for one page, which maps each
+subject digest to its attestations; its C<page_info> has the cursors
+to pass as C<before> and C<after> for the others. It leaves out
+attestations from repositories the token user can't read.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests>
 

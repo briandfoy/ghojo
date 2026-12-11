@@ -95,6 +95,11 @@ L<Ghojo::Type::User::SSHKey>.
 Get one of the token user's SSH signing keys, as a
 L<Ghojo::Type::User::SSHSigningKey>.
 
+=item * users_list_attestations_bulk( username => USERNAME, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
+
+Get one page of a user's artifact attestations for several subject
+digests, as a L<Ghojo::Type::Attestation::BulkList>.
+
 =item * users_update_authenticated( name => NAME, bio => BIO, ... )
 
 Update any of the token user's C<name>, C<email>, C<blog>,
@@ -213,10 +218,6 @@ List users.
 =item * users_list_attestations( username => USERNAME, subject_digest => DIGEST [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
 
 List a user's artifact attestations for a subject digest.
-
-=item * users_list_attestations_bulk( username => USERNAME, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
-
-List a user's artifact attestations for several subject digests.
 
 =item * users_list_blocked_by_authenticated_user( [ per_page => N, page => N ] )
 
