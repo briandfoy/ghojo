@@ -62,6 +62,11 @@ L<Ghojo::Type::Secret> objects.
 List the repository's Dependabot secrets, as a list of
 L<Ghojo::Type::Secret> objects.
 
+=item * dependabot_set_repository_runner_settings( owner => OWNER, repo => REPO, runner_type => TYPE [, runner_labels => ARRAY_REF, runner_group => GROUP ] )
+
+Set the runner Dependabot uses for the repository, and get the new
+settings as a L<Ghojo::Type::Repository::DependabotRunnerSettings>.
+
 =back
 
 Each of these succeeds with a 201 or a 204. This response returns no
@@ -98,6 +103,14 @@ Delete the repository's Dependabot secret NAME.
 
 Stop the repository with ID from using the organization's Dependabot
 secret NAME.
+
+=item * dependabot_set_repository_access_default_level( org => ORG, default_level => LEVEL )
+
+Set an organization's default repository access level for Dependabot.
+
+=item * dependabot_set_repository_access_default_level_for_enterprise( enterprise => ENTERPRISE, default_level => LEVEL )
+
+Set an enterprise's default repository access level for Dependabot.
 
 =item * dependabot_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
 
@@ -145,18 +158,6 @@ List the repositories Dependabot can access in an enterprise.
 =item * dependabot_repository_access_for_org( org => ORG [, page => PAGE, per_page => COUNT ] )
 
 List the repositories Dependabot can access in an organization.
-
-=item * dependabot_set_repository_access_default_level( org => ORG, default_level => LEVEL )
-
-Set an organization's default repository access level for Dependabot.
-
-=item * dependabot_set_repository_access_default_level_for_enterprise( enterprise => ENTERPRISE, default_level => LEVEL )
-
-Set an enterprise's default repository access level for Dependabot.
-
-=item * dependabot_set_repository_runner_settings( owner => OWNER, repo => REPO, runner_type => TYPE [, runner_labels => ARRAY_REF, runner_group => GROUP ] )
-
-Set a repository's Dependabot runner settings.
 
 =item * dependabot_update_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, state => STATE, dismissed_reason => REASON, dismissed_comment => COMMENT, assignees => ARRAY_REF, agent_assignment => HASH_REF ] )
 

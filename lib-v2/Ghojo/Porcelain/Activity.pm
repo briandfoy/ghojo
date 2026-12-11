@@ -41,9 +41,33 @@ Stop watching a repository.
 
 Mute a notification thread.
 
+=item * activity_mark_notifications_as_read( [ last_read_at => TIMESTAMP, read => BOOLEAN ] )
+
+Mark the token user's notifications as read. When GitHub marks them
+later, the success holds a
+L<Ghojo::Type::User::Notification::MarkAsReadResult>.
+
+=item * activity_mark_repo_notifications_as_read( owner => OWNER, repo => REPO [, last_read_at => TIMESTAMP ] )
+
+Mark the token user's notifications in a repository as read. When
+GitHub marks them later, the success holds a
+L<Ghojo::Type::User::Notification::MarkAsReadResult>.
+
 =item * activity_mark_thread_as_done( thread_id => ID )
 
 Mark a notification thread as done.
+
+=item * activity_set_repo_subscription( owner => OWNER, repo => REPO [, subscribed => BOOLEAN, ignored => BOOLEAN ] )
+
+Watch or ignore a repository.
+
+=item * activity_set_thread_subscription( thread_id => ID [, ignored => BOOLEAN ] )
+
+Subscribe to or ignore a notification thread.
+
+=item * activity_star_repo_for_authenticated_user( owner => OWNER, repo => REPO )
+
+Star a repository for the token user.
 
 =item * activity_unstar_repo_for_authenticated_user( owner => OWNER, repo => REPO )
 
@@ -154,29 +178,9 @@ List the repositories the token user watches.
 
 List the users watching a repository.
 
-=item * activity_mark_notifications_as_read( [ last_read_at => TIMESTAMP, read => BOOLEAN ] )
-
-Mark the token user's notifications as read.
-
-=item * activity_mark_repo_notifications_as_read( owner => OWNER, repo => REPO [, last_read_at => TIMESTAMP ] )
-
-Mark the token user's notifications in a repository as read.
-
 =item * activity_mark_thread_as_read( thread_id => ID )
 
 Mark a notification thread as read.
-
-=item * activity_set_repo_subscription( owner => OWNER, repo => REPO [, subscribed => BOOLEAN, ignored => BOOLEAN ] )
-
-Watch or ignore a repository.
-
-=item * activity_set_thread_subscription( thread_id => ID [, ignored => BOOLEAN ] )
-
-Subscribe to or ignore a notification thread.
-
-=item * activity_star_repo_for_authenticated_user( owner => OWNER, repo => REPO )
-
-Star a repository for the token user.
 
 =back
 

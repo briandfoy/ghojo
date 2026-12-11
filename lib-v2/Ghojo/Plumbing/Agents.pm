@@ -5,7 +5,6 @@ my %Endpoints = (
 	'agents/add-selected-repo-to-org-secret' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'secret_name',   in => 'path', type => 'string',  required => true },
@@ -24,7 +23,6 @@ my %Endpoints = (
 	'agents/add-selected-repo-to-org-variable' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/agents/variables/{name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'name',          in => 'path', type => 'string',  required => true },
@@ -43,7 +41,6 @@ my %Endpoints = (
 	'agents/create-or-update-org-secret' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/agents/secrets/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
 			{ name => 'secret_name',             in => 'path', type => 'string', required => true  },
@@ -56,7 +53,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
 		private_scopes => [ 'repo' ],
 		summary     => 'Create or update an organization secret',
@@ -65,7 +62,6 @@ my %Endpoints = (
 	'agents/create-or-update-repo-secret' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/agents/secrets/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string', required => true },
 			{ name => 'repo',            in => 'path', type => 'string', required => true },
@@ -77,7 +73,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
 		docs        => 'https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret',
@@ -488,7 +484,6 @@ my %Endpoints = (
 	'agents/set-selected-repos-for-org-secret' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/agents/secrets/{secret_name}/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'secret_name',             in => 'path', type => 'string', required => true },
@@ -507,7 +502,6 @@ my %Endpoints = (
 	'agents/set-selected-repos-for-org-variable' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/agents/variables/{name}/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'name',                    in => 'path', type => 'string', required => true },
@@ -690,8 +684,8 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<PUT /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}>.
 Add selected repository to an organization secret whose visibility is
-C<selected>. This response returns no message body. Not implemented
-yet.
+C<selected>. It requires C<org>, C<secret_name> and C<repository_id>.
+This response returns no message body.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#add-selected-repository-to-an-organization-secret>
 
@@ -699,27 +693,31 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#add-selected
 
 C<PUT /orgs/{org}/agents/variables/{name}/repositories/{repository_id}>.
 Add selected repository to an organization variable whose visibility
-is C<selected>. This response returns no message body. Not implemented
-yet.
+is C<selected>. It requires C<org>, C<name> and C<repository_id>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#add-selected-repository-to-an-organization-variable>
 
 =item * agents/create-or-update-org-secret
 
 C<PUT /orgs/{org}/agents/secrets/{secret_name}>. Create or update an
-organization secret. It takes C<encrypted_value>, already encrypted
-with the organization's public key, the C<key_id> of that key, and
-C<visibility> (C<all>, C<private> or C<selected>), and optionally
-C<selected_repository_ids>. It returns nothing. Not implemented yet.
+organization secret. It requires C<org>, C<secret_name>,
+C<encrypted_value>, already encrypted with the organization's public
+key, the C<key_id> of that key, and C<visibility> (C<all>, C<private>
+or C<selected>), and optionally takes C<selected_repository_ids>.
+GitHub answers a new secret with an empty JSON object and an updated
+one with no message body, so a success holds nothing.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * agents/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/agents/secrets/{secret_name}>. Create or
-update a repository secret. It takes C<encrypted_value>, already
-encrypted with the repository's public key, and the C<key_id> of that
-key. It returns nothing. Not implemented yet.
+update a repository secret. It requires C<owner>, C<repo>,
+C<secret_name>, C<encrypted_value>, already encrypted with the
+repository's public key, and the C<key_id> of that key. GitHub answers
+a new secret with an empty JSON object and an updated one with no
+message body, so a success holds nothing.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
@@ -909,18 +907,18 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#remove-sel
 =item * agents/set-selected-repos-for-org-secret
 
 C<PUT /orgs/{org}/agents/secrets/{secret_name}/repositories>. Set
-selected repositories for an organization secret. It takes
-C<selected_repository_ids>, which replaces the whole list. This
-response returns no message body. Not implemented yet.
+selected repositories for an organization secret. It requires C<org>,
+C<secret_name> and C<selected_repository_ids>, which replaces the whole
+list. This response returns no message body.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-secret>
 
 =item * agents/set-selected-repos-for-org-variable
 
 C<PUT /orgs/{org}/agents/variables/{name}/repositories>. Set selected
-repositories for an organization variable. It takes
-C<selected_repository_ids>, which replaces the whole list. This
-response returns no message body. Not implemented yet.
+repositories for an organization variable. It requires C<org>, C<name>
+and C<selected_repository_ids>, which replaces the whole list. This
+response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-variable>
 

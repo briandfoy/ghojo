@@ -119,6 +119,13 @@ L<Ghojo::Type::Repository::PullRequest::Review> objects.
 Merge the pull request, and get the outcome as a
 L<Ghojo::Type::Repository::PullRequest::MergeResult>.
 
+=item * pulls_merge_async( owner => OWNER, repo => REPO, pull_number => NUMBER [, commit_title => TITLE, commit_message => TEXT, sha => SHA, merge_method => METHOD, merge_action => ACTION, bypass_rules => BOOLEAN ] )
+
+Merge the pull request in the background or through a merge queue,
+and get the outcome as a
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>. A
+C<pending> result means the merge happens later.
+
 =item * pulls_remove_requested_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER, reviewers => ARRAY_REF [, team_reviewers => ARRAY_REF ] )
 
 Take back the review requests for the users in C<reviewers> and the
@@ -153,6 +160,13 @@ L<Ghojo::Type::Repository::PullRequest::Review>.
 Update any of the pull request's C<title>, C<body>, C<state>, C<base>,
 and C<maintainer_can_modify>, and get the updated
 L<Ghojo::Type::Repository::PullRequest>.
+
+=item * pulls_update_branch( owner => OWNER, repo => REPO, pull_number => NUMBER [, expected_head_sha => SHA ] )
+
+Bring a pull request's branch up to date with its base branch, and get
+GitHub's answer as a
+L<Ghojo::Type::Repository::PullRequest::UpdateBranchResult>. The
+branch is updated later.
 
 =item * pulls_update_review( owner => OWNER, repo => REPO, pull_number => NUMBER, review_id => ID, body => TEXT )
 
@@ -204,14 +218,6 @@ Get the result of an asynchronous merge.
 =item * pulls_list_requested_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER )
 
 List the users and teams asked to review a pull request.
-
-=item * pulls_merge_async( owner => OWNER, repo => REPO, pull_number => NUMBER [, commit_title => TITLE, commit_message => TEXT, sha => SHA, merge_method => METHOD, merge_action => ACTION, bypass_rules => BOOLEAN ] )
-
-Merge a pull request asynchronously.
-
-=item * pulls_update_branch( owner => OWNER, repo => REPO, pull_number => NUMBER [, expected_head_sha => SHA ] )
-
-Bring a pull request's branch up to date with its base branch.
 
 =back
 

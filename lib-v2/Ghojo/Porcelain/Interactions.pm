@@ -49,6 +49,22 @@ Remove the interaction restrictions from an organization's public repositories.
 
 Remove the interaction restrictions from a repository.
 
+=item * interactions_set_pull_request_bypass_list_for_repo( owner => OWNER, repo => REPO, users => ARRAY_REF )
+
+Add users to a repository's pull request creation cap bypass list.
+
+=item * interactions_set_restrictions_for_authenticated_user( limit => LIMIT [, expiry => EXPIRY ] )
+
+Restrict who can interact with the token user's public repositories.
+
+=item * interactions_set_restrictions_for_org( org => ORG, limit => LIMIT [, expiry => EXPIRY ] )
+
+Restrict who can interact with an organization's public repositories.
+
+=item * interactions_set_restrictions_for_repo( owner => OWNER, repo => REPO, limit => LIMIT [, expiry => EXPIRY ] )
+
+Restrict who can interact with a repository.
+
 =back
 
 =head2 Stubs
@@ -81,22 +97,6 @@ Get the interaction restrictions on an organization's public repositories.
 =item * interactions_get_restrictions_for_repo( owner => OWNER, repo => REPO )
 
 Get the interaction restrictions on a repository.
-
-=item * interactions_set_pull_request_bypass_list_for_repo( owner => OWNER, repo => REPO, users => ARRAY_REF )
-
-Add users to a repository's pull request creation cap bypass list.
-
-=item * interactions_set_restrictions_for_authenticated_user( limit => LIMIT [, expiry => EXPIRY ] )
-
-Restrict who can interact with the token user's public repositories.
-
-=item * interactions_set_restrictions_for_org( org => ORG, limit => LIMIT [, expiry => EXPIRY ] )
-
-Restrict who can interact with an organization's public repositories.
-
-=item * interactions_set_restrictions_for_repo( owner => OWNER, repo => REPO, limit => LIMIT [, expiry => EXPIRY ] )
-
-Restrict who can interact with a repository.
 
 =item * interactions_update_pull_request_creation_cap_for_org( org => ORG, enabled => BOOLEAN [, max_open_pull_requests => COUNT, include_drafts => BOOLEAN ] )
 

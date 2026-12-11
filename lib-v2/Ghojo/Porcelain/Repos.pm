@@ -37,6 +37,14 @@ Give the apps whose slugs are in C<apps> push access to a protected
 branch, and get every app that can push to it as a list of
 L<Ghojo::Type::App> objects.
 
+=item * repos_add_collaborator( owner => OWNER, repo => REPO, username => USERNAME [, permission => PERMISSION ] )
+
+Add a collaborator to a repository, or change the C<permission> of
+one. When GitHub invites the user, get the invitation as a
+L<Ghojo::Type::Repository::Invitation>. When the user already has
+access, or GitHub adds them without an invitation, GitHub answers 204
+and the success holds no objects.
+
 =item * repos_add_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
 
 Add the status checks in C<contexts> to the ones a protected branch
@@ -131,7 +139,8 @@ get it as a L<Ghojo::Type::Repository::Environment>.
 
 Create or change the file at PATH in one commit, and get a
 L<Ghojo::Type::Repository::Content::FileCommit>. To change a file that
-exists, also give its current C<sha>.
+exists, also give its current C<sha>. Encode C<content> as Base64
+before the call; Ghojo sends it as given.
 
 =item * repos_create_org_ruleset( org => ORG, name => NAME, enforcement => ENFORCEMENT [, target => TARGET, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
 
@@ -317,6 +326,30 @@ Enforce a branch's protection for administrators too, and get the
 setting as a
 L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
 
+=item * repos_set_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
+
+Replace the apps that can push to a protected branch with the ones
+whose slugs are in C<apps>, and get them as a list of
+L<Ghojo::Type::App> objects.
+
+=item * repos_set_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
+
+Replace the status checks a protected branch requires with the ones in
+C<contexts>, and get their names as a list of
+L<Ghojo::Type::Value::String> objects.
+
+=item * repos_set_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
+
+Replace the teams that can push to a protected branch with the ones
+whose slugs are in C<teams>, and get them as a list of
+L<Ghojo::Type::Organization::Team> objects.
+
+=item * repos_set_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
+
+Replace the users who can push to a protected branch with the ones
+whose logins are in C<users>, and get them as a list of
+L<Ghojo::Type::User> objects.
+
 =item * repos_transfer( owner => OWNER, repo => REPO, new_owner => OWNER [, new_name => NAME, team_ids => ARRAY_REF ] )
 
 Transfer a repository to another owner, and get it as a
@@ -327,6 +360,32 @@ does the transfer later.
 
 Change any of the repository's settings, and get the updated
 L<Ghojo::Type::Repository>.
+
+=item * repos_update_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH, required_status_checks => HASH_REF, enforce_admins => BOOLEAN, required_pull_request_reviews => HASH_REF, restrictions => HASH_REF [, required_linear_history => BOOLEAN, allow_force_pushes => BOOLEAN, allow_deletions => BOOLEAN, block_creations => BOOLEAN, required_conversation_resolution => BOOLEAN, lock_branch => BOOLEAN, allow_fork_syncing => BOOLEAN ] )
+
+Replace all of a branch's protection settings, and get them as a
+L<Ghojo::Type::Repository::Branch::Protection>. Give C<undef> for any
+of the four required settings to turn it off.
+
+=item * repos_update_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, branch_policy_id => ID, name => PATTERN )
+
+Change a deployment branch policy's name pattern, and get the policy
+as a L<Ghojo::Type::Repository::Environment::BranchPolicy>.
+
+=item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Change an organization repository ruleset, and get it as a
+L<Ghojo::Type::Ruleset>.
+
+=item * repos_update_repo_ruleset( owner => OWNER, repo => REPO, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Change a repository ruleset, and get it as a L<Ghojo::Type::Ruleset>.
+
+=item * repos_upload_release_asset( owner => OWNER, repo => REPO, release_id => ID, name => NAME [, content => BYTES, label => LABEL, content_type => TYPE ] )
+
+Upload BYTES as a release asset named NAME, with the media type TYPE
+(C<application/octet-stream> without it), and get it as a
+L<Ghojo::Type::Repository::Release::Asset>.
 
 =back
 
@@ -444,6 +503,25 @@ Turn off private vulnerability reporting for a repository.
 
 Turn off vulnerability alerts for a repository.
 
+=item * repos_enable_automated_security_fixes( owner => OWNER, repo => REPO )
+
+Turn on Dependabot security updates for a repository.
+
+=item * repos_enable_immutable_releases( owner => OWNER, repo => REPO )
+
+Turn on immutable releases for a repository.
+
+=item * repos_enable_private_vulnerability_reporting( owner => OWNER, repo => REPO )
+
+Turn on private vulnerability reporting for a repository.
+
+=item * repos_enable_vulnerability_alerts( owner => OWNER, repo => REPO )
+
+Turn on vulnerability alerts and the dependency graph for a
+repository. GitHub may answer 202 instead, when it also restores
+earlier Dependabot alerts, which happens later; that success holds no
+objects either.
+
 =item * repos_ping_webhook( owner => OWNER, repo => REPO, hook_id => ID )
 
 Send a C<ping> event to a repository webhook.
@@ -461,6 +539,12 @@ Remove the status check protection from a protected branch.
 Send the latest push to a repository webhook that subscribes to
 C<push> events.
 
+=item * repos_update_information_about_pages_site( owner => OWNER, repo => REPO [, cname => DOMAIN, https_enforced => BOOLEAN, build_type => TYPE, source => HASH_REF ] )
+
+Change a GitHub Pages site's custom domain, HTTPS setting, build type
+or source. Give at least one of them; C<undef> for C<cname> removes
+the custom domain.
+
 =back
 
 =head2 Stubs
@@ -473,10 +557,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * repos_accept_invitation_for_authenticated_user( invitation_id => ID )
 
 Accept a repository invitation for the token user.
-
-=item * repos_add_collaborator( owner => OWNER, repo => REPO, username => USERNAME [, permission => PERMISSION ] )
-
-Add a collaborator to a repository.
 
 =item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
 
@@ -521,22 +601,6 @@ Download a repository archive as a tar file.
 =item * repos_download_zipball_archive( owner => OWNER, repo => REPO, ref => REF )
 
 Download a repository archive as a zip file.
-
-=item * repos_enable_automated_security_fixes( owner => OWNER, repo => REPO )
-
-Turn on Dependabot security updates for a repository.
-
-=item * repos_enable_immutable_releases( owner => OWNER, repo => REPO )
-
-Turn on immutable releases for a repository.
-
-=item * repos_enable_private_vulnerability_reporting( owner => OWNER, repo => REPO )
-
-Turn on private vulnerability reporting for a repository.
-
-=item * repos_enable_vulnerability_alerts( owner => OWNER, repo => REPO )
-
-Turn on vulnerability alerts for a repository.
 
 =item * repos_get_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH )
 
@@ -866,45 +930,13 @@ List the deliveries for a repository webhook.
 
 List a repository's webhooks.
 
-=item * repos_set_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
-
-Set the app access restrictions on a protected branch.
-
-=item * repos_set_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
-
-Set the status check contexts on a protected branch.
-
-=item * repos_set_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
-
-Set the team access restrictions on a protected branch.
-
-=item * repos_set_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
-
-Set the user access restrictions on a protected branch.
-
-=item * repos_update_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH, required_status_checks => HASH_REF, enforce_admins => BOOLEAN, required_pull_request_reviews => HASH_REF, restrictions => HASH_REF [, required_linear_history => BOOLEAN, allow_force_pushes => BOOLEAN, allow_deletions => BOOLEAN, block_creations => BOOLEAN, required_conversation_resolution => BOOLEAN, lock_branch => BOOLEAN, allow_fork_syncing => BOOLEAN ] )
-
-Update a branch's protection.
-
 =item * repos_update_commit_comment( owner => OWNER, repo => REPO, comment_id => ID, body => TEXT )
 
 Update a commit comment.
 
-=item * repos_update_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, branch_policy_id => ID, name => PATTERN )
-
-Update a deployment branch policy.
-
-=item * repos_update_information_about_pages_site( owner => OWNER, repo => REPO [, cname => DOMAIN, https_enforced => BOOLEAN, build_type => TYPE, source => HASH_REF ] )
-
-Update information about a GitHub Pages site.
-
 =item * repos_update_invitation( owner => OWNER, repo => REPO, invitation_id => ID [, permissions => PERMISSION ] )
 
 Update a repository invitation.
-
-=item * repos_update_org_ruleset( org => ORG, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Update an organization repository ruleset.
 
 =item * repos_update_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH [, dismissal_restrictions => HASH_REF, dismiss_stale_reviews => BOOLEAN, require_code_owner_reviews => BOOLEAN, required_approving_review_count => N, require_last_push_approval => BOOLEAN, bypass_pull_request_allowances => HASH_REF ] )
 
@@ -918,10 +950,6 @@ Update a release.
 
 Update a release asset.
 
-=item * repos_update_repo_ruleset( owner => OWNER, repo => REPO, ruleset_id => ID [, name => NAME, target => TARGET, enforcement => ENFORCEMENT, bypass_actors => ARRAY_REF, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Update a repository ruleset.
-
 =item * repos_update_status_check_protection( owner => OWNER, repo => REPO, branch => BRANCH [, strict => BOOLEAN, contexts => ARRAY_REF, checks => ARRAY_REF ] )
 
 Update the status check protection on a protected branch.
@@ -933,10 +961,6 @@ Update a repository webhook.
 =item * repos_update_webhook_config_for_repo( owner => OWNER, repo => REPO, hook_id => ID [, url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
 
 Update a repository webhook's configuration.
-
-=item * repos_upload_release_asset( owner => OWNER, repo => REPO, release_id => ID, name => NAME [, label => LABEL ] )
-
-Upload a release asset.
 
 =back
 

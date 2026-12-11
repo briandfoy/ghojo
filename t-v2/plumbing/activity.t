@@ -9,8 +9,8 @@ activity.t - test Ghojo::Plumbing::Activity
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Activity>,
-then send the delete operations that name a repository to a repository
-that doesn't exist.
+then send the delete and put operations that name a repository to a
+repository that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -38,8 +38,20 @@ my $missing_repo  = 'ghojo-no-such-repo';
 my %implemented = (
 	'activity/delete-repo-subscription'           => 'DELETE /repos/{owner}/{repo}/subscription',
 	'activity/delete-thread-subscription'         => 'DELETE /notifications/threads/{thread_id}/subscription',
+	'activity/mark-notifications-as-read'         => 'PUT /notifications',
+	'activity/mark-repo-notifications-as-read'    => 'PUT /repos/{owner}/{repo}/notifications',
 	'activity/mark-thread-as-done'                => 'DELETE /notifications/threads/{thread_id}',
+	'activity/set-repo-subscription'              => 'PUT /repos/{owner}/{repo}/subscription',
+	'activity/set-thread-subscription'            => 'PUT /notifications/threads/{thread_id}/subscription',
+	'activity/star-repo-for-authenticated-user'   => 'PUT /user/starred/{owner}/{repo}',
 	'activity/unstar-repo-for-authenticated-user' => 'DELETE /user/starred/{owner}/{repo}',
+	);
+
+my %returns = (
+	'activity/mark-notifications-as-read'      => 'Ghojo::Type::User::Notification::MarkAsReadResult',
+	'activity/mark-repo-notifications-as-read' => 'Ghojo::Type::User::Notification::MarkAsReadResult',
+	'activity/set-repo-subscription'           => 'Ghojo::Type::Repository::Subscription',
+	'activity/set-thread-subscription'         => 'Ghojo::Type::User::Notification::Subscription',
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -73,10 +85,11 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The four delete operations are implemented. Each has its method and
-path, every key of a full entry and no C<stub>, returns no type, has
-an C<activity> doc link pinned to the API version, and lists each
-placeholder in its path as a required path parameter.
+The four delete operations and five put operations are implemented.
+Each has its method and path, every key of a full entry and no
+C<stub>, and the type it returns, if any. Each has an C<activity> doc
+link pinned to the API version, and lists each placeholder in its path
+as a required path parameter.
 
 =cut
 
@@ -87,7 +100,7 @@ subtest 'implemented' => sub {
 		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
 		ok ! $endpoint->{stub}, "$id isn't a stub";
-		ok ! defined $endpoint->{returns}, "$id returns no type";
+		is $endpoint->{returns}, $returns{$id}, "$id returns";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/activity/\w+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -100,7 +113,7 @@ subtest 'implemented' => sub {
 
 =item * stubs
 
-The other 30 operations are stubs. Each has every key of a full entry
+The other 25 operations are stubs. Each has every key of a full entry
 and C<stub>, an C<activity> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
@@ -108,7 +121,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 30, 'has 30 stubs';
+	is scalar @stubs, 25, 'has 25 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -139,48 +152,65 @@ subtest 'starred check' => sub {
 
 =item * success
 
-Each delete operation succeeds with a 204 and no body. Deleting a
-thread subscription and unstarring a repository may also answer 304
-with no body.
+Each delete operation and starring a repository succeed with a 204
+and no body. Setting a repository or thread subscription succeeds with
+a 200 and a JSON body. Deleting or setting a thread subscription and
+starring or unstarring a repository may also answer 304 with no body.
+Marking notifications as read succeeds with a 202 and a JSON body when
+GitHub marks them later, or a 205 with no body; marking all of them
+may also answer 304 with no body.
 
 =cut
 
 subtest 'success' => sub {
-	my %success = (
-		'activity/delete-repo-subscription'           => [ 204 ],
-		'activity/delete-thread-subscription'         => [ 204, 304 ],
-		'activity/mark-thread-as-done'                => [ 204 ],
-		'activity/unstar-repo-for-authenticated-user' => [ 204, 304 ],
+	my %media_types = (
+		'activity/delete-repo-subscription'           => { 204 => [] },
+		'activity/delete-thread-subscription'         => { 204 => [], 304 => [] },
+		'activity/mark-notifications-as-read'         => { 202 => [ 'application/json' ], 205 => [], 304 => [] },
+		'activity/mark-repo-notifications-as-read'    => { 202 => [ 'application/json' ], 205 => [] },
+		'activity/mark-thread-as-done'                => { 204 => [] },
+		'activity/set-repo-subscription'              => { 200 => [ 'application/json' ] },
+		'activity/set-thread-subscription'            => { 200 => [ 'application/json' ], 304 => [] },
+		'activity/star-repo-for-authenticated-user'   => { 204 => [], 304 => [] },
+		'activity/unstar-repo-for-authenticated-user' => { 204 => [], 304 => [] },
 		);
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply $endpoint->{success}, $success{$id}, "$id success statuses";
-		is_deeply
-			$endpoint->{media_types},
-			{ map { $_ => [] } $success{$id}->@* },
-			"$id media types";
+		is_deeply $endpoint->{success}, [ sort { $a <=> $b } keys $media_types{$id}->%* ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, $media_types{$id}, "$id media types";
 		}
 	};
 
 =item * body parameters
 
-No delete operation sends a body.
+Setting a repository subscription sends the optional C<subscribed>
+and C<ignored>, and setting a thread subscription sends the optional
+C<ignored>. Marking notifications as read sends the optional
+C<last_read_at> and C<read>, and marking a repository's sends the
+optional C<last_read_at>. No other implemented operation sends a body.
 
 =cut
 
 subtest 'body parameters' => sub {
+	my %body = (
+		'activity/mark-notifications-as-read'      => [ qw(last_read_at read) ],
+		'activity/mark-repo-notifications-as-read' => [ qw(last_read_at) ],
+		'activity/set-repo-subscription'           => [ qw(subscribed ignored) ],
+		'activity/set-thread-subscription'         => [ qw(ignored) ],
+		);
+
 	foreach my $id ( sort keys %implemented ) {
-		is_deeply
-			[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@* ],
-			[],
-			"$id body parameters";
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is scalar( grep { $_->{required} } @body ), 0, "$id requires no body parameter";
 		}
 	};
 
 =item * scopes
 
-GitHub names no scope for any delete operation, so none lists one.
+GitHub names no scope for any implemented operation, so none lists
+one.
 
 =cut
 
@@ -213,9 +243,11 @@ subtest 'Ghojo methods' => sub {
 
 =item * authenticated
 
-With the token, stopping watching and unstarring a repository that
-doesn't exist gets a L<Ghojo::Error::NotFound>, so each reaches GitHub
-and changes nothing.
+With the token, watching, stopping watching, starring and unstarring a
+repository that doesn't exist, and marking its notifications as read,
+gets a L<Ghojo::Error::NotFound>, so each reaches GitHub and changes
+nothing. Marking all the token user's notifications as read would
+change them, so it has no live test.
 
 =cut
 
@@ -230,6 +262,21 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'activity_delete_repo_subscription' )
 		->call_ok( activity_delete_repo_subscription => %where )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'activity_mark_repo_notifications_as_read' )
+		->call_ok( activity_mark_repo_notifications_as_read => %where )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'activity_set_repo_subscription' )
+		->call_ok( activity_set_repo_subscription => %where, subscribed => true )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'activity_star_repo_for_authenticated_user' )
+		->call_ok( activity_star_repo_for_authenticated_user => %where )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

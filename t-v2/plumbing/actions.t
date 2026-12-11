@@ -10,8 +10,8 @@ actions.t - test Ghojo::Plumbing::Actions
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Actions>,
 then read a repository's Actions secrets setup from GitHub, and send
-each POST and DELETE operation to an organization or repository that
-doesn't exist.
+each POST, DELETE and PUT operation to an organization, enterprise or
+repository that doesn't exist.
 
 The tests that contact GitHub use the real test repository that
 C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see F<t-v2/.env>) and
@@ -44,6 +44,7 @@ my $policy     = 'Ghojo::Type::Actions::Policy';
 my $jit        = 'Ghojo::Type::Runner::JitConfig';
 
 my $missing_org = 'ghojo-no-such-org';
+my $missing_enterprise = 'ghojo-no-such-enterprise';
 my @missing_repo = ( owner => 'briandfoy', repo => 'ghojo-no-such-repo' );
 
 my %implemented = (
@@ -98,10 +99,48 @@ my %implemented = (
 	'actions/remove-selected-repo-from-org-variable'                       => [ 'DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}', undef, 204 ],
 	'actions/remove-self-hosted-runner-from-group-for-org'                 => [ 'DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}', undef, 204 ],
 
-	'actions/add-selected-repo-to-org-secret'     => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
-	'actions/create-or-update-environment-secret' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', undef, 201 ],
-	'actions/create-or-update-org-secret'         => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}', undef, 201 ],
-	'actions/create-or-update-repo-secret'        => [ 'PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}', undef, 201 ],
+	'actions/add-repo-access-to-self-hosted-runner-group-in-org'          => [ 'PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}', undef, 204 ],
+	'actions/add-selected-repo-to-org-variable'                           => [ 'PUT /orgs/{org}/actions/variables/{name}/repositories/{repository_id}', undef, 204 ],
+	'actions/add-self-hosted-runner-to-group-for-org'                     => [ 'PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}', undef, 204 ],
+	'actions/disable-workflow'                                            => [ 'PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable', undef, 204 ],
+	'actions/enable-selected-repository-github-actions-organization'      => [ 'PUT /orgs/{org}/actions/permissions/repositories/{repository_id}', undef, 204 ],
+	'actions/enable-selected-repository-self-hosted-runners-organization' => [ 'PUT /orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}', undef, 204 ],
+	'actions/enable-workflow'                                             => [ 'PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable', undef, 204 ],
+	'actions/set-actions-cache-retention-limit-for-enterprise'            => [ 'PUT /enterprises/{enterprise}/actions/cache/retention-limit', undef, 204 ],
+	'actions/set-actions-cache-retention-limit-for-organization'          => [ 'PUT /organizations/{org}/actions/cache/retention-limit', undef, 204 ],
+	'actions/set-actions-cache-retention-limit-for-repository'            => [ 'PUT /repos/{owner}/{repo}/actions/cache/retention-limit', undef, 204 ],
+	'actions/set-actions-cache-storage-limit-for-enterprise'              => [ 'PUT /enterprises/{enterprise}/actions/cache/storage-limit', undef, 204 ],
+	'actions/set-actions-cache-storage-limit-for-organization'            => [ 'PUT /organizations/{org}/actions/cache/storage-limit', undef, 204 ],
+	'actions/set-actions-cache-storage-limit-for-repository'              => [ 'PUT /repos/{owner}/{repo}/actions/cache/storage-limit', undef, 204 ],
+	'actions/set-allowed-actions-organization'                            => [ 'PUT /orgs/{org}/actions/permissions/selected-actions', undef, 204 ],
+	'actions/set-allowed-actions-repository'                              => [ 'PUT /repos/{owner}/{repo}/actions/permissions/selected-actions', undef, 204 ],
+	'actions/set-artifact-and-log-retention-settings-organization'        => [ 'PUT /orgs/{org}/actions/permissions/artifact-and-log-retention', undef, 204 ],
+	'actions/set-artifact-and-log-retention-settings-repository'          => [ 'PUT /repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention', undef, 204 ],
+	'actions/set-custom-labels-for-self-hosted-runner-for-org'            => [ 'PUT /orgs/{org}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/set-custom-labels-for-self-hosted-runner-for-repo'           => [ 'PUT /repos/{owner}/{repo}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/set-custom-oidc-sub-claim-for-repo'                          => [ 'PUT /repos/{owner}/{repo}/actions/oidc/customization/sub', 'empty_object', 201 ],
+	'actions/set-fork-pr-contributor-approval-permissions-organization'   => [ 'PUT /orgs/{org}/actions/permissions/fork-pr-contributor-approval', undef, 204 ],
+	'actions/set-fork-pr-contributor-approval-permissions-repository'     => [ 'PUT /repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval', undef, 204 ],
+	'actions/set-github-actions-default-workflow-permissions-organization' => [ 'PUT /orgs/{org}/actions/permissions/workflow', undef, 204 ],
+	'actions/set-github-actions-default-workflow-permissions-repository'  => [ 'PUT /repos/{owner}/{repo}/actions/permissions/workflow', undef, 204 ],
+	'actions/set-github-actions-permissions-organization'                 => [ 'PUT /orgs/{org}/actions/permissions', undef, 204 ],
+	'actions/set-github-actions-permissions-repository'                   => [ 'PUT /repos/{owner}/{repo}/actions/permissions', undef, 204 ],
+	'actions/set-private-repo-fork-pr-workflows-settings-organization'    => [ 'PUT /orgs/{org}/actions/permissions/fork-pr-workflows-private-repos', undef, 204 ],
+	'actions/set-private-repo-fork-pr-workflows-settings-repository'      => [ 'PUT /repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos', undef, 204 ],
+	'actions/set-repo-access-to-self-hosted-runner-group-in-org'          => [ 'PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories', undef, 204 ],
+	'actions/set-selected-repos-for-org-variable'                         => [ 'PUT /orgs/{org}/actions/variables/{name}/repositories', undef, 204 ],
+	'actions/set-selected-repositories-enabled-github-actions-organization' => [ 'PUT /orgs/{org}/actions/permissions/repositories', undef, 204 ],
+	'actions/set-selected-repositories-self-hosted-runners-organization'  => [ 'PUT /orgs/{org}/actions/permissions/self-hosted-runners/repositories', undef, 204 ],
+	'actions/set-self-hosted-runners-in-group-for-org'                    => [ 'PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/runners', undef, 204 ],
+	'actions/set-self-hosted-runners-permissions-organization'            => [ 'PUT /orgs/{org}/actions/permissions/self-hosted-runners', undef, 204 ],
+	'actions/set-workflow-access-to-repository'                           => [ 'PUT /repos/{owner}/{repo}/actions/permissions/access', undef, 204 ],
+	'actions/update-org-actions-policy'                                   => [ 'PUT /orgs/{org}/actions/policies/{policy_id}', $policy, 200 ],
+	'actions/update-repo-actions-policy'                                  => [ 'PUT /repos/{owner}/{repo}/actions/policies/{policy_id}', $policy, 200 ],
+
+	'actions/add-selected-repo-to-org-secret'    => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
+	'actions/create-or-update-environment-secret' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', 'empty_object', 201 ],
+	'actions/create-or-update-org-secret'         => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}', 'empty_object', 201 ],
+	'actions/create-or-update-repo-secret'        => [ 'PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}', 'empty_object', 201 ],
 	'actions/delete-environment-secret'           => [ 'DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', undef, 204 ],
 	'actions/delete-org-secret'                   => [ 'DELETE /orgs/{org}/actions/secrets/{secret_name}', undef, 204 ],
 	'actions/delete-repo-secret'                  => [ 'DELETE /repos/{owner}/{repo}/actions/secrets/{secret_name}', undef, 204 ],
@@ -212,10 +251,12 @@ my %list_key = (
 		actions/remove-all-custom-labels-from-self-hosted-runner-for-repo
 		actions/remove-custom-label-from-self-hosted-runner-for-org
 		actions/remove-custom-label-from-self-hosted-runner-for-repo
+		actions/set-custom-labels-for-self-hosted-runner-for-org
+		actions/set-custom-labels-for-self-hosted-runner-for-repo
 		) ),
 	);
 
-# What the POST and DELETE operations expect: success statuses, body
+# What the POST, DELETE and PUT operations expect: success statuses, body
 # parameters, the required body parameters, and scopes
 my %sends = (
 	'actions/add-custom-labels-to-self-hosted-runner-for-org'  => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'admin:org' ] ],
@@ -268,10 +309,49 @@ my %sends = (
 	'actions/remove-repo-access-to-self-hosted-runner-group-in-org'        => [ [ 204 ], [], [], [ 'admin:org' ] ],
 	'actions/remove-selected-repo-from-org-variable'                       => [ [ 204 ], [], [], [ 'admin:org' ] ],
 	'actions/remove-self-hosted-runner-from-group-for-org'                 => [ [ 204 ], [], [], [ 'admin:org' ] ],
+
+	'actions/add-repo-access-to-self-hosted-runner-group-in-org'          => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/add-selected-repo-to-org-variable'                           => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/add-self-hosted-runner-to-group-for-org'                     => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/disable-workflow'                                            => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/enable-selected-repository-github-actions-organization'      => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/enable-selected-repository-self-hosted-runners-organization' => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/enable-workflow'                                             => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/set-actions-cache-retention-limit-for-enterprise'            => [ [ 204 ], [ qw(max_cache_retention_days) ], [], [ 'admin:enterprise' ] ],
+	'actions/set-actions-cache-retention-limit-for-organization'          => [ [ 204 ], [ qw(max_cache_retention_days) ], [], [ 'admin:organization' ] ],
+	'actions/set-actions-cache-retention-limit-for-repository'            => [ [ 204 ], [ qw(max_cache_retention_days) ], [], [ 'admin:repository' ] ],
+	'actions/set-actions-cache-storage-limit-for-enterprise'              => [ [ 204 ], [ qw(max_cache_size_gb) ], [], [ 'admin:enterprise' ] ],
+	'actions/set-actions-cache-storage-limit-for-organization'            => [ [ 204 ], [ qw(max_cache_size_gb) ], [], [ 'admin:organization' ] ],
+	'actions/set-actions-cache-storage-limit-for-repository'              => [ [ 204 ], [ qw(max_cache_size_gb) ], [], [ 'admin:repository' ] ],
+	'actions/set-allowed-actions-organization'                            => [ [ 204 ], [ qw(github_owned_allowed verified_allowed patterns_allowed) ], [], [ 'admin:org' ] ],
+	'actions/set-allowed-actions-repository'                              => [ [ 204 ], [ qw(github_owned_allowed verified_allowed patterns_allowed) ], [], [ 'repo' ] ],
+	'actions/set-artifact-and-log-retention-settings-organization'        => [ [ 204 ], [ qw(days) ], [ qw(days) ], [ 'admin:org' ] ],
+	'actions/set-artifact-and-log-retention-settings-repository'          => [ [ 204 ], [ qw(days) ], [ qw(days) ], [ 'repo' ] ],
+	'actions/set-custom-labels-for-self-hosted-runner-for-org'            => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'admin:org' ] ],
+	'actions/set-custom-labels-for-self-hosted-runner-for-repo'           => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'repo' ] ],
+	'actions/set-custom-oidc-sub-claim-for-repo'                          => [ [ 201 ], [ qw(use_default include_claim_keys use_immutable_subject) ], [ qw(use_default) ], [ 'repo' ] ],
+	'actions/set-fork-pr-contributor-approval-permissions-organization'   => [ [ 204 ], [ qw(approval_policy) ], [ qw(approval_policy) ], [ 'admin:org' ] ],
+	'actions/set-fork-pr-contributor-approval-permissions-repository'     => [ [ 204 ], [ qw(approval_policy) ], [ qw(approval_policy) ], [ 'repo' ] ],
+	'actions/set-github-actions-default-workflow-permissions-organization' => [ [ 204 ], [ qw(default_workflow_permissions can_approve_pull_request_reviews) ], [], [ 'admin:org' ] ],
+	'actions/set-github-actions-default-workflow-permissions-repository'  => [ [ 204 ], [ qw(default_workflow_permissions can_approve_pull_request_reviews) ], [], [ 'repo' ] ],
+	'actions/set-github-actions-permissions-organization'                 => [ [ 204 ], [ qw(enabled_repositories allowed_actions sha_pinning_required) ], [ qw(enabled_repositories) ], [ 'admin:org' ] ],
+	'actions/set-github-actions-permissions-repository'                   => [ [ 204 ], [ qw(enabled allowed_actions sha_pinning_required) ], [ qw(enabled) ], [ 'repo' ] ],
+	'actions/set-private-repo-fork-pr-workflows-settings-organization'    => [ [ 204 ], [ qw(run_workflows_from_fork_pull_requests send_write_tokens_to_workflows send_secrets_and_variables require_approval_for_fork_pr_workflows) ], [ qw(run_workflows_from_fork_pull_requests) ], [] ],
+	'actions/set-private-repo-fork-pr-workflows-settings-repository'      => [ [ 204 ], [ qw(run_workflows_from_fork_pull_requests send_write_tokens_to_workflows send_secrets_and_variables require_approval_for_fork_pr_workflows) ], [ qw(run_workflows_from_fork_pull_requests) ], [ 'repo' ] ],
+	'actions/set-repo-access-to-self-hosted-runner-group-in-org'          => [ [ 204 ], [ qw(selected_repository_ids) ], [ qw(selected_repository_ids) ], [ 'admin:org' ] ],
+	'actions/set-selected-repos-for-org-variable'                         => [ [ 204 ], [ qw(selected_repository_ids) ], [ qw(selected_repository_ids) ], [ 'admin:org' ] ],
+	'actions/set-selected-repositories-enabled-github-actions-organization' => [ [ 204 ], [ qw(selected_repository_ids) ], [ qw(selected_repository_ids) ], [ 'admin:org' ] ],
+	'actions/set-selected-repositories-self-hosted-runners-organization'  => [ [ 204 ], [ qw(selected_repository_ids) ], [ qw(selected_repository_ids) ], [ 'admin:org' ] ],
+	'actions/set-self-hosted-runners-in-group-for-org'                    => [ [ 204 ], [ qw(runners) ], [ qw(runners) ], [ 'admin:org' ] ],
+	'actions/set-self-hosted-runners-permissions-organization'            => [ [ 204 ], [ qw(enabled_repositories) ], [ qw(enabled_repositories) ], [ 'admin:org' ] ],
+	'actions/set-workflow-access-to-repository'                           => [ [ 204 ], [ qw(access_level) ], [ qw(access_level) ], [ 'repo' ] ],
+	'actions/update-org-actions-policy'                                   => [ [ 200 ], [ qw(name enforcement conditions rules) ], [], [] ],
+	'actions/update-repo-actions-policy'                                  => [ [ 200 ], [ qw(name enforcement conditions rules) ], [], [] ],
 	);
 
-# Arguments for each POST method that GitHub would accept, sent to an
-# organization or repository that doesn't exist
+# Arguments for each POST, DELETE and PUT method that GitHub would
+# accept, sent to an organization, enterprise or repository that
+# doesn't exist
 my %live = (
 	actions_add_custom_labels_to_self_hosted_runner_for_org  => { org => $missing_org, runner_id => 1, labels => [ 'ghojo' ] },
 	actions_add_custom_labels_to_self_hosted_runner_for_repo => { @missing_repo, runner_id => 1, labels => [ 'ghojo' ] },
@@ -323,6 +403,44 @@ my %live = (
 	actions_remove_repo_access_to_self_hosted_runner_group_in_org        => { org => $missing_org, runner_group_id => 1, repository_id => 1 },
 	actions_remove_selected_repo_from_org_variable                       => { org => $missing_org, name => 'GHOJO', repository_id => 1 },
 	actions_remove_self_hosted_runner_from_group_for_org                 => { org => $missing_org, runner_group_id => 1, runner_id => 1 },
+
+	actions_add_repo_access_to_self_hosted_runner_group_in_org          => { org => $missing_org, runner_group_id => 1, repository_id => 1 },
+	actions_add_selected_repo_to_org_variable                           => { org => $missing_org, name => 'GHOJO', repository_id => 1 },
+	actions_add_self_hosted_runner_to_group_for_org                     => { org => $missing_org, runner_group_id => 1, runner_id => 1 },
+	actions_disable_workflow                                            => { @missing_repo, workflow_id => 'ghojo.yml' },
+	actions_enable_selected_repository_github_actions_organization      => { org => $missing_org, repository_id => 1 },
+	actions_enable_selected_repository_self_hosted_runners_organization => { org => $missing_org, repository_id => 1 },
+	actions_enable_workflow                                             => { @missing_repo, workflow_id => 'ghojo.yml' },
+	actions_set_actions_cache_retention_limit_for_enterprise            => { enterprise => $missing_enterprise, max_cache_retention_days => 7 },
+	actions_set_actions_cache_retention_limit_for_organization          => { org => $missing_org, max_cache_retention_days => 7 },
+	actions_set_actions_cache_retention_limit_for_repository            => { @missing_repo, max_cache_retention_days => 7 },
+	actions_set_actions_cache_storage_limit_for_enterprise              => { enterprise => $missing_enterprise, max_cache_size_gb => 10 },
+	actions_set_actions_cache_storage_limit_for_organization            => { org => $missing_org, max_cache_size_gb => 10 },
+	actions_set_actions_cache_storage_limit_for_repository              => { @missing_repo, max_cache_size_gb => 10 },
+	actions_set_allowed_actions_organization                            => { org => $missing_org, github_owned_allowed => true },
+	actions_set_allowed_actions_repository                              => { @missing_repo, github_owned_allowed => true },
+	actions_set_artifact_and_log_retention_settings_organization        => { org => $missing_org, days => 90 },
+	actions_set_artifact_and_log_retention_settings_repository          => { @missing_repo, days => 90 },
+	actions_set_custom_labels_for_self_hosted_runner_for_org            => { org => $missing_org, runner_id => 1, labels => [ 'ghojo' ] },
+	actions_set_custom_labels_for_self_hosted_runner_for_repo           => { @missing_repo, runner_id => 1, labels => [ 'ghojo' ] },
+	actions_set_custom_oidc_sub_claim_for_repo                          => { @missing_repo, use_default => true },
+	actions_set_fork_pr_contributor_approval_permissions_organization   => { org => $missing_org, approval_policy => 'first_time_contributors' },
+	actions_set_fork_pr_contributor_approval_permissions_repository     => { @missing_repo, approval_policy => 'first_time_contributors' },
+	actions_set_github_actions_default_workflow_permissions_organization => { org => $missing_org, default_workflow_permissions => 'read' },
+	actions_set_github_actions_default_workflow_permissions_repository  => { @missing_repo, default_workflow_permissions => 'read' },
+	actions_set_github_actions_permissions_organization                 => { org => $missing_org, enabled_repositories => 'none' },
+	actions_set_github_actions_permissions_repository                   => { @missing_repo, enabled => false },
+	actions_set_private_repo_fork_pr_workflows_settings_organization    => { org => $missing_org, run_workflows_from_fork_pull_requests => false },
+	actions_set_private_repo_fork_pr_workflows_settings_repository      => { @missing_repo, run_workflows_from_fork_pull_requests => false },
+	actions_set_repo_access_to_self_hosted_runner_group_in_org          => { org => $missing_org, runner_group_id => 1, selected_repository_ids => [ 1 ] },
+	actions_set_selected_repos_for_org_variable                         => { org => $missing_org, name => 'GHOJO', selected_repository_ids => [ 1 ] },
+	actions_set_selected_repositories_enabled_github_actions_organization => { org => $missing_org, selected_repository_ids => [ 1 ] },
+	actions_set_selected_repositories_self_hosted_runners_organization  => { org => $missing_org, selected_repository_ids => [ 1 ] },
+	actions_set_self_hosted_runners_in_group_for_org                    => { org => $missing_org, runner_group_id => 1, runners => [ 1 ] },
+	actions_set_self_hosted_runners_permissions_organization            => { org => $missing_org, enabled_repositories => 'none' },
+	actions_set_workflow_access_to_repository                           => { @missing_repo, access_level => 'none' },
+	actions_update_org_actions_policy                                   => { org => $missing_org, policy_id => 1, enforcement => 'disabled' },
+	actions_update_repo_actions_policy                                  => { @missing_repo, policy_id => 1, enforcement => 'disabled' },
 	);
 
 # A required body or query value to leave out of each method's arguments
@@ -342,6 +460,25 @@ my %drop = (
 	actions_generate_runner_jitconfig_for_repo      => 'labels',
 	actions_review_custom_gates_for_run             => 'environment_name',
 	actions_review_pending_deployments_for_run      => 'comment',
+
+	actions_set_artifact_and_log_retention_settings_organization => 'days',
+	actions_set_artifact_and_log_retention_settings_repository   => 'days',
+	actions_set_custom_labels_for_self_hosted_runner_for_org     => 'labels',
+	actions_set_custom_labels_for_self_hosted_runner_for_repo    => 'labels',
+	actions_set_custom_oidc_sub_claim_for_repo                   => 'use_default',
+	actions_set_fork_pr_contributor_approval_permissions_organization => 'approval_policy',
+	actions_set_fork_pr_contributor_approval_permissions_repository   => 'approval_policy',
+	actions_set_github_actions_permissions_organization          => 'enabled_repositories',
+	actions_set_github_actions_permissions_repository            => 'enabled',
+	actions_set_private_repo_fork_pr_workflows_settings_organization => 'run_workflows_from_fork_pull_requests',
+	actions_set_private_repo_fork_pr_workflows_settings_repository   => 'run_workflows_from_fork_pull_requests',
+	actions_set_repo_access_to_self_hosted_runner_group_in_org   => 'selected_repository_ids',
+	actions_set_selected_repos_for_org_variable                  => 'selected_repository_ids',
+	actions_set_selected_repositories_enabled_github_actions_organization => 'selected_repository_ids',
+	actions_set_selected_repositories_self_hosted_runners_organization    => 'selected_repository_ids',
+	actions_set_self_hosted_runners_in_group_for_org             => 'runners',
+	actions_set_self_hosted_runners_permissions_organization     => 'enabled_repositories',
+	actions_set_workflow_access_to_repository                    => 'access_level',
 	);
 
 =item * sanity
@@ -374,7 +511,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 68 implemented operations has its method and path, every
+Each of the 105 implemented operations has its method and path, every
 key of a full entry, the scopes a private repository needs as well
 (only where GitHub names them), the sets of body values it needs (only
 for reviewing a run's custom deployment protection rules), what it
@@ -457,7 +594,10 @@ run, which GitHub does later, and 204 for reviewing a run's custom
 deployment protection rules. A DELETE succeeds with 204 for most, 200
 for the ones that answer with the deleted caches or a runner's
 remaining labels, and 202 for deleting a GitHub-hosted runner, which
-GitHub does later.
+GitHub does later. The PUT operations checked here succeed with 204
+for most, 200 for setting a runner's custom labels and updating an
+Actions policy, and 201 for setting a repository's OIDC subject claim
+template.
 
 =cut
 
@@ -469,9 +609,9 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-Each POST and DELETE operation lists what goes in its body, in
-GitHub's order, and which of those it requires. No DELETE sends a
-body.
+Each POST, DELETE and PUT operation checked here lists what goes in
+its body, in GitHub's order, and which of those it requires. No DELETE
+sends a body.
 
 =cut
 
@@ -485,10 +625,12 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Each POST and DELETE operation lists the classic token scopes GitHub
-names for it. The Actions policy operations, reviewing a run's custom
-deployment protection rules, deleting a GitHub-hosted runner, and
-deleting a workflow run name none for every call.
+Each POST, DELETE and PUT operation checked here lists the classic
+token scopes GitHub names for it. The Actions policy operations,
+reviewing a run's custom deployment protection rules, deleting a
+GitHub-hosted runner, deleting a workflow run, and setting an
+organization's private repository fork pull request workflow settings
+name none for every call.
 
 =cut
 
@@ -500,8 +642,8 @@ subtest 'scopes' => sub {
 
 =item * validation
 
-Without contacting GitHub, each POST method that leaves out a required
-body value fails with L<Ghojo::Error::Validation>, as does deleting
+Without contacting GitHub, each POST or PUT method that leaves out a
+required body value fails with L<Ghojo::Error::Validation>, as does deleting
 caches by key without the C<key> query value, and so does
 reviewing a run's custom deployment protection rules with neither a
 C<state> nor a C<comment>.
@@ -540,7 +682,7 @@ repository has C<private_scopes>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 132, 'has 132 stubs';
+	is scalar @stubs, 95, 'has 95 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -604,9 +746,10 @@ subtest 'Ghojo methods' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the test repository's public key for
-Actions secrets, and can't find a secret that doesn't exist. Each POST
-and DELETE method, sent to an organization or repository that doesn't
-exist, gets a 404, so it changes nothing.
+Actions secrets, and can't find a secret that doesn't exist. Each
+POST, DELETE and PUT method checked here, sent to an organization,
+enterprise or repository that doesn't exist, gets a 404, so it changes
+nothing.
 
 =cut
 

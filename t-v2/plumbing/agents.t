@@ -37,6 +37,10 @@ my $missing_repo = 'ghojo-no-such-repo';
 my $missing_org  = 'ghojo-no-such-org';
 
 my %implemented = (
+	'agents/add-selected-repo-to-org-secret'        => [ 'PUT /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}', undef ],
+	'agents/add-selected-repo-to-org-variable'      => [ 'PUT /orgs/{org}/agents/variables/{name}/repositories/{repository_id}', undef ],
+	'agents/create-or-update-org-secret'            => [ 'PUT /orgs/{org}/agents/secrets/{secret_name}', 'empty_object' ],
+	'agents/create-or-update-repo-secret'           => [ 'PUT /repos/{owner}/{repo}/agents/secrets/{secret_name}', 'empty_object' ],
 	'agents/create-org-variable'                    => [ 'POST /orgs/{org}/agents/variables', 'empty_object' ],
 	'agents/create-repo-variable'                   => [ 'POST /repos/{owner}/{repo}/agents/variables', 'empty_object' ],
 	'agents/delete-org-secret'                      => [ 'DELETE /orgs/{org}/agents/secrets/{secret_name}', undef ],
@@ -45,6 +49,8 @@ my %implemented = (
 	'agents/delete-repo-variable'                   => [ 'DELETE /repos/{owner}/{repo}/agents/variables/{name}', undef ],
 	'agents/remove-selected-repo-from-org-secret'   => [ 'DELETE /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}', undef ],
 	'agents/remove-selected-repo-from-org-variable' => [ 'DELETE /orgs/{org}/agents/variables/{name}/repositories/{repository_id}', undef ],
+	'agents/set-selected-repos-for-org-secret'      => [ 'PUT /orgs/{org}/agents/secrets/{secret_name}/repositories', undef ],
+	'agents/set-selected-repos-for-org-variable'    => [ 'PUT /orgs/{org}/agents/variables/{name}/repositories', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -100,7 +106,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 8 implemented operations has its method and path, every
+Each of the 14 implemented operations has its method and path, every
 key of a full entry, what it returns, and an C<agents> doc link pinned
 to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter. An operation
@@ -132,18 +138,28 @@ subtest 'implemented' => sub {
 =item * success
 
 Creating a variable succeeds with a 201 whose body is an empty JSON
-object. Deleting a secret or a variable, or removing a repository from
-one, succeeds with a 204 and no body.
+object. Creating or updating a secret succeeds with a 201 whose body is
+an empty JSON object when the secret is new, or a 204 and no body when
+it is updated. Every other operation succeeds with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
 	my %created = map { $_ => 1 } qw(agents/create-org-variable agents/create-repo-variable);
+	my %secrets = map { $_ => 1 } qw(agents/create-or-update-org-secret agents/create-or-update-repo-secret);
 
 	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+
+		if( $secrets{$id} ) {
+			is_deeply $endpoint->{success}, [ 201, 204 ], "$id success statuses";
+			is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ], 204 => [] }, "$id media types";
+			next;
+			}
+
 		my( $status, $media_types ) = $created{$id} ? ( 201, [ 'application/json' ] ) : ( 204, [] );
-		is_deeply $class->endpoints->{$id}{success}, [ $status ], "$id success statuses";
-		is_deeply $class->endpoints->{$id}{media_types}, { $status => $media_types }, "$id media types";
+		is_deeply $endpoint->{success}, [ $status ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, { $status => $media_types }, "$id media types";
 		}
 	};
 
@@ -151,20 +167,33 @@ subtest 'success' => sub {
 
 Creating an organization variable requires C<name>, C<value> and
 C<visibility>, and takes C<selected_repository_ids>. Creating a
-repository variable requires C<name> and C<value>. The delete and
-remove operations send no body.
+repository variable requires C<name> and C<value>. Creating or
+updating an organization secret requires C<encrypted_value>, C<key_id>
+and C<visibility>, and takes C<selected_repository_ids>. Creating or
+updating a repository secret requires C<encrypted_value> and
+C<key_id>. Setting the selected repositories requires
+C<selected_repository_ids>. The add, delete and remove operations send
+no body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'agents/create-org-variable'  => [ qw(name value visibility selected_repository_ids) ],
-		'agents/create-repo-variable' => [ qw(name value) ],
+		'agents/create-or-update-org-secret'         => [ qw(encrypted_value key_id visibility selected_repository_ids) ],
+		'agents/create-or-update-repo-secret'        => [ qw(encrypted_value key_id) ],
+		'agents/create-org-variable'                 => [ qw(name value visibility selected_repository_ids) ],
+		'agents/create-repo-variable'                => [ qw(name value) ],
+		'agents/set-selected-repos-for-org-secret'   => [ qw(selected_repository_ids) ],
+		'agents/set-selected-repos-for-org-variable' => [ qw(selected_repository_ids) ],
 		);
 
 	my %required = (
-		'agents/create-org-variable'  => [ qw(name value visibility) ],
-		'agents/create-repo-variable' => [ qw(name value) ],
+		'agents/create-or-update-org-secret'         => [ qw(encrypted_value key_id visibility) ],
+		'agents/create-or-update-repo-secret'        => [ qw(encrypted_value key_id) ],
+		'agents/create-org-variable'                 => [ qw(name value visibility) ],
+		'agents/create-repo-variable'                => [ qw(name value) ],
+		'agents/set-selected-repos-for-org-secret'   => [ qw(selected_repository_ids) ],
+		'agents/set-selected-repos-for-org-variable' => [ qw(selected_repository_ids) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -183,6 +212,10 @@ operations need C<repo>.
 
 subtest 'scopes' => sub {
 	my %scopes = (
+		'agents/add-selected-repo-to-org-secret'        => [ 'admin:org' ],
+		'agents/add-selected-repo-to-org-variable'      => [ 'admin:org' ],
+		'agents/create-or-update-org-secret'            => [ 'admin:org' ],
+		'agents/create-or-update-repo-secret'           => [ 'repo' ],
 		'agents/create-org-variable'                    => [ 'admin:org' ],
 		'agents/create-repo-variable'                   => [ 'repo' ],
 		'agents/delete-org-secret'                      => [ 'admin:org' ],
@@ -191,6 +224,8 @@ subtest 'scopes' => sub {
 		'agents/delete-repo-variable'                   => [ 'repo' ],
 		'agents/remove-selected-repo-from-org-secret'   => [ 'admin:org' ],
 		'agents/remove-selected-repo-from-org-variable' => [ 'admin:org' ],
+		'agents/set-selected-repos-for-org-secret'      => [ 'admin:org' ],
+		'agents/set-selected-repos-for-org-variable'    => [ 'admin:org' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -210,7 +245,7 @@ C<private_scopes>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 22, 'has 22 stubs';
+	is scalar @stubs, 16, 'has 16 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -299,9 +334,11 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Creating an organization variable without C<visibility>, or a
-repository variable without C<value>, returns a
-L<Ghojo::Error::Validation> and sends nothing.
+Creating an organization variable without C<visibility>, a repository
+variable without C<value>, an organization secret without
+C<visibility>, or a repository secret without C<key_id>, or setting
+the selected repositories without C<selected_repository_ids>, returns
+a L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
 
@@ -313,6 +350,18 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( agents_create_repo_variable => owner => $owner, repo => $missing_repo, name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agents_create_or_update_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST', encrypted_value => 'c2VjcmV0', key_id => '012345678912345678' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agents_create_or_update_repo_secret => owner => $owner, repo => $missing_repo, secret_name => 'GHOJO_TEST', encrypted_value => 'c2VjcmV0' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agents_set_selected_repos_for_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( agents_set_selected_repos_for_org_variable => org => $missing_org, name => 'GHOJO_TEST' )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -329,6 +378,26 @@ subtest 'authenticated' => sub {
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
+
+		->can_call_ok( 'agents_add_selected_repo_to_org_secret' )
+		->call_ok( agents_add_selected_repo_to_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST', repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_add_selected_repo_to_org_variable' )
+		->call_ok( agents_add_selected_repo_to_org_variable => org => $missing_org, name => 'GHOJO_TEST', repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_create_or_update_org_secret' )
+		->call_ok( agents_create_or_update_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST', encrypted_value => 'c2VjcmV0', key_id => '012345678912345678', visibility => 'private' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_create_or_update_repo_secret' )
+		->call_ok( agents_create_or_update_repo_secret => owner => $owner, repo => $missing_repo, secret_name => 'GHOJO_TEST', encrypted_value => 'c2VjcmV0', key_id => '012345678912345678' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
 
 		->can_call_ok( 'agents_create_org_variable' )
 		->call_ok( agents_create_org_variable => org => $missing_org, name => 'GHOJO_TEST', value => 'ghojo', visibility => 'private' )
@@ -367,6 +436,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'agents_remove_selected_repo_from_org_variable' )
 		->call_ok( agents_remove_selected_repo_from_org_variable => org => $missing_org, name => 'GHOJO_TEST', repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_set_selected_repos_for_org_secret' )
+		->call_ok( agents_set_selected_repos_for_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST', selected_repository_ids => [ 1 ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_set_selected_repos_for_org_variable' )
+		->call_ok( agents_set_selected_repos_for_org_variable => org => $missing_org, name => 'GHOJO_TEST', selected_repository_ids => [ 1 ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

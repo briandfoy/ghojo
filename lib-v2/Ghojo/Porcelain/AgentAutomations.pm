@@ -33,7 +33,12 @@ errors a result can have.
 
 =over 4
 
-=item * agent_automations_create_repo_automation( owner => OWNER, repo => REPO, name => NAME, prompt => TEXT [, triggers => HASH_REF, model => MODEL, reasoning_effort => EFFORT, tools => ARRAY_REF, enabled => BOOLEAN, type => TYPE, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN ] )
+=item * agent_automations_attach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
+
+Add an automation to a tag, and get the automation's tags as a
+L<Ghojo::Type::Repository::Automation::TagMembership>.
+
+=item * agent_automations_create_repo_automation(owner => OWNER, repo => REPO, name => NAME, prompt => TEXT [, triggers => HASH_REF, model => MODEL, reasoning_effort => EFFORT, tools => ARRAY_REF, enabled => BOOLEAN, type => TYPE, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN ] )
 
 Create an automation in a repository, and get it as a
 L<Ghojo::Type::Repository::Automation>.
@@ -71,10 +76,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * agent_automations_attach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
-
-Add an automation to a tag.
 
 =item * agent_automations_edit_repo_automation( owner => OWNER, repo => REPO, automation_id => ID [, name => NAME, enabled => BOOLEAN, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN, model => MODEL, reasoning_effort => EFFORT, triggers => HASH_REF, prompt => TEXT, tools => ARRAY_REF ] )
 

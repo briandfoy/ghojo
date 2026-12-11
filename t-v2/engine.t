@@ -281,6 +281,38 @@ subtest 'no content with a body' => sub {
 	is $error->got, 'surprise', 'got the body';
 	};
 
+=item * reset content
+
+For an endpoint with a type whose other success is a 205, a 205 with
+no body is a success with no objects, and a 205 with a body is a
+mismatch. This test hands the engine the response itself.
+
+=cut
+
+subtest 'reset content' => sub {
+	my %reset = (
+		%merge,
+		method      => 'PUT',
+		path        => '/notifications',
+		success     => [ 202, 205 ],
+		media_types => { 202 => [ 'application/json' ], 205 => [] },
+		);
+
+	my $res = Mojo::Message::Response->new;
+	$res->code( 205 );
+	my $result = engine()->_result( \%reset, $res );
+	ok $result->is_success, 'is a success';
+	ok ! $result->has_objects, 'has no objects';
+	ok ! $result->has_errors, 'has no errors';
+
+	$res = Mojo::Message::Response->new;
+	$res->code( 205 );
+	$res->body( 'surprise' );
+	my $error = error_of( engine()->_result( \%reset, $res ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'a body';
+	is $error->expected, 'no body', 'expected no body';
+	};
+
 =item * not json
 
 For an endpoint whose media type isn't JSON, the success holds one of
@@ -618,6 +650,56 @@ subtest 'body' => sub {
 
 	engine()->request( \%rate_limit );
 	is $request->body, '', 'no body without body parameters';
+	};
+
+=item * raw body
+
+A C<raw> value is the whole body: a C<string> goes as UTF-8 and a
+C<binary> goes byte for byte, with the endpoint's C<content_type>. A
+C<header> value replaces that header. Without the raw value there is
+no body.
+
+=cut
+
+subtest 'raw body' => sub {
+	my %render = (
+		%rate_limit,
+		method       => 'POST',
+		path         => '/markdown/raw',
+		content_type => 'text/plain',
+		parameters   => [
+			{ name => 'text', in => 'raw', type => 'string', required => false },
+			],
+		);
+
+	%response = ( code => 200, json => \%overview );
+	engine()->request( \%render, text => "caf\x{e9} **\x{263a}**" );
+	is $request->method, 'POST', 'method';
+	is $request->headers->content_type, 'text/plain', 'Content-Type is the endpoint content type';
+	is $request->body, "caf\xc3\xa9 **\xe2\x98\xba**", 'string goes as UTF-8';
+
+	engine()->request( \%render );
+	is $request->body, '', 'no body without the raw value';
+	isnt $request->headers->content_type, 'text/plain', 'no content type without the raw value';
+
+	my %upload = (
+		%rate_limit,
+		method       => 'POST',
+		path         => '/assets',
+		content_type => 'application/octet-stream',
+		parameters   => [
+			{ name => 'content',      in => 'raw',    type => 'binary', required => false },
+			{ name => 'content_type', in => 'header', type => 'string', required => false, field => 'Content-Type' },
+			],
+		);
+
+	engine()->request( \%upload, content => "PK\x03\x04\xff\x00" );
+	is $request->body, "PK\x03\x04\xff\x00", 'binary goes byte for byte';
+	is $request->headers->content_type, 'application/octet-stream', 'default content type';
+
+	engine()->request( \%upload, content => "PK\x03\x04", content_type => 'application/zip' );
+	is $request->headers->content_type, 'application/zip', 'header value replaces the content type';
+	ok ! defined $request->headers->header( 'content_type' ), 'not under the argument name';
 	};
 
 =item * boolean body

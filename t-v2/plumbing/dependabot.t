@@ -15,7 +15,8 @@ The tests that read contact GitHub. They use the real test repository
 that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see F<t-v2/.env>)
 and the token from L<Local::TestUtils/api_token>, and fail if there is
 no token. They only read; nothing creates, changes, or deletes a
-secret.
+secret. The tests that set something send it to an organization,
+enterprise or repository that doesn't exist, so they change nothing.
 
 =head1 TESTS
 
@@ -35,13 +36,18 @@ my $class = 'Ghojo::Plumbing::Dependabot';
 my $owner = $ENV{GHOJO_TEST_OWNER};
 my $repo  = $ENV{GHOJO_TEST_REPO};
 
-my $secret     = 'Ghojo::Type::Secret';  # nosecret
-my $public_key = 'Ghojo::Type::Secret::PublicKey';
+my $missing_org        = 'ghojo-no-such-org';
+my $missing_enterprise = 'ghojo-no-such-enterprise';
+my @missing_repo       = ( owner => 'briandfoy', repo => 'ghojo-no-such-repo' );
+
+my $secret          = 'Ghojo::Type::Secret';  # nosecret
+my $public_key      = 'Ghojo::Type::Secret::PublicKey';
+my $runner_settings = 'Ghojo::Type::Repository::DependabotRunnerSettings';
 
 my %implemented = (
 	'dependabot/add-selected-repo-to-org-secret'      => [ 'PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
-	'dependabot/create-or-update-org-secret'          => [ 'PUT /orgs/{org}/dependabot/secrets/{secret_name}', undef, 201 ],
-	'dependabot/create-or-update-repo-secret'         => [ 'PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}', undef, 201 ],
+	'dependabot/create-or-update-org-secret'          => [ 'PUT /orgs/{org}/dependabot/secrets/{secret_name}', 'empty_object', 201 ],
+	'dependabot/create-or-update-repo-secret'         => [ 'PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}', 'empty_object', 201 ],
 	'dependabot/delete-org-secret'                    => [ 'DELETE /orgs/{org}/dependabot/secrets/{secret_name}', undef, 204 ],
 	'dependabot/delete-repo-secret'                   => [ 'DELETE /repos/{owner}/{repo}/dependabot/secrets/{secret_name}', undef, 204 ],
 	'dependabot/get-org-public-key'                   => [ 'GET /orgs/{org}/dependabot/secrets/public-key', $public_key, 200 ],
@@ -51,6 +57,9 @@ my %implemented = (
 	'dependabot/list-org-secrets'                     => [ 'GET /orgs/{org}/dependabot/secrets', $secret, 200 ],
 	'dependabot/list-repo-secrets'                    => [ 'GET /repos/{owner}/{repo}/dependabot/secrets', $secret, 200 ],
 	'dependabot/remove-selected-repo-from-org-secret' => [ 'DELETE /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
+	'dependabot/set-repository-access-default-level'  => [ 'PUT /orgs/{org}/dependabot/repository-access/default-level', undef, 204 ],
+	'dependabot/set-repository-access-default-level-for-enterprise' => [ 'PUT /enterprises/{enterprise}/dependabot/repository-access/default-level', undef, 204 ],
+	'dependabot/set-repository-runner-settings'       => [ 'PUT /repos/{owner}/{repo}/dependabot/runner-settings', $runner_settings, 200 ],
 	'dependabot/set-selected-repos-for-org-secret'    => [ 'PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories', undef, 204 ],
 	);
 
@@ -102,7 +111,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 13 implemented operations has its method and path, every
+Each of the 16 implemented operations has its method and path, every
 key of a full entry, what it returns, one of its success statuses, and
 a C<dependabot> doc link pinned to the API version. It lists each
 placeholder in its path as a required path parameter. Only getting a
@@ -121,7 +130,7 @@ subtest 'implemented' => sub {
 		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok scalar( grep { $_ == $status } $endpoint->{success}->@* ), "$id succeeds with $status";
-		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/dependabot/secrets\?apiVersion=2026-03-10#}, "$id docs";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/dependabot/\S+\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply
@@ -173,6 +182,114 @@ subtest 'creates' => sub {
 	ok $body{visibility}{required}, 'org secret requires visibility';
 	};
 
+=item * success
+
+The operations that get or list succeed with a 200, as does setting a
+repository's runner settings, which returns the new settings as JSON.
+Creating or updating a secret succeeds with a 201, whose body is an
+empty JSON object, or a 204 with no body. The rest succeed with a 204.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'dependabot/add-selected-repo-to-org-secret'                    => [ 204 ],
+		'dependabot/create-or-update-org-secret'                        => [ 201, 204 ],
+		'dependabot/create-or-update-repo-secret'                       => [ 201, 204 ],
+		'dependabot/delete-org-secret'                                  => [ 204 ],
+		'dependabot/delete-repo-secret'                                 => [ 204 ],
+		'dependabot/remove-selected-repo-from-org-secret'               => [ 204 ],
+		'dependabot/set-repository-access-default-level'                => [ 204 ],
+		'dependabot/set-repository-access-default-level-for-enterprise' => [ 204 ],
+		'dependabot/set-selected-repos-for-org-secret'                  => [ 204 ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{success}, $success{$id} // [ 200 ], "$id success statuses";
+		}
+
+	is_deeply
+		$class->endpoints->{'dependabot/set-repository-runner-settings'}{media_types},
+		{ 200 => [ 'application/json' ] },
+		'dependabot/set-repository-runner-settings media types';
+
+	foreach my $id ( @creates ) {
+		is $class->endpoints->{$id}{returns}, 'empty_object', "$id returns";
+		is_deeply
+			$class->endpoints->{$id}{media_types},
+			{ 201 => [ 'application/json' ], 204 => [] },
+			"$id media types";
+		}
+	};
+
+=item * body parameters
+
+The operations that send a body list what goes in it, and which of
+those are required. Setting a repository's runner settings requires
+only C<runner_type>.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'dependabot/create-or-update-org-secret'                        => [ qw(encrypted_value key_id visibility selected_repository_ids) ],
+		'dependabot/create-or-update-repo-secret'                       => [ qw(encrypted_value key_id) ],
+		'dependabot/set-repository-access-default-level'                => [ qw(default_level) ],
+		'dependabot/set-repository-access-default-level-for-enterprise' => [ qw(default_level) ],
+		'dependabot/set-repository-runner-settings'                     => [ qw(runner_type runner_labels runner_group) ],
+		'dependabot/set-selected-repos-for-org-secret'                  => [ qw(selected_repository_ids) ],
+		);
+
+	my %required = (
+		'dependabot/create-or-update-org-secret'                        => [ qw(visibility) ],
+		'dependabot/set-repository-access-default-level'                => [ qw(default_level) ],
+		'dependabot/set-repository-access-default-level-for-enterprise' => [ qw(default_level) ],
+		'dependabot/set-repository-runner-settings'                     => [ qw(runner_type) ],
+		'dependabot/set-selected-repos-for-org-secret'                  => [ qw(selected_repository_ids) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+A repository operation needs C<repo>, except getting the public key,
+which needs it only for a private repository. An organization secret
+operation needs C<admin:org>, and setting an organization's default
+access level needs C<write:org>. GitHub names no scope for setting an
+enterprise's default access level.
+
+=cut
+
+subtest 'scopes' => sub {
+	my %scopes = (
+		'dependabot/add-selected-repo-to-org-secret'                    => [ 'admin:org' ],
+		'dependabot/create-or-update-org-secret'                        => [ 'admin:org' ],
+		'dependabot/create-or-update-repo-secret'                       => [ 'repo' ],
+		'dependabot/delete-org-secret'                                  => [ 'admin:org' ],
+		'dependabot/delete-repo-secret'                                 => [ 'repo' ],
+		'dependabot/get-org-public-key'                                 => [ 'admin:org' ],
+		'dependabot/get-org-secret'                                     => [ 'admin:org' ],
+		'dependabot/get-repo-public-key'                                => [],
+		'dependabot/get-repo-secret'                                    => [ 'repo' ],
+		'dependabot/list-org-secrets'                                   => [ 'admin:org' ],
+		'dependabot/list-repo-secrets'                                  => [ 'repo' ],
+		'dependabot/remove-selected-repo-from-org-secret'               => [ 'admin:org' ],
+		'dependabot/set-repository-access-default-level'                => [ 'write:org' ],
+		'dependabot/set-repository-access-default-level-for-enterprise' => [],
+		'dependabot/set-repository-runner-settings'                     => [ 'repo' ],
+		'dependabot/set-selected-repos-for-org-secret'                  => [ 'admin:org' ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
+		}
+	};
+
 =item * stubs
 
 Every other operation is a stub. It has every key of a full entry
@@ -184,7 +301,7 @@ key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 14, 'has 14 stubs';
+	is scalar @stubs, 11, 'has 11 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -220,10 +337,35 @@ subtest 'Ghojo methods' => sub {
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
+=item * missing values
+
+Setting a default access level without C<default_level>, or runner
+settings without C<runner_type>, returns a L<Ghojo::Error::Validation>
+and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+
+		->call_ok( dependabot_set_repository_access_default_level => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( dependabot_set_repository_access_default_level_for_enterprise => enterprise => $missing_enterprise )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( dependabot_set_repository_runner_settings => @missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
 =item * authenticated
 
 With the token, Ghojo gets the test repository's public key for
 Dependabot secrets, and can't find a secret that doesn't exist.
+Setting the default access level for an organization or enterprise
+that doesn't exist, or the runner settings for a repository that
+doesn't exist, gets a 404 and changes nothing.
 
 =cut
 
@@ -241,6 +383,21 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'dependabot_get_repo_secret' )
 		->call_ok( dependabot_get_repo_secret => owner => $owner, repo => $repo, secret_name => 'GHOJO_NO_SUCH_SECRET_' . time )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'dependabot_set_repository_access_default_level' )
+		->call_ok( dependabot_set_repository_access_default_level => org => $missing_org, default_level => 'public' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'dependabot_set_repository_access_default_level_for_enterprise' )
+		->call_ok( dependabot_set_repository_access_default_level_for_enterprise => enterprise => $missing_enterprise, default_level => 'public' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'dependabot_set_repository_runner_settings' )
+		->call_ok( dependabot_set_repository_runner_settings => @missing_repo, runner_type => 'standard' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

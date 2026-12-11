@@ -70,6 +70,14 @@ holds nothing.
 Detach the code security configurations from some repositories. A
 success holds nothing.
 
+=item * code_security_set_configuration_as_default( org => ORG, configuration_id => ID [, default_for_new_repos => VISIBILITY ] )
+
+Make a code security configuration the organization's default for new repositories.
+
+=item * code_security_set_configuration_as_default_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID [, default_for_new_repos => VISIBILITY ] )
+
+Make a code security configuration the enterprise's default for new repositories.
+
 =back
 
 =head2 Stubs
@@ -114,14 +122,6 @@ Get the repositories an enterprise code security configuration is attached to.
 =item * code_security_get_single_configuration_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID )
 
 Get one of an enterprise's code security configurations.
-
-=item * code_security_set_configuration_as_default( org => ORG, configuration_id => ID [, default_for_new_repos => VISIBILITY ] )
-
-Make a code security configuration the organization's default for new repositories.
-
-=item * code_security_set_configuration_as_default_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID [, default_for_new_repos => VISIBILITY ] )
-
-Make a code security configuration the enterprise's default for new repositories.
 
 =item * code_security_update_configuration( org => ORG, configuration_id => ID [, name => NAME, description => TEXT, secret_scanning => STATUS, enforcement => ENFORCEMENT, ... ] )
 

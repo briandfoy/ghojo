@@ -1101,7 +1101,6 @@ my %Endpoints = (
 	'issues/set-issue-field-values' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true },
@@ -1867,9 +1866,10 @@ L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#repriorit
 
 C<PUT /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values>.
 Set issue field values for an issue, replacing the ones it had. It
-takes C<issue_field_values>, and returns the issue's field values,
-each a L<Ghojo::Type::Repository::Issue::FieldValue>. Not implemented
-yet.
+requires C<owner>, C<repo>, and C<issue_number>, and can take
+C<issue_field_values>, a list of up to 25 hashes, each with a
+C<field_id> and a C<value>. It returns every field value now on the
+issue, each a L<Ghojo::Type::Repository::Issue::FieldValue>.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#set-issue-field-values-for-an-issue>
 

@@ -39,7 +39,6 @@ my %Endpoints = (
 	'repos/add-collaborator' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/collaborators/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string', required => true  },
 			{ name => 'repo',       in => 'path', type => 'string', required => true  },
@@ -1281,7 +1280,6 @@ my %Endpoints = (
 	'repos/enable-automated-security-fixes' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/automated-security-fixes',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1298,7 +1296,6 @@ my %Endpoints = (
 	'repos/enable-immutable-releases' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/immutable-releases',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1315,7 +1312,6 @@ my %Endpoints = (
 	'repos/enable-private-vulnerability-reporting' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/private-vulnerability-reporting',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1332,7 +1328,6 @@ my %Endpoints = (
 	'repos/enable-vulnerability-alerts' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/vulnerability-alerts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -3442,7 +3437,6 @@ my %Endpoints = (
 	'repos/set-app-access-restrictions' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3461,7 +3455,6 @@ my %Endpoints = (
 	'repos/set-status-check-contexts' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -3481,7 +3474,6 @@ my %Endpoints = (
 	'repos/set-team-access-restrictions' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3500,7 +3492,6 @@ my %Endpoints = (
 	'repos/set-user-access-restrictions' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3598,7 +3589,6 @@ my %Endpoints = (
 	'repos/update-branch-protection' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                            in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                             in => 'path', type => 'string',  required => true  },
@@ -3646,7 +3636,6 @@ my %Endpoints = (
 	'repos/update-deployment-branch-policy' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string',  required => true },
 			{ name => 'repo',             in => 'path', type => 'string',  required => true },
@@ -3666,7 +3655,6 @@ my %Endpoints = (
 	'repos/update-information-about-pages-site' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/pages',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true  },
@@ -3675,7 +3663,7 @@ my %Endpoints = (
 			{ name => 'build_type',     in => 'body', type => 'string',  required => false },
 			{ name => 'source',         in => 'body', type => 'object',  required => false },
 			],
-		any_of      => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'public' ], [ 'https_enforced' ] ],
+		any_of      => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'https_enforced' ] ],
 		success     => [ 204 ],
 		pages       => false,
 		list_key    => undef,
@@ -3707,7 +3695,6 @@ my %Endpoints = (
 	'repos/update-org-ruleset' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true  },
 			{ name => 'ruleset_id',    in => 'path', type => 'integer', required => true  },
@@ -3801,7 +3788,6 @@ my %Endpoints = (
 	'repos/update-repo-ruleset' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true  },
@@ -3889,25 +3875,27 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-webhook-configuration-for-a-repository',
 		},
 	'repos/upload-release-asset' => {
-		method      => 'POST',
-		path        => '/repos/{owner}/{repo}/releases/{release_id}/assets',
-		base_url    => 'https://uploads.github.com',
-		stub        => true,
-		parameters  => [
-			{ name => 'owner',      in => 'path',  type => 'string',  required => true  },
-			{ name => 'repo',       in => 'path',  type => 'string',  required => true  },
-			{ name => 'release_id', in => 'path',  type => 'integer', required => true  },
-			{ name => 'name',       in => 'query', type => 'string',  required => true  },
-			{ name => 'label',      in => 'query', type => 'string',  required => false },
+		method       => 'POST',
+		path         => '/repos/{owner}/{repo}/releases/{release_id}/assets',
+		base_url     => 'https://uploads.github.com',
+		content_type => 'application/octet-stream',
+		parameters   => [
+			{ name => 'owner',        in => 'path',   type => 'string',  required => true  },
+			{ name => 'repo',         in => 'path',   type => 'string',  required => true  },
+			{ name => 'release_id',   in => 'path',   type => 'integer', required => true  },
+			{ name => 'name',         in => 'query',  type => 'string',  required => true  },
+			{ name => 'label',        in => 'query',  type => 'string',  required => false },
+			{ name => 'content',      in => 'raw',    type => 'binary',  required => false },
+			{ name => 'content_type', in => 'header', type => 'string',  required => false, field => 'Content-Type' },
 			],
-		success     => [ 201 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => { 201 => [ 'application/json' ] },
-		returns     => 'Ghojo::Type::Repository::Release::Asset',
-		scopes      => [],
-		summary     => 'Upload a release asset',
-		docs        => 'https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#upload-a-release-asset',
+		success      => [ 201 ],
+		pages        => false,
+		list_key     => undef,
+		media_types  => { 201 => [ 'application/json' ] },
+		returns      => 'Ghojo::Type::Repository::Release::Asset',
+		scopes       => [],
+		summary      => 'Upload a release asset',
+		docs         => 'https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#upload-a-release-asset',
 		},
 	);
 
@@ -3949,6 +3937,12 @@ The origin the request goes to, such as C<https://uploads.github.com>,
 for an operation that GitHub serves somewhere other than the
 C<base_url> the L<Ghojo> object was made with. Only an entry with its
 own server has this key.
+
+=item * content_type
+
+The media type of a body that isn't JSON, such as
+C<application/octet-stream>, sent as the request's C<Content-Type>.
+Only an entry with a C<raw> parameter has this key.
 
 =item * parameters
 
@@ -4074,10 +4068,11 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 =item * repos/add-collaborator
 
 C<PUT /repos/{owner}/{repo}/collaborators/{username}>. Add a repository
-collaborator, or change the C<permission> of one. When GitHub invites
-the user it returns a L<Ghojo::Type::Repository::Invitation>. When the
-user already has access, GitHub answers 204. This response returns no
-message body. Not implemented yet.
+collaborator, or change the C<permission> of one. The optional
+C<permission> is the role to give. When GitHub invites the user it
+returns a L<Ghojo::Type::Repository::Invitation>. When the user
+already has access, or GitHub adds them without an invitation, GitHub
+answers 204, and this response returns no message body.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#add-a-repository-collaborator>
 
@@ -4324,7 +4319,11 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#cr
 =item * repos/create-or-update-file-contents
 
 C<PUT /repos/{owner}/{repo}/contents/{path}>. Create or update file
-contents. It returns a L<Ghojo::Type::Repository::Content::FileCommit>.
+contents. It takes the required commit C<message> and the file's
+C<content>, and the C<sha> of the file it replaces when updating one.
+GitHub wants C<content> encoded as Base64; encode it before the call,
+since Ghojo sends it as given. It returns a
+L<Ghojo::Type::Repository::Content::FileCommit>.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#create-or-update-file-contents>
 
@@ -4631,7 +4630,7 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-r
 
 C<PUT /repos/{owner}/{repo}/automated-security-fixes>. Enable Dependabot
 security updates for the repository. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-dependabot-security-updates>
 
@@ -4639,7 +4638,6 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-dependab
 
 C<PUT /repos/{owner}/{repo}/immutable-releases>. Enable immutable
 releases for the repository. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-immutable-releases>
 
@@ -4647,7 +4645,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-immutabl
 
 C<PUT /repos/{owner}/{repo}/private-vulnerability-reporting>. Enable
 private vulnerability reporting for a repository. This response returns
-no message body. Not implemented yet.
+no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-private-vulnerability-reporting-for-a-repository>
 
@@ -4655,8 +4653,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-private-
 
 C<PUT /repos/{owner}/{repo}/vulnerability-alerts>. Enable vulnerability
 alerts and the dependency graph for the repository. GitHub answers 202
-when it is still restoring earlier Dependabot alerts. This response
-returns no message body. Not implemented yet.
+when it also restores earlier Dependabot alerts; that work happens
+later. This response returns no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#enable-vulnerability-alerts>
 
@@ -5631,8 +5629,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps>.
 Set app access restrictions, replacing the apps that can push to a
-protected branch with the C<apps> (by slug). It returns the
-L<Ghojo::Type::App> objects that can now push. Not implemented yet.
+protected branch with the required C<apps> (by slug). It returns the
+L<Ghojo::Type::App> objects that can now push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-app-access-restrictions>
 
@@ -5640,9 +5638,9 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
 Set status check contexts, replacing the checks a protected branch
-requires with the C<contexts>. It returns a list of
-L<Ghojo::Type::Value::String>, one for the name of each required
-check. Not implemented yet.
+requires with the required C<contexts>, an array of check names. It
+returns a list of L<Ghojo::Type::Value::String>, one for the name of
+each required check.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-status-check-contexts>
 
@@ -5650,9 +5648,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams>.
 Set team access restrictions, replacing the teams that can push to a
-protected branch with the C<teams> (by slug). It returns the
-L<Ghojo::Type::Organization::Team> objects that can now push. Not
-implemented yet.
+protected branch with the required C<teams> (by slug). It returns the
+L<Ghojo::Type::Organization::Team> objects that can now push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-team-access-restrictions>
 
@@ -5660,8 +5657,8 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users>.
 Set user access restrictions, replacing the users who can push to a
-protected branch with the C<users>. It returns the L<Ghojo::Type::User>
-objects that can now push. Not implemented yet.
+protected branch with the required C<users> (by login). It returns the
+L<Ghojo::Type::User> objects that can now push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#set-user-access-restrictions>
 
@@ -5694,11 +5691,11 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#update-a-reposi
 =item * repos/update-branch-protection
 
 C<PUT /repos/{owner}/{repo}/branches/{branch}/protection>. Update branch
-protection, replacing all of the branch's protection settings. Give
-C<undef> for C<required_status_checks>, C<enforce_admins>,
-C<required_pull_request_reviews> or C<restrictions> to turn that one
-off. It returns the new L<Ghojo::Type::Repository::Branch::Protection>.
-Not implemented yet.
+protection, replacing all of the branch's protection settings. It
+requires C<required_status_checks>, C<enforce_admins>,
+C<required_pull_request_reviews> and C<restrictions>; give C<undef>
+for any of them to turn that one off. It returns the new
+L<Ghojo::Type::Repository::Branch::Protection>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#update-branch-protection>
 
@@ -5713,17 +5710,18 @@ L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#update-a-c
 =item * repos/update-deployment-branch-policy
 
 C<PUT /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}>.
-Update a deployment branch policy's C<name> pattern. It returns the
-updated L<Ghojo::Type::Repository::Environment::BranchPolicy>. Not
-implemented yet.
+Update a deployment branch policy's name pattern, the required
+C<name>. It returns the updated
+L<Ghojo::Type::Repository::Environment::BranchPolicy>.
 
 L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#update-a-deployment-branch-policy>
 
 =item * repos/update-information-about-pages-site
 
 C<PUT /repos/{owner}/{repo}/pages>. Update information about a GitHub
-Pages site: its custom domain, HTTPS setting, build type or source.
-This response returns no message body. Not implemented yet.
+Pages site. It needs at least one of C<cname>, the custom domain
+(C<undef> removes it), C<https_enforced>, C<build_type> or C<source>.
+This response returns no message body.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#update-information-about-a-apiname-pages-site>
 
@@ -5740,7 +5738,7 @@ L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#u
 C<PUT /orgs/{org}/rulesets/{ruleset_id}>. Update an organization
 repository ruleset. It takes the optional C<name>, C<target>,
 C<enforcement>, C<bypass_actors>, C<conditions> and C<rules>, and
-returns the ruleset as a L<Ghojo::Type::Ruleset>. Not implemented yet.
+returns the ruleset as a L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#update-an-organization-repository-ruleset>
 
@@ -5773,8 +5771,9 @@ L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#update-a-re
 =item * repos/update-repo-ruleset
 
 C<PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}>. Update a repository
-ruleset, changing any of its settings or rules. It returns the updated
-L<Ghojo::Type::Ruleset>. Not implemented yet.
+ruleset. It takes the optional C<name>, C<target>, C<enforcement>,
+C<bypass_actors>, C<conditions> and C<rules>, and returns the updated
+L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#update-a-repository-ruleset>
 
@@ -5808,11 +5807,14 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#update-a-web
 =item * repos/upload-release-asset
 
 C<POST /repos/{owner}/{repo}/releases/{release_id}/assets>. Upload a
-release asset named C<name>. The request body is the asset's raw bytes,
-and GitHub takes it at C<uploads.github.com>, not the API host, which
-is the entry's C<base_url>. It returns a
-L<Ghojo::Type::Repository::Release::Asset>. Not implemented yet: Ghojo
-sends only JSON bodies.
+release asset named C<name>, with an optional C<label>. The
+C<content> is the asset's bytes, sent as they are rather than as JSON,
+and the optional C<content_type> is its media type, such as
+C<application/zip>; without it, the asset goes as
+C<application/octet-stream>. GitHub takes it at C<uploads.github.com>,
+not the API host, which is the entry's C<base_url>. A success holds the
+new L<Ghojo::Type::Repository::Release::Asset>. GitHub answers 422 if
+the release already has an asset with that name.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#upload-a-release-asset>
 

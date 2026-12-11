@@ -69,6 +69,7 @@ my %implemented = (
 	'orgs/delete-webhook'                                                        => 'DELETE /orgs/{org}/hooks/{hook_id}',
 	'orgs/disable-selected-repository-immutable-releases-organization'           => 'DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
 	'orgs/enable-or-disable-security-product-on-all-org-repos'                   => 'POST /orgs/{org}/{security_product}/{enablement}',
+	'orgs/enable-selected-repository-immutable-releases-organization'            => 'PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
 	'orgs/external-properties-for-repos-delete-organization-values'              => 'DELETE /orgs/{org}/properties/installations/values/{property_name}',
 	'orgs/external-properties-for-repos-register-organization-app-installation'  => 'POST /orgs/{org}/properties/installations',
 	'orgs/get'                                                                   => 'GET /orgs/{org}',
@@ -76,6 +77,7 @@ my %implemented = (
 	'orgs/get-membership-for-user'                                               => 'GET /orgs/{org}/memberships/{username}',
 	'orgs/get-org-role'                                                          => 'GET /orgs/{org}/organization-roles/{role_id}',
 	'orgs/list'                                                                  => 'GET /organizations',
+	'orgs/list-attestations-bulk'                                                => 'POST /orgs/{org}/attestations/bulk-list',
 	'orgs/list-blocked-users'                                                    => 'GET /orgs/{org}/blocks',
 	'orgs/list-failed-invitations'                                               => 'GET /orgs/{org}/failed_invitations',
 	'orgs/list-for-authenticated-user'                                           => 'GET /user/orgs',
@@ -103,6 +105,8 @@ my %implemented = (
 	'orgs/revoke-org-role-team'                                                  => 'DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}',
 	'orgs/revoke-org-role-user'                                                  => 'DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}',
 	'orgs/set-cluster-deployment-records'                                        => 'POST /orgs/{org}/artifacts/metadata/deployment-record/cluster/{cluster}',
+	'orgs/set-immutable-releases-settings'                                       => 'PUT /orgs/{org}/settings/immutable-releases',
+	'orgs/set-immutable-releases-settings-repositories'                          => 'PUT /orgs/{org}/settings/immutable-releases/repositories',
 	'orgs/set-membership-for-user'                                               => 'PUT /orgs/{org}/memberships/{username}',
 	'orgs/set-public-membership-for-authenticated-user'                          => 'PUT /orgs/{org}/public_members/{username}',
 	'orgs/unblock-user'                                                          => 'DELETE /orgs/{org}/blocks/{username}',
@@ -133,6 +137,7 @@ my %returns = (
 	'orgs/delete-attestations-by-subject-digest'                                 => undef,
 	'orgs/enable-or-disable-security-product-on-all-org-repos'                   => undef,
 	'orgs/external-properties-for-repos-register-organization-app-installation'  => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
+	'orgs/list-attestations-bulk'                                                => 'Ghojo::Type::Attestation::BulkList',
 	'orgs/ping-webhook'                                                          => undef,
 	'orgs/redeliver-webhook-delivery'                                            => 'empty_object',
 	'orgs/review-pat-grant-request'                                              => undef,
@@ -140,6 +145,7 @@ my %returns = (
 	'orgs/set-cluster-deployment-records'                                        => 'Ghojo::Type::Organization::ArtifactDeploymentRecord',
 	'orgs/update-pat-access'                                                     => undef,
 	'orgs/update-pat-accesses'                                                   => 'empty_object',
+	'orgs/convert-member-to-outside-collaborator'                                => 'empty_object',
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -224,7 +230,9 @@ subtest 'returns' => sub {
 The paged lists say so, and the organization roles come in the
 C<roles> key. The artifact records that a POST creates come in an
 object too, under C<deployment_records> or C<storage_records>, and
-don't page.
+don't page. Listing attestations in bulk pages with the C<per_page>,
+C<before> and C<after> query values, and its one object per page has
+no C<list_key>.
 
 =cut
 
@@ -245,15 +253,23 @@ subtest 'lists' => sub {
 		is $class->endpoints->{$id}{list_key}, $list_keys{$id}, "$id list_key";
 		ok ! $class->endpoints->{$id}{pages}, "$id does not page";
 		}
+
+	my $bulk = $class->endpoints->{'orgs/list-attestations-bulk'};
+	ok $bulk->{pages}, 'orgs/list-attestations-bulk pages';
+	ok ! defined $bulk->{list_key}, 'orgs/list-attestations-bulk has no list_key';
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'query' } $bulk->{parameters}->@* ],
+		[ qw(per_page before after) ],
+		'orgs/list-attestations-bulk query parameters';
 	};
 
 =item * success
 
 Each operation that changes something with a POST, and each DELETE
-implemented with them, succeeds with the statuses GitHub lists, and
-each status says what its body holds: JSON, or nothing. Deleting
-attestations by ID or by subject digest succeeds with a 200 or a 204,
-neither with a body.
+and immutable releases PUT implemented with them, succeeds with the
+statuses GitHub lists, and each status says what its body holds: JSON,
+or nothing. Deleting attestations by ID or by subject digest succeeds
+with a 200 or a 204, neither with a body.
 
 =cut
 
@@ -273,13 +289,17 @@ subtest 'success' => sub {
 		'orgs/delete-webhook'                                                       => [ 204 ],
 		'orgs/disable-selected-repository-immutable-releases-organization'          => [ 204 ],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ 204 ],
+		'orgs/enable-selected-repository-immutable-releases-organization'           => [ 204 ],
 		'orgs/external-properties-for-repos-delete-organization-values'             => [ 204 ],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ 201 ],
+		'orgs/list-attestations-bulk'                                               => [ 200 ],
 		'orgs/ping-webhook'                                                         => [ 204 ],
 		'orgs/redeliver-webhook-delivery'                                           => [ 202 ],
 		'orgs/review-pat-grant-request'                                             => [ 204 ],
 		'orgs/review-pat-grant-requests-in-bulk'                                    => [ 202 ],
 		'orgs/set-cluster-deployment-records'                                       => [ 200, 207 ],
+		'orgs/set-immutable-releases-settings'                                      => [ 204 ],
+		'orgs/set-immutable-releases-settings-repositories'                         => [ 204 ],
 		'orgs/update-pat-access'                                                    => [ 204 ],
 		'orgs/update-pat-accesses'                                                  => [ 202 ],
 		);
@@ -292,9 +312,12 @@ subtest 'success' => sub {
 		orgs/delete-webhook
 		orgs/disable-selected-repository-immutable-releases-organization
 		orgs/enable-or-disable-security-product-on-all-org-repos
+		orgs/enable-selected-repository-immutable-releases-organization
 		orgs/external-properties-for-repos-delete-organization-values
 		orgs/ping-webhook
 		orgs/review-pat-grant-request
+		orgs/set-immutable-releases-settings
+		orgs/set-immutable-releases-settings-repositories
 		orgs/update-pat-access
 		);
 
@@ -328,8 +351,9 @@ subtest 'other statuses' => sub {
 =item * body parameters
 
 Each operation that changes something with a POST lists what goes in
-its body, and requires the values GitHub requires. The DELETEs
-implemented with them send no body.
+its body, and requires the values GitHub requires, and so does each
+immutable releases PUT. The DELETEs implemented with them send no
+body.
 
 =cut
 
@@ -349,13 +373,17 @@ subtest 'body parameters' => sub {
 		'orgs/delete-webhook'                                                       => [],
 		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ qw(query_suite) ],
+		'orgs/enable-selected-repository-immutable-releases-organization'           => [],
 		'orgs/external-properties-for-repos-delete-organization-values'             => [],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(installation_id display_name) ],
+		'orgs/list-attestations-bulk'                                               => [ qw(subject_digests predicate_type) ],
 		'orgs/ping-webhook'                                                         => [],
 		'orgs/redeliver-webhook-delivery'                                           => [],
 		'orgs/review-pat-grant-request'                                             => [ qw(action reason) ],
 		'orgs/review-pat-grant-requests-in-bulk'                                    => [ qw(pat_request_ids action reason) ],
 		'orgs/set-cluster-deployment-records'                                       => [ qw(logical_environment physical_environment deployments partial_success return_records) ],
+		'orgs/set-immutable-releases-settings'                                      => [ qw(enforced_repositories selected_repository_ids) ],
+		'orgs/set-immutable-releases-settings-repositories'                         => [ qw(selected_repository_ids) ],
 		'orgs/update-pat-access'                                                    => [ qw(action) ],
 		'orgs/update-pat-accesses'                                                  => [ qw(action pat_ids) ],
 		);
@@ -375,13 +403,17 @@ subtest 'body parameters' => sub {
 		'orgs/delete-webhook'                                                       => [],
 		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [],
+		'orgs/enable-selected-repository-immutable-releases-organization'           => [],
 		'orgs/external-properties-for-repos-delete-organization-values'             => [],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(display_name) ],
+		'orgs/list-attestations-bulk'                                               => [ qw(subject_digests) ],
 		'orgs/ping-webhook'                                                         => [],
 		'orgs/redeliver-webhook-delivery'                                           => [],
 		'orgs/review-pat-grant-request'                                             => [ qw(action) ],
 		'orgs/review-pat-grant-requests-in-bulk'                                    => [ qw(action) ],
 		'orgs/set-cluster-deployment-records'                                       => [ qw(logical_environment deployments) ],
+		'orgs/set-immutable-releases-settings'                                      => [ qw(enforced_repositories) ],
+		'orgs/set-immutable-releases-settings-repositories'                         => [ qw(selected_repository_ids) ],
 		'orgs/update-pat-access'                                                    => [ qw(action) ],
 		'orgs/update-pat-accesses'                                                  => [ qw(action pat_ids) ],
 		);
@@ -395,11 +427,11 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-The operations that change something with a POST, and the DELETEs
-implemented with them, list the classic scopes GitHub names for them.
-Turning a security feature on or off lists three, and taking a
-repository out of immutable releases lists two, which GitHub gives as
-alternatives.
+The operations that change something with a POST, and the DELETEs and
+immutable releases PUTs implemented with them, list the classic scopes
+GitHub names for them. Turning a security feature on or off lists
+three, and each immutable releases operation lists two, which GitHub
+gives as alternatives.
 
 =cut
 
@@ -412,8 +444,11 @@ subtest 'scopes' => sub {
 		'orgs/delete-webhook'                                              => [ 'admin:org_hook' ],
 		'orgs/disable-selected-repository-immutable-releases-organization' => [ 'admin:org', 'repo' ],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'         => [ 'admin:org', 'write:org', 'repo' ],
+		'orgs/enable-selected-repository-immutable-releases-organization'  => [ 'admin:org', 'repo' ],
 		'orgs/ping-webhook'                                                => [ 'admin:org_hook' ],
 		'orgs/redeliver-webhook-delivery'                                  => [ 'admin:org_hook' ],
+		'orgs/set-immutable-releases-settings'                             => [ 'admin:org', 'repo' ],
+		'orgs/set-immutable-releases-settings-repositories'                => [ 'admin:org', 'repo' ],
 		);
 
 	my @deletes = qw(
@@ -425,7 +460,13 @@ subtest 'scopes' => sub {
 		orgs/external-properties-for-repos-delete-organization-values
 		);
 
-	foreach my $id ( sort @deletes, grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
+	my @puts = qw(
+		orgs/enable-selected-repository-immutable-releases-organization
+		orgs/set-immutable-releases-settings
+		orgs/set-immutable-releases-settings-repositories
+		);
+
+	foreach my $id ( sort @deletes, @puts, grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
 		}
 	};
@@ -440,7 +481,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 35, 'has 35 stubs';
+	is scalar @stubs, 31, 'has 31 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -479,8 +520,9 @@ subtest 'Ghojo methods' => sub {
 =item * validation
 
 Without sending anything, Ghojo refuses a call to an operation that
-changes something with a POST when it leaves out a required body
-value, and a call to delete attestations in bulk that gives neither or
+changes something with a POST or an immutable releases PUT, or to
+listing attestations in bulk, when it leaves out a required body value,
+and a call to delete attestations in bulk that gives neither or
 both of C<subject_digests> and C<attestation_ids>.
 
 =cut
@@ -512,6 +554,9 @@ subtest 'validation' => sub {
 		->call_ok( orgs_external_properties_for_repos_register_organization_app_installation => org => $missing_org, installation_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'external-properties-for-repos-register-organization-app-installation without display_name' )
 
+		->call_ok( orgs_list_attestations_bulk => org => $missing_org, predicate_type => 'provenance' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'list-attestations-bulk without subject_digests' )
+
 		->call_ok( orgs_review_pat_grant_request => org => $missing_org, pat_request_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'review-pat-grant-request without action' )
 
@@ -520,6 +565,12 @@ subtest 'validation' => sub {
 
 		->call_ok( orgs_set_cluster_deployment_records => org => $missing_org, cluster => 'ghojo', logical_environment => 'test' )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'set-cluster-deployment-records without deployments' )
+
+		->call_ok( orgs_set_immutable_releases_settings => org => $missing_org, selected_repository_ids => [ 1 ] )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'set-immutable-releases-settings without enforced_repositories' )
+
+		->call_ok( orgs_set_immutable_releases_settings_repositories => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'set-immutable-releases-settings-repositories without selected_repository_ids' )
 
 		->call_ok( orgs_update_pat_access => org => $missing_org, pat_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'update-pat-access without action' )
@@ -554,9 +605,9 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the C<github> organization. Each operation
-that changes something with a POST, and each DELETE implemented with
-them, reaches GitHub, which can't find the organization that doesn't
-exist. The fine-grained token operations are for GitHub Apps only, so
+that changes something with a POST, and each DELETE and immutable
+releases PUT implemented with them, and listing attestations in bulk,
+reaches GitHub, which can't find the organization that doesn't exist. The fine-grained token operations are for GitHub Apps only, so
 they aren't sent.
 
 =cut
@@ -612,6 +663,11 @@ subtest 'authenticated' => sub {
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 
+		->can_call_ok( 'orgs_list_attestations_bulk' )
+		->call_ok( orgs_list_attestations_bulk => org => $missing_org, subject_digests => [ $digest ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
 		->can_call_ok( 'orgs_delete_attestations_by_subject_digest' )
 		->call_ok( orgs_delete_attestations_by_subject_digest => org => $missing_org, subject_digest => $digest )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
@@ -659,6 +715,21 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'orgs_set_cluster_deployment_records' )
 		->call_ok( orgs_set_cluster_deployment_records => org => $missing_org, cluster => 'ghojo', logical_environment => 'test', deployments => \@deployments )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_enable_selected_repository_immutable_releases_organization' )
+		->call_ok( orgs_enable_selected_repository_immutable_releases_organization => org => $missing_org, repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_set_immutable_releases_settings' )
+		->call_ok( orgs_set_immutable_releases_settings => org => $missing_org, enforced_repositories => 'none' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_set_immutable_releases_settings_repositories' )
+		->call_ok( orgs_set_immutable_releases_settings_repositories => org => $missing_org, selected_repository_ids => [ 1 ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

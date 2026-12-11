@@ -335,7 +335,6 @@ my %Endpoints = (
 	'copilot/enable-copilot-coding-agent-for-repository-in-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -569,7 +568,6 @@ my %Endpoints = (
 	'copilot/set-copilot-coding-agent-permissions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot/coding-agent/permissions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true },
 			{ name => 'enabled_repositories', in => 'body', type => 'string', required => true },
@@ -586,7 +584,6 @@ my %Endpoints = (
 	'copilot/set-copilot-coding-agent-selected-repositories-for-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot/coding-agent/permissions/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
@@ -619,7 +616,6 @@ my %Endpoints = (
 	'copilot/set-copilot-team-customizations' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/teams/{team_slug}/copilot/customizations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                    in => 'path', type => 'string', required => true  },
 			{ name => 'team_slug',              in => 'path', type => 'string', required => true  },
@@ -638,7 +634,6 @@ my %Endpoints = (
 	'copilot/set-enterprise-code-review-policy' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/copilot/policies/code-review',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',   in => 'path', type => 'string', required => true },
 			{ name => 'policy_state', in => 'body', type => 'string', required => true },
@@ -655,7 +650,6 @@ my %Endpoints = (
 	'copilot/set-enterprise-coding-agent-policy' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/copilot/policies/coding_agent',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',   in => 'path', type => 'string', required => true },
 			{ name => 'policy_state', in => 'body', type => 'string', required => true },
@@ -672,7 +666,6 @@ my %Endpoints = (
 	'copilot/set-organization-code-review-policy' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot/policies/code-review',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',   in => 'path', type => 'string', required => true },
 			{ name => 'state', in => 'body', type => 'string', required => true },
@@ -689,7 +682,6 @@ my %Endpoints = (
 	'copilot/set-organization-code-review-runner' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot/code-review/runner',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                            in => 'path', type => 'string',  required => true  },
 			{ name => 'runner_type',                    in => 'body', type => 'string',  required => true  },
@@ -1084,9 +1076,8 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 
 C<PUT /orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}>.
 Add a repository to the ones that can use the Copilot cloud agent,
-when the organization's policy is C<selected>. It takes the C<org> and
-the C<repository_id>. This response returns no message body. Not
-implemented yet.
+when the organization's policy is C<selected>. It requires the C<org>
+and the C<repository_id>. This response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#enable-a-repository-for-copilot-cloud-agent-in-an-organization>
 
@@ -1233,9 +1224,9 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 =item * copilot/set-copilot-coding-agent-permissions-organization
 
 C<PUT /orgs/{org}/copilot/coding-agent/permissions>. Set which of an
-organization's repositories can use the Copilot cloud agent. It takes
-the C<org> and C<enabled_repositories>: C<all>, C<selected> or
-C<none>. This response returns no message body. Not implemented yet.
+organization's repositories can use the Copilot cloud agent. It
+requires the C<org> and C<enabled_repositories>: C<all>, C<selected>
+or C<none>. This response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-copilot-cloud-agent-permissions-for-an-organization>
 
@@ -1243,9 +1234,9 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 
 C<PUT /orgs/{org}/copilot/coding-agent/permissions/repositories>.
 Replace the list of repositories that can use the Copilot cloud agent,
-when the organization's policy is C<selected>. It takes the C<org> and
-C<selected_repository_ids>, an array reference of repository IDs. This
-response returns no message body. Not implemented yet.
+when the organization's policy is C<selected>. It requires the C<org>
+and C<selected_repository_ids>, an array reference of repository IDs.
+This response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-selected-repositories-for-copilot-cloud-agent-in-an-organization>
 
@@ -1266,57 +1257,55 @@ L<https://docs.github.com/rest/copilot/copilot-content-exclusion-management?apiV
 
 C<PUT /orgs/{org}/teams/{team_slug}/copilot/customizations>. Replace a
 team's whole Copilot customization document, creating it if there is
-none. It takes the C<org>, the C<team_slug>, and optionally
+none. It requires the C<org> and the C<team_slug>, and takes
 C<pluginAssignments>, a hash reference keyed by C<PLUGIN@MARKETPLACE>,
 and C<extraKnownMarketplaces>, a hash reference keyed by marketplace
-name. Anything left out is removed. It returns the new
-L<Ghojo::Type::Organization::Team::CopilotCustomizations>. Not
-implemented yet.
+name. Anything left out is removed, so a call with neither empties
+the document. It returns the new
+L<Ghojo::Type::Organization::Team::CopilotCustomizations>.
 
 L<https://docs.github.com/rest/copilot/copilot-team-customizations?apiVersion=2026-03-10#set-copilot-customizations-for-a-team>
 
 =item * copilot/set-enterprise-code-review-policy
 
 C<PUT /enterprises/{enterprise}/copilot/policies/code-review>. Set the
-Copilot code review policy for an enterprise. It takes the
+Copilot code review policy for an enterprise. It requires the
 C<enterprise> slug and C<policy_state>: C<enabled_for_all_organizations>,
 C<disabled_for_all_organizations> or
 C<configured_by_organization_admins>. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#set-the-copilot-code-review-policy-for-an-enterprise>
 
 =item * copilot/set-enterprise-coding-agent-policy
 
 C<PUT /enterprises/{enterprise}/copilot/policies/coding_agent>. Set the
-Copilot cloud agent policy for an enterprise. It takes the
+Copilot cloud agent policy for an enterprise. It requires the
 C<enterprise> slug and C<policy_state>: C<enabled_for_all_orgs>,
 C<disabled_for_all_orgs>, C<enabled_for_selected_orgs> or
 C<configured_by_org_admins>. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#set-the-coding-agent-policy-for-an-enterprise>
 
 =item * copilot/set-organization-code-review-policy
 
 C<PUT /orgs/{org}/copilot/policies/code-review>. Set an organization's
-Copilot code review policy. It takes the C<org> and C<state>,
+Copilot code review policy. It requires the C<org> and C<state>,
 C<enabled> or C<disabled>. This response returns no message body. It
-fails if the enterprise manages the policy. Not implemented yet.
+fails if the enterprise manages the policy.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#set-the-copilot-code-review-policy-for-an-organization>
 
 =item * copilot/set-organization-code-review-runner
 
 C<PUT /orgs/{org}/copilot/code-review/runner>. Set the runner
-configuration Copilot code review uses for an organization. It takes
-the C<org> and C<runner_type>, C<standard> or C<labeled>. A C<labeled>
-runner also needs C<runner_labels>, an array reference of labels, or
-C<runner_group_name>, or both; a C<standard> runner takes neither. It
-can also take C<allow_repository_customization>, true to let
-repositories use their own runner. It returns the new
-L<Ghojo::Type::Organization::CopilotCodeReviewRunner>. Not implemented
-yet.
+configuration Copilot code review uses for an organization. It
+requires the C<org> and C<runner_type>, C<standard> or C<labeled>. A
+C<labeled> runner also needs C<runner_labels>, an array reference of
+labels, or C<runner_group_name>, or both; a C<standard> runner takes
+neither. It can also take C<allow_repository_customization>, true to
+let repositories use their own runner. It returns the new
+L<Ghojo::Type::Organization::CopilotCodeReviewRunner>.
 
 L<https://docs.github.com/rest/copilot/copilot-code-review?apiVersion=2026-03-10#set-the-copilot-code-review-runner-configuration-for-an-organization>
 

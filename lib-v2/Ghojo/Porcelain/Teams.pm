@@ -33,6 +33,29 @@ have.
 
 =over 4
 
+=item * teams_add_member_legacy( team_id => ID, username => USERNAME )
+
+Add an organization member to a team (closing down).
+
+=item * teams_add_or_update_membership_for_user_in_org( org => ORG, team_slug => SLUG, username => USERNAME [, role => ROLE ] )
+
+Add a user to a team, or change their role on it, and get the
+membership as a L<Ghojo::Type::Organization::Team::Membership>.
+
+=item * teams_add_or_update_membership_for_user_legacy( team_id => ID, username => USERNAME [, role => ROLE ] )
+
+Add a user to a team by the team's ID, or change their role, and get
+the membership as a L<Ghojo::Type::Organization::Team::Membership>
+(closing down).
+
+=item * teams_add_or_update_repo_permissions_in_org( org => ORG, team_slug => SLUG, owner => OWNER, repo => REPO [, permission => PERMISSION ] )
+
+Give a team access to a repository, or change its access.
+
+=item * teams_add_or_update_repo_permissions_legacy( team_id => ID, owner => OWNER, repo => REPO [, permission => PERMISSION ] )
+
+Give a team, by its ID, access to a repository (closing down).
+
 =item * teams_create( org => ORG, name => NAME [, description => TEXT, maintainers => ARRAY_REF, repo_names => ARRAY_REF, privacy => PRIVACY, notification_setting => SETTING, parent_team_id => ID, parent_team_slug => SLUG ] )
 
 Create a team, and get it as a L<Ghojo::Type::Organization::Team>.
@@ -73,27 +96,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * teams_add_member_legacy( team_id => ID, username => USERNAME )
-
-Add an organization member to a team (closing down).
-
-=item * teams_add_or_update_membership_for_user_in_org( org => ORG, team_slug => SLUG, username => USERNAME [, role => ROLE ] )
-
-Add a user to a team, or change their role on it.
-
-=item * teams_add_or_update_membership_for_user_legacy( team_id => ID, username => USERNAME [, role => ROLE ] )
-
-Add a user to a team by the team's ID, or change their role (closing
-down).
-
-=item * teams_add_or_update_repo_permissions_in_org( org => ORG, team_slug => SLUG, owner => OWNER, repo => REPO [, permission => PERMISSION ] )
-
-Give a team access to a repository, or change its access.
-
-=item * teams_add_or_update_repo_permissions_legacy( team_id => ID, owner => OWNER, repo => REPO [, permission => PERMISSION ] )
-
-Give a team, by its ID, access to a repository (closing down).
 
 =item * teams_check_permissions_for_repo_in_org( org => ORG, team_slug => SLUG, owner => OWNER, repo => REPO )
 

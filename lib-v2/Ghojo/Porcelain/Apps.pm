@@ -34,6 +34,10 @@ have.
 
 =over 4
 
+=item * apps_add_repo_to_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
+
+Add a repository to an installation.
+
 =item * apps_check_token( client_id => CLIENT_ID, access_token => TOKEN )
 
 Check that a token is valid for an application.
@@ -75,6 +79,10 @@ Revoke the installation token used to make the request.
 
 Create a user access token limited to some repositories or permissions.
 
+=item * apps_suspend_installation( installation_id => ID )
+
+Suspend one of the app's installations.
+
 =item * apps_unsuspend_installation( installation_id => ID )
 
 Lift the suspension of one of the app's installations.
@@ -87,10 +95,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * apps_add_repo_to_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
-
-Add a repository to an installation.
 
 =item * apps_get_authenticated
 
@@ -183,10 +187,6 @@ List the deliveries for the app's webhook.
 =item * apps_reset_token( client_id => CLIENT_ID, access_token => TOKEN )
 
 Replace a token with a new one.
-
-=item * apps_suspend_installation( installation_id => ID )
-
-Suspend one of the app's installations.
 
 =item * apps_update_webhook_config_for_app( [ url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
 

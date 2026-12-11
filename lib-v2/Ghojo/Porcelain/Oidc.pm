@@ -51,6 +51,11 @@ GitHub returns no message body.
 Stop including a custom property in an organization's OIDC tokens.
 GitHub returns no message body.
 
+=item * oidc_update_oidc_custom_sub_template_for_org( org => ORG [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
+
+Set an organization's customization template for the OIDC subject
+claim. A success holds nothing.
+
 =back
 
 =head2 Stubs
@@ -72,11 +77,6 @@ List the custom properties included in an enterprise's OIDC tokens.
 =item * oidc_list_oidc_custom_property_inclusions_for_org( org => ORG )
 
 List the custom properties included in an organization's OIDC tokens.
-
-=item * oidc_update_oidc_custom_sub_template_for_org( org => ORG [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
-
-Set an organization's customization template for the OIDC subject
-claim.
 
 =back
 

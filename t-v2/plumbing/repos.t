@@ -14,8 +14,8 @@ read the test repository from GitHub.
 The tests that read contact GitHub. They look at the real test
 repository that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see
 F<t-v2/.env>). Nothing here changes a repository: the tests that send
-a POST or a DELETE send it to a repository or organization that
-doesn't exist, or to an invitation that can't exist. The
+a POST, a PUT, or a DELETE send it to a repository or organization
+that doesn't exist, or to an invitation that can't exist. The
 authenticated ones use the token from L<Local::TestUtils/api_token>,
 and fail if there is no token.
 
@@ -42,6 +42,7 @@ my $no_org  = 'ghojo-no-such-org';
 
 my %implemented = (
 	'repos/add-app-access-restrictions'          => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',                         'Ghojo::Type::App' ],
+	'repos/add-collaborator'                     => [ 'PUT /repos/{owner}/{repo}/collaborators/{username}',                                                'Ghojo::Type::Repository::Invitation' ],
 	'repos/add-status-check-contexts'            => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',            'Ghojo::Type::Value::String' ],
 	'repos/add-team-access-restrictions'         => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',                        'Ghojo::Type::Organization::Team' ],
 	'repos/add-user-access-restrictions'         => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',                        'Ghojo::Type::User' ],
@@ -95,6 +96,10 @@ my %implemented = (
 	'repos/disable-immutable-releases'           => [ 'DELETE /repos/{owner}/{repo}/immutable-releases',                                                   undef ],
 	'repos/disable-private-vulnerability-reporting' => [ 'DELETE /repos/{owner}/{repo}/private-vulnerability-reporting',                                    undef ],
 	'repos/disable-vulnerability-alerts'         => [ 'DELETE /repos/{owner}/{repo}/vulnerability-alerts',                                                 undef ],
+	'repos/enable-automated-security-fixes'      => [ 'PUT /repos/{owner}/{repo}/automated-security-fixes',                                                undef ],
+	'repos/enable-immutable-releases'            => [ 'PUT /repos/{owner}/{repo}/immutable-releases',                                                      undef ],
+	'repos/enable-private-vulnerability-reporting' => [ 'PUT /repos/{owner}/{repo}/private-vulnerability-reporting',                                       undef ],
+	'repos/enable-vulnerability-alerts'          => [ 'PUT /repos/{owner}/{repo}/vulnerability-alerts',                                                    undef ],
 	'repos/generate-release-notes'               => [ 'POST /repos/{owner}/{repo}/releases/generate-notes',                                                'Ghojo::Type::Repository::Release::Notes' ],
 	'repos/get'                                  => [ 'GET /repos/{owner}/{repo}',                                                                         'Ghojo::Type::Repository' ],
 	'repos/get-all-environments'           => [ 'GET /repos/{owner}/{repo}/environments',                           'Ghojo::Type::Repository::Environment' ],
@@ -125,9 +130,19 @@ my %implemented = (
 	'repos/replace-all-topics'             => [ 'PUT /repos/{owner}/{repo}/topics',                                 'Ghojo::Type::Repository::Topic' ],
 	'repos/request-pages-build'            => [ 'POST /repos/{owner}/{repo}/pages/builds',                          'Ghojo::Type::Repository::Pages::Build::Status' ],
 	'repos/set-admin-branch-protection'    => [ 'POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins', 'Ghojo::Type::Repository::Branch::Protection::AdminEnforced' ],
+	'repos/set-app-access-restrictions'    => [ 'PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps', 'Ghojo::Type::App' ],
+	'repos/set-status-check-contexts'      => [ 'PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts', 'Ghojo::Type::Value::String' ],
+	'repos/set-team-access-restrictions'   => [ 'PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams', 'Ghojo::Type::Organization::Team' ],
+	'repos/set-user-access-restrictions'   => [ 'PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users', 'Ghojo::Type::User' ],
 	'repos/test-push-webhook'              => [ 'POST /repos/{owner}/{repo}/hooks/{hook_id}/tests',                 undef ],
 	'repos/transfer'                       => [ 'POST /repos/{owner}/{repo}/transfer',                              'Ghojo::Type::Repository' ],
 	'repos/update'                         => [ 'PATCH /repos/{owner}/{repo}',                                      'Ghojo::Type::Repository' ],
+	'repos/update-branch-protection'       => [ 'PUT /repos/{owner}/{repo}/branches/{branch}/protection',           'Ghojo::Type::Repository::Branch::Protection' ],
+	'repos/update-deployment-branch-policy' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}', 'Ghojo::Type::Repository::Environment::BranchPolicy' ],
+	'repos/update-information-about-pages-site' => [ 'PUT /repos/{owner}/{repo}/pages',                             undef ],
+	'repos/update-org-ruleset'             => [ 'PUT /orgs/{org}/rulesets/{ruleset_id}',                            'Ghojo::Type::Ruleset' ],
+	'repos/update-repo-ruleset'            => [ 'PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}',                  'Ghojo::Type::Ruleset' ],
+	'repos/upload-release-asset'           => [ 'POST /repos/{owner}/{repo}/releases/{release_id}/assets',          'Ghojo::Type::Repository::Release::Asset' ],
 	);
 
 my %paged = map { $_ => 1 } qw(
@@ -154,7 +169,7 @@ my %listed = map { $_ => 1 } qw(
 my %any_of = (
 	'repos/create-pages-deployment'             => [ [ 'artifact_id' ], [ 'artifact_url' ] ],
 	'repos/create-pages-site'                   => [ [ 'source' ], [ 'build_type' ] ],
-	'repos/update-information-about-pages-site' => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'public' ], [ 'https_enforced' ] ],
+	'repos/update-information-about-pages-site' => [ [ 'build_type' ], [ 'source' ], [ 'cname' ], [ 'https_enforced' ] ],
 	);
 
 my %private_scopes = (
@@ -206,27 +221,28 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 87 implemented operations has its method and path, every
+Each of the 102 implemented operations has its method and path, every
 key of a full entry, its return type, a doc link pinned to the API
 version, and each placeholder in its path as a required path
 parameter, in order. The list operations come in pages, only the
 environments list has a C<list_key>, only the languages list is a
-C<map>, and only adding and removing status check contexts are a
-C<list>, which adds that key to the entry. Creating a Pages site or a
-Pages deployment has C<any_of>. The operations that need more scopes
-for a private repository have C<private_scopes>.
+C<map>, and only adding, setting, and removing status check contexts
+are a C<list>, which adds that key to the entry. Creating a Pages
+site, creating a Pages deployment, and updating a Pages site have
+C<any_of>. The operations that need more scopes for a private
+repository have C<private_scopes>.
 
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 87, 'has 87 implemented operations';
+	is scalar keys %implemented, 102, 'has 102 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		my( $method_path, $returns ) = $implemented{$id}->@*;
 
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $mapped{$id} ? 'map' : () ), ( $listed{$id} ? 'list' : () ), ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ), ( defined $endpoint->{base_url} ? 'base_url' : () ) ], "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $mapped{$id} ? 'map' : () ), ( $listed{$id} ? 'list' : () ), ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ), ( defined $endpoint->{base_url} ? 'base_url' : () ), ( defined $endpoint->{content_type} ? 'content_type' : () ) ], "$id has every key";
 		ok ! $endpoint->{stub}, "$id is not a stub";
 		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
@@ -243,8 +259,8 @@ subtest 'implemented' => sub {
 			\@placeholders,
 			"$id lists its path parameters";
 
-		my @bad_in = grep { $_->{in} !~ m/\A(?:path|query|body)\z/ } $endpoint->{parameters}->@*;
-		is scalar @bad_in, 0, "$id puts every parameter in the path, query, or body";
+		my @bad_in = grep { $_->{in} !~ m/\A(?:path|query|body|raw|header)\z/ } $endpoint->{parameters}->@*;
+		is scalar @bad_in, 0, "$id puts every parameter in the path, query, body, raw body, or a header";
 		}
 
 	is $class->endpoints->{'repos/get-all-environments'}{list_key}, 'environments', 'environments list_key';
@@ -269,20 +285,25 @@ subtest 'statuses' => sub {
 
 =item * success
 
-Each POST operation, and each DELETE operation implemented with them,
-succeeds with the statuses GitHub lists for it. A fork, a transfer,
-and a webhook redelivery succeed with a 202, because GitHub does the
-work later. A merge succeeds with a 201, or with a 204 when there is
-nothing to merge. Declining an invitation succeeds with a 204 or a
-304, neither with a body. Removing apps, teams, users, or status
+Each POST operation, and each DELETE and PUT operation implemented
+with them, succeeds with the statuses GitHub lists for it. A fork, a
+transfer, and a webhook redelivery succeed with a 202, because GitHub
+does the work later. A merge succeeds with a 201, or with a 204 when
+there is nothing to merge. Declining an invitation succeeds with a 204
+or a 304, neither with a body. Removing apps, teams, users, or status
 check contexts from a protected branch succeeds with a 200 and a JSON
-list; every other DELETE succeeds with a 204 and no body.
+list; every other DELETE succeeds with a 204 and no body. Adding a
+collaborator succeeds with a 201 and the invitation, or a 204 and no
+body. Turning on a repository setting or updating a Pages site
+succeeds with a 204 and no body, and turning on vulnerability alerts
+may succeed with a 202 and no body; every other PUT succeeds with JSON.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
 		'repos/add-app-access-restrictions'        => [ 200 ],
+		'repos/add-collaborator'                   => [ 201, 204 ],
 		'repos/add-status-check-contexts'          => [ 200 ],
 		'repos/add-team-access-restrictions'       => [ 200 ],
 		'repos/add-user-access-restrictions'       => [ 200 ],
@@ -329,6 +350,10 @@ subtest 'success' => sub {
 		'repos/disable-immutable-releases'         => [ 204 ],
 		'repos/disable-private-vulnerability-reporting' => [ 204 ],
 		'repos/disable-vulnerability-alerts'       => [ 204 ],
+		'repos/enable-automated-security-fixes'    => [ 204 ],
+		'repos/enable-immutable-releases'          => [ 204 ],
+		'repos/enable-private-vulnerability-reporting' => [ 204 ],
+		'repos/enable-vulnerability-alerts'        => [ 202, 204 ],
 		'repos/generate-release-notes'             => [ 200 ],
 		'repos/merge'                              => [ 201, 204 ],
 		'repos/merge-upstream'                     => [ 200 ],
@@ -343,8 +368,18 @@ subtest 'success' => sub {
 		'repos/rename-branch'                      => [ 201 ],
 		'repos/request-pages-build'                => [ 201 ],
 		'repos/set-admin-branch-protection'        => [ 200 ],
+		'repos/set-app-access-restrictions'        => [ 200 ],
+		'repos/set-status-check-contexts'          => [ 200 ],
+		'repos/set-team-access-restrictions'       => [ 200 ],
+		'repos/set-user-access-restrictions'       => [ 200 ],
 		'repos/test-push-webhook'                  => [ 204 ],
 		'repos/transfer'                           => [ 202 ],
+		'repos/update-branch-protection'           => [ 200 ],
+		'repos/update-deployment-branch-policy'    => [ 200 ],
+		'repos/update-information-about-pages-site' => [ 204 ],
+		'repos/update-org-ruleset'                 => [ 200 ],
+		'repos/update-repo-ruleset'                => [ 200 ],
+		'repos/upload-release-asset'               => [ 201 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -366,20 +401,36 @@ subtest 'success' => sub {
 	foreach my $id ( sort grep { $implemented{$_}[0] =~ m/\ADELETE / } keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{media_types}, $delete_media_types{$id} // { 204 => [] }, "$id media types";
 		}
+
+	my %put_media_types = (
+		'repos/add-collaborator'                        => { 201 => [ 'application/json' ], 204 => [] },
+		'repos/create-or-update-file-contents'          => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
+		'repos/enable-automated-security-fixes'         => { 204 => [] },
+		'repos/enable-immutable-releases'               => { 204 => [] },
+		'repos/enable-private-vulnerability-reporting'  => { 204 => [] },
+		'repos/enable-vulnerability-alerts'             => { 202 => [], 204 => [] },
+		'repos/update-information-about-pages-site'     => { 204 => [] },
+		);
+
+	foreach my $id ( sort grep { $implemented{$_}[0] =~ m/\APUT / } keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{media_types}, $put_media_types{$id} // { 200 => [ 'application/json' ] }, "$id media types";
+		}
 	};
 
 =item * body parameters
 
-The POST and DELETE operations that send a body list what goes in it,
-in GitHub's order, and mark the values GitHub requires. Only the
-DELETE operations that remove apps, teams, users, or status check
-contexts from a protected branch send a body.
+The POST, DELETE, and PUT operations that send a body list what goes
+in it, in GitHub's order, and mark the values GitHub requires. Only
+the DELETE operations that remove apps, teams, users, or status check
+contexts from a protected branch send a body. The PUT operations that
+turn on a repository setting send none.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
 		'repos/add-app-access-restrictions'        => [ qw(apps) ],
+		'repos/add-collaborator'                   => [ qw(permission) ],
 		'repos/add-status-check-contexts'          => [ qw(contexts) ],
 		'repos/add-team-access-restrictions'       => [ qw(teams) ],
 		'repos/add-user-access-restrictions'       => [ qw(users) ],
@@ -426,6 +477,10 @@ subtest 'body parameters' => sub {
 		'repos/disable-immutable-releases'         => [],
 		'repos/disable-private-vulnerability-reporting' => [],
 		'repos/disable-vulnerability-alerts'       => [],
+		'repos/enable-automated-security-fixes'    => [],
+		'repos/enable-immutable-releases'          => [],
+		'repos/enable-private-vulnerability-reporting' => [],
+		'repos/enable-vulnerability-alerts'        => [],
 		'repos/generate-release-notes'             => [ qw(tag_name target_commitish previous_tag_name configuration_file_path) ],
 		'repos/merge'                              => [ qw(base head commit_message) ],
 		'repos/merge-upstream'                     => [ qw(branch) ],
@@ -440,8 +495,18 @@ subtest 'body parameters' => sub {
 		'repos/rename-branch'                      => [ qw(new_name) ],
 		'repos/request-pages-build'                => [],
 		'repos/set-admin-branch-protection'        => [],
+		'repos/set-app-access-restrictions'        => [ qw(apps) ],
+		'repos/set-status-check-contexts'          => [ qw(contexts) ],
+		'repos/set-team-access-restrictions'       => [ qw(teams) ],
+		'repos/set-user-access-restrictions'       => [ qw(users) ],
 		'repos/test-push-webhook'                  => [],
 		'repos/transfer'                           => [ qw(new_owner new_name team_ids) ],
+		'repos/update-branch-protection'           => [ qw(required_status_checks enforce_admins required_pull_request_reviews restrictions required_linear_history allow_force_pushes allow_deletions block_creations required_conversation_resolution lock_branch allow_fork_syncing) ],
+		'repos/update-deployment-branch-policy'    => [ qw(name) ],
+		'repos/update-information-about-pages-site' => [ qw(cname https_enforced build_type source) ],
+		'repos/update-org-ruleset'                 => [ qw(name target enforcement bypass_actors conditions rules) ],
+		'repos/update-repo-ruleset'                => [ qw(name target enforcement bypass_actors conditions rules) ],
+		'repos/upload-release-asset'               => [],
 		);
 
 	my %required = (
@@ -471,7 +536,13 @@ subtest 'body parameters' => sub {
 		'repos/remove-team-access-restrictions' => [ qw(teams) ],
 		'repos/remove-user-access-restrictions' => [ qw(users) ],
 		'repos/rename-branch'                   => [ qw(new_name) ],
+		'repos/set-app-access-restrictions'     => [ qw(apps) ],
+		'repos/set-status-check-contexts'       => [ qw(contexts) ],
+		'repos/set-team-access-restrictions'    => [ qw(teams) ],
+		'repos/set-user-access-restrictions'    => [ qw(users) ],
 		'repos/transfer'                        => [ qw(new_owner) ],
+		'repos/update-branch-protection'        => [ qw(required_status_checks enforce_admins required_pull_request_reviews restrictions) ],
+		'repos/update-deployment-branch-policy' => [ qw(name) ],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -483,8 +554,8 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-The POST and DELETE operations whose GitHub docs name a classic token
-scope list it. Creating or deleting a deployment needs
+The POST, DELETE, and PUT operations whose GitHub docs name a classic
+token scope list it. Creating or deleting a deployment needs
 C<repo_deployment>, which C<repo> includes, creating a repository from
 a template needs C<public_repo>, or C<repo> for a private one, and
 deleting a repository needs C<delete_repo>.
@@ -500,6 +571,8 @@ subtest 'scopes' => sub {
 		'repos/create-dispatch-event'             => [ 'repo' ],
 		'repos/create-for-authenticated-user'     => [ 'public_repo' ],
 		'repos/create-in-org'                     => [ 'public_repo' ],
+		'repos/create-or-update-environment'      => [ 'repo' ],
+		'repos/create-or-update-file-contents'    => [ 'repo' ],
 		'repos/create-pages-site'                 => [ 'repo' ],
 		'repos/create-using-template'             => [ 'public_repo' ],
 		'repos/delete'                            => [ 'delete_repo' ],
@@ -508,9 +581,11 @@ subtest 'scopes' => sub {
 		'repos/delete-deployment-branch-policy'   => [ 'repo' ],
 		'repos/delete-pages-site'                 => [ 'repo' ],
 		'repos/disable-deployment-protection-rule' => [ 'repo' ],
+		'repos/update-deployment-branch-policy'   => [ 'repo' ],
+		'repos/update-information-about-pages-site' => [ 'repo' ],
 		);
 
-	foreach my $id ( sort grep { $implemented{$_}[0] =~ m/\A(?:POST|DELETE) / } keys %implemented ) {
+	foreach my $id ( sort grep { $implemented{$_}[0] =~ m/\A(?:POST|DELETE|PUT) / } keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
 		}
 	};
@@ -518,34 +593,51 @@ subtest 'scopes' => sub {
 =item * base_url
 
 Uploading a release asset goes to C<https://uploads.github.com>, and no
-other operation has a C<base_url> of its own.
+other operation has a C<base_url> of its own. Its body is the asset's
+C<content>, sent byte for byte as C<application/octet-stream> unless
+C<content_type> names another media type, and no other operation has a
+C<content_type>.
 
 =cut
 
 subtest 'base_url' => sub {
 	my $endpoints = $class->endpoints;
-	is $endpoints->{'repos/upload-release-asset'}{base_url}, 'https://uploads.github.com', 'upload-release-asset base_url';
-	ok $endpoints->{'repos/upload-release-asset'}{stub}, 'upload-release-asset is still a stub';
+	my $upload    = $endpoints->{'repos/upload-release-asset'};
+	is $upload->{base_url}, 'https://uploads.github.com', 'upload-release-asset base_url';
+	is $upload->{content_type}, 'application/octet-stream', 'upload-release-asset content_type';
+	is_deeply
+		[ grep { $_->{in} eq 'raw' or $_->{in} eq 'header' } $upload->{parameters}->@* ],
+		[
+			{ name => 'content',      in => 'raw',    type => 'binary', required => false },
+			{ name => 'content_type', in => 'header', type => 'string', required => false, field => 'Content-Type' },
+		],
+		'upload-release-asset raw body and header';
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'query' } $upload->{parameters}->@* ],
+		[ qw(name label) ],
+		'upload-release-asset query parameters';
 
 	my @others = grep { $_ ne 'repos/upload-release-asset' and exists $endpoints->{$_}{base_url} } sort keys $endpoints->%*;
 	is_deeply \@others, [], 'no other entry has a base_url';
+
+	my @typed = grep { $_ ne 'repos/upload-release-asset' and exists $endpoints->{$_}{content_type} } sort keys $endpoints->%*;
+	is_deeply \@typed, [], 'no other entry has a content_type';
 	};
 
 =item * stubs
 
 Every other operation is a stub. It has every key of a full entry
 and C<stub>, and it lists each placeholder in its path as a required
-path parameter. Only the other two status check context operations
-are a C<list>, and only updating a Pages site has C<any_of>, which adds
-that key to the entry. Uploading a release asset has a C<base_url>.
-The operations that need more scopes for a private repository have
+path parameter. Only getting all status check contexts is a C<list>,
+which adds that key to the entry, and no stub has C<any_of>. The
+operations that need more scopes for a private repository have
 C<private_scopes>.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 117, 'has 117 stubs';
+	is scalar @stubs, 102, 'has 102 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -587,9 +679,10 @@ subtest 'Ghojo methods' => sub {
 =item * required values
 
 Without a required body value, or without one of the C<any_of> sets,
-each POST or DELETE operation returns a L<Ghojo::Error::Validation>
-and sends nothing. The operations with no required body value aren't
-here.
+each POST, DELETE, or PUT operation returns a
+L<Ghojo::Error::Validation> and sends nothing, and so does uploading a
+release asset without its C<name>. The operations with no required
+body or query value aren't here.
 
 =cut
 
@@ -622,7 +715,15 @@ subtest 'required values' => sub {
 		'repos/remove-team-access-restrictions' => [ @no_repo, branch => 'main' ],
 		'repos/remove-user-access-restrictions' => [ @no_repo, branch => 'main' ],
 		'repos/rename-branch'                   => [ @no_repo, branch => 'main' ],
+		'repos/set-app-access-restrictions'     => [ @no_repo, branch => 'main' ],
+		'repos/set-status-check-contexts'       => [ @no_repo, branch => 'main' ],
+		'repos/set-team-access-restrictions'    => [ @no_repo, branch => 'main' ],
+		'repos/set-user-access-restrictions'    => [ @no_repo, branch => 'main' ],
 		'repos/transfer'                        => [ @no_repo, new_name => 'ghojo' ],
+		'repos/update-branch-protection'        => [ @no_repo, branch => 'main', required_status_checks => undef, enforce_admins => undef, required_pull_request_reviews => undef ],
+		'repos/update-deployment-branch-policy' => [ @no_repo, environment_name => 'production', branch_policy_id => 1 ],
+		'repos/update-information-about-pages-site' => [ @no_repo ],
+		'repos/upload-release-asset'            => [ @no_repo, release_id => 1, content => 'ghojo' ],
 		);
 
 	my $test = Local::Test::Ghojo->new->ghojo_ok;
@@ -679,11 +780,12 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the test repository. Each POST operation,
-and each DELETE operation implemented with them, sent to a repository
-or organization that doesn't exist, gets a L<Ghojo::Error::NotFound>,
-so it reaches GitHub without changing anything. Declining an
-invitation has no repository in its path, so it names invitation 0,
-which can't exist.
+and each DELETE and PUT operation implemented with them, sent to a
+repository or organization that doesn't exist, gets a
+L<Ghojo::Error::NotFound>, so it reaches GitHub without changing
+anything. Declining an invitation has no repository in its path, so it
+names invitation 0, which can't exist. Uploading a release asset sends
+its bytes to C<uploads.github.com>.
 
 =cut
 
@@ -703,6 +805,7 @@ subtest 'authenticated' => sub {
 
 	my %calls = (
 		'repos/add-app-access-restrictions'        => [ @no_repo, branch => 'main', apps => [ 'ghojo' ] ],
+		'repos/add-collaborator'                   => [ @no_repo, username => 'ghojo-no-such-user' ],
 		'repos/add-status-check-contexts'          => [ @no_repo, branch => 'main', contexts => [ 'ghojo' ] ],
 		'repos/add-team-access-restrictions'       => [ @no_repo, branch => 'main', teams => [ 'ghojo' ] ],
 		'repos/add-user-access-restrictions'       => [ @no_repo, branch => 'main', users => [ 'ghojo' ] ],
@@ -749,6 +852,10 @@ subtest 'authenticated' => sub {
 		'repos/disable-immutable-releases'         => [ @no_repo ],
 		'repos/disable-private-vulnerability-reporting' => [ @no_repo ],
 		'repos/disable-vulnerability-alerts'       => [ @no_repo ],
+		'repos/enable-automated-security-fixes'    => [ @no_repo ],
+		'repos/enable-immutable-releases'          => [ @no_repo ],
+		'repos/enable-private-vulnerability-reporting' => [ @no_repo ],
+		'repos/enable-vulnerability-alerts'        => [ @no_repo ],
 		'repos/generate-release-notes'             => [ @no_repo, tag_name => 'v0.0.0' ],
 		'repos/merge'                              => [ @no_repo, base => 'main', head => 'ghojo' ],
 		'repos/merge-upstream'                     => [ @no_repo, branch => 'main' ],
@@ -763,8 +870,18 @@ subtest 'authenticated' => sub {
 		'repos/rename-branch'                      => [ @no_repo, branch => 'main', new_name => 'ghojo' ],
 		'repos/request-pages-build'                => [ @no_repo ],
 		'repos/set-admin-branch-protection'        => [ @no_repo, branch => 'main' ],
+		'repos/set-app-access-restrictions'        => [ @no_repo, branch => 'main', apps => [ 'ghojo' ] ],
+		'repos/set-status-check-contexts'          => [ @no_repo, branch => 'main', contexts => [ 'ghojo' ] ],
+		'repos/set-team-access-restrictions'       => [ @no_repo, branch => 'main', teams => [ 'ghojo' ] ],
+		'repos/set-user-access-restrictions'       => [ @no_repo, branch => 'main', users => [ 'ghojo' ] ],
 		'repos/test-push-webhook'                  => [ @no_repo, hook_id => 1 ],
 		'repos/transfer'                           => [ @no_repo, new_owner => 'ghojo-no-such-user' ],
+		'repos/update-branch-protection'           => [ @no_repo, branch => 'main', required_status_checks => undef, enforce_admins => undef, required_pull_request_reviews => undef, restrictions => undef ],
+		'repos/update-deployment-branch-policy'    => [ @no_repo, environment_name => 'production', branch_policy_id => 1, name => 'main' ],
+		'repos/update-information-about-pages-site' => [ @no_repo, build_type => 'workflow' ],
+		'repos/update-org-ruleset'                 => [ org => $no_org, ruleset_id => 1 ],
+		'repos/update-repo-ruleset'                => [ @no_repo, ruleset_id => 1 ],
+		'repos/upload-release-asset'               => [ @no_repo, release_id => 1, name => 'ghojo.txt', content => 'ghojo', content_type => 'text/plain' ],
 		);
 
 	foreach my $id ( sort keys %calls ) {

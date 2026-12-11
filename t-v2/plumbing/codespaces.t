@@ -10,8 +10,9 @@ codespaces.t - test Ghojo::Plumbing::Codespaces
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Codespaces>,
 check that calls with missing body values send nothing, then send
-each codespace POST and DELETE that has a placeholder in its path to
-a target that doesn't exist.
+each codespace POST and DELETE that has a placeholder in its path, and
+the PUT that sets who can use an organization's codespaces, to a
+target that doesn't exist.
 
 The tests that ask GitHub change nothing: every target is a
 repository, organization, user, or codespace that doesn't exist, so
@@ -53,9 +54,9 @@ my %implemented = (
 	'codespaces/add-repository-for-secret-for-authenticated-user'    => [ 'PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'codespaces/add-selected-repo-to-org-secret'                     => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'codespaces/create-for-authenticated-user'                       => [ 'POST /user/codespaces', $codespace, 201 ],
-	'codespaces/create-or-update-org-secret'                         => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}', undef, 201 ],
-	'codespaces/create-or-update-repo-secret'                        => [ 'PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}', undef, 201 ],
-	'codespaces/create-or-update-secret-for-authenticated-user'      => [ 'PUT /user/codespaces/secrets/{secret_name}', undef, 201 ],
+	'codespaces/create-or-update-org-secret'                         => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}', 'empty_object', 201 ],
+	'codespaces/create-or-update-repo-secret'                        => [ 'PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}', 'empty_object', 201 ],
+	'codespaces/create-or-update-secret-for-authenticated-user'      => [ 'PUT /user/codespaces/secrets/{secret_name}', 'empty_object', 201 ],
 	'codespaces/create-with-pr-for-authenticated-user'               => [ 'POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces', $codespace, 201 ],
 	'codespaces/create-with-repo-for-authenticated-user'             => [ 'POST /repos/{owner}/{repo}/codespaces', $codespace, 201 ],
 	'codespaces/delete-codespaces-access-users'                      => [ 'DELETE /orgs/{org}/codespaces/access/selected_users', undef, 204 ],
@@ -77,7 +78,8 @@ my %implemented = (
 	'codespaces/publish-for-authenticated-user'                      => [ 'POST /user/codespaces/{codespace_name}/publish', $codespace, 201 ],
 	'codespaces/remove-repository-for-secret-for-authenticated-user' => [ 'DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'codespaces/remove-selected-repo-from-org-secret'                => [ 'DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
-	'codespaces/set-codespaces-access-users'                         => [ 'POST /orgs/{org}/codespaces/access/selected_users', undef, 204 ],
+	'codespaces/set-codespaces-access'                               => [ 'PUT /orgs/{org}/codespaces/access', undef, 204 ],
+	'codespaces/set-codespaces-access-users'                         => [ 'POST/orgs/{org}/codespaces/access/selected_users', undef, 204 ],
 	'codespaces/set-repositories-for-secret-for-authenticated-user'  => [ 'PUT /user/codespaces/secrets/{secret_name}/repositories', undef, 204 ],
 	'codespaces/set-selected-repos-for-org-secret'                   => [ 'PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories', undef, 204 ],
 	'codespaces/start-for-authenticated-user'                        => [ 'POST /user/codespaces/{codespace_name}/start', $codespace, 200 ],
@@ -98,9 +100,10 @@ my %writes = (
 		scopes  => [ 'codespace' ],
 		},
 	'codespaces/delete-codespaces-access-users' => {
-		success => [ 204, 304 ],
-		body    => [ qw(selected_usernames) ],
-		scopes  => [ 'admin:org' ],
+		success  => [ 204, 304 ],
+		body     => [ qw(selected_usernames) ],
+		required => [ qw(selected_usernames) ],
+		scopes   => [ 'admin:org' ],
 		},
 	'codespaces/delete-for-authenticated-user' => {
 		success => [ 202, 304 ],
@@ -132,10 +135,17 @@ my %writes = (
 		body    => [ qw(name private) ],
 		scopes  => [ 'codespace' ],
 		},
+	'codespaces/set-codespaces-access' => {
+		success  => [ 204, 304 ],
+		body     => [ qw(visibility selected_usernames) ],
+		required => [ qw(visibility) ],
+		scopes   => [ 'admin:org' ],
+		},
 	'codespaces/set-codespaces-access-users' => {
-		success => [ 204, 304 ],
-		body    => [ qw(selected_usernames) ],
-		scopes  => [ 'admin:org' ],
+		success  => [ 204, 304 ],
+		body     => [ qw(selected_usernames) ],
+		required => [ qw(selected_usernames) ],
+		scopes   => [ 'admin:org' ],
 		},
 	'codespaces/start-for-authenticated-user' => {
 		success => [ 200, 304 ],
@@ -204,7 +214,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 33 implemented operations has its method and path, every
+Each of the 34 implemented operations has its method and path, every
 key of a full entry, what it returns, one of its success statuses, and
 a C<codespaces> doc link pinned to the API version. It lists each
 placeholder in its path as a required path parameter. Only getting a
@@ -298,7 +308,8 @@ subtest 'user scopes' => sub {
 
 =item * success
 
-Each codespace POST and DELETE lists its success statuses. Creating a
+Each codespace POST and DELETE, and the PUT that sets who can use an
+organization's codespaces, lists its success statuses. Creating a
 codespace succeeds with a 201, or a 202 when GitHub keeps working on
 it later, and an export always with a 202. Deleting a codespace
 succeeds with a 202, since GitHub deletes it later.
@@ -313,10 +324,12 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-Each codespace POST and DELETE lists what goes in its body, in
-GitHub's order. Adding users to or removing users from an
-organization's Codespaces access requires C<selected_usernames>, and
-no other body value is required.
+Each codespace POST and DELETE, and the PUT that sets who can use an
+organization's codespaces, lists what goes in its body, in GitHub's
+order. Adding users to or removing users from an organization's
+Codespaces access requires C<selected_usernames>, setting who can use
+an organization's codespaces requires C<visibility>, and no other body
+value is required.
 
 =cut
 
@@ -326,15 +339,15 @@ subtest 'body parameters' => sub {
 		is_deeply [ map { $_->{name} } @body ], $writes{$id}{body}, "$id body parameters";
 		is_deeply
 			[ map { $_->{name} } grep { $_->{required} } @body ],
-			( $id =~ m{-codespaces-access-users\z} ? [ 'selected_usernames' ] : [] ),
+			$writes{$id}{required} // [],
 			"$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-The organization's codespace POSTs and DELETEs need the C<admin:org>
-scope, and the token user's need the C<codespace> scope.
+The organization's codespace POSTs, PUT and DELETEs need the
+C<admin:org> scope, and the token user's need the C<codespace> scope.
 
 =cut
 
@@ -356,6 +369,9 @@ sends nothing.
 subtest 'validation' => sub {
 	Local::Test::Ghojo->new
 		->ghojo_ok
+
+		->call_ok( codespaces_set_codespaces_access => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( codespaces_set_codespaces_access_users => org => $missing_org )
 		->error_isa_ok( 'Ghojo::Error::Validation' )
@@ -386,7 +402,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 15, 'has 15 stubs';
+	is scalar @stubs, 14, 'has 14 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -424,7 +440,8 @@ subtest 'Ghojo methods' => sub {
 =item * authenticated
 
 With the token, each codespace POST and DELETE with a placeholder in
-its path goes to a repository, organization, user, or codespace that
+its path, and the PUT that sets who can use an organization's
+codespaces, goes to a repository, organization, user, or codespace that
 doesn't exist, and GitHub answers 404. None of them can create, start,
 stop, publish, export, or delete a real codespace, or change who can
 use an organization's codespaces.
@@ -463,6 +480,10 @@ subtest 'authenticated' => sub {
 		->http_status_is( 404 )
 
 		->call_ok( codespaces_stop_in_organization => org => $missing_org, username => $missing_user, codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_set_codespaces_access => org => $missing_org, visibility => 'disabled' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

@@ -424,7 +424,6 @@ my %Endpoints = (
 	'pulls/merge-async' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true  },
@@ -567,7 +566,6 @@ my %Endpoints = (
 	'pulls/update-branch' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/update-branch',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
@@ -913,9 +911,15 @@ C<direct_merge> or C<merge_queue>); C<sha>, the head the pull request
 must still have; C<bypass_rules>, to skip the repository rules the
 token user may bypass; and, for a direct merge only, C<commit_title>,
 C<commit_message> and C<merge_method> (C<merge>, C<squash> or
-C<rebase>). It returns a
-L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>, which has the
-C<uuid> to check on a merge that hasn't finished. Not implemented yet.
+C<rebase>). It requires the C<owner>, C<repo> and C<pull_number>. A
+success holds a
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>. If the pull
+request is already merged or already in a merge queue, GitHub answers
+200 and its C<status> is C<merged> or C<enqueued>. Otherwise GitHub
+answers 202, its C<status> is C<pending>, and the merge happens later;
+its C<details> has the C<uuid> to give to
+C<pulls/get-merge-async-result>. If a merge request is already
+pending, GitHub answers 409 and makes no new request.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#merge-a-pull-request-asynchronously>
 
@@ -974,9 +978,11 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-r
 
 C<PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch>. Update
 a pull request branch by merging its base branch into it, optionally
-only if its head is still C<expected_head_sha>. It returns a
-L<Ghojo::Type::Repository::PullRequest::UpdateBranchResult>. Not
-implemented yet.
+only if its head is still C<expected_head_sha>. It requires the
+C<owner>, C<repo> and C<pull_number>. GitHub answers 202: the branch
+is updated later. A success holds a
+L<Ghojo::Type::Repository::PullRequest::UpdateBranchResult> with
+GitHub's C<message> and the pull request's C<url>.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#update-a-pull-request-branch>
 

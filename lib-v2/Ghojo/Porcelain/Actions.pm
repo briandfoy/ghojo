@@ -246,6 +246,35 @@ Approve or reject the deployments a workflow run is waiting on. STATE
 is C<approved> or C<rejected>. The success holds the deployments, as
 L<Ghojo::Type::Repository::Deployment> objects.
 
+=item * actions_set_custom_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
+
+Replace the custom labels on an organization's self-hosted runner with
+the labels in ARRAY_REF. An empty ARRAY_REF removes them all. The
+success holds all of the runner's labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_set_custom_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
+
+Replace the custom labels on a repository's self-hosted runner with
+the labels in ARRAY_REF. An empty ARRAY_REF removes them all. The
+success holds all of the runner's labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_set_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO, use_default => BOOLEAN [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
+
+Set a repository's customization template for the OIDC subject claim.
+It succeeds with no object.
+
+=item * actions_update_org_actions_policy( org => ORG, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Update one of an organization's Actions policies, as a
+L<Ghojo::Type::Actions::Policy>.
+
+=item * actions_update_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
+
+Update one of a repository's Actions policies, as a
+L<Ghojo::Type::Actions::Policy>.
+
 =back
 
 Each of these succeeds with no object. This response returns no
@@ -253,10 +282,24 @@ message body.
 
 =over 4
 
+=item * actions_add_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
+
+Give a repository access to an organization's self-hosted runner
+group. The group's visibility must be C<selected>.
+
 =item * actions_add_selected_repo_to_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
 
 Give the repository with ID access to the organization's Actions
 secret NAME.
+
+=item * actions_add_selected_repo_to_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
+
+Give a repository access to the organization's variable NAME. The
+variable's visibility must be C<selected>.
+
+=item * actions_add_self_hosted_runner_to_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
+
+Add a self-hosted runner to an organization's runner group.
 
 =item * actions_create_or_update_environment_secret( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID )
 
@@ -359,6 +402,25 @@ repositories.
 Remove a repository from the ones that can use an organization's
 self-hosted runners.
 
+=item * actions_disable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
+
+Disable a workflow. WORKFLOW_ID is the workflow's ID or its file name.
+
+=item * actions_enable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
+
+Add a repository to the ones that can use GitHub Actions in an
+organization. The organization must allow Actions only in selected
+repositories.
+
+=item * actions_enable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
+
+Add a repository to the ones that can use an organization's
+self-hosted runners.
+
+=item * actions_enable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
+
+Enable a workflow. WORKFLOW_ID is the workflow's ID or its file name.
+
 =item * actions_remove_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
 
 Take away a repository's access to an organization's self-hosted
@@ -385,10 +447,135 @@ Review the custom deployment protection rules for a workflow run in
 ENVIRONMENT. It needs at least one of STATE, C<approved> or
 C<rejected>, and COMMENT.
 
+=item * actions_set_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
+
+Set the most days an enterprise's repositories may keep Actions
+caches.
+
+=item * actions_set_actions_cache_retention_limit_for_organization( org => ORG [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
+
+Set the most days an organization's repositories may keep Actions
+caches.
+
+=item * actions_set_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
+
+Set the most days a repository keeps Actions caches.
+
+=item * actions_set_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
+
+Set the most gigabytes of Actions caches each of an enterprise's
+repositories may keep.
+
+=item * actions_set_actions_cache_storage_limit_for_organization( org => ORG [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
+
+Set the most gigabytes of Actions caches each of an organization's
+repositories may keep.
+
+=item * actions_set_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
+
+Set the most gigabytes of Actions caches a repository keeps.
+
+=item * actions_set_allowed_actions_organization( org => ORG [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
+
+Set the actions and reusable workflows an organization allows. The
+organization's C<allowed_actions> policy must be C<selected>.
+
+=item * actions_set_allowed_actions_repository( owner => OWNER, repo => REPO [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
+
+Set the actions and reusable workflows a repository allows. The
+repository's C<allowed_actions> policy must be C<selected>.
+
+=item * actions_set_artifact_and_log_retention_settings_organization( org => ORG, days => DAYS )
+
+Set how many days an organization keeps artifacts, logs, checks,
+workflow runs and commit statuses.
+
+=item * actions_set_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO, days => DAYS )
+
+Set how many days a repository keeps artifacts, logs, checks,
+workflow runs and commit statuses.
+
+=item * actions_set_fork_pr_contributor_approval_permissions_organization( org => ORG, approval_policy => APPROVAL_POLICY )
+
+Set when workflow runs from fork pull request contributors in an
+organization need a maintainer's approval.
+
+=item * actions_set_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO, approval_policy => APPROVAL_POLICY )
+
+Set when workflow runs from fork pull request contributors in a
+repository need a maintainer's approval.
+
+=item * actions_set_github_actions_default_workflow_permissions_organization( org => ORG [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
+
+Set an organization's default permissions for the C<GITHUB_TOKEN>, and
+whether GitHub Actions can approve pull requests.
+
+=item * actions_set_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
+
+Set a repository's default permissions for the C<GITHUB_TOKEN>, and
+whether GitHub Actions can approve pull requests.
+
+=item * actions_set_github_actions_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
+
+Set which of an organization's repositories can use GitHub Actions,
+and which actions they may run.
+
+=item * actions_set_github_actions_permissions_repository( owner => OWNER, repo => REPO, enabled => BOOLEAN [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
+
+Set whether a repository can use GitHub Actions, and which actions it
+may run.
+
+=item * actions_set_private_repo_fork_pr_workflows_settings_organization( org => ORG, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
+
+Set an organization's settings for fork pull request workflows in
+private repositories.
+
+=item * actions_set_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
+
+Set a private repository's settings for fork pull request workflows.
+
+=item * actions_set_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use an organization's
+self-hosted runner group with the repositories with those IDs.
+
 =item * actions_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
 
 Replace the list of repositories that can use the organization's
 Actions secret NAME with the repositories with those IDs.
+
+=item * actions_set_selected_repos_for_org_variable( org => ORG, name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use the organization's
+variable NAME with the repositories with those IDs. The variable's
+visibility must be C<selected>.
+
+=item * actions_set_selected_repositories_enabled_github_actions_organization( org => ORG, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use GitHub Actions in an
+organization with the repositories with those IDs. The organization
+must allow Actions only in selected repositories.
+
+=item * actions_set_selected_repositories_self_hosted_runners_organization( org => ORG, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use an organization's
+self-hosted runners with the repositories with those IDs.
+
+=item * actions_set_self_hosted_runners_in_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runners => ARRAY_REF )
+
+Replace the self-hosted runners in an organization's runner group with
+the runners whose IDs are in ARRAY_REF.
+
+=item * actions_set_self_hosted_runners_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES )
+
+Set which of an organization's repositories can use self-hosted
+runners: C<all>, C<selected> or C<none>.
+
+=item * actions_set_workflow_access_to_repository( owner => OWNER, repo => REPO, access_level => ACCESS_LEVEL )
+
+Set how much access workflows outside a private repository have to
+its actions and reusable workflows: C<none>, C<user> or
+C<organization>.
 
 =back
 
@@ -398,23 +585,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * actions_add_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
-
-Give a repository access to an organization's self-hosted runner
-group.
-
-=item * actions_add_selected_repo_to_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
-
-Give a repository access to an organization variable.
-
-=item * actions_add_self_hosted_runner_to_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
-
-Add a self-hosted runner to an organization's runner group.
-
-=item * actions_disable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
-
-Disable a workflow.
 
 =item * actions_download_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID, archive_format => ARCHIVE_FORMAT )
 
@@ -435,20 +605,6 @@ Download the logs for one attempt of a workflow run.
 =item * actions_download_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Download a workflow run's logs.
-
-=item * actions_enable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
-
-Add a repository to the ones that can use GitHub Actions in an
-organization.
-
-=item * actions_enable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
-
-Add a repository to the ones that can use an organization's
-self-hosted runners.
-
-=item * actions_enable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
-
-Enable a workflow.
 
 =item * actions_get_actions_cache_list( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, ref => REF, key => KEY, sort => SORT, direction => DIRECTION ] )
 
@@ -796,125 +952,6 @@ List a workflow's runs.
 
 List a repository's workflow runs.
 
-=item * actions_set_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
-
-Set an enterprise's Actions cache retention limit.
-
-=item * actions_set_actions_cache_retention_limit_for_organization( org => ORG [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
-
-Set an organization's Actions cache retention limit.
-
-=item * actions_set_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
-
-Set a repository's Actions cache retention limit.
-
-=item * actions_set_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
-
-Set an enterprise's Actions cache storage limit.
-
-=item * actions_set_actions_cache_storage_limit_for_organization( org => ORG [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
-
-Set an organization's Actions cache storage limit.
-
-=item * actions_set_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO [, max_cache_size_gb => MAX_CACHE_SIZE_GB ] )
-
-Set a repository's Actions cache storage limit.
-
-=item * actions_set_allowed_actions_organization( org => ORG [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
-
-Set the actions and reusable workflows an organization allows.
-
-=item * actions_set_allowed_actions_repository( owner => OWNER, repo => REPO [, github_owned_allowed => BOOLEAN, verified_allowed => BOOLEAN, patterns_allowed => ARRAY_REF ] )
-
-Set the actions and reusable workflows a repository allows.
-
-=item * actions_set_artifact_and_log_retention_settings_organization( org => ORG, days => DAYS )
-
-Set an organization's artifact and log retention settings.
-
-=item * actions_set_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO, days => DAYS )
-
-Set a repository's artifact and log retention settings.
-
-=item * actions_set_custom_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, labels => ARRAY_REF )
-
-Replace the custom labels on an organization's self-hosted runner.
-
-=item * actions_set_custom_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, labels => ARRAY_REF )
-
-Replace the custom labels on a repository's self-hosted runner.
-
-=item * actions_set_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO, use_default => BOOLEAN [, include_claim_keys => ARRAY_REF, use_immutable_subject => BOOLEAN ] )
-
-Set a repository's customization template for the OIDC subject claim.
-
-=item * actions_set_fork_pr_contributor_approval_permissions_organization( org => ORG, approval_policy => APPROVAL_POLICY )
-
-Set an organization's approval settings for workflow runs from fork
-pull request contributors.
-
-=item * actions_set_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO, approval_policy => APPROVAL_POLICY )
-
-Set a repository's approval settings for workflow runs from fork pull
-request contributors.
-
-=item * actions_set_github_actions_default_workflow_permissions_organization( org => ORG [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
-
-Set an organization's default workflow permissions.
-
-=item * actions_set_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO [, default_workflow_permissions => DEFAULT_WORKFLOW_PERMISSIONS, can_approve_pull_request_reviews => BOOLEAN ] )
-
-Set a repository's default workflow permissions.
-
-=item * actions_set_github_actions_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
-
-Set an organization's GitHub Actions permissions.
-
-=item * actions_set_github_actions_permissions_repository( owner => OWNER, repo => REPO, enabled => BOOLEAN [, allowed_actions => ALLOWED_ACTIONS, sha_pinning_required => BOOLEAN ] )
-
-Set a repository's GitHub Actions permissions.
-
-=item * actions_set_private_repo_fork_pr_workflows_settings_organization( org => ORG, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
-
-Set an organization's settings for fork pull request workflows in
-private repositories.
-
-=item * actions_set_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO, run_workflows_from_fork_pull_requests => BOOLEAN [, send_write_tokens_to_workflows => BOOLEAN, send_secrets_and_variables => BOOLEAN, require_approval_for_fork_pr_workflows => BOOLEAN ] )
-
-Set a private repository's settings for fork pull request workflows.
-
-=item * actions_set_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use an organization's
-self-hosted runner group.
-
-=item * actions_set_selected_repos_for_org_variable( org => ORG, name => NAME, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use an organization
-variable.
-
-=item * actions_set_selected_repositories_enabled_github_actions_organization( org => ORG, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use GitHub Actions in an
-organization.
-
-=item * actions_set_selected_repositories_self_hosted_runners_organization( org => ORG, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use an organization's
-self-hosted runners.
-
-=item * actions_set_self_hosted_runners_in_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runners => ARRAY_REF )
-
-Replace the self-hosted runners in an organization's runner group.
-
-=item * actions_set_self_hosted_runners_permissions_organization( org => ORG, enabled_repositories => ENABLED_REPOSITORIES )
-
-Set an organization's self-hosted runner settings.
-
-=item * actions_set_workflow_access_to_repository( owner => OWNER, repo => REPO, access_level => ACCESS_LEVEL )
-
-Set how much access workflows outside a repository have to it.
-
 =item * actions_update_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME [, value => VALUE ] )
 
 Update an environment variable.
@@ -923,17 +960,9 @@ Update an environment variable.
 
 Update one of an organization's GitHub-hosted runners.
 
-=item * actions_update_org_actions_policy( org => ORG, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Update one of an organization's Actions policies.
-
 =item * actions_update_org_variable( org => ORG, name => NAME [, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
 
 Update an organization variable.
-
-=item * actions_update_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID [, name => NAME, enforcement => ENFORCEMENT, conditions => HASH_REF, rules => ARRAY_REF ] )
-
-Update one of a repository's Actions policies.
 
 =item * actions_update_repo_variable( owner => OWNER, repo => REPO, name => NAME [, value => VALUE ] )
 

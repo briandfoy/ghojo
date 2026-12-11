@@ -126,6 +126,11 @@ L<Ghojo::Type::Organization::Role>.
 List the organizations on GitHub, in the order they were created, as
 a list of L<Ghojo::Type::Organization> objects.
 
+=item * orgs_list_attestations_bulk( org => ORG, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
+
+Get one page of ORG's artifact attestations for several subject
+digests, as a L<Ghojo::Type::Attestation::BulkList>.
+
 =item * orgs_list_blocked_users( org => ORG [, per_page => N, page => N ] )
 
 List the users ORG blocks, as a list of L<Ghojo::Type::User> objects.
@@ -292,6 +297,11 @@ Turn a security feature on or off for every eligible repository in
 ORG. GitHub starts the change and finishes it later. GitHub has
 deprecated this in favor of code security configurations.
 
+=item * orgs_enable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
+
+Add the repository to ORG's selected repositories for immutable
+releases.
+
 =item * orgs_external_properties_for_repos_delete_organization_values( org => ORG, property_name => NAME )
 
 Remove one external custom property's values from all of ORG's
@@ -342,6 +352,14 @@ Take one of ORG's organization roles away from the team.
 =item * orgs_revoke_org_role_user( org => ORG, username => USERNAME, role_id => ID )
 
 Take one of ORG's organization roles away from USERNAME.
+
+=item * orgs_set_immutable_releases_settings( org => ORG, enforced_repositories => POLICY [, selected_repository_ids => ARRAY_REF ] )
+
+Set ORG's immutable releases settings.
+
+=item * orgs_set_immutable_releases_settings_repositories( org => ORG, selected_repository_ids => ARRAY_REF )
+
+Set ORG's selected repositories for immutable releases.
 
 =item * orgs_set_public_membership_for_authenticated_user( org => ORG, username => USERNAME )
 
@@ -409,10 +427,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * orgs_custom_properties_for_repos_get_organization_values( org => ORG [, per_page => N, page => N, repository_query => QUERY ] )
 
 List the custom property values of an organization's repositories.
-
-=item * orgs_enable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
-
-Add a repository to an organization's immutable releases.
 
 =item * orgs_external_properties_for_repos_create_or_update_organization_values( org => ORG, repository_names => ARRAY_REF, properties => ARRAY_REF )
 
@@ -486,11 +500,6 @@ List the repositories with artifact attestations in an organization.
 
 List an organization's artifact attestations for a subject digest.
 
-=item * orgs_list_attestations_bulk( org => ORG, subject_digests => ARRAY_REF [, predicate_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
-
-List an organization's artifact attestations for several subject
-digests.
-
 =item * orgs_list_issue_fields( org => ORG )
 
 List an organization's issue fields.
@@ -530,15 +539,6 @@ List the deliveries for an organization webhook.
 =item * orgs_list_webhooks( org => ORG [, per_page => N, page => N ] )
 
 List an organization's webhooks.
-
-=item * orgs_set_immutable_releases_settings( org => ORG, enforced_repositories => POLICY [, selected_repository_ids => ARRAY_REF ] )
-
-Set an organization's immutable releases settings.
-
-=item * orgs_set_immutable_releases_settings_repositories( org => ORG, selected_repository_ids => ARRAY_REF )
-
-Set the repositories selected for an organization's immutable
-releases.
 
 =item * orgs_update( org => ORG [, ... ] )
 

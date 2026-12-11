@@ -335,7 +335,6 @@ my %Endpoints = (
 	'code-security/set-configuration-as-default' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/code-security/configurations/{configuration_id}/defaults',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                   in => 'path', type => 'string',  required => true  },
 			{ name => 'configuration_id',      in => 'path', type => 'integer', required => true  },
@@ -353,7 +352,6 @@ my %Endpoints = (
 	'code-security/set-configuration-as-default-for-enterprise' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',            in => 'path', type => 'string',  required => true  },
 			{ name => 'configuration_id',      in => 'path', type => 'integer', required => true  },
@@ -772,12 +770,16 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 
 C<PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults>.
 Make a code security configuration the organization's default for new
-repositories. It takes C<default_for_new_repos>, the kind of new
+repositories. Both C<org> and C<configuration_id> are required. It
+takes the optional C<default_for_new_repos>, the kind of new
 repository it applies to: C<all>, C<none>, C<private_and_internal> or
 C<public>. The token user must be an administrator or security manager
-of the organization. It returns a
-L<Ghojo::Type::CodeSecurity::DefaultConfiguration>. Not implemented
-yet.
+of the organization. A success holds a
+L<Ghojo::Type::CodeSecurity::DefaultConfiguration> with the
+configuration and the kind of new repository it now applies to. A
+classic token needs the C<write:org> scope, and also
+C<admin:enterprise> to make an enterprise-enforced configuration the
+default.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#set-a-code-security-configuration-as-a-default-for-an-organization>
 
@@ -786,11 +788,13 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 C<PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults>.
 Make a code security configuration the default for new repositories in
 the enterprise's organizations that don't have a default of their own.
-It takes C<default_for_new_repos>, the kind of new repository it
+Both C<enterprise> and C<configuration_id> are required. It takes the
+optional C<default_for_new_repos>, the kind of new repository it
 applies to: C<all>, C<none>, C<private_and_internal> or C<public>.
-The token user must be an administrator of the enterprise. It returns
-a L<Ghojo::Type::CodeSecurity::DefaultConfiguration>. Not implemented
-yet.
+The token user must be an administrator of the enterprise. A success
+holds a L<Ghojo::Type::CodeSecurity::DefaultConfiguration> with the
+configuration and the kind of new repository it now applies to. A
+classic token needs the C<admin:enterprise> scope.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#set-a-code-security-configuration-as-a-default-for-an-enterprise>
 

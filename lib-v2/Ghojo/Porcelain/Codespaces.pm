@@ -128,6 +128,12 @@ Create a repository from the token user's unpublished codespace
 CODESPACE, and get the L<Ghojo::Type::Codespace> with its new
 repository.
 
+=item * codespaces_set_codespaces_access( org => ORG, visibility => VISIBILITY [, selected_usernames => ARRAY_REF ] )
+
+Set who in an organization can use Codespaces. GitHub requires
+SELECTED_USERNAMES when VISIBILITY is C<selected_members>. This
+response returns no message body.
+
 =item * codespaces_set_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
 
 Add users to the organization's Codespaces access, so the
@@ -279,10 +285,6 @@ Get the default attributes for a new codespace in a repository.
 =item * codespaces_repo_machines_for_authenticated_user( owner => OWNER, repo => REPO [, location => LOCATION, client_ip => IP, ref => REF ] )
 
 List the machine types available for a repository.
-
-=item * codespaces_set_codespaces_access( org => ORG, visibility => VISIBILITY [, selected_usernames => ARRAY_REF ] )
-
-Set who in an organization can use Codespaces.
 
 =item * codespaces_update_for_authenticated_user( codespace_name => CODESPACE [, machine => MACHINE, display_name => NAME, recent_folders => ARRAY_REF ] )
 

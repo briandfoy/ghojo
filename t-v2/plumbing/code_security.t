@@ -34,18 +34,21 @@ use Local::Test::Ghojo;
 my $class = 'Ghojo::Plumbing::CodeSecurity';
 
 my $configuration = 'Ghojo::Type::CodeSecurity::Configuration';
+my $default       = 'Ghojo::Type::CodeSecurity::DefaultConfiguration';
 
 my $missing_org        = 'ghojo-no-such-org';
 my $missing_enterprise = 'ghojo-no-such-enterprise';
 
 my %implemented = (
-	'code-security/attach-configuration'                => [ 'POST /orgs/{org}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
-	'code-security/attach-enterprise-configuration'     => [ 'POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
-	'code-security/create-configuration'                => [ 'POST /orgs/{org}/code-security/configurations', $configuration ],
-	'code-security/create-configuration-for-enterprise' => [ 'POST /enterprises/{enterprise}/code-security/configurations', $configuration ],
-	'code-security/delete-configuration'                => [ 'DELETE /orgs/{org}/code-security/configurations/{configuration_id}', undef ],
-	'code-security/delete-configuration-for-enterprise' => [ 'DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}', undef ],
-	'code-security/detach-configuration'                => [ 'DELETE /orgs/{org}/code-security/configurations/detach', undef ],
+	'code-security/attach-configuration'                        => [ 'POST /orgs/{org}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
+	'code-security/attach-enterprise-configuration'             => [ 'POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
+	'code-security/create-configuration'                        => [ 'POST /orgs/{org}/code-security/configurations', $configuration ],
+	'code-security/create-configuration-for-enterprise'         => [ 'POST /enterprises/{enterprise}/code-security/configurations', $configuration ],
+	'code-security/delete-configuration'                        => [ 'DELETE /orgs/{org}/code-security/configurations/{configuration_id}', undef ],
+	'code-security/delete-configuration-for-enterprise'         => [ 'DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}', undef ],
+	'code-security/detach-configuration'                        => [ 'DELETE /orgs/{org}/code-security/configurations/detach', undef ],
+	'code-security/set-configuration-as-default'                => [ 'PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults', $default ],
+	'code-security/set-configuration-as-default-for-enterprise' => [ 'PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults', $default ],
 	);
 
 my %writes = (
@@ -125,6 +128,18 @@ my %writes = (
 		required => [ qw(selected_repository_ids) ],
 		scopes   => [ 'write:org' ],
 		},
+	'code-security/set-configuration-as-default' => {
+		success  => [ 200 ],
+		body     => [ qw(default_for_new_repos) ],
+		required => [],
+		scopes   => [ 'write:org' ],
+		},
+	'code-security/set-configuration-as-default-for-enterprise' => {
+		success  => [ 200 ],
+		body     => [ qw(default_for_new_repos) ],
+		required => [],
+		scopes   => [ 'admin:enterprise' ],
+		},
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -158,13 +173,15 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the seven implemented operations has its method and path,
+Each of the nine implemented operations has its method and path,
 every key of a full entry, the type it returns, and a C<code-security>
 doc link pinned to the API version. It lists each placeholder in its
 path as a required path parameter. The two that attach a configuration
 return C<empty_object>, since GitHub's 202 body is C<{}>, the two that
-create one return a L<Ghojo::Type::CodeSecurity::Configuration>, and
-the three that delete or detach one return nothing.
+create one return a L<Ghojo::Type::CodeSecurity::Configuration>, the
+two that make one a default return a
+L<Ghojo::Type::CodeSecurity::DefaultConfiguration>, and the three that
+delete or detach one return nothing.
 
 =cut
 
@@ -190,8 +207,9 @@ subtest 'implemented' => sub {
 =item * success
 
 Attaching a configuration succeeds with a 202, because GitHub does
-the work later, creating one succeeds with a 201, and deleting or
-detaching one succeeds with a 204.
+the work later, creating one succeeds with a 201, making one a default
+succeeds with a 200, and deleting or detaching one succeeds with a
+204.
 
 =cut
 
@@ -268,7 +286,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 13, 'has 13 stubs';
+	is scalar @stubs, 11, 'has 11 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -335,7 +353,8 @@ subtest 'Ghojo methods' => sub {
 
 With the token, each implemented operation goes to an organization or
 enterprise that doesn't exist, and GitHub answers 404. None of them
-can attach, create, delete or detach a real configuration.
+can attach, create, delete, detach or set as a default a real
+configuration.
 
 =cut
 
@@ -371,6 +390,14 @@ subtest 'authenticated' => sub {
 		->http_status_is( 404 )
 
 		->call_ok( code_security_detach_configuration => org => $missing_org, selected_repository_ids => [ 1 ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_set_configuration_as_default => org => $missing_org, configuration_id => 1, default_for_new_repos => 'all' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_set_configuration_as_default_for_enterprise => enterprise => $missing_enterprise, configuration_id => 1, default_for_new_repos => 'all' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

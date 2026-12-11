@@ -7,7 +7,7 @@ no warnings qw(experimental::builtin);
 use Mojo::Promise;
 use Mojo::URL;
 use Mojo::UserAgent;
-use Mojo::Util qw(url_escape);
+use Mojo::Util qw(encode url_escape);
 
 use Ghojo::Error::Mismatch;
 use Ghojo::Error::MissingScope;
@@ -103,17 +103,24 @@ body parameters, such as C<title>. Body values go to GitHub as a JSON
 object; Perl's C<true> and C<false> go as JSON booleans. An endpoint
 without body parameters sends no body. A query or body parameter with a
 C<field> goes to GitHub under that name instead of its own, so an
-argument such as C<new_name> can be sent as C<name>. The request goes
+argument such as C<new_name> can be sent as C<name>. An endpoint
+whose body isn't JSON, such as plain text or a file, has a C<raw>
+parameter instead: its value is the whole body, sent as UTF-8 if its
+type is C<string> or byte for byte if its type is C<binary>, with the
+endpoint's C<content_type> as its C<Content-Type>. A C<header>
+parameter's value goes to GitHub as the request header named by its
+C<field>, such as C<Content-Type>, and replaces the header the engine
+would send. The request goes
 to the engine's C<base_url>, unless ENDPOINT has a C<base_url> of its
 own, such as C<https://uploads.github.com>; then it goes there, with the
 same token.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or holding nothing for an endpoint whose response has
-no body. A 204 always holds nothing, even for an endpoint that has a
-type for its other statuses. An endpoint's C<media_types> is either a
-hash that maps each status to its list of media types, or one list for
-every status. When none of the media types for the status is JSON,
+no body. A 204 or 205 always holds nothing, even for an endpoint that
+has a type for its other statuses. An endpoint's C<media_types> is
+either a hash that maps each status to its list of media types, or one
+list for every status. When none of the media types for the status is JSON,
 such as C<text/html>, the success holds one of the endpoint's type,
 made from the whole response as its C<content>.
 When the response is a list, the success holds one of the
@@ -185,10 +192,11 @@ if it didn't send the file.
 
 GitHub answered with a status the endpoint doesn't expect, with a
 body that isn't the endpoint's type or a list of it, or with a body
-when the endpoint expects none or the status is 204. For an endpoint
-whose C<returns> is C<empty_object>, anything but C<{}>, including no
-body, a C<null>, or an object with fields, is a mismatch. A list of anything but JSON objects,
-such as plain strings, is a mismatch, except for an endpoint whose
+when the endpoint expects none or the status is 204 or 205. For an
+endpoint whose C<returns> is C<empty_object>, anything but C<{}>,
+including no body, a C<null>, or an object with fields, is a mismatch.
+A list of anything but JSON objects, such as plain strings, is a
+mismatch, except for an endpoint whose
 C<list> is true; for that endpoint, a body that isn't a list, or a
 list with anything but plain values, such as JSON objects, nulls, or
 booleans, is a mismatch. A 302 with no C<Location> header is a
@@ -233,6 +241,8 @@ sub request_p ( $self, $endpoint, %args ) {
 	my %given_body      = map { $_->{name} => true } grep { exists $args{ $_->{name} } } @body_parameters;
 	my %query;
 	my %body;
+	my %header;
+	my $raw;
 	foreach my $parameter ( $endpoint->{parameters}->@* ) {
 		next if $parameter->{in} eq 'path';
 		my $name = $parameter->{name};
@@ -249,6 +259,13 @@ sub request_p ( $self, $endpoint, %args ) {
 		elsif( $parameter->{in} eq 'body' ) {
 			$body{$field} = delete $args{$name};
 			}
+		elsif( $parameter->{in} eq 'raw' ) {
+			$raw = delete $args{$name};
+			$raw = encode( 'UTF-8', $raw ) if $parameter->{type} eq 'string';
+			}
+		elsif( $parameter->{in} eq 'header' ) {
+			$header{$field} = delete $args{$name};
+			}
 		}
 
 	push @errors, map { "Unknown argument <$_>" } sort keys %args;
@@ -261,8 +278,14 @@ sub request_p ( $self, $endpoint, %args ) {
 
 	my $base = defined $endpoint->{base_url} ? Mojo::URL->new( $endpoint->{base_url} ) : $self->{base_url}->clone;
 	my $url  = $base->path( $path )->query( \%query );
-	my @body = @body_parameters ? ( json => \%body ) : ();
-	my $tx   = $self->{ua}->build_tx( $endpoint->{method} => $url => $self->_headers => @body );
+	my $headers = $self->_headers;
+	my @body    = @body_parameters ? ( json => \%body ) : ();
+	if( defined $raw ) {
+		$headers->{'Content-Type'} = $endpoint->{content_type} if defined $endpoint->{content_type};
+		@body = ( $raw );
+		}
+	$headers->{$_} = $header{$_} for keys %header;
+	my $tx = $self->{ua}->build_tx( $endpoint->{method} => $url => $headers => @body );
 
 	$self->{ua}->start_p( $tx )
 		->then( sub ( $tx ) {
@@ -358,8 +381,8 @@ sub _result ( $self, $endpoint, $res ) {
 		return Ghojo::Result::Base->new( objects => [ $code == 404 ? false : true ] );
 		}
 
-	# No Content has no body, even for an endpoint with a type
-	if( $code == 204 or ! defined $endpoint->{returns} ) {
+	# No Content and Reset Content have no body, even for an endpoint with a type
+	if( $code == 204 or $code == 205 or ! defined $endpoint->{returns} ) {
 		return Ghojo::Result::Base->simple_success unless length $res->body;
 		return _failure( 'Mismatch',
 			code     => $code,

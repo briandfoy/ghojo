@@ -330,7 +330,6 @@ my %Endpoints = (
 	'migrations/start-import' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/import',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -699,12 +698,13 @@ L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#start-an-or
 =item * migrations/start-import
 
 C<PUT /repos/{owner}/{repo}/import>. Start a source import into the
-repository from C<vcs_url>. It takes these optional arguments: C<vcs>
-(C<subversion>, C<git>, C<mercurial> or C<tfvc>); C<vcs_username> and
+repository from C<vcs_url>. C<owner>, C<repo> and C<vcs_url> are
+required. It takes these optional arguments: C<vcs> (C<subversion>,
+C<git>, C<mercurial> or C<tfvc>); C<vcs_username> and
 C<vcs_password>, for a source that needs them; and C<tfvc_project>,
-for a C<tfvc> import. It returns a L<Ghojo::Type::Repository::Import>.
-GitHub has deprecated this operation and no longer answers it. Not
-implemented yet.
+for a C<tfvc> import. A success, a 201, holds the new
+L<Ghojo::Type::Repository::Import>. GitHub has deprecated this
+operation and no longer answers it.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#start-an-import>
 

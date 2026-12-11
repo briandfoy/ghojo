@@ -144,7 +144,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 202 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [],
 		summary     => 'Convert an organization member to outside collaborator',
 		docs        => 'https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#convert-an-organization-member-to-outside-collaborator',
@@ -570,7 +570,6 @@ my %Endpoints = (
 	'orgs/enable-selected-repository-immutable-releases-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -1000,7 +999,6 @@ my %Endpoints = (
 	'orgs/list-attestations-bulk' => {
 		method      => 'POST',
 		path        => '/orgs/{org}/attestations/bulk-list',
-		stub        => true,
 		parameters  => [
 			{ name => 'per_page',        in => 'query', type => 'integer', required => false },
 			{ name => 'before',          in => 'query', type => 'string',  required => false },
@@ -1659,7 +1657,6 @@ my %Endpoints = (
 	'orgs/set-immutable-releases-settings' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/settings/immutable-releases',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true  },
 			{ name => 'enforced_repositories',   in => 'body', type => 'string', required => true  },
@@ -1677,7 +1674,6 @@ my %Endpoints = (
 	'orgs/set-immutable-releases-settings-repositories' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/settings/immutable-releases/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
@@ -2097,7 +2093,11 @@ L<https://docs.github.com/rest/orgs/members?apiVersion=2026-03-10#check-public-o
 =item * orgs/convert-member-to-outside-collaborator
 
 C<PUT /orgs/{org}/outside_collaborators/{username}>. Convert an
-organization member to outside collaborator. This response returns no message body.
+organization member to outside collaborator. It optionally takes
+C<async>. Without it, GitHub converts the member before it answers,
+and this response returns no message body. With C<async> true, GitHub
+answers 202 with an empty JSON object and converts the member later.
+Either way, a success holds nothing.
 
 L<https://docs.github.com/rest/orgs/outside-collaborators?apiVersion=2026-03-10#convert-an-organization-member-to-outside-collaborator>
 
@@ -2301,7 +2301,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-or-disable
 
 C<PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
 Enable a selected repository for immutable releases in an
-organization. This response returns no message body. Not implemented yet.
+organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#enable-a-selected-repository-for-immutable-releases-in-an-organization>
 
@@ -2508,10 +2508,15 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-atte
 =item * orgs/list-attestations-bulk
 
 C<POST /orgs/{org}/attestations/bulk-list>. List attestations by bulk
-subject digests. It takes a required C<subject_digests> and the
-optional C<predicate_type>, C<per_page>, C<before> and C<after>, and
-returns a L<Ghojo::Type::Attestation::BulkList>, in pages. Not
-implemented yet.
+subject digests. It takes a required C<subject_digests>, an array of
+up to 1,024 digests, and the optional C<predicate_type>, C<per_page>,
+C<before> and C<after>. A success holds one
+L<Ghojo::Type::Attestation::BulkList> for one page; its C<page_info>
+has the cursors to pass as C<before> and C<after> for the others.
+GitHub leaves out attestations in repositories the token can't read,
+and leaves out each digest that has no attestations. When none of the
+digests has an attestation, GitHub answers 404 and the result is a
+L<Ghojo::Error::NotFound>.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests>
 
@@ -2818,7 +2823,7 @@ L<https://docs.github.com/rest/orgs/artifact-metadata?apiVersion=2026-03-10#set-
 C<PUT /orgs/{org}/settings/immutable-releases>. Set immutable releases
 settings for an organization. It takes a required
 C<enforced_repositories> and an optional C<selected_repository_ids>.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-releases-settings-for-an-organization>
 
@@ -2827,7 +2832,7 @@ L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-immutable-rel
 C<PUT /orgs/{org}/settings/immutable-releases/repositories>. Set
 selected repositories for immutable releases enforcement. It takes the
 required C<selected_repository_ids>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#set-selected-repositories-for-immutable-releases-enforcement>
 

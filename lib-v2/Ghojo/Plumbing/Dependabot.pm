@@ -34,7 +34,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create or update an organization secret',
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret',
@@ -53,7 +53,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
 		docs        => 'https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret',
@@ -399,7 +399,6 @@ my %Endpoints = (
 	'dependabot/set-repository-access-default-level' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/dependabot/repository-access/default-level',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string', required => true },
 			{ name => 'default_level', in => 'body', type => 'string', required => true },
@@ -416,7 +415,6 @@ my %Endpoints = (
 	'dependabot/set-repository-access-default-level-for-enterprise' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/dependabot/repository-access/default-level',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',    in => 'path', type => 'string', required => true },
 			{ name => 'default_level', in => 'body', type => 'string', required => true },
@@ -433,7 +431,6 @@ my %Endpoints = (
 	'dependabot/set-repository-runner-settings' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/dependabot/runner-settings',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string', required => true  },
 			{ name => 'repo',          in => 'path', type => 'string', required => true  },
@@ -595,8 +592,10 @@ body has an empty array reference.
 
 =item * returns
 
-The L<Ghojo::Type> class of a successful response, or C<undef> if a
-successful response has nothing in it.
+The L<Ghojo::Type> class of a successful response, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
@@ -660,14 +659,18 @@ L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#add-sele
 =item * dependabot/create-or-update-org-secret
 
 C<PUT /orgs/{org}/dependabot/secrets/{secret_name}>. Create or update an
-organization secret. This response returns no message body.
+organization secret. A 201 means GitHub created the secret and answers
+with an empty JSON object, C<{}>; a 204 means it updated the secret
+and returns no message body. Either way a success holds nothing.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * dependabot/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}>. Create or
-update a repository secret. This response returns no message body.
+update a repository secret. A 201 means GitHub created the secret and
+answers with an empty JSON object, C<{}>; a 204 means it updated the
+secret and returns no message body. Either way a success holds nothing.
 
 L<https://docs.github.com/rest/dependabot/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
@@ -827,7 +830,7 @@ L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-1
 C<PUT /orgs/{org}/dependabot/repository-access/default-level>. Set the
 default repository access level for Dependabot. It takes the required
 C<org> and the required C<default_level>, either C<public> or
-C<internal>. This response returns no message body. Not implemented yet.
+C<internal>. This response returns no message body.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot>
 
@@ -837,7 +840,7 @@ C<PUT /enterprises/{enterprise}/dependabot/repository-access/default-level>.
 Set the default repository access level for Dependabot in an
 enterprise. It takes the required C<enterprise> and the required
 C<default_level>, either C<public> or C<internal>. This response
-returns no message body. Not implemented yet.
+returns no message body.
 
 L<https://docs.github.com/rest/dependabot/repository-access?apiVersion=2026-03-10#set-the-default-repository-access-level-for-dependabot-in-an-enterprise>
 
@@ -849,8 +852,7 @@ and C<runner_type>, either C<standard> or C<labeled>. A C<labeled>
 runner also needs C<runner_labels>, an array reference of exactly one
 label, and can take an optional C<runner_group>; a C<standard> runner
 takes neither. It returns the new settings as a
-L<Ghojo::Type::Repository::DependabotRunnerSettings>. Not implemented
-yet.
+L<Ghojo::Type::Repository::DependabotRunnerSettings>.
 
 L<https://docs.github.com/rest/dependabot/runner-settings?apiVersion=2026-03-10#set-repository-dependabot-runner-settings>
 

@@ -397,7 +397,6 @@ my %Endpoints = (
 	'copilot-spaces/update-collaborator-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -417,7 +416,6 @@ my %Endpoints = (
 	'copilot-spaces/update-collaborator-for-user' => {
 		method      => 'PUT',
 		path        => '/users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',         in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -437,7 +435,6 @@ my %Endpoints = (
 	'copilot-spaces/update-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'space_number',         in => 'path', type => 'integer', required => true  },
@@ -459,7 +456,6 @@ my %Endpoints = (
 	'copilot-spaces/update-for-user' => {
 		method      => 'PUT',
 		path        => '/users/{username}/copilot-spaces/{space_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',             in => 'path', type => 'string',  required => true  },
 			{ name => 'space_number',         in => 'path', type => 'integer', required => true  },
@@ -481,7 +477,6 @@ my %Endpoints = (
 	'copilot-spaces/update-resource-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',               in => 'path', type => 'string',  required => true  },
 			{ name => 'space_number',      in => 'path', type => 'integer', required => true  },
@@ -500,7 +495,6 @@ my %Endpoints = (
 	'copilot-spaces/update-resource-for-user' => {
 		method      => 'PUT',
 		path        => '/users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',          in => 'path', type => 'string',  required => true  },
 			{ name => 'space_number',      in => 'path', type => 'integer', required => true  },
@@ -838,60 +832,73 @@ L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-1
 =item * copilot-spaces/update-collaborator-for-org
 
 C<PUT /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Change a collaborator's C<role> on an organization Copilot Space to
-C<reader>, C<writer> or C<admin>. It returns the updated
+Change a collaborator's role on an organization Copilot Space. It
+requires the C<org>, the C<space_number>, the C<actor_type> (C<User>
+or C<Team>), the C<actor_identifier> (a login, a team slug, or
+either's numeric ID), and the C<role> (C<reader>, C<writer> or
+C<admin>). It returns the updated
 L<Ghojo::Type::CopilotSpace::Collaborator>. A C<role> of C<no_access>
 removes the collaborator instead, and GitHub answers 204. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#set-a-collaborator-role-for-an-organization-copilot-space>
 
 =item * copilot-spaces/update-collaborator-for-user
 
 C<PUT /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Change a collaborator's C<role> on a user's Copilot Space to
-C<reader>, C<writer> or C<admin>. It returns the updated
+Change a collaborator's role on a user's Copilot Space. It requires
+the C<username>, the C<space_number>, the C<actor_type>, which must be
+C<User>, the C<actor_identifier> (a login or a numeric user ID), and
+the C<role> (C<reader>, C<writer> or C<admin>). It returns the updated
 L<Ghojo::Type::CopilotSpace::Collaborator>. A C<role> of C<no_access>
 removes the collaborator instead, and GitHub answers 204. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#set-a-collaborator-role-for-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/update-for-org
 
-C<PUT /orgs/{org}/copilot-spaces/{space_number}>. Change any of an
-organization Copilot Space's C<name>, C<description>,
-C<general_instructions>, C<base_role> and C<resources_attributes>.
-Changing C<base_role> needs admin permission on the space. It returns
-the updated L<Ghojo::Type::CopilotSpace>. Not implemented yet.
+C<PUT /orgs/{org}/copilot-spaces/{space_number}>. Change an
+organization Copilot Space. It requires the C<org> and the
+C<space_number>, and optionally takes any of C<name>, C<description>,
+C<general_instructions>, C<base_role> (C<no_access>, C<reader>,
+C<writer> or C<admin>) and C<resources_attributes>. Changing
+C<base_role> needs admin permission on the space. It returns the
+updated L<Ghojo::Type::CopilotSpace>.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#set-an-organization-copilot-space>
 
 =item * copilot-spaces/update-for-user
 
-C<PUT /users/{username}/copilot-spaces/{space_number}>. Change any of
-the token user's Copilot Space's C<name>, C<description>,
-C<general_instructions>, C<base_role> (C<no_access> or C<reader>) and
+C<PUT /users/{username}/copilot-spaces/{space_number}>. Change one of
+the token user's Copilot Spaces. It requires the C<username>, which
+must be the token user, and the C<space_number>, and optionally takes
+any of C<name>, C<description>, C<general_instructions>, C<base_role>
+(C<no_access>, or C<reader> to make the space public) and
 C<resources_attributes>. It returns the updated
-L<Ghojo::Type::CopilotSpace>. Not implemented yet.
+L<Ghojo::Type::CopilotSpace>.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#set-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/update-resource-for-org
 
 C<PUT /orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Replace the C<metadata> of a resource attached to an organization
-Copilot Space. It returns the updated
-L<Ghojo::Type::CopilotSpace::Resource>. Not implemented yet.
+Replace the metadata of a resource attached to an organization
+Copilot Space. It requires the C<org>, the C<space_number> and the
+C<space_resource_id>, and optionally takes C<metadata>, a hash
+reference whose keys depend on the resource's type. It returns the
+updated L<Ghojo::Type::CopilotSpace::Resource>.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#set-a-resource-for-an-organization-copilot-space>
 
 =item * copilot-spaces/update-resource-for-user
 
 C<PUT /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Replace the C<metadata> of a resource attached to a user's Copilot
-Space. It returns the updated L<Ghojo::Type::CopilotSpace::Resource>.
-Not implemented yet.
+Replace the metadata of a resource attached to a user's Copilot Space.
+It requires the C<username>, the C<space_number> and the
+C<space_resource_id>, and optionally takes C<metadata>, a hash
+reference whose keys depend on the resource's type. It returns the
+updated L<Ghojo::Type::CopilotSpace::Resource>.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#set-a-resource-for-a-copilot-space-for-a-user>
 

@@ -15,8 +15,8 @@ The tests that read contact GitHub. They look in the real test
 repository that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see
 F<t-v2/.env>), using the token from L<Local::TestUtils/api_token>, and
 fail if there is no token. They only read; nothing here changes the
-repository. The tests that send a POST or a DELETE send it to a
-repository that doesn't exist, so they change nothing either.
+repository. The tests that send a POST, a PUT or a DELETE send it to
+a repository that doesn't exist, so they change nothing either.
 
 =head1 TESTS
 
@@ -84,6 +84,7 @@ my %implemented = (
 	'issues/remove-label'                        => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}',
 	'issues/remove-relates-to'                   => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
 	'issues/remove-sub-issue'                    => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
+	'issues/set-issue-field-values'              => 'PUT /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values',
 	'issues/set-labels'                          => 'PUT /repos/{owner}/{repo}/issues/{issue_number}/labels',
 	'issues/unlock'                              => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock',
 	'issues/unpin-comment'                       => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/pin',
@@ -127,7 +128,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 51 implemented operations has its method and path, every
+Each of the 52 implemented operations has its method and path, every
 key of a full entry, and an C<issues> doc link pinned to the API
 version. Each parameter goes in the path, the query, or the body, and
 each placeholder in its path is a required path parameter.
@@ -135,7 +136,7 @@ each placeholder in its path is a required path parameter.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 51, 'has 51 implemented operations';
+	is scalar keys %implemented, 52, 'has 52 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -203,8 +204,9 @@ subtest 'labels' => sub {
 Each implemented operation returns the type for what it handles: an
 issue, a comment, an event, a timeline entry, a label, a milestone, an
 artifact, a field value, a suggestion, or a user. A delete, lock, or
-unlock returns nothing, and a check returns a boolean. Adding field
-values returns a plain list, not one wrapped in an object.
+unlock returns nothing, and a check returns a boolean. Adding or
+setting field values returns a plain list, not one wrapped in an
+object.
 
 =cut
 
@@ -226,6 +228,7 @@ subtest 'returns' => sub {
 		'issues/remove-dependency-blocked-by' => 'Ghojo::Type::Repository::Issue',
 		'issues/remove-relates-to'            => 'Ghojo::Type::Repository::Issue',
 		'issues/remove-sub-issue'             => 'Ghojo::Type::Repository::Issue',
+		'issues/set-issue-field-values'       => 'Ghojo::Type::Repository::Issue::FieldValue',
 		'issues/check-user-can-be-assigned'   => 'boolean',
 		);
 	foreach my $id ( sort keys %returns ) {
@@ -237,9 +240,11 @@ subtest 'returns' => sub {
 		is $class->endpoints->{$id}{success}[0], 204, "$id succeeds with 204";
 		}
 
-	my $field_values = $class->endpoints->{'issues/add-issue-field-values'};
-	ok ! $field_values->{pages}, 'issues/add-issue-field-values does not page';
-	ok ! defined $field_values->{list_key}, 'issues/add-issue-field-values has no list_key';
+	foreach my $id ( qw(issues/add-issue-field-values issues/set-issue-field-values) ) {
+		my $field_values = $class->endpoints->{$id};
+		ok ! $field_values->{pages}, "$id does not page";
+		ok ! defined $field_values->{list_key}, "$id has no list_key";
+		}
 	};
 
 =item * success
@@ -338,6 +343,7 @@ subtest 'body parameters' => sub {
 		'issues/lock'                      => [ qw(lock_reason) ],
 		'issues/remove-assignees'          => [ qw(assignees) ],
 		'issues/remove-sub-issue'          => [ qw(sub_issue_id) ],
+		'issues/set-issue-field-values'    => [ qw(issue_field_values) ],
 		'issues/set-labels'                => [ qw(labels) ],
 		'issues/update'                    => [ qw(title body state status state_reason duplicate_issue_id milestone labels assignees issue_field_values type) ],
 		'issues/update-comment'            => [ qw(body) ],
@@ -389,7 +395,7 @@ adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 15, 'has 15 stubs';
+	is scalar @stubs, 14, 'has 14 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -512,9 +518,9 @@ subtest 'issues live' => sub {
 
 =item * authenticated
 
-With the token, each POST or DELETE sent to a repository that doesn't
-exist gets a L<Ghojo::Error::NotFound>, so it reaches GitHub and
-changes nothing.
+With the token, each POST, PUT or DELETE sent to a repository that
+doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches GitHub
+and changes nothing.
 
 =cut
 
@@ -584,6 +590,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'issues_remove_sub_issue' )
 		->call_ok( issues_remove_sub_issue => %where, sub_issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_set_issue_field_values' )
+		->call_ok( issues_set_issue_field_values => %where, issue_field_values => [ { field_id => 1, value => 'ghojo' } ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -42,7 +42,6 @@ my %Endpoints = (
 	'agent-merge/put-agent-merge-enrollment' => {
 		method      => 'PUT',
 		path        => '/agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string',  required => true },
 			{ name => 'repo',            in => 'path', type => 'string',  required => true },
@@ -201,14 +200,15 @@ L<https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#get-agent
 
 C<PUT /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge>.
 Turn on Agent Merge for a pull request, or change what Copilot may do
-on it. It takes C<allowed_actions>, an array reference of one or more
-of C<fix_ci> and C<resolve_merge_conflicts>. If Agent Merge is already
-on, only the user who turned it on may change it. The token user needs
-a paid Copilot subscription and write access to the repository; the
-pull request can't come from a fork or be part of a stack, and the
-repository must allow automations. It returns the
-L<Ghojo::Type::Repository::PullRequest::AgentMerge>. Not implemented
-yet.
+on it. It requires the C<owner>, C<repo> and C<pull_number>, and
+C<allowed_actions>, an array reference of one or more of C<fix_ci> and
+C<resolve_merge_conflicts>. If Agent Merge is already on, only the
+user who turned it on may change it. The token user needs a paid
+Copilot subscription and write access to the repository; the pull
+request can't come from a fork or be part of a stack, and the
+repository must allow automations. A success, a 201 when it turns
+Agent Merge on or a 200 when it changes it, holds the
+L<Ghojo::Type::Repository::PullRequest::AgentMerge>.
 
 L<https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#update-agent-merge-configuration-for-a-pull-request>
 

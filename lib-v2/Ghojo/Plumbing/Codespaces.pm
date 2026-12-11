@@ -113,7 +113,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Create or update an organization secret',
 		docs        => 'https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret',
@@ -132,7 +132,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
 		docs        => 'https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret',
@@ -150,7 +150,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'codespace' ],
 		summary     => 'Create or update a secret for the authenticated user',
 		docs        => 'https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#create-or-update-a-secret-for-the-authenticated-user',
@@ -717,7 +717,6 @@ my %Endpoints = (
 	'codespaces/set-codespaces-access' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/codespaces/access',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true  },
 			{ name => 'visibility',         in => 'body', type => 'string', required => true  },
@@ -915,8 +914,10 @@ body has an empty array reference.
 
 =item * returns
 
-The L<Ghojo::Type> class of a successful response, or C<undef> if a
-successful response has nothing in it.
+The L<Ghojo::Type> class of a successful response, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
@@ -1025,21 +1026,27 @@ L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#creat
 =item * codespaces/create-or-update-org-secret
 
 C<PUT /orgs/{org}/codespaces/secrets/{secret_name}>. Create or update an
-organization secret. This response returns no message body.
+organization secret. A 201 when it creates the secret holds nothing;
+GitHub sends an empty JSON object, C<{}>. A 204 when it updates the
+secret holds nothing.
 
 L<https://docs.github.com/rest/codespaces/organization-secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * codespaces/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}>. Create or
-update a repository secret. This response returns no message body.
+update a repository secret. A 201 when it creates the secret holds
+nothing; GitHub sends an empty JSON object, C<{}>. A 204 when it
+updates the secret holds nothing.
 
 L<https://docs.github.com/rest/codespaces/repository-secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
 =item * codespaces/create-or-update-secret-for-authenticated-user
 
 C<PUT /user/codespaces/secrets/{secret_name}>. Create or update a secret
-for the authenticated user. This response returns no message body.
+for the authenticated user. A 201 when it creates the secret holds
+nothing; GitHub sends an empty JSON object, C<{}>. A 204 when it
+updates the secret holds nothing.
 
 L<https://docs.github.com/rest/codespaces/secrets?apiVersion=2026-03-10#create-or-update-a-secret-for-the-authenticated-user>
 
@@ -1316,10 +1323,11 @@ L<https://docs.github.com/rest/codespaces/machines?apiVersion=2026-03-10#list-av
 =item * codespaces/set-codespaces-access
 
 C<PUT /orgs/{org}/codespaces/access>. Set which users can use
-codespaces in an organization. It takes C<visibility>, and the
-usernames in C<selected_usernames> when C<visibility> is
+codespaces in an organization. It requires C<org> and C<visibility>,
+and takes the usernames in C<selected_usernames>, an array reference
+of at most 100, which GitHub requires when C<visibility> is
 C<selected_members>. This response returns no message body. GitHub
-has deprecated this operation. Not implemented yet.
+has deprecated this operation.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#manage-access-control-for-organization-codespaces>
 

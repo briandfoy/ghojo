@@ -9,8 +9,8 @@ migrations.t - test Ghojo::Plumbing::Migrations
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Migrations>,
-then start a migration, delete an archive and unlock a repository
-where none of them exist.
+then start a migration or an import, delete an archive and unlock a
+repository where none of them exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -43,7 +43,8 @@ my %implemented = (
 	'migrations/delete-archive-for-org'                => [ 'DELETE /orgs/{org}/migrations/{migration_id}/archive', undef ],
 	'migrations/start-for-authenticated-user'          => [ 'POST /user/migrations', $migration ],
 	'migrations/start-for-org'                         => [ 'POST /orgs/{org}/migrations', $migration ],
-	'migrations/unlock-repo-for-authenticated-user'    => [ 'DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
+	'migrations/start-import'                          => [ 'PUT /repos/{owner}/{repo}/import', 'Ghojo::Type::Repository::Import' ],
+	'migrations/unlock-repo-for-authenticated-user'   => [ 'DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
 	'migrations/unlock-repo-for-org'                   => [ 'DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
 	);
 
@@ -88,7 +89,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 7 implemented operations has its method and path, every
+Each of the 8 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<migrations> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -116,7 +117,7 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Starting a migration succeeds with a 201. Canceling an import,
+Starting a migration or an import succeeds with a 201. Canceling an import,
 deleting an archive and unlocking a repository succeed with a 204 and
 no body. The token user's operations may also answer 304 with no body.
 
@@ -129,6 +130,7 @@ subtest 'success' => sub {
 		'migrations/delete-archive-for-org'                => [ 204 ],
 		'migrations/start-for-authenticated-user'          => [ 201, 304 ],
 		'migrations/start-for-org'                         => [ 201 ],
+		'migrations/start-import'                          => [ 201 ],
 		'migrations/unlock-repo-for-authenticated-user'    => [ 204, 304 ],
 		'migrations/unlock-repo-for-org'                   => [ 204 ],
 		);
@@ -139,6 +141,7 @@ subtest 'success' => sub {
 		'migrations/delete-archive-for-org'                => { 204 => [] },
 		'migrations/start-for-authenticated-user'          => { 201 => [ 'application/json' ], 304 => [] },
 		'migrations/start-for-org'                         => { 201 => [ 'application/json' ] },
+		'migrations/start-import'                          => { 201 => [ 'application/json' ] },
 		'migrations/unlock-repo-for-authenticated-user'    => { 204 => [], 304 => [] },
 		'migrations/unlock-repo-for-org'                   => { 204 => [] },
 		);
@@ -152,8 +155,9 @@ subtest 'success' => sub {
 =item * body parameters
 
 Starting a migration requires C<repositories> in the body and takes
-eight optional settings. Canceling an import, deleting an archive and
-unlocking a repository take no body.
+eight optional settings. Starting an import requires C<vcs_url> and
+takes four optional settings. Canceling an import, deleting an archive
+and unlocking a repository take no body.
 
 =cut
 
@@ -161,12 +165,19 @@ subtest 'body parameters' => sub {
 	my %body = (
 		'migrations/start-for-authenticated-user' => [ @start_body, 'repositories' ],
 		'migrations/start-for-org'                => [ 'repositories', @start_body ],
+		'migrations/start-import'                 => [ qw(vcs_url vcs vcs_username vcs_password tfvc_project) ],
+		);
+
+	my %required = (
+		'migrations/start-for-authenticated-user' => [ 'repositories' ],
+		'migrations/start-for-org'                => [ 'repositories' ],
+		'migrations/start-import'                 => [ 'vcs_url' ],
 		);
 
 	foreach my $id ( sort keys %body ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
 		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ 'repositories' ], "$id requires repositories";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
 		}
 
 	foreach my $id ( @deletes ) {
@@ -197,7 +208,7 @@ placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 15, 'has 15 stubs';
+	is scalar @stubs, 14, 'has 14 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -262,8 +273,8 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Starting a migration without C<repositories> returns a
-L<Ghojo::Error::Validation> and sends nothing.
+Starting a migration without C<repositories>, or an import without
+C<vcs_url>, returns a L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
 
@@ -275,6 +286,9 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( migrations_start_for_org => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( migrations_start_import => owner => 'briandfoy', repo => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -282,8 +296,8 @@ subtest 'missing values' => sub {
 
 With the token, starting a migration, deleting an archive and
 unlocking a repository for an organization that doesn't exist each get
-a 404, as does canceling an import into a repository that doesn't
-exist. Deleting an archive and unlocking a repository for the token
+a 404, as do starting and canceling an import into a repository that
+doesn't exist. Deleting an archive and unlocking a repository for the token
 user use migration 0, which can't exist because GitHub's ids start at
 1, and the unlock names a repository that doesn't exist; each gets a
 404. None of them changes anything. Starting a migration for the token
@@ -300,6 +314,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'migrations_start_for_org' )
 		->call_ok( migrations_start_for_org => org => $missing_org, repositories => [ "$missing_org/$missing_repo" ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_start_import' )
+		->call_ok( migrations_start_import => owner => 'briandfoy', repo => $missing_repo, vcs_url => 'https://example.com/ghojo-no-such-source.git' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

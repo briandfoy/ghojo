@@ -5,7 +5,6 @@ my %Endpoints = (
 	'agent-automations/attach-automation-tag' => {
 		method      => 'PUT',
 		path        => '/agents/repos/{owner}/{repo}/automations/{automation_id}/tags/{tag_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                           in => 'path', type => 'string', required => true },
 			{ name => 'repo',                            in => 'path', type => 'string', required => true },
@@ -494,11 +493,11 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * agent-automations/attach-automation-tag
 
 C<PUT /agents/repos/{owner}/{repo}/automations/{automation_id}/tags/{tag_id}>.
-Add an automation to a tag. It takes the
-C<expected_tag_membership_version> from the automation as last read,
-and returns the automation's tags as a
-L<Ghojo::Type::Repository::Automation::TagMembership>. Not implemented
-yet.
+Add an automation to a tag. It requires the C<owner>, C<repo>,
+C<automation_id>, and C<tag_id>, and the
+C<expected_tag_membership_version> from the automation as last read.
+A success holds the automation's tags as a
+L<Ghojo::Type::Repository::Automation::TagMembership>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#attach-an-automation-tag>
 

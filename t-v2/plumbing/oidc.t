@@ -39,6 +39,7 @@ my %implemented = (
 	'oidc/create-oidc-custom-property-inclusion-for-org'        => [ 'POST /orgs/{org}/actions/oidc/customization/properties/repo',                                        'Ghojo::Type::Oidc::CustomPropertyInclusion' ],
 	'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [ 'DELETE /enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}', undef ],
 	'oidc/delete-oidc-custom-property-inclusion-for-org'        => [ 'DELETE /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}',               undef ],
+	'oidc/update-oidc-custom-sub-template-for-org'              => [ 'PUT /orgs/{org}/actions/oidc/customization/sub',                                                     'empty_object' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -72,11 +73,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 4 implemented operations has its method and path, every
+Each of the 5 implemented operations has its method and path, every
 key of a full entry, and an C<actions/oidc> doc link pinned to the API
 version. Creating an inclusion returns a
-L<Ghojo::Type::Oidc::CustomPropertyInclusion>, and deleting one
-returns no type. None comes in pages, and each lists each placeholder
+L<Ghojo::Type::Oidc::CustomPropertyInclusion>, deleting one returns
+no type, and setting the subject claim template returns
+C<empty_object>. None comes in pages, and each lists each placeholder
 in its path as a required path parameter.
 
 =cut
@@ -102,8 +104,9 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating an inclusion succeeds with a 201 and a JSON body. Deleting
-one succeeds with a 204 and no body.
+Creating an inclusion or setting the subject claim template succeeds
+with a 201 and a JSON body. Deleting an inclusion succeeds with a 204
+and no body.
 
 =cut
 
@@ -113,6 +116,7 @@ subtest 'success' => sub {
 		'oidc/create-oidc-custom-property-inclusion-for-org'        => { 201 => [ 'application/json' ] },
 		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => { 204 => [] },
 		'oidc/delete-oidc-custom-property-inclusion-for-org'        => { 204 => [] },
+		'oidc/update-oidc-custom-sub-template-for-org'              => { 201 => [ 'application/json' ] },
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -125,6 +129,8 @@ subtest 'success' => sub {
 
 Creating an inclusion requires C<custom_property_name> in the body.
 Deleting one sends no body; C<custom_property_name> goes in the path.
+Setting the subject claim template takes C<include_claim_keys> and
+C<use_immutable_subject>, and requires neither.
 
 =cut
 
@@ -134,19 +140,29 @@ subtest 'body parameters' => sub {
 		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ qw(custom_property_name) ],
 		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [],
 		'oidc/delete-oidc-custom-property-inclusion-for-org'        => [],
+		'oidc/update-oidc-custom-sub-template-for-org'              => [ qw(include_claim_keys use_immutable_subject) ],
+		);
+
+	my %required = (
+		'oidc/create-oidc-custom-property-inclusion-for-enterprise' => [ qw(custom_property_name) ],
+		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ qw(custom_property_name) ],
+		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [],
+		'oidc/delete-oidc-custom-property-inclusion-for-org'        => [],
+		'oidc/update-oidc-custom-sub-template-for-org'              => [],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
 		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $body{$id}, "$id required body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-The enterprise operations need C<admin:enterprise>, and the
-organization ones need C<admin:org>.
+The enterprise inclusion operations need C<admin:enterprise>, the
+organization ones need C<admin:org>, and setting the subject claim
+template needs C<write:org>.
 
 =cut
 
@@ -156,6 +172,7 @@ subtest 'scopes' => sub {
 		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ 'admin:org' ],
 		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [ 'admin:enterprise' ],
 		'oidc/delete-oidc-custom-property-inclusion-for-org'        => [ 'admin:org' ],
+		'oidc/update-oidc-custom-sub-template-for-org'              => [ 'write:org' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -173,7 +190,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 4, 'has 4 stubs';
+	is scalar @stubs, 3, 'has 3 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -231,7 +248,9 @@ subtest 'missing values' => sub {
 =item * authenticated
 
 With the token, creating or deleting an inclusion for an enterprise
-or an organization that doesn't exist gets a 404, and changes nothing.
+or an organization that doesn't exist gets a 404, as does setting the
+subject claim template for an organization that doesn't exist. None
+of them changes anything.
 
 =cut
 
@@ -259,6 +278,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'oidc_delete_oidc_custom_property_inclusion_for_org' )
 		->call_ok( oidc_delete_oidc_custom_property_inclusion_for_org => org => $missing_org, custom_property_name => 'environment' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'oidc_update_oidc_custom_sub_template_for_org' )
+		->call_ok( oidc_update_oidc_custom_sub_template_for_org => org => $missing_org, include_claim_keys => [ 'repo' ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

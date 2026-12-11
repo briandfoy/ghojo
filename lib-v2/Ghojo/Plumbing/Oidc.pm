@@ -117,7 +117,6 @@ my %Endpoints = (
 	'oidc/update-oidc-custom-sub-template-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/oidc/customization/sub',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                   in => 'path', type => 'string',  required => true  },
 			{ name => 'include_claim_keys',    in => 'body', type => 'array',   required => false },
@@ -127,7 +126,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'write:org' ],
 		summary     => 'Set the customization template for an OIDC subject claim for an organization',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-an-organization',
@@ -198,8 +197,10 @@ body has an empty array reference.
 =item * returns
 
 The L<Ghojo::Type> class of a successful response, C<boolean> for an
-operation that answers yes or no with its status, or C<undef> for an
-operation that sends no body.
+operation that answers yes or no with its status, C<empty_object> for
+an operation whose response is an empty JSON object, C<{}>, or
+C<undef> for an operation that sends no body. A success for
+C<empty_object> or C<undef> holds nothing.
 
 =item * scopes
 
@@ -308,8 +309,9 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#list-oidc-cust
 
 C<PUT /orgs/{org}/actions/oidc/customization/sub>. Set the
 customization template for an OIDC subject claim for an organization.
-It optionally takes C<include_claim_keys> and C<use_immutable_subject>.
-It returns nothing. Not implemented yet.
+It requires C<org>, and optionally takes C<include_claim_keys> and
+C<use_immutable_subject>. GitHub answers with an empty JSON object, so
+a success holds nothing.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-an-organization>
 

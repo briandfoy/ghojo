@@ -52,6 +52,12 @@ my %implemented = (
 	'copilot-spaces/delete-resource-for-user'     => [ 'DELETE /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}', undef ],
 	'copilot-spaces/remove-collaborator-for-org'  => [ 'DELETE /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', undef ],
 	'copilot-spaces/remove-collaborator-for-user' => [ 'DELETE /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', undef ],
+	'copilot-spaces/update-collaborator-for-org'  => [ 'PUT /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', $collaborator ],
+	'copilot-spaces/update-collaborator-for-user' => [ 'PUT /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', $collaborator ],
+	'copilot-spaces/update-for-org'               => [ 'PUT /orgs/{org}/copilot-spaces/{space_number}', $space ],
+	'copilot-spaces/update-for-user'              => [ 'PUT /users/{username}/copilot-spaces/{space_number}', $space ],
+	'copilot-spaces/update-resource-for-org'      => [ 'PUT /orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}', $resource ],
+	'copilot-spaces/update-resource-for-user'     => [ 'PUT /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}', $resource ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -85,7 +91,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 12 implemented operations has its method and path, every
+Each of the 18 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<copilot-spaces> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -116,7 +122,9 @@ subtest 'implemented' => sub {
 Adding a collaborator and creating a space succeed with a 201. Creating
 a resource succeeds with a 201, or with a 200 when the space already
 has that file. Deleting a space or a resource and removing a
-collaborator succeed with a 204.
+collaborator succeed with a 204. Changing a space or a resource
+succeeds with a 200. Changing a collaborator's role succeeds with a
+200, or with a 204 when the new role removes the collaborator.
 
 =cut
 
@@ -134,6 +142,12 @@ subtest 'success' => sub {
 		'copilot-spaces/delete-resource-for-user'     => [ 204 ],
 		'copilot-spaces/remove-collaborator-for-org'  => [ 204 ],
 		'copilot-spaces/remove-collaborator-for-user' => [ 204 ],
+		'copilot-spaces/update-collaborator-for-org'  => [ 200, 204 ],
+		'copilot-spaces/update-collaborator-for-user' => [ 200, 204 ],
+		'copilot-spaces/update-for-org'               => [ 200 ],
+		'copilot-spaces/update-for-user'              => [ 200 ],
+		'copilot-spaces/update-resource-for-org'      => [ 200 ],
+		'copilot-spaces/update-resource-for-user'     => [ 200 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -162,6 +176,12 @@ subtest 'body parameters' => sub {
 		'copilot-spaces/delete-resource-for-user'     => [],
 		'copilot-spaces/remove-collaborator-for-org'  => [],
 		'copilot-spaces/remove-collaborator-for-user' => [],
+		'copilot-spaces/update-collaborator-for-org'  => [ qw(role) ],
+		'copilot-spaces/update-collaborator-for-user' => [ qw(role) ],
+		'copilot-spaces/update-for-org'               => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/update-for-user'              => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/update-resource-for-org'      => [ qw(metadata) ],
+		'copilot-spaces/update-resource-for-user'     => [ qw(metadata) ],
 		);
 
 	my %required = (
@@ -177,6 +197,12 @@ subtest 'body parameters' => sub {
 		'copilot-spaces/delete-resource-for-user'     => [],
 		'copilot-spaces/remove-collaborator-for-org'  => [],
 		'copilot-spaces/remove-collaborator-for-user' => [],
+		'copilot-spaces/update-collaborator-for-org'  => [ qw(role) ],
+		'copilot-spaces/update-collaborator-for-user' => [ qw(role) ],
+		'copilot-spaces/update-for-org'               => [],
+		'copilot-spaces/update-for-user'              => [],
+		'copilot-spaces/update-resource-for-org'      => [],
+		'copilot-spaces/update-resource-for-user'     => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -208,6 +234,12 @@ subtest 'scopes' => sub {
 		'copilot-spaces/delete-resource-for-user'     => [ 'write:user' ],
 		'copilot-spaces/remove-collaborator-for-org'  => [ 'write:org' ],
 		'copilot-spaces/remove-collaborator-for-user' => [ 'user' ],
+		'copilot-spaces/update-collaborator-for-org'  => [ 'write:org' ],
+		'copilot-spaces/update-collaborator-for-user' => [ 'user' ],
+		'copilot-spaces/update-for-org'               => [ 'read:org' ],
+		'copilot-spaces/update-for-user'              => [ 'read:user' ],
+		'copilot-spaces/update-resource-for-org'      => [ 'write:org' ],
+		'copilot-spaces/update-resource-for-user'     => [ 'write:user' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -225,7 +257,7 @@ it lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 16, 'has 16 stubs';
+	is scalar @stubs, 10, 'has 10 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -313,6 +345,12 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( copilot_spaces_create_resource_for_user => username => $missing_user, space_number => 1, metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_update_collaborator_for_org => org => $missing_org, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_spaces_update_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -387,6 +425,36 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'copilot_spaces_remove_collaborator_for_user' )
 		->call_ok( copilot_spaces_remove_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_collaborator_for_org' )
+		->call_ok( copilot_spaces_update_collaborator_for_org => org => $missing_org, space_number => 1, actor_type => 'User', actor_identifier => 'octocat', role => 'reader' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_collaborator_for_user' )
+		->call_ok( copilot_spaces_update_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', actor_identifier => 'octocat', role => 'reader' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_for_org' )
+		->call_ok( copilot_spaces_update_for_org => org => $missing_org, space_number => 1, name => 'Ghojo test space' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_for_user' )
+		->call_ok( copilot_spaces_update_for_user => username => $missing_user, space_number => 1, name => 'Ghojo test space' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_resource_for_org' )
+		->call_ok( copilot_spaces_update_resource_for_org => org => $missing_org, space_number => 1, space_resource_id => 1, metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_update_resource_for_user' )
+		->call_ok( copilot_spaces_update_resource_for_user => username => $missing_user, space_number => 1, space_resource_id => 1, metadata => { name => 'notes', text => 'notes' } )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

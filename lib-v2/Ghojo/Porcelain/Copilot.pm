@@ -62,9 +62,41 @@ Delete a team's Copilot customizations.
 
 Stop a repository from using the Copilot cloud agent.
 
+=item * copilot_enable_copilot_coding_agent_for_repository_in_organization( org => ORG, repository_id => ID )
+
+Let a repository use the Copilot cloud agent.
+
 =item * copilot_remove_organizations_from_enterprise_coding_agent_policy( enterprise => ENTERPRISE [, organizations => ARRAY_REF, custom_properties => ARRAY_REF ] )
 
 Turn off the Copilot cloud agent for some of an enterprise's organizations.
+
+=item * copilot_set_copilot_coding_agent_permissions_organization( org => ORG, enabled_repositories => POLICY )
+
+Set which of an organization's repositories can use the Copilot cloud agent.
+
+=item * copilot_set_copilot_coding_agent_selected_repositories_for_organization( org => ORG, selected_repository_ids => ARRAY_REF )
+
+Replace the repositories selected to use the Copilot cloud agent.
+
+=item * copilot_set_copilot_team_customizations( org => ORG, team_slug => SLUG [, pluginAssignments => HASH_REF, extraKnownMarketplaces => HASH_REF ] )
+
+Replace a team's Copilot customizations.
+
+=item * copilot_set_enterprise_code_review_policy( enterprise => ENTERPRISE, policy_state => STATE )
+
+Set an enterprise's Copilot code review policy.
+
+=item * copilot_set_enterprise_coding_agent_policy( enterprise => ENTERPRISE, policy_state => STATE )
+
+Set an enterprise's Copilot cloud agent policy.
+
+=item * copilot_set_organization_code_review_policy( org => ORG, state => STATE )
+
+Set an organization's Copilot code review policy.
+
+=item * copilot_set_organization_code_review_runner( org => ORG, runner_type => TYPE [, runner_labels => ARRAY_REF, runner_group_name => NAME, allow_repository_customization => BOOLEAN ] )
+
+Set the runner configuration Copilot code review uses for an organization.
 
 =back
 
@@ -127,10 +159,6 @@ Get an enterprise's per-user Copilot usage metrics report for one day.
 
 Get an enterprise's latest 28-day per-user Copilot usage metrics report.
 
-=item * copilot_enable_copilot_coding_agent_for_repository_in_organization( org => ORG, repository_id => ID )
-
-Let a repository use the Copilot cloud agent.
-
 =item * copilot_get_copilot_cloud_agent_configuration( owner => OWNER, repo => REPO )
 
 Get a repository's Copilot cloud agent configuration.
@@ -179,37 +207,9 @@ List the repositories selected to use the Copilot cloud agent.
 
 List the Copilot seats an organization is billed for.
 
-=item * copilot_set_copilot_coding_agent_permissions_organization( org => ORG, enabled_repositories => POLICY )
-
-Set which of an organization's repositories can use the Copilot cloud agent.
-
-=item * copilot_set_copilot_coding_agent_selected_repositories_for_organization( org => ORG, selected_repository_ids => ARRAY_REF )
-
-Replace the repositories selected to use the Copilot cloud agent.
-
 =item * copilot_set_copilot_content_exclusion_for_organization( org => ORG, REPO_NAME => ARRAY_REF [, ... ] )
 
 Set an organization's Copilot content exclusion rules.
-
-=item * copilot_set_copilot_team_customizations( org => ORG, team_slug => SLUG [, pluginAssignments => HASH_REF, extraKnownMarketplaces => HASH_REF ] )
-
-Replace a team's Copilot customizations.
-
-=item * copilot_set_enterprise_code_review_policy( enterprise => ENTERPRISE, policy_state => STATE )
-
-Set an enterprise's Copilot code review policy.
-
-=item * copilot_set_enterprise_coding_agent_policy( enterprise => ENTERPRISE, policy_state => STATE )
-
-Set an enterprise's Copilot cloud agent policy.
-
-=item * copilot_set_organization_code_review_policy( org => ORG, state => STATE )
-
-Set an organization's Copilot code review policy.
-
-=item * copilot_set_organization_code_review_runner( org => ORG, runner_type => TYPE [, runner_labels => ARRAY_REF, runner_group_name => NAME, allow_repository_customization => BOOLEAN ] )
-
-Set the runner configuration Copilot code review uses for an organization.
 
 =item * copilot_update_organization_code_review_settings( org => ORG [, default_review_effort => EFFORT ] )
 

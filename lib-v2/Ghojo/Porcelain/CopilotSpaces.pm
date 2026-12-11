@@ -81,6 +81,30 @@ Remove a user or team from an organization's Copilot Space.
 
 Remove a user from a user's Copilot Space.
 
+=item * copilot_spaces_update_collaborator_for_org( org => ORG, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER, role => ROLE )
+
+Change a collaborator's role on an organization's Copilot Space.
+
+=item * copilot_spaces_update_collaborator_for_user( username => USERNAME, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER, role => ROLE )
+
+Change a collaborator's role on a user's Copilot Space.
+
+=item * copilot_spaces_update_for_org( org => ORG, space_number => NUMBER [, name => NAME, description => TEXT, general_instructions => TEXT, base_role => ROLE, resources_attributes => ARRAY_REF ] )
+
+Change an organization's Copilot Space.
+
+=item * copilot_spaces_update_for_user( username => USERNAME, space_number => NUMBER [, name => NAME, description => TEXT, general_instructions => TEXT, base_role => ROLE, resources_attributes => ARRAY_REF ] )
+
+Change one of the token user's Copilot Spaces.
+
+=item * copilot_spaces_update_resource_for_org( org => ORG, space_number => NUMBER, space_resource_id => ID [, metadata => HASH_REF ] )
+
+Change a resource attached to an organization's Copilot Space.
+
+=item * copilot_spaces_update_resource_for_user( username => USERNAME, space_number => NUMBER, space_resource_id => ID [, metadata => HASH_REF ] )
+
+Change a resource attached to a user's Copilot Space.
+
 =back
 
 =head2 Stubs
@@ -129,30 +153,6 @@ List the resources attached to an organization's Copilot Space.
 =item * copilot_spaces_list_resources_for_user( username => USERNAME, space_number => NUMBER )
 
 List the resources attached to a user's Copilot Space.
-
-=item * copilot_spaces_update_collaborator_for_org( org => ORG, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER, role => ROLE )
-
-Change a collaborator's role on an organization's Copilot Space.
-
-=item * copilot_spaces_update_collaborator_for_user( username => USERNAME, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER, role => ROLE )
-
-Change a collaborator's role on a user's Copilot Space.
-
-=item * copilot_spaces_update_for_org( org => ORG, space_number => NUMBER [, name => NAME, description => TEXT, general_instructions => TEXT, base_role => ROLE, resources_attributes => ARRAY_REF ] )
-
-Change an organization's Copilot Space.
-
-=item * copilot_spaces_update_for_user( username => USERNAME, space_number => NUMBER [, name => NAME, description => TEXT, general_instructions => TEXT, base_role => ROLE, resources_attributes => ARRAY_REF ] )
-
-Change one of the token user's Copilot Spaces.
-
-=item * copilot_spaces_update_resource_for_org( org => ORG, space_number => NUMBER, space_resource_id => ID [, metadata => HASH_REF ] )
-
-Change a resource attached to an organization's Copilot Space.
-
-=item * copilot_spaces_update_resource_for_user( username => USERNAME, space_number => NUMBER, space_resource_id => ID [, metadata => HASH_REF ] )
-
-Change a resource attached to a user's Copilot Space.
 
 =back
 

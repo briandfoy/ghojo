@@ -5,7 +5,6 @@ my %Endpoints = (
 	'apps/add-repo-to-installation-for-authenticated-user' => {
 		method      => 'PUT',
 		path        => '/user/installations/{installation_id}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true },
 			{ name => 'repository_id',   in => 'path', type => 'integer', required => true },
@@ -572,7 +571,6 @@ my %Endpoints = (
 	'apps/suspend-installation' => {
 		method      => 'PUT',
 		path        => '/app/installations/{installation_id}/suspended',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true },
 			],
@@ -741,9 +739,10 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * apps/add-repo-to-installation-for-authenticated-user
 
 C<PUT /user/installations/{installation_id}/repositories/{repository_id}>.
-Add a repository to an installation. The token user must have admin
-access to the repository. This response returns no message body. Not
-implemented yet.
+Add a repository to an installation. Both C<installation_id> and
+C<repository_id> are required. The token user must have admin access
+to the repository. This response returns no message body. A success
+can also be a 304, which holds nothing either.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#add-a-repository-to-an-app-installation>
 
@@ -1068,9 +1067,10 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-a-scoped-a
 =item * apps/suspend-installation
 
 C<PUT /app/installations/{installation_id}/suspended>. Suspend one of
-the app's installations, which blocks the app from that account's
-resources and webhook events. This response returns no message body.
-It needs the app's JWT. Not implemented yet.
+the app's installations, given the required C<installation_id>, which
+blocks the app from that account's resources and webhook events. This
+response returns no message body. It needs the app's JWT, which Ghojo
+doesn't make.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#suspend-an-app-installation>
 

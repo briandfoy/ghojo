@@ -43,6 +43,8 @@ my $review  = "$pull/reviews/{review_id}";
 my $comment = "$pulls/comments/{comment_id}";
 
 my $merge_type   = 'Ghojo::Type::Repository::PullRequest::MergeResult';
+my $async_type   = 'Ghojo::Type::Repository::PullRequest::MergeAsyncResult';
+my $branch_type  = 'Ghojo::Type::Repository::PullRequest::UpdateBranchResult';
 my $commit       = 'Ghojo::Type::Repository::Commit';
 my $file         = 'Ghojo::Type::Repository::Commit::File';
 my $copilot_type = 'Ghojo::Type::Repository::PullRequest::CopilotCodeReviewRequest';
@@ -70,12 +72,14 @@ my %implemented = (
 	'pulls/list-review-comments-for-repo'   => [ "GET $pulls/comments",                      $comment_type, 200 ],
 	'pulls/list-reviews'                    => [ "GET $pull/reviews",                        $review_type,  200 ],
 	'pulls/merge'                           => [ "PUT $pull/merge",                          $merge_type,   200 ],
+	'pulls/merge-async'                     => [ "PUT $pull/merge-async",                    $async_type,   202 ],
 	'pulls/remove-requested-reviewers'      => [ "DELETE $pull/requested_reviewers",         $pull_type,    200 ],
 	'pulls/request-copilot-code-review'     => [ "POST $pull/copilot-code-review",           $copilot_type, 201 ],
 	'pulls/request-reviewers'              => [ "POST $pull/requested_reviewers",           $pull_type,    201 ],
 	'pulls/rerequest-reviewers'             => [ "POST $pull/requested_reviewers/rerequest", $pull_type,    201 ],
 	'pulls/submit-review'                   => [ "POST $review/events",                      $review_type,  200 ],
 	'pulls/update'                          => [ "PATCH $pull",                              $pull_type,    200 ],
+	'pulls/update-branch'                   => [ "PUT $pull/update-branch",                  $branch_type,  202 ],
 	'pulls/update-review'                   => [ "PUT $review",                              $review_type,  200 ],
 	'pulls/update-review-comment'           => [ "PATCH $comment",                           $comment_type, 200 ],
 	);
@@ -125,7 +129,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 27 implemented operations has its method and path, every
+Each of the 29 implemented operations has its method and path, every
 key of a full entry, what it returns, a success status, and a C<pulls>
 doc link pinned to the API version. It lists each placeholder in its
 path as a required path parameter. Only requesting and rerequesting
@@ -134,7 +138,7 @@ reviewers have C<any_of>, which adds that key to the entry.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 27, 'has 27 implemented operations';
+	is scalar keys %implemented, 29, 'has 29 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -238,42 +242,73 @@ subtest 'media types' => sub {
 =item * success
 
 Requesting a Copilot code review succeeds only with a 201 and a JSON
-body.
+body. An asynchronous merge succeeds with a 200 when the pull request
+is already merged or queued, or a 202 when the merge happens later,
+each with a JSON body. Updating a pull request branch succeeds only
+with a 202 and a JSON body.
 
 =cut
 
 subtest 'success' => sub {
-	my $endpoint = $class->endpoints->{'pulls/request-copilot-code-review'};
-	is_deeply $endpoint->{success}, [ 201 ], 'pulls/request-copilot-code-review success statuses';
-	is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, 'pulls/request-copilot-code-review media types';
+	my %success = (
+		'pulls/merge-async'                 => [ 200, 202 ],
+		'pulls/request-copilot-code-review' => [ 201 ],
+		'pulls/update-branch'               => [ 202 ],
+		);
+
+	my %media_types = (
+		'pulls/merge-async'                 => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
+		'pulls/request-copilot-code-review' => { 201 => [ 'application/json' ] },
+		'pulls/update-branch'               => { 202 => [ 'application/json' ] },
+		);
+
+	foreach my $id ( sort keys %success ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, $success{$id}, "$id success statuses";
+		is_deeply $endpoint->{media_types}, $media_types{$id}, "$id media types";
+		}
 	};
 
 =item * body parameters
 
 Requesting a Copilot code review can send C<review_effort> in the
-body, and requires nothing there.
+body. An asynchronous merge can send the commit title and message, the
+head SHA, the merge method and action, and whether to bypass rules.
+Updating a pull request branch can send C<expected_head_sha>. None
+requires anything in the body.
 
 =cut
 
 subtest 'body parameters' => sub {
-	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'pulls/request-copilot-code-review'}{parameters}->@*;
-	is_deeply [ map { $_->{name} } @body ], [ qw(review_effort) ], 'pulls/request-copilot-code-review body parameters';
-	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], 'pulls/request-copilot-code-review requires no body parameters';
+	my %body = (
+		'pulls/merge-async'                 => [ qw(commit_title commit_message sha merge_method merge_action bypass_rules) ],
+		'pulls/request-copilot-code-review' => [ qw(review_effort) ],
+		'pulls/update-branch'               => [ qw(expected_head_sha) ],
+		);
+
+	foreach my $id ( sort keys %body ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], "$id requires no body parameters";
+		}
 	};
 
 =item * scopes
 
-GitHub names no scope for requesting a Copilot code review.
+GitHub names no scope for requesting a Copilot code review, for an
+asynchronous merge, or for updating a pull request branch.
 
 =cut
 
 subtest 'scopes' => sub {
-	is_deeply $class->endpoints->{'pulls/request-copilot-code-review'}{scopes}, [], 'pulls/request-copilot-code-review scopes';
+	foreach my $id ( qw(pulls/merge-async pulls/request-copilot-code-review pulls/update-branch) ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
 	};
 
 =item * stubs
 
-The four other operations are stubs. Each has every key of a full
+The two other operations are stubs. Each has every key of a full
 entry and C<stub>, and it lists each placeholder in its path as a
 required path parameter.
 
@@ -284,9 +319,7 @@ subtest 'stubs' => sub {
 	is_deeply \@stubs, [ qw(
 		pulls/get-merge-async-result
 		pulls/list-requested-reviewers
-		pulls/merge-async
-		pulls/update-branch
-		) ], 'has the four stubs';
+		) ], 'has the two stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -317,7 +350,7 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( pulls_update_branch => owner => 'octocat', repo => 'Hello-World', pull_number => 1347 )
+		->call_ok( pulls_list_requested_reviewers => owner => 'octocat', repo => 'Hello-World', pull_number => 1347 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
@@ -361,8 +394,9 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets pull request 1347 in C<octocat/Hello-World>.
-Requesting a Copilot code review in a repository that doesn't exist
-gets a 404, and changes nothing.
+Requesting a Copilot code review, an asynchronous merge, or a branch
+update in a repository that doesn't exist gets a 404, and changes
+nothing.
 
 =cut
 
@@ -382,6 +416,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'pulls_request_copilot_code_review' )
 		->call_ok( pulls_request_copilot_code_review => owner => $owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'pulls_merge_async' )
+		->call_ok( pulls_merge_async => owner => $owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'pulls_update_branch' )
+		->call_ok( pulls_update_branch => owner => $owner, repo => $missing_repo, pull_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

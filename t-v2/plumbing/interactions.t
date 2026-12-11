@@ -42,6 +42,10 @@ my %implemented = (
 	'interactions/remove-restrictions-for-authenticated-user' => [ 'DELETE /user/interaction-limits',                                    undef ],
 	'interactions/remove-restrictions-for-org'                => [ 'DELETE /orgs/{org}/interaction-limits',                              undef ],
 	'interactions/remove-restrictions-for-repo'               => [ 'DELETE /repos/{owner}/{repo}/interaction-limits',                    undef ],
+	'interactions/set-pull-request-bypass-list-for-repo'      => [ 'PUT /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list',    undef ],
+	'interactions/set-restrictions-for-authenticated-user'    => [ 'PUT /user/interaction-limits',                                       'Ghojo::Type::InteractionLimit' ],
+	'interactions/set-restrictions-for-org'                   => [ 'PUT /orgs/{org}/interaction-limits',                                 'Ghojo::Type::InteractionLimit' ],
+	'interactions/set-restrictions-for-repo'                  => [ 'PUT /repos/{owner}/{repo}/interaction-limits',                       'Ghojo::Type::InteractionLimit' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -103,34 +107,60 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Every implemented operation succeeds with a 204 and no body.
+Setting interaction restrictions succeeds with a 200 and a JSON body.
+Every other implemented operation succeeds with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
+	my %json = map { $_ => 1 } qw(
+		interactions/set-restrictions-for-authenticated-user
+		interactions/set-restrictions-for-org
+		interactions/set-restrictions-for-repo
+		);
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply $endpoint->{success}, [ 204 ], "$id success statuses";
-		is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
+		if( $json{$id} ) {
+			is_deeply $endpoint->{success}, [ 200 ], "$id success statuses";
+			is_deeply $endpoint->{media_types}, { 200 => [ 'application/json' ] }, "$id media types";
+			}
+		else {
+			is_deeply $endpoint->{success}, [ 204 ], "$id success statuses";
+			is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
+			}
 		}
 	};
 
 =item * body parameters
 
-Removing users from the bypass list requires C<users> in the body. The
-other implemented operations send no body.
+Adding or removing users on the bypass list requires C<users> in the
+body. Setting interaction restrictions requires C<limit> and takes an
+optional C<expiry>. The other implemented operations send no body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
 		'interactions/remove-pull-request-bypass-list-for-repo' => [ qw(users) ],
+		'interactions/set-pull-request-bypass-list-for-repo'    => [ qw(users) ],
+		'interactions/set-restrictions-for-authenticated-user'  => [ qw(limit expiry) ],
+		'interactions/set-restrictions-for-org'                 => [ qw(limit expiry) ],
+		'interactions/set-restrictions-for-repo'                => [ qw(limit expiry) ],
+		);
+
+	my %required = (
+		'interactions/remove-pull-request-bypass-list-for-repo' => [ qw(users) ],
+		'interactions/set-pull-request-bypass-list-for-repo'    => [ qw(users) ],
+		'interactions/set-restrictions-for-authenticated-user'  => [ qw(limit) ],
+		'interactions/set-restrictions-for-org'                 => [ qw(limit) ],
+		'interactions/set-restrictions-for-repo'                => [ qw(limit) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
 		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $body{$id} // [], "$id required body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
 		}
 	};
 
@@ -156,7 +186,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 12, 'has 12 stubs';
+	is scalar @stubs, 8, 'has 8 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -208,7 +238,8 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Removing users from the bypass list without C<users> returns a
+Adding or removing users on the bypass list without C<users>, or
+setting interaction restrictions without C<limit>, returns a
 L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
@@ -216,15 +247,29 @@ L<Ghojo::Error::Validation> and sends nothing.
 subtest 'missing values' => sub {
 	Local::Test::Ghojo->new
 		->ghojo_ok
+
 		->call_ok( interactions_remove_pull_request_bypass_list_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_set_pull_request_bypass_list_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_set_restrictions_for_authenticated_user => expiry => 'one_day' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_set_restrictions_for_org => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( interactions_set_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * authenticated
 
-With the token, removing the restrictions or bypass list users of a
-repository that doesn't exist, or the restrictions of an organization
-that doesn't exist, gets a 404, and changes nothing.
+With the token, removing or setting the restrictions or bypass list
+users of a repository that doesn't exist, or removing or setting the
+restrictions of an organization that doesn't exist, gets a 404, and
+changes nothing.
 
 =cut
 
@@ -247,6 +292,21 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'interactions_remove_restrictions_for_repo' )
 		->call_ok( interactions_remove_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_set_pull_request_bypass_list_for_repo' )
+		->call_ok( interactions_set_pull_request_bypass_list_for_repo => owner => $missing_owner, repo => $missing_repo, users => [ $missing_user ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_set_restrictions_for_org' )
+		->call_ok( interactions_set_restrictions_for_org => org => $missing_org, limit => 'collaborators_only' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_set_restrictions_for_repo' )
+		->call_ok( interactions_set_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo, limit => 'collaborators_only' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

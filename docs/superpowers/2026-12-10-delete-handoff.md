@@ -131,7 +131,7 @@ Deviations and interruptions:
 ## Not run
 
 No test was run: no `perl` or `prove`. `podchecker` passes on every
-changed file. Nothing is committed.
+changed file. The DELETE work is commit 7505cbd.
 
 ## Decisions for the owner
 

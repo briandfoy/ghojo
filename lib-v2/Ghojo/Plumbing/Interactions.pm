@@ -163,7 +163,6 @@ my %Endpoints = (
 	'interactions/set-pull-request-bypass-list-for-repo' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/interaction-limits/pulls/bypass-list',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -181,7 +180,6 @@ my %Endpoints = (
 	'interactions/set-restrictions-for-authenticated-user' => {
 		method      => 'PUT',
 		path        => '/user/interaction-limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'limit',  in => 'body', type => 'string', required => true  },
 			{ name => 'expiry', in => 'body', type => 'string', required => false },
@@ -198,7 +196,6 @@ my %Endpoints = (
 	'interactions/set-restrictions-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/interaction-limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',    in => 'path', type => 'string', required => true  },
 			{ name => 'limit',  in => 'body', type => 'string', required => true  },
@@ -216,7 +213,6 @@ my %Endpoints = (
 	'interactions/set-restrictions-for-repo' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/interaction-limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true  },
 			{ name => 'repo',   in => 'path', type => 'string', required => true  },
@@ -485,8 +481,8 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-i
 C<PUT /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list>. Add
 the logins in C<users> to a repository's pull request creation cap
 bypass list, at most 100 at a time; the list holds at most 100 users.
-The token user must have maintainer permission. This response returns
-no message body. Not implemented yet.
+It requires C<owner>, C<repo> and C<users>. The token user must have
+maintainer permission. This response returns no message body.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#add-users-to-the-pull-request-creation-cap-bypass-list-for-a-repository>
 
@@ -494,11 +490,11 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#add-user
 
 C<PUT /user/interaction-limits>. Set interaction restrictions for all
 of the token user's public repositories, replacing any set on its
-repositories one by one. It takes C<limit> (C<existing_users>,
-C<contributors_only> or C<collaborators_only>) and an optional
+repositories one by one. It requires C<limit> (C<existing_users>,
+C<contributors_only> or C<collaborators_only>) and takes an optional
 C<expiry> (C<one_day>, C<three_days>, C<one_week>, C<one_month> or
 C<six_months>; the default is C<one_day>). It returns a
-L<Ghojo::Type::InteractionLimit>. Not implemented yet.
+L<Ghojo::Type::InteractionLimit>.
 
 L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#set-interaction-restrictions-for-your-public-repositories>
 
@@ -506,25 +502,26 @@ L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#set-inter
 
 C<PUT /orgs/{org}/interaction-limits>. Set interaction restrictions for
 all of an organization's public repositories, replacing any set on its
-repositories one by one. It takes C<limit> (C<existing_users>,
-C<contributors_only> or C<collaborators_only>) and an optional
-C<expiry> (C<one_day>, C<three_days>, C<one_week>, C<one_month> or
-C<six_months>; the default is C<one_day>). The token user must be an
-owner of the organization. It returns a
-L<Ghojo::Type::InteractionLimit>. Not implemented yet.
+repositories one by one. It requires C<org> and C<limit>
+(C<existing_users>, C<contributors_only> or C<collaborators_only>) and
+takes an optional C<expiry> (C<one_day>, C<three_days>, C<one_week>,
+C<one_month> or C<six_months>; the default is C<one_day>). The token
+user must be an owner of the organization. It returns a
+L<Ghojo::Type::InteractionLimit>.
 
 L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#set-interaction-restrictions-for-an-organization>
 
 =item * interactions/set-restrictions-for-repo
 
 C<PUT /repos/{owner}/{repo}/interaction-limits>. Set interaction
-restrictions for a repository. It takes C<limit> (C<existing_users>,
-C<contributors_only> or C<collaborators_only>) and an optional
-C<expiry> (C<one_day>, C<three_days>, C<one_week>, C<one_month> or
-C<six_months>; the default is C<one_day>). The token user must have
-owner or admin access. It fails with a conflict when the user or
-organization that owns the repository has its own restrictions. It
-returns a L<Ghojo::Type::InteractionLimit>. Not implemented yet.
+restrictions for a repository. It requires C<owner>, C<repo> and
+C<limit> (C<existing_users>, C<contributors_only> or
+C<collaborators_only>) and takes an optional C<expiry> (C<one_day>,
+C<three_days>, C<one_week>, C<one_month> or C<six_months>; the default
+is C<one_day>). The token user must have owner or admin access. It
+fails with a conflict when the user or organization that owns the
+repository has its own restrictions. It returns a
+L<Ghojo::Type::InteractionLimit>.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#set-interaction-restrictions-for-a-repository>
 

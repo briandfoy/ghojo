@@ -40,7 +40,6 @@ my %Endpoints = (
 	'actions/add-repo-access-to-self-hosted-runner-group-in-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -76,7 +75,6 @@ my %Endpoints = (
 	'actions/add-selected-repo-to-org-variable' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/variables/{name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'name',          in => 'path', type => 'string',  required => true },
@@ -95,7 +93,6 @@ my %Endpoints = (
 	'actions/add-self-hosted-runner-to-group-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -200,7 +197,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update an environment secret',
 		docs        => 'https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#create-or-update-an-environment-secret',
@@ -220,7 +217,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
 		private_scopes => [ 'repo' ],
 		summary     => 'Create or update an organization secret',
@@ -240,7 +237,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 204 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Create or update a repository secret',
 		docs        => 'https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret',
@@ -786,7 +783,6 @@ my %Endpoints = (
 	'actions/disable-workflow' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true },
 			{ name => 'repo',        in => 'path', type => 'string', required => true },
@@ -901,7 +897,6 @@ my %Endpoints = (
 	'actions/enable-selected-repository-github-actions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -918,7 +913,6 @@ my %Endpoints = (
 	'actions/enable-selected-repository-self-hosted-runners-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -935,7 +929,6 @@ my %Endpoints = (
 	'actions/enable-workflow' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true },
 			{ name => 'repo',        in => 'path', type => 'string', required => true },
@@ -2986,7 +2979,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-retention-limit-for-enterprise' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',               in => 'path', type => 'string',  required => true  },
 			{ name => 'max_cache_retention_days', in => 'body', type => 'integer', required => false },
@@ -3003,7 +2995,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-retention-limit-for-organization' => {
 		method      => 'PUT',
 		path        => '/organizations/{org}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                      in => 'path', type => 'string',  required => true  },
 			{ name => 'max_cache_retention_days', in => 'body', type => 'integer', required => false },
@@ -3020,7 +3011,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-retention-limit-for-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                    in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                     in => 'path', type => 'string',  required => true  },
@@ -3038,7 +3028,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-storage-limit-for-enterprise' => {
 		method      => 'PUT',
 		path        => '/enterprises/{enterprise}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',        in => 'path', type => 'string',  required => true  },
 			{ name => 'max_cache_size_gb', in => 'body', type => 'integer', required => false },
@@ -3055,7 +3044,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-storage-limit-for-organization' => {
 		method      => 'PUT',
 		path        => '/organizations/{org}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',               in => 'path', type => 'string',  required => true  },
 			{ name => 'max_cache_size_gb', in => 'body', type => 'integer', required => false },
@@ -3072,7 +3060,6 @@ my %Endpoints = (
 	'actions/set-actions-cache-storage-limit-for-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',             in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',              in => 'path', type => 'string',  required => true  },
@@ -3090,7 +3077,6 @@ my %Endpoints = (
 	'actions/set-allowed-actions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/selected-actions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'github_owned_allowed', in => 'body', type => 'boolean', required => false },
@@ -3109,7 +3095,6 @@ my %Endpoints = (
 	'actions/set-allowed-actions-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/selected-actions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                 in => 'path', type => 'string',  required => true  },
@@ -3129,7 +3114,6 @@ my %Endpoints = (
 	'actions/set-artifact-and-log-retention-settings-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/artifact-and-log-retention',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',  in => 'path', type => 'string',  required => true },
 			{ name => 'days', in => 'body', type => 'integer', required => true },
@@ -3146,7 +3130,6 @@ my %Endpoints = (
 	'actions/set-artifact-and-log-retention-settings-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string',  required => true },
 			{ name => 'repo',  in => 'path', type => 'string',  required => true },
@@ -3164,7 +3147,6 @@ my %Endpoints = (
 	'actions/set-custom-labels-for-self-hosted-runner-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -3183,7 +3165,6 @@ my %Endpoints = (
 	'actions/set-custom-labels-for-self-hosted-runner-for-repo' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -3202,7 +3183,6 @@ my %Endpoints = (
 	'actions/set-custom-oidc-sub-claim-for-repo' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/oidc/customization/sub',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                 in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                  in => 'path', type => 'string',  required => true  },
@@ -3214,7 +3194,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'repo' ],
 		summary     => 'Set the customization template for an OIDC subject claim for a repository',
 		docs        => 'https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-a-repository',
@@ -3222,7 +3202,6 @@ my %Endpoints = (
 	'actions/set-fork-pr-contributor-approval-permissions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/fork-pr-contributor-approval',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string', required => true },
 			{ name => 'approval_policy', in => 'body', type => 'string', required => true },
@@ -3239,7 +3218,6 @@ my %Endpoints = (
 	'actions/set-fork-pr-contributor-approval-permissions-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string', required => true },
 			{ name => 'repo',            in => 'path', type => 'string', required => true },
@@ -3257,7 +3235,6 @@ my %Endpoints = (
 	'actions/set-github-actions-default-workflow-permissions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/workflow',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                              in => 'path', type => 'string',  required => true  },
 			{ name => 'default_workflow_permissions',     in => 'body', type => 'string',  required => false },
@@ -3275,7 +3252,6 @@ my %Endpoints = (
 	'actions/set-github-actions-default-workflow-permissions-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/workflow',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                            in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                             in => 'path', type => 'string',  required => true  },
@@ -3294,7 +3270,6 @@ my %Endpoints = (
 	'actions/set-github-actions-permissions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string',  required => true  },
 			{ name => 'enabled_repositories', in => 'body', type => 'string',  required => true  },
@@ -3313,7 +3288,6 @@ my %Endpoints = (
 	'actions/set-github-actions-permissions-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                 in => 'path', type => 'string',  required => true  },
@@ -3333,7 +3307,6 @@ my %Endpoints = (
 	'actions/set-private-repo-fork-pr-workflows-settings-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/fork-pr-workflows-private-repos',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                                    in => 'path', type => 'string',  required => true  },
 			{ name => 'run_workflows_from_fork_pull_requests',  in => 'body', type => 'boolean', required => true  },
@@ -3353,7 +3326,6 @@ my %Endpoints = (
 	'actions/set-private-repo-fork-pr-workflows-settings-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                                  in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',                                   in => 'path', type => 'string',  required => true  },
@@ -3374,7 +3346,6 @@ my %Endpoints = (
 	'actions/set-repo-access-to-self-hosted-runner-group-in-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id',         in => 'path', type => 'integer', required => true },
@@ -3410,7 +3381,6 @@ my %Endpoints = (
 	'actions/set-selected-repos-for-org-variable' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/variables/{name}/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'name',                    in => 'path', type => 'string', required => true },
@@ -3429,7 +3399,6 @@ my %Endpoints = (
 	'actions/set-selected-repositories-enabled-github-actions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
@@ -3446,7 +3415,6 @@ my %Endpoints = (
 	'actions/set-selected-repositories-self-hosted-runners-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/self-hosted-runners/repositories',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
@@ -3463,7 +3431,6 @@ my %Endpoints = (
 	'actions/set-self-hosted-runners-in-group-for-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/runners',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -3481,7 +3448,6 @@ my %Endpoints = (
 	'actions/set-self-hosted-runners-permissions-organization' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/permissions/self-hosted-runners',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true },
 			{ name => 'enabled_repositories', in => 'body', type => 'string', required => true },
@@ -3498,7 +3464,6 @@ my %Endpoints = (
 	'actions/set-workflow-access-to-repository' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/permissions/access',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true },
 			{ name => 'repo',         in => 'path', type => 'string', required => true },
@@ -3563,7 +3528,6 @@ my %Endpoints = (
 	'actions/update-org-actions-policy' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',         in => 'path', type => 'string',  required => true  },
 			{ name => 'policy_id',   in => 'path', type => 'integer', required => true  },
@@ -3606,7 +3570,6 @@ my %Endpoints = (
 	'actions/update-repo-actions-policy' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true  },
@@ -3831,8 +3794,8 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}>.
 Add repository access to a self-hosted runner group in an
-organization. This response returns no message body. Not implemented
-yet.
+organization. The group's C<visibility> must be C<selected>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#add-repository-access-to-a-self-hosted-runner-group-in-an-organization>
 
@@ -3847,8 +3810,9 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#add-selecte
 =item * actions/add-selected-repo-to-org-variable
 
 C<PUT /orgs/{org}/actions/variables/{name}/repositories/{repository_id}>.
-Add selected repository to an organization variable. This response
-returns no message body. Not implemented yet.
+Add selected repository to an organization variable. The variable's
+C<visibility> must be C<selected>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#add-selected-repository-to-an-organization-variable>
 
@@ -3856,7 +3820,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#add-selec
 
 C<PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}>.
 Add a self-hosted runner to a group for an organization. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#add-a-self-hosted-runner-to-a-group-for-an-organization>
 
@@ -3899,21 +3863,29 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#crea
 =item * actions/create-or-update-environment-secret
 
 C<PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}>.
-Create or update an environment secret. It returns nothing.
+Create or update an environment secret. It requires C<encrypted_value>
+and C<key_id>. A success holds nothing: GitHub answers a create with
+201 and an empty JSON object, and an update with 204 and no message
+body.
 
 L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#create-or-update-an-environment-secret>
 
 =item * actions/create-or-update-org-secret
 
 C<PUT /orgs/{org}/actions/secrets/{secret_name}>. Create or update an
-organization secret. It returns nothing.
+organization secret. It requires C<encrypted_value>, C<key_id> and
+C<visibility>, and optionally takes C<selected_repository_ids>. A
+success holds nothing: GitHub answers a create with 201 and an empty
+JSON object, and an update with 204 and no message body.
 
 L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#create-or-update-an-organization-secret>
 
 =item * actions/create-or-update-repo-secret
 
 C<PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}>. Create or
-update a repository secret. It returns nothing.
+update a repository secret. It requires C<encrypted_value> and
+C<key_id>. A success holds nothing: GitHub answers a create with 201
+and an empty JSON object, and an update with 204 and no message body.
 
 L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#create-or-update-a-repository-secret>
 
@@ -4177,7 +4149,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#remove-
 
 C<PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable>.
 Disable a workflow. C<workflow_id> is the workflow's ID or its file
-name. This response returns no message body. Not implemented yet.
+name. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#disable-a-workflow>
 
@@ -4231,7 +4203,8 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#downl
 
 C<PUT /orgs/{org}/actions/permissions/repositories/{repository_id}>.
 Enable a selected repository for GitHub Actions in an organization.
-This response returns no message body. Not implemented yet.
+The organization's C<enabled_repositories> policy must be
+C<selected>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#enable-a-selected-repository-for-github-actions-in-an-organization>
 
@@ -4240,7 +4213,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#enable-
 C<PUT /orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}>.
 Add a repository to the list of repositories allowed to use
 self-hosted runners in an organization. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#add-a-repository-to-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization>
 
@@ -4248,7 +4221,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#add-a-r
 
 C<PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable>.
 Enable a workflow. C<workflow_id> is the workflow's ID or its file
-name. This response returns no message body. Not implemented yet.
+name. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#enable-a-workflow>
 
@@ -5204,7 +5177,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#revie
 C<PUT /enterprises/{enterprise}/actions/cache/retention-limit>. Set
 GitHub Actions cache retention limit for an enterprise. It optionally
 takes C<max_cache_retention_days>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-retention-limit-for-an-enterprise>
 
@@ -5213,7 +5186,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 C<PUT /organizations/{org}/actions/cache/retention-limit>. Set GitHub
 Actions cache retention limit for an organization. It optionally
 takes C<max_cache_retention_days>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-retention-limit-for-an-organization>
 
@@ -5222,7 +5195,6 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 C<PUT /repos/{owner}/{repo}/actions/cache/retention-limit>. Set GitHub
 Actions cache retention limit for a repository. It optionally takes
 C<max_cache_retention_days>. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-retention-limit-for-a-repository>
 
@@ -5230,8 +5202,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 
 C<PUT /enterprises/{enterprise}/actions/cache/storage-limit>. Set
 GitHub Actions cache storage limit for an enterprise. It optionally
-takes C<max_cache_size_gb>. This response returns no message body. Not
-implemented yet.
+takes C<max_cache_size_gb>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-storage-limit-for-an-enterprise>
 
@@ -5239,8 +5210,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 
 C<PUT /organizations/{org}/actions/cache/storage-limit>. Set GitHub
 Actions cache storage limit for an organization. It optionally takes
-C<max_cache_size_gb>. This response returns no message body. Not
-implemented yet.
+C<max_cache_size_gb>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-storage-limit-for-an-organization>
 
@@ -5248,8 +5218,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 
 C<PUT /repos/{owner}/{repo}/actions/cache/storage-limit>. Set GitHub
 Actions cache storage limit for a repository. It optionally takes
-C<max_cache_size_gb>. This response returns no message body. Not
-implemented yet.
+C<max_cache_size_gb>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-actions-cache-storage-limit-for-a-repository>
 
@@ -5258,8 +5227,8 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#set-github-ac
 C<PUT /orgs/{org}/actions/permissions/selected-actions>. Set allowed
 actions and reusable workflows for an organization. It optionally
 takes C<github_owned_allowed>, C<verified_allowed> and
-C<patterns_allowed>. This response returns no message body. Not
-implemented yet.
+C<patterns_allowed>. The organization's C<allowed_actions> policy
+must be C<selected>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-allowed-actions-and-reusable-workflows-for-an-organization>
 
@@ -5268,42 +5237,46 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-all
 C<PUT /repos/{owner}/{repo}/actions/permissions/selected-actions>. Set
 allowed actions and reusable workflows for a repository. It optionally
 takes C<github_owned_allowed>, C<verified_allowed> and
-C<patterns_allowed>. This response returns no message body. Not
-implemented yet.
+C<patterns_allowed>. The repository's C<allowed_actions> policy must
+be C<selected>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-allowed-actions-and-reusable-workflows-for-a-repository>
 
 =item * actions/set-artifact-and-log-retention-settings-organization
 
 C<PUT /orgs/{org}/actions/permissions/artifact-and-log-retention>. Set
-artifact and log retention settings for an organization. It takes
-C<days>. This response returns no message body. Not implemented yet.
+artifact and log retention settings for an organization. It requires
+C<days>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-artifact-and-log-retention-settings-for-an-organization>
 
 =item * actions/set-artifact-and-log-retention-settings-repository
 
 C<PUT /repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention>.
-Set artifact and log retention settings for a repository. It takes
-C<days>. This response returns no message body. Not implemented yet.
+Set artifact and log retention settings for a repository. It requires
+C<days>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-artifact-and-log-retention-settings-for-a-repository>
 
 =item * actions/set-custom-labels-for-self-hosted-runner-for-org
 
 C<PUT /orgs/{org}/actions/runners/{runner_id}/labels>. Set custom
-labels for a self-hosted runner for an organization. It takes
-C<labels>. It returns a list of L<Ghojo::Type::Runner::Label>. Not
-implemented yet.
+labels for a self-hosted runner for an organization. It requires the
+label names in C<labels>, which replace the runner's custom labels; an
+empty list removes them all. A success holds all of the runner's
+labels, as L<Ghojo::Type::Runner::Label> objects, and its C<extras>
+has C<total_count>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#set-custom-labels-for-a-self-hosted-runner-for-an-organization>
 
 =item * actions/set-custom-labels-for-self-hosted-runner-for-repo
 
 C<PUT /repos/{owner}/{repo}/actions/runners/{runner_id}/labels>. Set
-custom labels for a self-hosted runner for a repository. It takes
-C<labels>. It returns a list of L<Ghojo::Type::Runner::Label>. Not
-implemented yet.
+custom labels for a self-hosted runner for a repository. It requires
+the label names in C<labels>, which replace the runner's custom
+labels; an empty list removes them all. A success holds all of the
+runner's labels, as L<Ghojo::Type::Runner::Label> objects, and its
+C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#set-custom-labels-for-a-self-hosted-runner-for-a-repository>
 
@@ -5311,8 +5284,9 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<PUT /repos/{owner}/{repo}/actions/oidc/customization/sub>. Set the
 customization template for an OIDC subject claim for a repository. It
-takes C<use_default>, and optionally C<include_claim_keys> and
-C<use_immutable_subject>. It returns nothing. Not implemented yet.
+requires C<use_default>, and optionally takes C<include_claim_keys>
+and C<use_immutable_subject>. GitHub answers with an empty JSON
+object, so a success holds nothing.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-customization-template-for-an-oidc-subject-claim-for-a-repository>
 
@@ -5320,8 +5294,7 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#set-the-custom
 
 C<PUT /orgs/{org}/actions/permissions/fork-pr-contributor-approval>.
 Set fork PR contributor approval permissions for an organization. It
-takes C<approval_policy>. This response returns no message body. Not
-implemented yet.
+requires C<approval_policy>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-fork-pr-contributor-approval-permissions-for-an-organization>
 
@@ -5329,8 +5302,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-for
 
 C<PUT /repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval>.
 Set fork PR contributor approval permissions for a repository. It
-takes C<approval_policy>. This response returns no message body. Not
-implemented yet.
+requires C<approval_policy>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-fork-pr-contributor-approval-permissions-for-a-repository>
 
@@ -5340,7 +5312,7 @@ C<PUT /orgs/{org}/actions/permissions/workflow>. Set default workflow
 permissions for an organization. It optionally takes
 C<default_workflow_permissions> and
 C<can_approve_pull_request_reviews>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-default-workflow-permissions-for-an-organization>
 
@@ -5350,25 +5322,25 @@ C<PUT /repos/{owner}/{repo}/actions/permissions/workflow>. Set default
 workflow permissions for a repository. It optionally takes
 C<default_workflow_permissions> and
 C<can_approve_pull_request_reviews>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-default-workflow-permissions-for-a-repository>
 
 =item * actions/set-github-actions-permissions-organization
 
 C<PUT /orgs/{org}/actions/permissions>. Set GitHub Actions permissions
-for an organization. It takes C<enabled_repositories>, and optionally
-C<allowed_actions> and C<sha_pinning_required>. This response returns
-no message body. Not implemented yet.
+for an organization. It requires C<enabled_repositories>, and
+optionally takes C<allowed_actions> and C<sha_pinning_required>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-github-actions-permissions-for-an-organization>
 
 =item * actions/set-github-actions-permissions-repository
 
 C<PUT /repos/{owner}/{repo}/actions/permissions>. Set GitHub Actions
-permissions for a repository. It takes C<enabled>, and optionally
-C<allowed_actions> and C<sha_pinning_required>. This response returns
-no message body. Not implemented yet.
+permissions for a repository. It requires C<enabled>, and optionally
+takes C<allowed_actions> and C<sha_pinning_required>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-github-actions-permissions-for-a-repository>
 
@@ -5376,21 +5348,21 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-git
 
 C<PUT /orgs/{org}/actions/permissions/fork-pr-workflows-private-repos>.
 Set private repo fork PR workflow settings for an organization. It
-takes C<run_workflows_from_fork_pull_requests>, and optionally
-C<send_write_tokens_to_workflows>, C<send_secrets_and_variables> and
-C<require_approval_for_fork_pr_workflows>. This response returns no
-message body. Not implemented yet.
+requires C<run_workflows_from_fork_pull_requests>, and optionally
+takes C<send_write_tokens_to_workflows>, C<send_secrets_and_variables>
+and C<require_approval_for_fork_pr_workflows>. This response returns
+no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-private-repo-fork-pr-workflow-settings-for-an-organization>
 
 =item * actions/set-private-repo-fork-pr-workflows-settings-repository
 
 C<PUT /repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos>.
-Set private repo fork PR workflow settings for a repository. It takes
-C<run_workflows_from_fork_pull_requests>, and optionally
-C<send_write_tokens_to_workflows>, C<send_secrets_and_variables> and
-C<require_approval_for_fork_pr_workflows>. This response returns no
-message body. Not implemented yet.
+Set private repo fork PR workflow settings for a repository. It
+requires C<run_workflows_from_fork_pull_requests>, and optionally
+takes C<send_write_tokens_to_workflows>, C<send_secrets_and_variables>
+and C<require_approval_for_fork_pr_workflows>. This response returns
+no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-private-repo-fork-pr-workflow-settings-for-a-repository>
 
@@ -5398,8 +5370,8 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-pri
 
 C<PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories>.
 Set repository access for a self-hosted runner group in an
-organization. It takes C<selected_repository_ids>. This response
-returns no message body. Not implemented yet.
+organization. It requires C<selected_repository_ids>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#set-repository-access-for-a-self-hosted-runner-group-in-an-organization>
 
@@ -5414,18 +5386,19 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#set-selecte
 =item * actions/set-selected-repos-for-org-variable
 
 C<PUT /orgs/{org}/actions/variables/{name}/repositories>. Set selected
-repositories for an organization variable. It takes
-C<selected_repository_ids>. This response returns no message body. Not
-implemented yet.
+repositories for an organization variable. It requires
+C<selected_repository_ids>. The variable's C<visibility> must be
+C<selected>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#set-selected-repositories-for-an-organization-variable>
 
 =item * actions/set-selected-repositories-enabled-github-actions-organization
 
 C<PUT /orgs/{org}/actions/permissions/repositories>. Set selected
-repositories enabled for GitHub Actions in an organization. It takes
-C<selected_repository_ids>. This response returns no message body. Not
-implemented yet.
+repositories enabled for GitHub Actions in an organization. It
+requires C<selected_repository_ids>. The organization's
+C<enabled_repositories> policy must be C<selected>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-selected-repositories-enabled-for-github-actions-in-an-organization>
 
@@ -5433,35 +5406,34 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-sel
 
 C<PUT /orgs/{org}/actions/permissions/self-hosted-runners/repositories>.
 Set repositories allowed to use self-hosted runners in an
-organization. It takes C<selected_repository_ids>. This response
-returns no message body. Not implemented yet.
+organization. It requires C<selected_repository_ids>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-repositories-allowed-to-use-self-hosted-runners-in-an-organization>
 
 =item * actions/set-self-hosted-runners-in-group-for-org
 
 C<PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/runners>.
-Set self-hosted runners in a group for an organization. It takes
+Set self-hosted runners in a group for an organization. It requires
 C<runners>, a list of runner IDs. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#set-self-hosted-runners-in-a-group-for-an-organization>
 
 =item * actions/set-self-hosted-runners-permissions-organization
 
 C<PUT /orgs/{org}/actions/permissions/self-hosted-runners>. Set
-self-hosted runners settings for an organization. It takes
-C<enabled_repositories>. This response returns no message body. Not
-implemented yet.
+self-hosted runners settings for an organization. It requires
+C<enabled_repositories>. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-self-hosted-runners-settings-for-an-organization>
 
 =item * actions/set-workflow-access-to-repository
 
 C<PUT /repos/{owner}/{repo}/actions/permissions/access>. Set the level
-of access for workflows outside of the repository. It takes
-C<access_level>. This response returns no message body. Not
-implemented yet.
+of access for workflows outside of the repository. It requires
+C<access_level>. This applies only to private repositories. This
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#set-the-level-of-access-for-workflows-outside-of-the-repository>
 
@@ -5491,7 +5463,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#upda
 C<PUT /orgs/{org}/actions/policies/{policy_id}>. Update an
 organization Actions policy. It optionally takes C<name>,
 C<enforcement>, C<conditions> and C<rules>. It returns a
-L<Ghojo::Type::Actions::Policy>. Not implemented yet.
+L<Ghojo::Type::Actions::Policy>.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#update-an-organization-actions-policy>
 
@@ -5510,7 +5482,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#update-an
 C<PUT /repos/{owner}/{repo}/actions/policies/{policy_id}>. Update a
 repository Actions policy. It optionally takes C<name>,
 C<enforcement>, C<conditions> and C<rules>. It returns a
-L<Ghojo::Type::Actions::Policy>. Not implemented yet.
+L<Ghojo::Type::Actions::Policy>.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#update-a-repository-actions-policy>
 

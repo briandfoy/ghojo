@@ -33,6 +33,26 @@ can have.
 
 =over 4
 
+=item * agents_add_selected_repo_to_org_secret( org => ORG, secret_name => NAME, repository_id => REPOSITORY_ID )
+
+Give a repository access to an organization's agent secret. The result
+has no objects.
+
+=item * agents_add_selected_repo_to_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
+
+Give a repository access to an organization's agent variable. The
+result has no objects.
+
+=item * agents_create_or_update_org_secret( org => ORG, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
+
+Create or update an organization's agent secret. The result has no
+objects.
+
+=item * agents_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID )
+
+Create or update a repository's agent secret. The result has no
+objects.
+
 =item * agents_create_org_variable( org => ORG, name => NAME, value => VALUE, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
 
 Create an organization's agent variable. The result has no objects.
@@ -67,6 +87,16 @@ result has no objects.
 Take a repository's access to an organization's agent variable away.
 The result has no objects.
 
+=item * agents_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use an organization's agent
+secret. The result has no objects.
+
+=item * agents_set_selected_repos_for_org_variable( org => ORG, name => NAME, selected_repository_ids => ARRAY_REF )
+
+Replace the list of repositories that can use an organization's agent
+variable. The result has no objects.
+
 =back
 
 =head2 Stubs
@@ -75,22 +105,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * agents_add_selected_repo_to_org_secret( org => ORG, secret_name => NAME, repository_id => REPOSITORY_ID )
-
-Give a repository access to an organization's agent secret.
-
-=item * agents_add_selected_repo_to_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
-
-Give a repository access to an organization's agent variable.
-
-=item * agents_create_or_update_org_secret( org => ORG, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID, visibility => VISIBILITY [, selected_repository_ids => ARRAY_REF ] )
-
-Create or update an organization's agent secret.
-
-=item * agents_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID )
-
-Create or update a repository's agent secret.
 
 =item * agents_get_org_public_key( org => ORG )
 
@@ -147,16 +161,6 @@ List the repositories that can use an organization's agent secret.
 =item * agents_list_selected_repos_for_org_variable( org => ORG, name => NAME [, page => N, per_page => N ] )
 
 List the repositories that can use an organization's agent variable.
-
-=item * agents_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use an organization's agent
-secret.
-
-=item * agents_set_selected_repos_for_org_variable( org => ORG, name => NAME, selected_repository_ids => ARRAY_REF )
-
-Replace the list of repositories that can use an organization's agent
-variable.
 
 =item * agents_update_org_variable( org => ORG, name => NAME [, value => VALUE, visibility => VISIBILITY, selected_repository_ids => ARRAY_REF ] )
 

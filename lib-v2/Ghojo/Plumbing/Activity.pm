@@ -478,7 +478,6 @@ my %Endpoints = (
 	'activity/mark-notifications-as-read' => {
 		method      => 'PUT',
 		path        => '/notifications',
-		stub        => true,
 		parameters  => [
 			{ name => 'last_read_at', in => 'body', type => 'string',  required => false },
 			{ name => 'read',         in => 'body', type => 'boolean', required => false },
@@ -487,7 +486,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 202 => [ 'application/json' ], 205 => [], 304 => [] },
-		returns     => undef,
+		returns     => 'Ghojo::Type::User::Notification::MarkAsReadResult',
 		scopes      => [],
 		summary     => 'Mark notifications as read',
 		docs        => 'https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-notifications-as-read',
@@ -495,7 +494,6 @@ my %Endpoints = (
 	'activity/mark-repo-notifications-as-read' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/notifications',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string', required => true  },
 			{ name => 'repo',         in => 'path', type => 'string', required => true  },
@@ -505,7 +503,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 202 => [ 'application/json' ], 205 => [] },
-		returns     => undef,
+		returns     => 'Ghojo::Type::User::Notification::MarkAsReadResult',
 		scopes      => [],
 		summary     => 'Mark repository notifications as read',
 		docs        => 'https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-repository-notifications-as-read',
@@ -544,7 +542,6 @@ my %Endpoints = (
 	'activity/set-repo-subscription' => {
 		method      => 'PUT',
 		path        => '/repos/{owner}/{repo}/subscription',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true  },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true  },
@@ -563,7 +560,6 @@ my %Endpoints = (
 	'activity/set-thread-subscription' => {
 		method      => 'PUT',
 		path        => '/notifications/threads/{thread_id}/subscription',
-		stub        => true,
 		parameters  => [
 			{ name => 'thread_id', in => 'path', type => 'integer', required => true  },
 			{ name => 'ignored',   in => 'body', type => 'boolean', required => false },
@@ -580,7 +576,6 @@ my %Endpoints = (
 	'activity/star-repo-for-authenticated-user' => {
 		method      => 'PUT',
 		path        => '/user/starred/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -963,9 +958,12 @@ L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#list-watc
 =item * activity/mark-notifications-as-read
 
 C<PUT /notifications>. Mark the token user's notifications as read,
-leaving any updated after the optional C<last_read_at> timestamp. When
-there are too many to mark at once, GitHub accepts the request and
-marks them later. Its response has no object. Not implemented yet.
+leaving any updated after the optional C<last_read_at> timestamp. The
+optional C<read> says whether to mark them read or unread. Every
+argument is optional. When GitHub marks them all at once, the success
+holds nothing. When there are too many to mark at once, GitHub marks
+them later, and the success holds one
+L<Ghojo::Type::User::Notification::MarkAsReadResult> saying so.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-notifications-as-read>
 
@@ -973,9 +971,11 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark
 
 C<PUT /repos/{owner}/{repo}/notifications>. Mark the token user's
 notifications in a repository as read, leaving any updated after the
-optional C<last_read_at> timestamp. When there are too many to mark at
-once, GitHub accepts the request and marks them later. Its response
-has no object. Not implemented yet.
+optional C<last_read_at> timestamp. It requires the C<owner> and
+C<repo>. When GitHub marks them all at once, the success holds
+nothing. When there are too many to mark at once, GitHub marks them
+later, and the success holds one
+L<Ghojo::Type::User::Notification::MarkAsReadResult> saying so.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-repository-notifications-as-read>
 
@@ -999,9 +999,9 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark
 
 C<PUT /repos/{owner}/{repo}/subscription>. Watch a repository, with
 C<subscribed> true, or ignore its notifications, with C<ignored> true.
-It takes the C<owner> and C<repo>, and the optional C<subscribed> and
-C<ignored>. It returns a L<Ghojo::Type::Repository::Subscription>. Not
-implemented yet.
+It requires the C<owner> and C<repo>, and takes the optional
+C<subscribed> and C<ignored>. A success holds the token user's new
+L<Ghojo::Type::Repository::Subscription>.
 
 L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#set-a-repository-subscription>
 
@@ -1009,17 +1009,19 @@ L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#set-a-rep
 
 C<PUT /notifications/threads/{thread_id}/subscription>. Subscribe the
 token user to a notification thread, or, with C<ignored> true, ignore
-it until the token user comments or is mentioned. It takes the
-C<thread_id> and the optional C<ignored>, and returns a
-L<Ghojo::Type::User::Notification::Subscription>. Not implemented yet.
+it until the token user comments or is mentioned. It requires the
+C<thread_id>, and takes the optional C<ignored>. A success holds the
+token user's new L<Ghojo::Type::User::Notification::Subscription>. A
+success may also be a C<304 Not Modified>, with no body.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#set-a-thread-subscription>
 
 =item * activity/star-repo-for-authenticated-user
 
 C<PUT /user/starred/{owner}/{repo}>. Star a repository for the token
-user. It takes the C<owner> and C<repo>. This response returns no
-message body. Not implemented yet.
+user. It requires the C<owner> and C<repo>. This response returns no
+message body. A success may also be a C<304 Not Modified>, with no
+body.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#star-a-repository-for-the-authenticated-user>
 

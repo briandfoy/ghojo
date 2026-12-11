@@ -10,11 +10,13 @@ apps.t - test Ghojo::Plumbing::Apps
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Apps>, then
 send C<apps/create-from-manifest> a manifest code that doesn't exist,
-and ask C<apps/remove-repo-from-installation-for-authenticated-user>
-to remove a repository from an installation that doesn't exist.
+and ask C<apps/add-repo-to-installation-for-authenticated-user> and
+C<apps/remove-repo-from-installation-for-authenticated-user> to add a
+repository to, and remove one from, an installation that doesn't
+exist.
 
 The other implemented operations get no live test: the C</app/...>
-ones need the app's JWT, which Ghojo can't make; checking, scoping or
+ones, including suspending an installation, need the app's JWT, which Ghojo can't make; checking, scoping or
 deleting a token or a grant needs the application's client ID and
 secret as basic authentication, which Ghojo doesn't send; and revoking
 an installation token acts on the token that makes the request.
@@ -43,7 +45,8 @@ my $missing_code            = 'ghojo-no-such-code-' . time;
 my $missing_installation_id = 0;
 
 my %implemented = (
-	'apps/check-token'                                           => [ 'POST /applications/{client_id}/token', 'Ghojo::Type::App::Authorization' ],
+	'apps/add-repo-to-installation-for-authenticated-user'       => [ 'PUT /user/installations/{installation_id}/repositories/{repository_id}', undef ],
+	'apps/check-token'                                          => [ 'POST /applications/{client_id}/token', 'Ghojo::Type::App::Authorization' ],
 	'apps/create-from-manifest'                                  => [ 'POST /app-manifests/{code}/conversions', 'Ghojo::Type::App::FromManifest' ],
 	'apps/create-installation-access-token'                      => [ 'POST /app/installations/{installation_id}/access_tokens', 'Ghojo::Type::App::Installation::Token' ],
 	'apps/delete-authorization'                                  => [ 'DELETE /applications/{client_id}/grant', undef ],
@@ -53,7 +56,8 @@ my %implemented = (
 	'apps/remove-repo-from-installation-for-authenticated-user'  => [ 'DELETE /user/installations/{installation_id}/repositories/{repository_id}', undef ],
 	'apps/revoke-installation-access-token'                      => [ 'DELETE /installation/token', undef ],
 	'apps/scope-token'                                           => [ 'POST /applications/{client_id}/token/scoped', 'Ghojo::Type::App::Authorization' ],
-	'apps/unsuspend-installation'                                => [ 'DELETE /app/installations/{installation_id}/suspended', undef ],
+	'apps/suspend-installation'                                  => [ 'PUT /app/installations/{installation_id}/suspended', undef ],
+	'apps/unsuspend-installation'                               => [ 'DELETE /app/installations/{installation_id}/suspended', undef ],
 	);
 
 my %any_of = (
@@ -91,7 +95,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 11 implemented operations has its method and path, every
+Each of the 13 implemented operations has its method and path, every
 key of a full entry, what it returns (C<undef> for one that sends no
 body), and an C<apps> doc link pinned to the API version. It doesn't
 come in pages, and it lists each placeholder in its path as a required
@@ -101,7 +105,7 @@ key to the entry.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 11, 'has 11 implemented operations';
+	is scalar keys %implemented, 13, 'has 13 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my( $route, $returns ) = $implemented{$id}->@*;
@@ -127,14 +131,15 @@ subtest 'implemented' => sub {
 Checking and scoping a token succeed with a 200, creating an app or an
 installation token with a 201, and asking for a redelivery or deleting
 an installation with a 202. Deleting a grant or a token, revoking an
-installation token and unsuspending an installation succeed with a
-204, and removing a repository from an installation with a 204 or a
-304.
+installation token, and suspending or unsuspending an installation
+succeed with a 204, and adding a repository to, or removing one from,
+an installation with a 204 or a 304.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
+		'apps/add-repo-to-installation-for-authenticated-user'      => [ 204, 304 ],
 		'apps/check-token'                                          => [ 200 ],
 		'apps/create-from-manifest'                                 => [ 201 ],
 		'apps/create-installation-access-token'                     => [ 201 ],
@@ -145,6 +150,7 @@ subtest 'success' => sub {
 		'apps/remove-repo-from-installation-for-authenticated-user' => [ 204, 304 ],
 		'apps/revoke-installation-access-token'                     => [ 204 ],
 		'apps/scope-token'                                          => [ 200 ],
+		'apps/suspend-installation'                                 => [ 204 ],
 		'apps/unsuspend-installation'                               => [ 204 ],
 		);
 
@@ -162,7 +168,8 @@ those it requires.
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'apps/check-token'                                          => [ qw(access_token) ],
+		'apps/add-repo-to-installation-for-authenticated-user'      => [],
+		'apps/check-token'                                        => [ qw(access_token) ],
 		'apps/create-from-manifest'                                 => [],
 		'apps/create-installation-access-token'                     => [ qw(repositories repository_ids permissions) ],
 		'apps/delete-authorization'                                 => [ qw(access_token) ],
@@ -172,11 +179,13 @@ subtest 'body parameters' => sub {
 		'apps/remove-repo-from-installation-for-authenticated-user' => [],
 		'apps/revoke-installation-access-token'                     => [],
 		'apps/scope-token'                                          => [ qw(access_token target target_id repositories repository_ids permissions) ],
+		'apps/suspend-installation'                                 => [],
 		'apps/unsuspend-installation'                               => [],
 		);
 
 	my %required = (
-		'apps/check-token'                                          => [ qw(access_token) ],
+		'apps/add-repo-to-installation-for-authenticated-user'      => [],
+		'apps/check-token'                                        => [ qw(access_token) ],
 		'apps/create-from-manifest'                                 => [],
 		'apps/create-installation-access-token'                     => [],
 		'apps/delete-authorization'                                 => [ qw(access_token) ],
@@ -186,6 +195,7 @@ subtest 'body parameters' => sub {
 		'apps/remove-repo-from-installation-for-authenticated-user' => [],
 		'apps/revoke-installation-access-token'                     => [],
 		'apps/scope-token'                                          => [ qw(access_token) ],
+		'apps/suspend-installation'                                 => [],
 		'apps/unsuspend-installation'                               => [],
 		);
 
@@ -224,7 +234,7 @@ each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 26, 'has 26 stubs';
+	is scalar @stubs, 24, 'has 24 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -294,6 +304,9 @@ subtest 'missing values' => sub {
 	Local::Test::Ghojo->new
 		->ghojo_ok
 
+		->call_ok( apps_add_repo_to_installation_for_authenticated_user => installation_id => $missing_installation_id )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'add-repo-to-installation-for-authenticated-user without repository_id' )
+
 		->call_ok( apps_check_token => client_id => 'Iv1.ghojo' )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'check-token without access_token' )
 
@@ -324,6 +337,9 @@ subtest 'missing values' => sub {
 		->call_ok( apps_scope_token => client_id => 'Iv1.ghojo', access_token => 'ghojo-no-such-token' )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'scope-token without target or target_id' )
 
+		->call_ok( 'apps_suspend_installation' )
+		->error_isa_ok( 'Ghojo::Error::Validation', 'suspend-installation without installation_id' )
+
 		->call_ok( 'apps_unsuspend_installation' )
 		->error_isa_ok( 'Ghojo::Error::Validation', 'unsuspend-installation without installation_id' );
 	};
@@ -331,8 +347,8 @@ subtest 'missing values' => sub {
 =item * authenticated
 
 With the token, creating an app from a manifest code that doesn't
-exist, and removing a repository from an installation that doesn't
-exist, each get a 404, and change nothing.
+exist, and adding a repository to, or removing one from, an
+installation that doesn't exist, each get a 404, and change nothing.
 
 =cut
 
@@ -345,6 +361,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'apps_create_from_manifest' )
 		->call_ok( apps_create_from_manifest => code => $missing_code )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'apps_add_repo_to_installation_for_authenticated_user' )
+		->call_ok( apps_add_repo_to_installation_for_authenticated_user => installation_id => $missing_installation_id, repository_id => 0 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

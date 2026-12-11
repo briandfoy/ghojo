@@ -5,7 +5,6 @@ my %Endpoints = (
 	'teams/add-member-legacy' => {
 		method      => 'PUT',
 		path        => '/teams/{team_id}/members/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',  in => 'path', type => 'integer', required => true },
 			{ name => 'username', in => 'path', type => 'string',  required => true },
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'teams/add-or-update-membership-for-user-in-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/teams/{team_slug}/memberships/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true  },
 			{ name => 'team_slug', in => 'path', type => 'string', required => true  },
@@ -41,7 +39,6 @@ my %Endpoints = (
 	'teams/add-or-update-membership-for-user-legacy' => {
 		method      => 'PUT',
 		path        => '/teams/{team_id}/memberships/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',  in => 'path', type => 'integer', required => true  },
 			{ name => 'username', in => 'path', type => 'string',  required => true  },
@@ -59,7 +56,6 @@ my %Endpoints = (
 	'teams/add-or-update-repo-permissions-in-org' => {
 		method      => 'PUT',
 		path        => '/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',        in => 'path', type => 'string', required => true  },
 			{ name => 'team_slug',  in => 'path', type => 'string', required => true  },
@@ -79,7 +75,6 @@ my %Endpoints = (
 	'teams/add-or-update-repo-permissions-legacy' => {
 		method      => 'PUT',
 		path        => '/teams/{team_id}/repos/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',    in => 'path', type => 'integer', required => true  },
 			{ name => 'owner',      in => 'path', type => 'string',  required => true  },
@@ -714,9 +709,9 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * teams/add-member-legacy
 
 C<PUT /teams/{team_id}/members/{username}>. Add an organization member
-to a team. GitHub is closing this route down;
-C<teams/add-or-update-membership-for-user-in-org> replaces it.
-This response returns no message body. Not implemented yet.
+to a team. It requires the C<team_id> and the C<username>. GitHub is
+closing this route down; C<teams/add-or-update-membership-for-user-in-org>
+replaces it. This response returns no message body.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-team-member-legacy>
 
@@ -724,9 +719,11 @@ L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-team-memb
 
 C<PUT /orgs/{org}/teams/{team_slug}/memberships/{username}>. Add a user
 to a team, or change their C<role> (C<member> or C<maintainer>) if they
-are already on it. A user outside the organization gets an invitation,
-and the membership is pending until they accept. It returns a
-L<Ghojo::Type::Organization::Team::Membership>. Not implemented yet.
+are already on it. It requires the C<org>, the C<team_slug> and the
+C<username>, and optionally takes the C<role>. A user outside the
+organization gets an invitation, and the membership is pending until
+they accept. A success holds the membership as a
+L<Ghojo::Type::Organization::Team::Membership>.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-or-update-team-membership-for-a-user>
 
@@ -734,30 +731,34 @@ L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-or-update
 
 C<PUT /teams/{team_id}/memberships/{username}>. Add a user to a team by
 the team's C<team_id>, or change their C<role> (C<member> or
-C<maintainer>). GitHub is closing this route down;
-C<teams/add-or-update-membership-for-user-in-org> replaces it. It
-returns a L<Ghojo::Type::Organization::Team::Membership>. Not
-implemented yet.
+C<maintainer>). It requires the C<team_id> and the C<username>, and
+optionally takes the C<role>. GitHub is closing this route down;
+C<teams/add-or-update-membership-for-user-in-org> replaces it. A
+success holds the membership as a
+L<Ghojo::Type::Organization::Team::Membership>.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#add-or-update-team-membership-for-a-user-legacy>
 
 =item * teams/add-or-update-repo-permissions-in-org
 
 C<PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}>. Give a team
-access to a repository, or change its access, with an optional
-C<permission> (C<pull>, C<triage>, C<push>, C<maintain>, C<admin>, or a
-custom role's name).
-This response returns no message body. Not implemented yet.
+access to a repository, or change its access. It requires the C<org>,
+the C<team_slug>, and the repository's C<owner> and C<repo>, and
+optionally takes a C<permission> (C<pull>, C<triage>, C<moderate>,
+C<push>, C<maintain>, C<admin>, or a custom role's name); without one,
+the team gets its own default permission. This response returns no
+message body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#add-or-update-team-repository-permissions>
 
 =item * teams/add-or-update-repo-permissions-legacy
 
 C<PUT /teams/{team_id}/repos/{owner}/{repo}>. Give a team, by its
-C<team_id>, access to a repository, with an optional C<permission>
-(C<pull>, C<moderate>, C<push> or C<admin>). GitHub is closing this
-route down; C<teams/add-or-update-repo-permissions-in-org> replaces
-it. This response returns no message body. Not implemented yet.
+C<team_id>, access to a repository. It requires the C<team_id>, and the
+repository's C<owner> and C<repo>, and optionally takes a
+C<permission> (C<pull>, C<moderate>, C<push> or C<admin>). GitHub is
+closing this route down; C<teams/add-or-update-repo-permissions-in-org>
+replaces it. This response returns no message body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#add-or-update-team-repository-permissions-legacy>
 

@@ -20,20 +20,20 @@ my %Endpoints = (
 		docs        => 'https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document',
 		},
 	'markdown/render-raw' => {
-		method      => 'POST',
-		path        => '/markdown/raw',
-		stub        => true,
-		parameters  => [
-			{ name => 'text', in => 'body', type => 'string', required => false },
+		method       => 'POST',
+		path         => '/markdown/raw',
+		content_type => 'text/plain',
+		parameters   => [
+			{ name => 'text', in => 'raw', type => 'string', required => false },
 			],
-		success     => [ 200, 304 ],
-		pages       => false,
-		list_key    => undef,
-		media_types => { 200 => [ 'text/html' ], 304 => [] },
-		returns     => 'Ghojo::Type::Value::HTML',
-		scopes      => [],
-		summary     => 'Render a Markdown document in raw mode',
-		docs        => 'https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode',
+		success      => [ 200, 304 ],
+		pages        => false,
+		list_key     => undef,
+		media_types  => { 200 => [ 'text/html' ], 304 => [] },
+		returns      => 'Ghojo::Type::Value::HTML',
+		scopes       => [],
+		summary      => 'Render a Markdown document in raw mode',
+		docs         =>'https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode',
 		},
 	);
 
@@ -69,6 +69,12 @@ The HTTP method, such as C<GET>.
 =item * path
 
 The path template, such as C</markdown/raw>.
+
+=item * content_type
+
+The media type of a body that isn't JSON, such as C<text/plain>, sent
+as the request's C<Content-Type>. Only an entry with a C<raw> parameter
+has this key.
 
 =item * parameters
 
@@ -160,10 +166,8 @@ L<https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-
 C<POST /markdown/raw>. Render a Markdown document in raw mode. It
 takes the Markdown C<text>, which goes to GitHub as plain text rather
 than JSON and must be 400 KB or less, and renders it like a README
-file, without GitHub Flavored Markdown. It returns the HTML as a
-L<Ghojo::Type::Value::HTML>. Not implemented yet: GitHub wants this
-body as plain text, and Ghojo sends only JSON bodies. Use
-C<markdown/render> instead.
+file, without GitHub Flavored Markdown. A success holds one
+L<Ghojo::Type::Value::HTML> with the rendered HTML. It needs no token.
 
 L<https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode>
 

@@ -37,6 +37,12 @@ errors a result can have.
 
 Disable Agent Merge for a pull request.
 
+=item * agent_merge_put_agent_merge_enrollment( owner => OWNER, repo => REPO, pull_number => NUMBER, allowed_actions => ARRAY_REF )
+
+Turn on Agent Merge for a pull request, or change what Copilot may do
+on it, and get the configuration as a
+L<Ghojo::Type::Repository::PullRequest::AgentMerge>.
+
 =back
 
 =head2 Stubs
@@ -49,10 +55,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * agent_merge_get_agent_merge_enrollment( owner => OWNER, repo => REPO, pull_number => NUMBER )
 
 Get the Agent Merge configuration for a pull request.
-
-=item * agent_merge_put_agent_merge_enrollment( owner => OWNER, repo => REPO, pull_number => NUMBER, allowed_actions => ARRAY_REF )
-
-Update the Agent Merge configuration for a pull request.
 
 =back
 

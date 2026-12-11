@@ -210,6 +210,12 @@ the issue as a L<Ghojo::Type::Repository::Issue>.
 Remove the sub-issue with id ID from the issue, and get the parent
 issue as a L<Ghojo::Type::Repository::Issue>.
 
+=item * issues_set_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
+
+Replace the issue's field values with the ones in ARRAY_REF, and get
+every field value now on the issue, as a list of
+L<Ghojo::Type::Repository::Issue::FieldValue> objects.
+
 =item * issues_set_labels( owner => OWNER, repo => REPO, issue_number => NUMBER [, labels => ARRAY_REF ] )
 
 Replace the issue's labels with the ones in ARRAY_REF, and get them as
@@ -353,10 +359,6 @@ List the suggestions on an issue.
 =item * issues_reprioritize_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, after_id => ID, before_id => ID ] )
 
 Change the order of an issue's sub-issues.
-
-=item * issues_set_issue_field_values( owner => OWNER, repo => REPO, issue_number => NUMBER [, issue_field_values => ARRAY_REF ] )
-
-Replace an issue's issue field values.
 
 =item * issues_update_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, name => NAME, body => TEXT ] )
 

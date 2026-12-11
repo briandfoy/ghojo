@@ -38,14 +38,19 @@ my $missing_user = 'ghojo-no-such-user';
 my $missing_repo = 'ghojo-no-such-repo';
 
 my %implemented = (
-	'teams/create'                            => [ 'POST /orgs/{org}/teams', 'Ghojo::Type::Organization::Team' ],
-	'teams/delete-in-org'                     => [ 'DELETE /orgs/{org}/teams/{team_slug}', undef ],
-	'teams/delete-legacy'                     => [ 'DELETE /teams/{team_id}', undef ],
-	'teams/remove-member-legacy'              => [ 'DELETE /teams/{team_id}/members/{username}', undef ],
-	'teams/remove-membership-for-user-in-org' => [ 'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}', undef ],
-	'teams/remove-membership-for-user-legacy' => [ 'DELETE /teams/{team_id}/memberships/{username}', undef ],
-	'teams/remove-repo-in-org'                => [ 'DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}', undef ],
-	'teams/remove-repo-legacy'                => [ 'DELETE /teams/{team_id}/repos/{owner}/{repo}', undef ],
+	'teams/add-member-legacy'                        => [ 'PUT /teams/{team_id}/members/{username}', undef ],
+	'teams/add-or-update-membership-for-user-in-org' => [ 'PUT /orgs/{org}/teams/{team_slug}/memberships/{username}', 'Ghojo::Type::Organization::Team::Membership' ],
+	'teams/add-or-update-membership-for-user-legacy' => [ 'PUT /teams/{team_id}/memberships/{username}', 'Ghojo::Type::Organization::Team::Membership' ],
+	'teams/add-or-update-repo-permissions-in-org'    => [ 'PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}', undef ],
+	'teams/add-or-update-repo-permissions-legacy'    => [ 'PUT /teams/{team_id}/repos/{owner}/{repo}', undef ],
+	'teams/create'                                   => [ 'POST /orgs/{org}/teams', 'Ghojo::Type::Organization::Team' ],
+	'teams/delete-in-org'                            => [ 'DELETE /orgs/{org}/teams/{team_slug}', undef ],
+	'teams/delete-legacy'                            => [ 'DELETE /teams/{team_id}', undef ],
+	'teams/remove-member-legacy'                     => [ 'DELETE /teams/{team_id}/members/{username}', undef ],
+	'teams/remove-membership-for-user-in-org'        => [ 'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}', undef ],
+	'teams/remove-membership-for-user-legacy'        => [ 'DELETE /teams/{team_id}/memberships/{username}', undef ],
+	'teams/remove-repo-in-org'                       => [ 'DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}', undef ],
+	'teams/remove-repo-legacy'                       => [ 'DELETE /teams/{team_id}/repos/{owner}/{repo}', undef ],
 	);
 
 my %private_scopes = (
@@ -111,21 +116,28 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a team succeeds with a 201 and a JSON body. The deletions and
-removals succeed with a 204 and no body.
+Creating a team succeeds with a 201 and a JSON body. Adding or
+updating a membership succeeds with a 200 and a JSON body. Adding a
+member, giving a team a repository, and the deletions and removals
+succeed with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
-		'teams/create'                            => [ 201, [ 'application/json' ] ],
-		'teams/delete-in-org'                     => [ 204, [] ],
-		'teams/delete-legacy'                     => [ 204, [] ],
-		'teams/remove-member-legacy'              => [ 204, [] ],
-		'teams/remove-membership-for-user-in-org' => [ 204, [] ],
-		'teams/remove-membership-for-user-legacy' => [ 204, [] ],
-		'teams/remove-repo-in-org'                => [ 204, [] ],
-		'teams/remove-repo-legacy'                => [ 204, [] ],
+		'teams/add-member-legacy'                        => [ 204, [] ],
+		'teams/add-or-update-membership-for-user-in-org' => [ 200, [ 'application/json' ] ],
+		'teams/add-or-update-membership-for-user-legacy' => [ 200, [ 'application/json' ] ],
+		'teams/add-or-update-repo-permissions-in-org'    => [ 204, [] ],
+		'teams/add-or-update-repo-permissions-legacy'    => [ 204, [] ],
+		'teams/create'                                   => [ 201, [ 'application/json' ] ],
+		'teams/delete-in-org'                            => [ 204, [] ],
+		'teams/delete-legacy'                            => [ 204, [] ],
+		'teams/remove-member-legacy'                     => [ 204, [] ],
+		'teams/remove-membership-for-user-in-org'        => [ 204, [] ],
+		'teams/remove-membership-for-user-legacy'        => [ 204, [] ],
+		'teams/remove-repo-in-org'                       => [ 204, [] ],
+		'teams/remove-repo-legacy'                       => [ 204, [] ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -139,13 +151,20 @@ subtest 'success' => sub {
 =item * body parameters
 
 Creating a team sends its settings in the body, and requires only
-C<name>. The deletions and removals send no body.
+C<name>. Adding or updating a membership can send a C<role>, and
+giving a team a repository can send a C<permission>; neither is
+required. Adding a member, and the deletions and removals, send no
+body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'teams/create' => [ qw(name description maintainers repo_names privacy notification_setting parent_team_id parent_team_slug) ],
+		'teams/add-or-update-membership-for-user-in-org' => [ qw(role) ],
+		'teams/add-or-update-membership-for-user-legacy' => [ qw(role) ],
+		'teams/add-or-update-repo-permissions-in-org'    => [ qw(permission) ],
+		'teams/add-or-update-repo-permissions-legacy'    => [ qw(permission) ],
+		'teams/create'                                   => [ qw(name description maintainers repo_names privacy notification_setting parent_team_id parent_team_slug) ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -155,8 +174,13 @@ subtest 'body parameters' => sub {
 			"$id body parameters";
 		}
 
-	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'teams/create'}{parameters}->@*;
-	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(name) ], 'teams/create required body parameters';
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{required} } @body ],
+			$id eq 'teams/create' ? [ qw(name) ] : [],
+			"$id required body parameters";
+		}
 	};
 
 =item * scopes
@@ -183,7 +207,7 @@ which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 24, 'has 24 stubs';
+	is scalar @stubs, 19, 'has 19 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -260,8 +284,8 @@ subtest 'missing values' => sub {
 =item * authenticated
 
 With the token, creating a team in an organization that doesn't exist,
-and deleting a team, removing a member, or removing a repository in
-one, gets a 404, and changes nothing.
+and deleting a team, adding or removing a member, or giving or removing
+a repository in one, gets a 404, and changes nothing.
 
 =cut
 
@@ -288,6 +312,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'teams_remove_repo_in_org' )
 		->call_ok( teams_remove_repo_in_org => org => $missing_org, team_slug => $missing_team, owner => 'briandfoy', repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'teams_add_or_update_membership_for_user_in_org' )
+		->call_ok( teams_add_or_update_membership_for_user_in_org => org => $missing_org, team_slug => $missing_team, username => $missing_user, role => 'member' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'teams_add_or_update_repo_permissions_in_org' )
+		->call_ok( teams_add_or_update_repo_permissions_in_org => org => $missing_org, team_slug => $missing_team, owner => 'briandfoy', repo => $missing_repo, permission => 'pull' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

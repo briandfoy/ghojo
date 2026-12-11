@@ -9,8 +9,9 @@ agent_merge.t - test Ghojo::Plumbing::AgentMerge
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::AgentMerge>, then send the implemented operation to
-a repository that doesn't exist.
+L<Ghojo::Plumbing::AgentMerge>, check that a call missing a body value
+sends nothing, then send the implemented operations to a repository
+that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -37,6 +38,7 @@ my $missing_repo = 'ghojo-no-such-repo';
 
 my %implemented = (
 	'agent-merge/delete-agent-merge-enrollment' => [ 'DELETE /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge', undef ],
+	'agent-merge/put-agent-merge-enrollment'    => [ 'PUT /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge', 'Ghojo::Type::Repository::PullRequest::AgentMerge' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -76,8 +78,8 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a full
-entry and C<private_scopes>, what it returns, and a
+Each implemented operation has its method and path, every key of a
+full entry and C<private_scopes>, what it returns, and a
 C<pulls/agent-merge> doc link pinned to the API version. It doesn't
 come in pages, and it lists each placeholder in its path as a required
 path parameter.
@@ -106,27 +108,47 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Disabling Agent Merge succeeds with a 204 and no body.
+Disabling Agent Merge succeeds with a 204 and no body. Turning it on
+succeeds with a 201, and changing it with a 200, both with a JSON
+body.
 
 =cut
 
 subtest 'success' => sub {
-	my $endpoint = $class->endpoints->{'agent-merge/delete-agent-merge-enrollment'};
-	is_deeply $endpoint->{success}, [ 204 ], 'agent-merge/delete-agent-merge-enrollment success statuses';
-	is_deeply $endpoint->{media_types}, { 204 => [] }, 'agent-merge/delete-agent-merge-enrollment media types';
+	my %success = (
+		'agent-merge/delete-agent-merge-enrollment' => [ 204 ],
+		'agent-merge/put-agent-merge-enrollment'    => [ 200, 201 ],
+		);
+
+	my %media_types = (
+		'agent-merge/delete-agent-merge-enrollment' => { 204 => [] },
+		'agent-merge/put-agent-merge-enrollment'    => { 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, $success{$id}, "$id success statuses";
+		is_deeply $endpoint->{media_types}, $media_types{$id}, "$id media types";
+		}
 	};
 
 =item * body parameters
 
-Disabling Agent Merge sends no body.
+Disabling Agent Merge sends no body. Turning it on or changing it
+sends C<allowed_actions>, which it requires.
 
 =cut
 
 subtest 'body parameters' => sub {
-	is_deeply
-		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'agent-merge/delete-agent-merge-enrollment'}{parameters}->@* ],
-		[],
-		'agent-merge/delete-agent-merge-enrollment body parameters';
+	my %body = (
+		'agent-merge/put-agent-merge-enrollment' => [ qw(allowed_actions) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $body{$id} // [], "$id required body parameters";
+		}
 	};
 
 =item * scopes
@@ -155,7 +177,7 @@ parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 2, 'has 2 stubs';
+	is scalar @stubs, 1, 'has 1 stub';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -192,10 +214,24 @@ subtest 'Ghojo methods' => sub {
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
+=item * missing body values
+
+Without C<allowed_actions>, turning on Agent Merge fails with
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing body values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+		->call_ok( agent_merge_put_agent_merge_enrollment => owner => $owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
 =item * authenticated
 
-With the token, disabling Agent Merge for a pull request in a
-repository that doesn't exist gets a 404, and changes nothing.
+With the token, turning on or disabling Agent Merge for a pull request
+in a repository that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -205,6 +241,12 @@ subtest 'authenticated' => sub {
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
+
+		->can_call_ok( 'agent_merge_put_agent_merge_enrollment' )
+		->call_ok( agent_merge_put_agent_merge_enrollment => owner => $owner, repo => $missing_repo, pull_number => 1, allowed_actions => [ 'fix_ci' ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
 		->can_call_ok( 'agent_merge_delete_agent_merge_enrollment' )
 		->call_ok( agent_merge_delete_agent_merge_enrollment => owner => $owner, repo => $missing_repo, pull_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )

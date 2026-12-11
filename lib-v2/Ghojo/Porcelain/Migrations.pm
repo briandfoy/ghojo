@@ -55,6 +55,10 @@ archive later.
 Start a migration of an organization's repositories. GitHub makes the
 archive later.
 
+=item * migrations_start_import( owner => OWNER, repo => REPO, vcs_url => URL [, vcs => VCS, vcs_username => USERNAME, vcs_password => PASSWORD, tfvc_project => PROJECT ] )
+
+Start a source import. GitHub has deprecated this.
+
 =item * migrations_unlock_repo_for_authenticated_user( migration_id => ID, repo_name => NAME )
 
 Unlock one of the token user's repositories locked for a migration.
@@ -127,10 +131,6 @@ deprecated this.
 
 Choose whether a source import keeps large files in Git LFS. GitHub
 has deprecated this.
-
-=item * migrations_start_import( owner => OWNER, repo => REPO, vcs_url => URL [, vcs => VCS, vcs_username => USERNAME, vcs_password => PASSWORD, tfvc_project => PROJECT ] )
-
-Start a source import. GitHub has deprecated this.
 
 =item * migrations_update_import( owner => OWNER, repo => REPO [, vcs_username => USERNAME, vcs_password => PASSWORD, vcs => VCS, tfvc_project => PROJECT ] )
 
