@@ -40,12 +40,18 @@ my $resource     = 'Ghojo::Type::CopilotSpace::Resource';
 my $space        = 'Ghojo::Type::CopilotSpace';
 
 my %implemented = (
-	'copilot-spaces/add-collaborator-for-org'  => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/collaborators', $collaborator ],
-	'copilot-spaces/add-collaborator-for-user' => [ 'POST /users/{username}/copilot-spaces/{space_number}/collaborators', $collaborator ],
-	'copilot-spaces/create-for-org'            => [ 'POST /orgs/{org}/copilot-spaces', $space ],
-	'copilot-spaces/create-for-user'           => [ 'POST /users/{username}/copilot-spaces', $space ],
-	'copilot-spaces/create-resource-for-org'   => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/resources', $resource ],
-	'copilot-spaces/create-resource-for-user'  => [ 'POST /users/{username}/copilot-spaces/{space_number}/resources', $resource ],
+	'copilot-spaces/add-collaborator-for-org'     => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/collaborators', $collaborator ],
+	'copilot-spaces/add-collaborator-for-user'    => [ 'POST /users/{username}/copilot-spaces/{space_number}/collaborators', $collaborator ],
+	'copilot-spaces/create-for-org'               => [ 'POST /orgs/{org}/copilot-spaces', $space ],
+	'copilot-spaces/create-for-user'              => [ 'POST /users/{username}/copilot-spaces', $space ],
+	'copilot-spaces/create-resource-for-org'      => [ 'POST /orgs/{org}/copilot-spaces/{space_number}/resources', $resource ],
+	'copilot-spaces/create-resource-for-user'     => [ 'POST /users/{username}/copilot-spaces/{space_number}/resources', $resource ],
+	'copilot-spaces/delete-for-org'               => [ 'DELETE /orgs/{org}/copilot-spaces/{space_number}', undef ],
+	'copilot-spaces/delete-for-user'              => [ 'DELETE /users/{username}/copilot-spaces/{space_number}', undef ],
+	'copilot-spaces/delete-resource-for-org'      => [ 'DELETE /orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}', undef ],
+	'copilot-spaces/delete-resource-for-user'     => [ 'DELETE /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}', undef ],
+	'copilot-spaces/remove-collaborator-for-org'  => [ 'DELETE /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', undef ],
+	'copilot-spaces/remove-collaborator-for-user' => [ 'DELETE /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -79,7 +85,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 6 implemented operations has its method and path, every
+Each of the 12 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<copilot-spaces> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -109,18 +115,25 @@ subtest 'implemented' => sub {
 
 Adding a collaborator and creating a space succeed with a 201. Creating
 a resource succeeds with a 201, or with a 200 when the space already
-has that file.
+has that file. Deleting a space or a resource and removing a
+collaborator succeed with a 204.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
-		'copilot-spaces/add-collaborator-for-org'  => [ 201 ],
-		'copilot-spaces/add-collaborator-for-user' => [ 201 ],
-		'copilot-spaces/create-for-org'            => [ 201 ],
-		'copilot-spaces/create-for-user'           => [ 201 ],
-		'copilot-spaces/create-resource-for-org'   => [ 200, 201 ],
-		'copilot-spaces/create-resource-for-user'  => [ 200, 201 ],
+		'copilot-spaces/add-collaborator-for-org'     => [ 201 ],
+		'copilot-spaces/add-collaborator-for-user'    => [ 201 ],
+		'copilot-spaces/create-for-org'               => [ 201 ],
+		'copilot-spaces/create-for-user'              => [ 201 ],
+		'copilot-spaces/create-resource-for-org'      => [ 200, 201 ],
+		'copilot-spaces/create-resource-for-user'     => [ 200, 201 ],
+		'copilot-spaces/delete-for-org'               => [ 204 ],
+		'copilot-spaces/delete-for-user'              => [ 204 ],
+		'copilot-spaces/delete-resource-for-org'      => [ 204 ],
+		'copilot-spaces/delete-resource-for-user'     => [ 204 ],
+		'copilot-spaces/remove-collaborator-for-org'  => [ 204 ],
+		'copilot-spaces/remove-collaborator-for-user' => [ 204 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -131,27 +144,39 @@ subtest 'success' => sub {
 =item * body parameters
 
 Each implemented operation lists what goes in its body, and which of
-those it requires.
+those it requires. The deletes and removals send no body.
 
 =cut
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'copilot-spaces/add-collaborator-for-org'  => [ qw(actor_type actor_identifier role) ],
-		'copilot-spaces/add-collaborator-for-user' => [ qw(actor_type actor_identifier role) ],
-		'copilot-spaces/create-for-org'            => [ qw(name description general_instructions base_role resources_attributes) ],
-		'copilot-spaces/create-for-user'           => [ qw(name description general_instructions base_role resources_attributes) ],
-		'copilot-spaces/create-resource-for-org'   => [ qw(resource_type metadata) ],
-		'copilot-spaces/create-resource-for-user'  => [ qw(resource_type metadata) ],
+		'copilot-spaces/add-collaborator-for-org'     => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/add-collaborator-for-user'    => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/create-for-org'               => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/create-for-user'              => [ qw(name description general_instructions base_role resources_attributes) ],
+		'copilot-spaces/create-resource-for-org'      => [ qw(resource_type metadata) ],
+		'copilot-spaces/create-resource-for-user'     => [ qw(resource_type metadata) ],
+		'copilot-spaces/delete-for-org'               => [],
+		'copilot-spaces/delete-for-user'              => [],
+		'copilot-spaces/delete-resource-for-org'      => [],
+		'copilot-spaces/delete-resource-for-user'     => [],
+		'copilot-spaces/remove-collaborator-for-org'  => [],
+		'copilot-spaces/remove-collaborator-for-user' => [],
 		);
 
 	my %required = (
-		'copilot-spaces/add-collaborator-for-org'  => [ qw(actor_type actor_identifier role) ],
-		'copilot-spaces/add-collaborator-for-user' => [ qw(actor_type actor_identifier role) ],
-		'copilot-spaces/create-for-org'            => [ qw(name) ],
-		'copilot-spaces/create-for-user'           => [ qw(name) ],
-		'copilot-spaces/create-resource-for-org'   => [ qw(resource_type metadata) ],
-		'copilot-spaces/create-resource-for-user'  => [ qw(resource_type metadata) ],
+		'copilot-spaces/add-collaborator-for-org'     => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/add-collaborator-for-user'    => [ qw(actor_type actor_identifier role) ],
+		'copilot-spaces/create-for-org'               => [ qw(name) ],
+		'copilot-spaces/create-for-user'              => [ qw(name) ],
+		'copilot-spaces/create-resource-for-org'      => [ qw(resource_type metadata) ],
+		'copilot-spaces/create-resource-for-user'     => [ qw(resource_type metadata) ],
+		'copilot-spaces/delete-for-org'               => [],
+		'copilot-spaces/delete-for-user'              => [],
+		'copilot-spaces/delete-resource-for-org'      => [],
+		'copilot-spaces/delete-resource-for-user'     => [],
+		'copilot-spaces/remove-collaborator-for-org'  => [],
+		'copilot-spaces/remove-collaborator-for-user' => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -163,19 +188,26 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Each implemented operation needs the classic scope GitHub names for
-it.
+Each implemented operation needs the classic scopes GitHub names for
+it. Deleting an organization's space needs both C<read:org> and
+C<repo>.
 
 =cut
 
 subtest 'scopes' => sub {
 	my %scopes = (
-		'copilot-spaces/add-collaborator-for-org'  => [ 'write:org' ],
-		'copilot-spaces/add-collaborator-for-user' => [ 'user' ],
-		'copilot-spaces/create-for-org'            => [ 'read:org' ],
-		'copilot-spaces/create-for-user'           => [ 'read:user' ],
-		'copilot-spaces/create-resource-for-org'   => [ 'write:org' ],
-		'copilot-spaces/create-resource-for-user'  => [ 'write:user' ],
+		'copilot-spaces/add-collaborator-for-org'     => [ 'write:org' ],
+		'copilot-spaces/add-collaborator-for-user'    => [ 'user' ],
+		'copilot-spaces/create-for-org'               => [ 'read:org' ],
+		'copilot-spaces/create-for-user'              => [ 'read:user' ],
+		'copilot-spaces/create-resource-for-org'      => [ 'write:org' ],
+		'copilot-spaces/create-resource-for-user'     => [ 'write:user' ],
+		'copilot-spaces/delete-for-org'               => [ 'read:org', 'repo' ],
+		'copilot-spaces/delete-for-user'              => [ 'user' ],
+		'copilot-spaces/delete-resource-for-org'      => [ 'write:org' ],
+		'copilot-spaces/delete-resource-for-user'     => [ 'write:user' ],
+		'copilot-spaces/remove-collaborator-for-org'  => [ 'write:org' ],
+		'copilot-spaces/remove-collaborator-for-user' => [ 'user' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -193,7 +225,7 @@ it lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 22, 'has 22 stubs';
+	is scalar @stubs, 16, 'has 16 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -256,8 +288,8 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Each implemented operation called without one of its required body
-values returns a L<Ghojo::Error::Validation> and sends nothing.
+Each implemented operation that requires body values, called without
+one of them, returns a L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
 
@@ -325,6 +357,36 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'copilot_spaces_create_resource_for_user' )
 		->call_ok( copilot_spaces_create_resource_for_user => username => $missing_user, space_number => 1, resource_type => 'free_text', metadata => { name => 'notes', text => 'notes' } )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_delete_for_org' )
+		->call_ok( copilot_spaces_delete_for_org => org => $missing_org, space_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_delete_for_user' )
+		->call_ok( copilot_spaces_delete_for_user => username => $missing_user, space_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_delete_resource_for_org' )
+		->call_ok( copilot_spaces_delete_resource_for_org => org => $missing_org, space_number => 1, space_resource_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_delete_resource_for_user' )
+		->call_ok( copilot_spaces_delete_resource_for_user => username => $missing_user, space_number => 1, space_resource_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_remove_collaborator_for_org' )
+		->call_ok( copilot_spaces_remove_collaborator_for_org => org => $missing_org, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_spaces_remove_collaborator_for_user' )
+		->call_ok( copilot_spaces_remove_collaborator_for_user => username => $missing_user, space_number => 1, actor_type => 'User', actor_identifier => 'octocat' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

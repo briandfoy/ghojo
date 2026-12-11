@@ -431,7 +431,6 @@ my %Endpoints = (
 	'actions/delete-actions-cache-by-id' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/caches/{cache_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true },
@@ -449,7 +448,6 @@ my %Endpoints = (
 	'actions/delete-actions-cache-by-key' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/caches',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path',  type => 'string', required => true  },
 			{ name => 'repo',  in => 'path',  type => 'string', required => true  },
@@ -458,7 +456,7 @@ my %Endpoints = (
 			],
 		success     => [ 200 ],
 		pages       => false,
-		list_key    => undef,
+		list_key    => 'actions_caches',
 		media_types => { 200 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::ActionsCache',
 		scopes      => [ 'repo' ],
@@ -468,7 +466,6 @@ my %Endpoints = (
 	'actions/delete-artifact' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/artifacts/{artifact_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -486,7 +483,6 @@ my %Endpoints = (
 	'actions/delete-custom-image-from-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path', type => 'string',  required => true },
 			{ name => 'image_definition_id', in => 'path', type => 'integer', required => true },
@@ -503,7 +499,6 @@ my %Endpoints = (
 	'actions/delete-custom-image-version-from-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path', type => 'string',  required => true },
 			{ name => 'image_definition_id', in => 'path', type => 'integer', required => true },
@@ -539,7 +534,6 @@ my %Endpoints = (
 	'actions/delete-environment-variable' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string', required => true },
 			{ name => 'repo',             in => 'path', type => 'string', required => true },
@@ -558,7 +552,6 @@ my %Endpoints = (
 	'actions/delete-hosted-runner-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/hosted-runners/{hosted_runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'hosted_runner_id', in => 'path', type => 'integer', required => true },
@@ -575,7 +568,6 @@ my %Endpoints = (
 	'actions/delete-org-actions-policy' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'policy_id', in => 'path', type => 'integer', required => true },
@@ -609,7 +601,6 @@ my %Endpoints = (
 	'actions/delete-org-variable' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',  in => 'path', type => 'string', required => true },
 			{ name => 'name', in => 'path', type => 'string', required => true },
@@ -627,7 +618,6 @@ my %Endpoints = (
 	'actions/delete-repo-actions-policy' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -662,7 +652,6 @@ my %Endpoints = (
 	'actions/delete-repo-variable' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -680,7 +669,6 @@ my %Endpoints = (
 	'actions/delete-self-hosted-runner-from-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -698,7 +686,6 @@ my %Endpoints = (
 	'actions/delete-self-hosted-runner-from-repo' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -716,7 +703,6 @@ my %Endpoints = (
 	'actions/delete-self-hosted-runner-group-from-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -733,7 +719,6 @@ my %Endpoints = (
 	'actions/delete-workflow-run' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -752,7 +737,6 @@ my %Endpoints = (
 	'actions/delete-workflow-run-logs' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/logs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -770,7 +754,6 @@ my %Endpoints = (
 	'actions/disable-selected-repository-github-actions-organization' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/permissions/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -787,7 +770,6 @@ my %Endpoints = (
 	'actions/disable-selected-repository-self-hosted-runners-organization' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -2822,7 +2804,6 @@ my %Endpoints = (
 	'actions/remove-all-custom-labels-from-self-hosted-runner-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -2840,7 +2821,6 @@ my %Endpoints = (
 	'actions/remove-all-custom-labels-from-self-hosted-runner-for-repo' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -2858,7 +2838,6 @@ my %Endpoints = (
 	'actions/remove-custom-label-from-self-hosted-runner-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runners/{runner_id}/labels/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -2877,7 +2856,6 @@ my %Endpoints = (
 	'actions/remove-custom-label-from-self-hosted-runner-for-repo' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -2896,7 +2874,6 @@ my %Endpoints = (
 	'actions/remove-repo-access-to-self-hosted-runner-group-in-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -2932,7 +2909,6 @@ my %Endpoints = (
 	'actions/remove-selected-repo-from-org-variable' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/variables/{name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'name',          in => 'path', type => 'string',  required => true },
@@ -2951,7 +2927,6 @@ my %Endpoints = (
 	'actions/remove-self-hosted-runner-from-group-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -4039,25 +4014,24 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#create-a-
 
 C<DELETE /repos/{owner}/{repo}/actions/caches/{cache_id}>. Delete a
 GitHub Actions cache for a repository (using a cache ID). This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#delete-a-github-actions-cache-for-a-repository-using-a-cache-id>
 
 =item * actions/delete-actions-cache-by-key
 
 C<DELETE /repos/{owner}/{repo}/actions/caches>. Delete GitHub Actions
-caches for a repository (using a cache key). It takes the cache
-C<key>, and optionally the C<ref> the caches must also match. It
-returns the deleted caches, as a
-L<Ghojo::Type::Repository::ActionsCache>. Not implemented yet.
+caches for a repository (using a cache key). It requires the cache
+C<key>, and optionally takes the C<ref> the caches must also match. It
+returns the deleted caches, as a list of
+L<Ghojo::Type::Repository::ActionsCache>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#delete-github-actions-caches-for-a-repository-using-a-cache-key>
 
 =item * actions/delete-artifact
 
 C<DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}>.
-Delete an artifact. This response returns no message body. Not
-implemented yet.
+Delete an artifact. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#delete-an-artifact>
 
@@ -4065,7 +4039,7 @@ L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#delete-an
 
 C<DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}>.
 Delete a custom image from the organization. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#delete-a-custom-image-from-the-organization>
 
@@ -4073,7 +4047,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#dele
 
 C<DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}>.
 Delete an image version of custom image from the organization. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#delete-an-image-version-of-custom-image-from-the-organization>
 
@@ -4088,7 +4062,7 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#delete-an-e
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}>.
 Delete an environment variable. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-an-environment-variable>
 
@@ -4096,8 +4070,9 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-an
 
 C<DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>.
 Delete a GitHub-hosted runner for an organization. It returns the
-runner being deleted, as a L<Ghojo::Type::Organization::HostedRunner>. Not
-implemented yet.
+runner being deleted, as a L<Ghojo::Type::Organization::HostedRunner>.
+GitHub deletes the runner later, so it may still exist when this
+returns.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#delete-a-github-hosted-runner-for-an-organization>
 
@@ -4105,7 +4080,6 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#dele
 
 C<DELETE /orgs/{org}/actions/policies/{policy_id}>. Delete an
 organization Actions policy. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#delete-an-organization-actions-policy>
 
@@ -4119,16 +4093,14 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#delete-an-o
 =item * actions/delete-org-variable
 
 C<DELETE /orgs/{org}/actions/variables/{name}>. Delete an
-organization variable. This response returns no message body. Not
-implemented yet.
+organization variable. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-an-organization-variable>
 
 =item * actions/delete-repo-actions-policy
 
 C<DELETE /repos/{owner}/{repo}/actions/policies/{policy_id}>. Delete a
-repository Actions policy. This response returns no message body. Not
-implemented yet.
+repository Actions policy. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#delete-a-repository-actions-policy>
 
@@ -4142,8 +4114,7 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#delete-a-re
 =item * actions/delete-repo-variable
 
 C<DELETE /repos/{owner}/{repo}/actions/variables/{name}>. Delete a
-repository variable. This response returns no message body. Not
-implemented yet.
+repository variable. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-a-repository-variable>
 
@@ -4151,7 +4122,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /orgs/{org}/actions/runners/{runner_id}>. Delete a
 self-hosted runner from an organization. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#delete-a-self-hosted-runner-from-an-organization>
 
@@ -4159,7 +4130,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}>. Delete a
 self-hosted runner from a repository. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#delete-a-self-hosted-runner-from-a-repository>
 
@@ -4167,23 +4138,21 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}>. Delete a
 self-hosted runner group from an organization. This response returns
-no message body. Not implemented yet.
+no message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#delete-a-self-hosted-runner-group-from-an-organization>
 
 =item * actions/delete-workflow-run
 
 C<DELETE /repos/{owner}/{repo}/actions/runs/{run_id}>. Delete a
-workflow run. This response returns no message body. Not implemented
-yet.
+workflow run. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#delete-a-workflow-run>
 
 =item * actions/delete-workflow-run-logs
 
 C<DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs>. Delete
-workflow run logs. This response returns no message body. Not
-implemented yet.
+workflow run logs. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#delete-workflow-run-logs>
 
@@ -4191,7 +4160,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#delet
 
 C<DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}>.
 Disable a selected repository for GitHub Actions in an organization.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#disable-a-selected-repository-for-github-actions-in-an-organization>
 
@@ -4200,7 +4169,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#disable
 C<DELETE /orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}>.
 Remove a repository from the list of repositories allowed to use
 self-hosted runners in an organization. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#remove-a-repository-from-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization>
 
@@ -5148,7 +5117,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#re-ru
 C<DELETE /orgs/{org}/actions/runners/{runner_id}/labels>. Remove all
 custom labels from a self-hosted runner for an organization. It
 returns a list of the L<Ghojo::Type::Runner::Label> objects left on
-the runner. Not implemented yet.
+the runner, its read-only labels.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#remove-all-custom-labels-from-a-self-hosted-runner-for-an-organization>
 
@@ -5157,7 +5126,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 C<DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels>.
 Remove all custom labels from a self-hosted runner for a repository.
 It returns a list of the L<Ghojo::Type::Runner::Label> objects left on
-the runner. Not implemented yet.
+the runner, its read-only labels.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#remove-all-custom-labels-from-a-self-hosted-runner-for-a-repository>
 
@@ -5166,7 +5135,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 C<DELETE /orgs/{org}/actions/runners/{runner_id}/labels/{name}>. Remove
 a custom label from a self-hosted runner for an organization. It
 returns a list of the L<Ghojo::Type::Runner::Label> objects left on
-the runner. Not implemented yet.
+the runner.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#remove-a-custom-label-from-a-self-hosted-runner-for-an-organization>
 
@@ -5175,7 +5144,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 C<DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}>.
 Remove a custom label from a self-hosted runner for a repository. It
 returns a list of the L<Ghojo::Type::Runner::Label> objects left on
-the runner. Not implemented yet.
+the runner.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#remove-a-custom-label-from-a-self-hosted-runner-for-a-repository>
 
@@ -5183,8 +5152,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}>.
 Remove repository access to a self-hosted runner group in an
-organization. This response returns no message body. Not implemented
-yet.
+organization. This response returns no message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#remove-repository-access-to-a-self-hosted-runner-group-in-an-organization>
 
@@ -5200,7 +5168,7 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#remove-sele
 
 C<DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}>.
 Remove selected repository from an organization variable. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-variable>
 
@@ -5209,7 +5177,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#remove-se
 C<DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}>.
 Remove a self-hosted runner from a group for an organization. The
 runner goes back to the default group. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#remove-a-self-hosted-runner-from-a-group-for-an-organization>
 

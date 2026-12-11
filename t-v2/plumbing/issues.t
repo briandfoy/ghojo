@@ -15,8 +15,8 @@ The tests that read contact GitHub. They look in the real test
 repository that C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see
 F<t-v2/.env>), using the token from L<Local::TestUtils/api_token>, and
 fail if there is no token. They only read; nothing here changes the
-repository. The tests that send a POST send it to a repository that
-doesn't exist, so they change nothing either.
+repository. The tests that send a POST or a DELETE send it to a
+repository that doesn't exist, so they change nothing either.
 
 =head1 TESTS
 
@@ -55,6 +55,8 @@ my %implemented = (
 	'issues/create-label'                        => 'POST /repos/{owner}/{repo}/labels',
 	'issues/create-milestone'                    => 'POST /repos/{owner}/{repo}/milestones',
 	'issues/delete-comment'                      => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}',
+	'issues/delete-issue-artifact'               => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
+	'issues/delete-issue-field-value'            => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}',
 	'issues/delete-label'                        => 'DELETE /repos/{owner}/{repo}/labels/{name}',
 	'issues/delete-milestone'                    => 'DELETE /repos/{owner}/{repo}/milestones/{milestone_number}',
 	'issues/dismiss-suggestion'                  => 'POST /repos/{owner}/{repo}/issues/{issue_number}/suggestions/{suggestion_id}/dismiss',
@@ -78,7 +80,10 @@ my %implemented = (
 	'issues/pin-comment'                         => 'PUT /repos/{owner}/{repo}/issues/comments/{comment_id}/pin',
 	'issues/remove-all-labels'                   => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels',
 	'issues/remove-assignees'                    => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/assignees',
+	'issues/remove-dependency-blocked-by'        => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}',
 	'issues/remove-label'                        => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}',
+	'issues/remove-relates-to'                   => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
+	'issues/remove-sub-issue'                    => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
 	'issues/set-labels'                          => 'PUT /repos/{owner}/{repo}/issues/{issue_number}/labels',
 	'issues/unlock'                              => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock',
 	'issues/unpin-comment'                       => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/pin',
@@ -122,7 +127,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 46 implemented operations has its method and path, every
+Each of the 51 implemented operations has its method and path, every
 key of a full entry, and an C<issues> doc link pinned to the API
 version. Each parameter goes in the path, the query, or the body, and
 each placeholder in its path is a required path parameter.
@@ -130,7 +135,7 @@ each placeholder in its path is a required path parameter.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 46, 'has 46 implemented operations';
+	is scalar keys %implemented, 51, 'has 51 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -218,13 +223,16 @@ subtest 'returns' => sub {
 		'issues/get-milestone'                => 'Ghojo::Type::Repository::Milestone',
 		'issues/list-assignees'               => 'Ghojo::Type::User',
 		'issues/list-events-for-timeline'     => 'Ghojo::Type::Repository::Issue::TimelineEvent',
+		'issues/remove-dependency-blocked-by' => 'Ghojo::Type::Repository::Issue',
+		'issues/remove-relates-to'            => 'Ghojo::Type::Repository::Issue',
+		'issues/remove-sub-issue'             => 'Ghojo::Type::Repository::Issue',
 		'issues/check-user-can-be-assigned'   => 'boolean',
 		);
 	foreach my $id ( sort keys %returns ) {
 		is $class->endpoints->{$id}{returns}, $returns{$id}, "$id returns $returns{$id}";
 		}
 
-	foreach my $id ( qw(issues/delete-comment issues/delete-milestone issues/lock issues/unlock issues/remove-all-labels issues/unpin-comment) ) {
+	foreach my $id ( qw(issues/delete-comment issues/delete-issue-artifact issues/delete-issue-field-value issues/delete-milestone issues/lock issues/unlock issues/remove-all-labels issues/unpin-comment) ) {
 		ok ! defined $class->endpoints->{$id}{returns}, "$id returns nothing";
 		is $class->endpoints->{$id}{success}[0], 204, "$id succeeds with 204";
 		}
@@ -255,6 +263,8 @@ subtest 'success' => sub {
 		'issues/create-label'                        => 201,
 		'issues/create-milestone'                    => 201,
 		'issues/delete-comment'                      => 204,
+		'issues/delete-issue-artifact'               => 204,
+		'issues/delete-issue-field-value'            => 204,
 		'issues/delete-label'                        => 204,
 		'issues/delete-milestone'                    => 204,
 		'issues/lock'                                => 204,
@@ -327,6 +337,7 @@ subtest 'body parameters' => sub {
 		'issues/create-milestone'          => [ qw(title state description due_on) ],
 		'issues/lock'                      => [ qw(lock_reason) ],
 		'issues/remove-assignees'          => [ qw(assignees) ],
+		'issues/remove-sub-issue'          => [ qw(sub_issue_id) ],
 		'issues/set-labels'                => [ qw(labels) ],
 		'issues/update'                    => [ qw(title body state status state_reason duplicate_issue_id milestone labels assignees issue_field_values type) ],
 		'issues/update-comment'            => [ qw(body) ],
@@ -343,6 +354,7 @@ subtest 'body parameters' => sub {
 		'issues/create-issue-artifact'     => [ qw(name body) ],
 		'issues/create-label'              => [ qw(name) ],
 		'issues/create-milestone'          => [ qw(title) ],
+		'issues/remove-sub-issue'          => [ qw(sub_issue_id) ],
 		'issues/update-comment'            => [ qw(body) ],
 		);
 
@@ -377,7 +389,7 @@ adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 20, 'has 20 stubs';
+	is scalar @stubs, 15, 'has 15 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -416,7 +428,7 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing body values
 
-Without a body value GitHub requires, a POST fails with
+Without a body value GitHub requires, a POST or a DELETE fails with
 L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
@@ -440,6 +452,9 @@ subtest 'missing body values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( issues_create_issue_artifact => %where, name => 'Notes' )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( issues_remove_sub_issue => %where )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -497,8 +512,9 @@ subtest 'issues live' => sub {
 
 =item * authenticated
 
-With the token, each POST sent to a repository that doesn't exist gets
-a L<Ghojo::Error::NotFound>, so it reaches GitHub and changes nothing.
+With the token, each POST or DELETE sent to a repository that doesn't
+exist gets a L<Ghojo::Error::NotFound>, so it reaches GitHub and
+changes nothing.
 
 =cut
 
@@ -543,6 +559,31 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'issues_dismiss_suggestion' )
 		->call_ok( issues_dismiss_suggestion => %where, suggestion_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_delete_issue_artifact' )
+		->call_ok( issues_delete_issue_artifact => %where, artifact_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_delete_issue_field_value' )
+		->call_ok( issues_delete_issue_field_value => %where, issue_field_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_remove_dependency_blocked_by' )
+		->call_ok( issues_remove_dependency_blocked_by => %where, issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_remove_relates_to' )
+		->call_ok( issues_remove_relates_to => %where, issue_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_remove_sub_issue' )
+		->call_ok( issues_remove_sub_issue => %where, sub_issue_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

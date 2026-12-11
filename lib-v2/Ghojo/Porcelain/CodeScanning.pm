@@ -52,6 +52,18 @@ Run a CodeQL query against many repositories, and get a
 L<Ghojo::Type::Repository::VariantAnalysis>. Give exactly one of
 C<repositories>, C<repository_lists> or C<repository_owners>.
 
+=item * code_scanning_delete_analysis( owner => OWNER, repo => REPO, analysis_id => ID [, confirm_delete => CONFIRM ] )
+
+Delete a code scanning analysis, and get a
+L<Ghojo::Type::Repository::CodeScanningAnalysis::Deletion> with the
+URLs for deleting the next analysis in its set. Deleting the last
+analysis in a set needs C<confirm_delete> set to C<true>.
+
+=item * code_scanning_delete_codeql_database( owner => OWNER, repo => REPO, language => LANGUAGE )
+
+Delete a repository's CodeQL database for a language. GitHub returns
+no message body.
+
 =item * code_scanning_upload_sarif( owner => OWNER, repo => REPO, commit_sha => SHA, ref => REF, sarif => BASE64 [, checkout_uri => URI, started_at => DATETIME, tool_name => NAME, validate => BOOLEAN ] )
 
 Upload code scanning results as SARIF, and get a
@@ -66,14 +78,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * code_scanning_delete_analysis( owner => OWNER, repo => REPO, analysis_id => ID [, confirm_delete => CONFIRM ] )
-
-Delete a code scanning analysis.
-
-=item * code_scanning_delete_codeql_database( owner => OWNER, repo => REPO, language => LANGUAGE )
-
-Delete a repository's CodeQL database for a language.
 
 =item * code_scanning_get_ai_scan_enablement( owner => OWNER, repo => REPO )
 

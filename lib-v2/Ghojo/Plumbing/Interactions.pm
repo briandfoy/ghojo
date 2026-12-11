@@ -102,7 +102,6 @@ my %Endpoints = (
 	'interactions/remove-pull-request-bypass-list-for-repo' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/interaction-limits/pulls/bypass-list',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -120,7 +119,6 @@ my %Endpoints = (
 	'interactions/remove-restrictions-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/interaction-limits',
-		stub        => true,
 		parameters  => [],
 		success     => [ 204 ],
 		pages       => false,
@@ -134,7 +132,6 @@ my %Endpoints = (
 	'interactions/remove-restrictions-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/interaction-limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -150,7 +147,6 @@ my %Endpoints = (
 	'interactions/remove-restrictions-for-repo' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/interaction-limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -451,36 +447,36 @@ L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#get-inte
 
 C<DELETE /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list>.
 Remove the logins in C<users> from a repository's pull request
-creation cap bypass list, at most 100 at a time. The token user must
-have maintainer permission. This response returns no message body.
-Not implemented yet.
+creation cap bypass list, at most 100 at a time. It requires C<owner>,
+C<repo> and C<users>. The token user must have maintainer permission.
+This response returns no message body.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-users-from-the-pull-request-creation-cap-bypass-list-for-a-repository>
 
 =item * interactions/remove-restrictions-for-authenticated-user
 
 C<DELETE /user/interaction-limits>. Remove all interaction
-restrictions from the token user's public repositories. This response
-returns no message body. Not implemented yet.
+restrictions from the token user's public repositories. It takes no
+arguments. This response returns no message body.
 
 L<https://docs.github.com/rest/interactions/user?apiVersion=2026-03-10#remove-interaction-restrictions-from-your-public-repositories>
 
 =item * interactions/remove-restrictions-for-org
 
 C<DELETE /orgs/{org}/interaction-limits>. Remove all interaction
-restrictions from an organization's public repositories. The token
-user must be an owner of the organization. This response returns no
-message body. Not implemented yet.
+restrictions from an organization's public repositories. It requires
+C<org>. The token user must be an owner of the organization. This
+response returns no message body.
 
 L<https://docs.github.com/rest/interactions/orgs?apiVersion=2026-03-10#remove-interaction-restrictions-for-an-organization>
 
 =item * interactions/remove-restrictions-for-repo
 
 C<DELETE /repos/{owner}/{repo}/interaction-limits>. Remove all
-interaction restrictions from a repository. The token user must have
-owner or admin access. It fails with a conflict when the user or
-organization that owns the repository has its own restrictions. This
-response returns no message body. Not implemented yet.
+interaction restrictions from a repository. It requires C<owner> and
+C<repo>. The token user must have owner or admin access. It fails with
+a conflict when the user or organization that owns the repository has
+its own restrictions. This response returns no message body.
 
 L<https://docs.github.com/rest/interactions/repos?apiVersion=2026-03-10#remove-interaction-restrictions-for-a-repository>
 

@@ -8,8 +8,13 @@ activity.t - test Ghojo::Plumbing::Activity
 
 =head1 DESCRIPTION
 
-These tests check the endpoint table in L<Ghojo::Plumbing::Activity>.
-Every operation is a stub, so nothing contacts GitHub.
+These tests check the endpoint table in L<Ghojo::Plumbing::Activity>,
+then send the delete operations that name a repository to a repository
+that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -22,9 +27,20 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Activity';
+
+my $missing_owner = 'briandfoy';
+my $missing_repo  = 'ghojo-no-such-repo';
+
+my %implemented = (
+	'activity/delete-repo-subscription'           => 'DELETE /repos/{owner}/{repo}/subscription',
+	'activity/delete-thread-subscription'         => 'DELETE /notifications/threads/{thread_id}/subscription',
+	'activity/mark-thread-as-done'                => 'DELETE /notifications/threads/{thread_id}',
+	'activity/unstar-repo-for-authenticated-user' => 'DELETE /user/starred/{owner}/{repo}',
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -55,16 +71,46 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Aactivity/} } @operations ), 0, 'every one is an activity operation';
 	};
 
+=item * implemented
+
+The four delete operations are implemented. Each has its method and
+path, every key of a full entry and no C<stub>, returns no type, has
+an C<activity> doc link pinned to the API version, and lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		ok ! $endpoint->{stub}, "$id isn't a stub";
+		ok ! defined $endpoint->{returns}, "$id returns no type";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/activity/\w+\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
-C<stub>, an C<activity> doc link pinned to the API version, and it
+The other 30 operations are stubs. Each has every key of a full entry
+and C<stub>, an C<activity> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 30, 'has 30 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -91,6 +137,59 @@ subtest 'starred check' => sub {
 	is_deeply $endpoint->{success}, [ 204, 304, 404 ], 'success statuses';
 	};
 
+=item * success
+
+Each delete operation succeeds with a 204 and no body. Deleting a
+thread subscription and unstarring a repository may also answer 304
+with no body.
+
+=cut
+
+subtest 'success' => sub {
+	my %success = (
+		'activity/delete-repo-subscription'           => [ 204 ],
+		'activity/delete-thread-subscription'         => [ 204, 304 ],
+		'activity/mark-thread-as-done'                => [ 204 ],
+		'activity/unstar-repo-for-authenticated-user' => [ 204, 304 ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, $success{$id}, "$id success statuses";
+		is_deeply
+			$endpoint->{media_types},
+			{ map { $_ => [] } $success{$id}->@* },
+			"$id media types";
+		}
+	};
+
+=item * body parameters
+
+No delete operation sends a body.
+
+=cut
+
+subtest 'body parameters' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@* ],
+			[],
+			"$id body parameters";
+		}
+	};
+
+=item * scopes
+
+GitHub names no scope for any delete operation, so none lists one.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
+	};
+
 =item * Ghojo methods
 
 L<Ghojo> has a method and a C<_p> twin for every operation, and a stub
@@ -110,6 +209,34 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( activity_list_repo_events => owner => 'briandfoy', repo => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * authenticated
+
+With the token, stopping watching and unstarring a repository that
+doesn't exist gets a L<Ghojo::Error::NotFound>, so each reaches GitHub
+and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	my %where = ( owner => $missing_owner, repo => $missing_repo );
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'activity_delete_repo_subscription' )
+		->call_ok( activity_delete_repo_subscription => %where )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'activity_unstar_repo_for_authenticated_user' )
+		->call_ok( activity_unstar_repo_for_authenticated_user => %where )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

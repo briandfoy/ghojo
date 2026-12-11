@@ -29,7 +29,6 @@ my %Endpoints = (
 	'billing/delete-budget-org' => {
 		method      => 'DELETE',
 		path        => '/organizations/{org}/settings/billing/budgets/{budget_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true },
 			{ name => 'budget_id', in => 'path', type => 'string', required => true },
@@ -403,9 +402,10 @@ L<https://docs.github.com/rest/billing/budgets?apiVersion=2026-03-10#create-a-bu
 
 C<DELETE /organizations/{org}/settings/billing/budgets/{budget_id}>.
 Delete a budget for an organization. The token user must be an
-organization owner or billing manager. It returns a
+organization owner or billing manager. It requires the C<org> and
+the C<budget_id>. A success holds a
 L<Ghojo::Type::Billing::DeleteBudget> with a message and the ID of the
-deleted budget. Not implemented yet.
+deleted budget.
 
 L<https://docs.github.com/rest/billing/budgets?apiVersion=2026-03-10#delete-a-budget-for-an-organization>
 

@@ -9,7 +9,8 @@ reactions.t - test Ghojo::Plumbing::Reactions
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Reactions>,
-then send each create operation to a repository that doesn't exist.
+then send each create and delete operation to a repository that
+doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -34,13 +35,23 @@ my $class = 'Ghojo::Plumbing::Reactions';
 my $missing_owner = 'briandfoy';
 my $missing_repo  = 'ghojo-no-such-repo';
 
-my %implemented = (
+my %creates = (
 	'reactions/create-for-commit-comment'              => 'POST /repos/{owner}/{repo}/comments/{comment_id}/reactions',
 	'reactions/create-for-issue'                       => 'POST /repos/{owner}/{repo}/issues/{issue_number}/reactions',
 	'reactions/create-for-issue-comment'               => 'POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions',
 	'reactions/create-for-pull-request-review-comment' => 'POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions',
 	'reactions/create-for-release'                     => 'POST /repos/{owner}/{repo}/releases/{release_id}/reactions',
 	);
+
+my %deletes = (
+	'reactions/delete-for-commit-comment'       => 'DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}',
+	'reactions/delete-for-issue'                => 'DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}',
+	'reactions/delete-for-issue-comment'        => 'DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}',
+	'reactions/delete-for-pull-request-comment' => 'DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}',
+	'reactions/delete-for-release'              => 'DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}',
+	);
+
+my %implemented = ( %creates, %deletes );
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -73,11 +84,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The five create operations are implemented. Each has its method and
-path, every key of a full entry and no C<stub>, returns a
-L<Ghojo::Type::Reaction>, has a C<reactions> doc link pinned to the
-API version, and lists each placeholder in its path as a required path
-parameter.
+The five create operations and the five delete operations are
+implemented. Each has its method and path, every key of a full entry
+and no C<stub>, and a C<reactions> doc link pinned to the API version,
+and lists each placeholder in its path as a required path parameter.
+A create returns a L<Ghojo::Type::Reaction>, and a delete returns
+nothing.
 
 =cut
 
@@ -88,7 +100,7 @@ subtest 'implemented' => sub {
 		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
 		ok ! $endpoint->{stub}, "$id isn't a stub";
-		is $endpoint->{returns}, 'Ghojo::Type::Reaction', "$id returns a reaction";
+		is $endpoint->{returns}, exists $creates{$id} ? 'Ghojo::Type::Reaction' : undef, "$id returns";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/reactions/reactions\?apiVersion=2026-03-10#}, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -101,7 +113,7 @@ subtest 'implemented' => sub {
 
 =item * stubs
 
-The other 10 operations are stubs. Each has every key of a full entry
+The other 5 operations are stubs. Each has every key of a full entry
 and C<stub>, a C<reactions> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
@@ -109,7 +121,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 10, 'has 10 stubs';
+	is scalar @stubs, 5, 'has 5 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -129,18 +141,24 @@ subtest 'stubs' => sub {
 
 Each create operation answers 200 for a reaction the token user had
 already added and 201 for a new one, so both are a success, and each
-is JSON.
+is JSON. Each delete operation answers 204 with no body.
 
 =cut
 
 subtest 'success' => sub {
-	foreach my $id ( sort keys %implemented ) {
+	foreach my $id ( sort keys %creates ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply $endpoint->{success}, [ 200, 201 ], "$id success statuses";
 		is_deeply
 			$endpoint->{media_types},
 			{ 200 => [ 'application/json' ], 201 => [ 'application/json' ] },
 			"$id media types";
+		}
+
+	foreach my $id ( sort keys %deletes ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, [ 204 ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
 		}
 	};
 
@@ -154,8 +172,8 @@ operation sends a body.
 subtest 'body parameters' => sub {
 	foreach my $id ( sort keys $class->endpoints->%* ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], exists $implemented{$id} ? [ 'content' ] : [], "$id body parameters";
-		ok $body[0]{required}, "$id requires content" if exists $implemented{$id};
+		is_deeply [ map { $_->{name} } @body ], exists $creates{$id} ? [ 'content' ] : [], "$id body parameters";
+		ok $body[0]{required}, "$id requires content" if exists $creates{$id};
 		}
 	};
 
@@ -223,9 +241,9 @@ subtest 'missing body values' => sub {
 
 =item * authenticated
 
-With the token, each create operation sent to a repository that
-doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches GitHub
-and changes nothing.
+With the token, each create and delete operation sent to a repository
+that doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches
+GitHub and changes nothing.
 
 =cut
 
@@ -233,7 +251,8 @@ subtest 'authenticated' => sub {
 	my $token = api_token;
 	ok defined $token, 'has an API token' or return;
 
-	my %where = ( owner => $missing_owner, repo => $missing_repo, content => 'heart' );
+	my %repo  = ( owner => $missing_owner, repo => $missing_repo );
+	my %where = ( %repo, content => 'heart' );
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
@@ -260,6 +279,31 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'reactions_create_for_release' )
 		->call_ok( reactions_create_for_release => %where, release_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'reactions_delete_for_commit_comment' )
+		->call_ok( reactions_delete_for_commit_comment => %repo, comment_id => 1, reaction_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'reactions_delete_for_issue' )
+		->call_ok( reactions_delete_for_issue => %repo, issue_number => 1, reaction_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'reactions_delete_for_issue_comment' )
+		->call_ok( reactions_delete_for_issue_comment => %repo, comment_id => 1, reaction_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'reactions_delete_for_pull_request_comment' )
+		->call_ok( reactions_delete_for_pull_request_comment => %repo, comment_id => 1, reaction_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'reactions_delete_for_release' )
+		->call_ok( reactions_delete_for_release => %repo, release_id => 1, reaction_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

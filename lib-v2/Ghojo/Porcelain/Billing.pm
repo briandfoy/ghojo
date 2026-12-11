@@ -39,6 +39,10 @@ Create a budget for an organization, and get a
 L<Ghojo::Type::Billing::CreateBudget> with a message and the new
 budget.
 
+=item * billing_delete_budget_org( org => ORG, budget_id => ID )
+
+Delete one of an organization's budgets.
+
 =back
 
 =head2 Stubs
@@ -47,10 +51,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * billing_delete_budget_org( org => ORG, budget_id => ID )
-
-Delete one of an organization's budgets.
 
 =item * billing_get_all_budgets_org( org => ORG [, scope => SCOPE, user => USERNAME, per_page => N, page => N ] )
 

@@ -43,9 +43,12 @@ my %implemented = (
 	'code-security/attach-enterprise-configuration'     => [ 'POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach', 'empty_object' ],
 	'code-security/create-configuration'                => [ 'POST /orgs/{org}/code-security/configurations', $configuration ],
 	'code-security/create-configuration-for-enterprise' => [ 'POST /enterprises/{enterprise}/code-security/configurations', $configuration ],
+	'code-security/delete-configuration'                => [ 'DELETE /orgs/{org}/code-security/configurations/{configuration_id}', undef ],
+	'code-security/delete-configuration-for-enterprise' => [ 'DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}', undef ],
+	'code-security/detach-configuration'                => [ 'DELETE /orgs/{org}/code-security/configurations/detach', undef ],
 	);
 
-my %posts = (
+my %writes = (
 	'code-security/attach-configuration' => {
 		success  => [ 202 ],
 		body     => [ qw(scope selected_repository_ids) ],
@@ -104,6 +107,24 @@ my %posts = (
 		required => [ qw(name) ],
 		scopes   => [ 'admin:enterprise' ],
 		},
+	'code-security/delete-configuration' => {
+		success  => [ 204 ],
+		body     => [],
+		required => [],
+		scopes   => [ 'write:org' ],
+		},
+	'code-security/delete-configuration-for-enterprise' => {
+		success  => [ 204 ],
+		body     => [],
+		required => [],
+		scopes   => [ 'admin:enterprise' ],
+		},
+	'code-security/detach-configuration' => {
+		success  => [ 204 ],
+		body     => [ qw(selected_repository_ids) ],
+		required => [ qw(selected_repository_ids) ],
+		scopes   => [ 'write:org' ],
+		},
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -137,13 +158,13 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the four implemented operations has its method and path, every
-key of a full entry, the type it returns, and a C<code-security> doc
-link pinned to the API version. It lists each placeholder in its path
-as a required path parameter. The two that attach a configuration
-return C<empty_object>, since GitHub's 202 body is C<{}>, and the two
-that create one return a
-L<Ghojo::Type::CodeSecurity::Configuration>.
+Each of the seven implemented operations has its method and path,
+every key of a full entry, the type it returns, and a C<code-security>
+doc link pinned to the API version. It lists each placeholder in its
+path as a required path parameter. The two that attach a configuration
+return C<empty_object>, since GitHub's 202 body is C<{}>, the two that
+create one return a L<Ghojo::Type::CodeSecurity::Configuration>, and
+the three that delete or detach one return nothing.
 
 =cut
 
@@ -169,13 +190,14 @@ subtest 'implemented' => sub {
 =item * success
 
 Attaching a configuration succeeds with a 202, because GitHub does
-the work later, and creating one succeeds with a 201.
+the work later, creating one succeeds with a 201, and deleting or
+detaching one succeeds with a 204.
 
 =cut
 
 subtest 'success' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success";
+	foreach my $id ( sort keys %writes ) {
+		is_deeply $class->endpoints->{$id}{success}, $writes{$id}{success}, "$id success";
 		}
 	};
 
@@ -187,10 +209,10 @@ order, and which of those values it requires.
 =cut
 
 subtest 'body parameters' => sub {
-	foreach my $id ( sort keys %posts ) {
+	foreach my $id ( sort keys %writes ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $posts{$id}{required}, "$id required body parameters";
+		is_deeply [ map { $_->{name} } @body ], $writes{$id}{body}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $writes{$id}{required}, "$id required body parameters";
 		}
 	};
 
@@ -202,15 +224,16 @@ operations need C<admin:enterprise>.
 =cut
 
 subtest 'scopes' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+	foreach my $id ( sort keys %writes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $writes{$id}{scopes}, "$id scopes";
 		}
 	};
 
 =item * validation
 
 Without a token or the network, a call missing its required body
-value, the C<scope> to attach or the C<name> to create, fails with
+value, the C<scope> to attach, the C<name> to create, or the
+C<selected_repository_ids> to detach, fails with
 L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
@@ -229,6 +252,9 @@ subtest 'validation' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( code_security_create_configuration_for_enterprise => enterprise => $missing_enterprise )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( code_security_detach_configuration => org => $missing_org )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
@@ -242,7 +268,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 16, 'has 16 stubs';
+	is scalar @stubs, 13, 'has 13 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -309,7 +335,7 @@ subtest 'Ghojo methods' => sub {
 
 With the token, each implemented operation goes to an organization or
 enterprise that doesn't exist, and GitHub answers 404. None of them
-can attach or create a real configuration.
+can attach, create, delete or detach a real configuration.
 
 =cut
 
@@ -333,6 +359,18 @@ subtest 'authenticated' => sub {
 		->http_status_is( 404 )
 
 		->call_ok( code_security_create_configuration_for_enterprise => enterprise => $missing_enterprise, name => 'ghojo-no-such-configuration' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_delete_configuration => org => $missing_org, configuration_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_delete_configuration_for_enterprise => enterprise => $missing_enterprise, configuration_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( code_security_detach_configuration => org => $missing_org, selected_repository_ids => [ 1 ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

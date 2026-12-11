@@ -44,7 +44,6 @@ my %Endpoints = (
 	'private-registries/delete-org-private-registry' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/private-registries/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',         in => 'path', type => 'string', required => true },
 			{ name => 'secret_name', in => 'path', type => 'string', required => true },
@@ -280,8 +279,8 @@ L<https://docs.github.com/rest/private-registries/organization-configurations?ap
 =item * private-registries/delete-org-private-registry
 
 C<DELETE /orgs/{org}/private-registries/{secret_name}>. Delete a
-private registry for an organization.
-This response returns no message body. Not implemented yet.
+private registry for an organization. It requires the C<org> and the
+registry's C<secret_name>. This response returns no message body.
 
 L<https://docs.github.com/rest/private-registries/organization-configurations?apiVersion=2026-03-10#delete-a-private-registry-for-an-organization>
 

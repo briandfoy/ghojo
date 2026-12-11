@@ -212,7 +212,6 @@ my %Endpoints = (
 	'codespaces/delete-codespaces-access-users' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/codespaces/access/selected_users',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true },
 			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
@@ -229,7 +228,6 @@ my %Endpoints = (
 	'codespaces/delete-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/codespaces/{codespace_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'codespace_name', in => 'path', type => 'string', required => true },
 			],
@@ -237,7 +235,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 202 => [ 'application/json' ], 304 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'codespace' ],
 		summary     => 'Delete a codespace for the authenticated user',
 		docs        => 'https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user',
@@ -245,7 +243,6 @@ my %Endpoints = (
 	'codespaces/delete-from-organization' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/members/{username}/codespaces/{codespace_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string', required => true },
 			{ name => 'username',       in => 'path', type => 'string', required => true },
@@ -255,7 +252,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 202 => [ 'application/json' ], 304 => [] },
-		returns     => undef,
+		returns     => 'empty_object',
 		scopes      => [ 'admin:org' ],
 		summary     => 'Delete a codespace from the organization',
 		docs        => 'https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization',
@@ -1074,25 +1071,30 @@ L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#creat
 
 C<DELETE /orgs/{org}/codespaces/access/selected_users>. Remove users
 from Codespaces access for an organization, so the organization no
-longer pays for their codespaces. It takes the usernames in
-C<selected_usernames>. This response returns no message body. Not
-implemented yet.
+longer pays for their codespaces. It requires C<org> and the
+usernames in C<selected_usernames>, an array reference of at most 100.
+The organization's access setting must be C<selected_members>. This
+response returns no message body. GitHub has deprecated this
+operation.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#remove-users-from-codespaces-access-for-an-organization>
 
 =item * codespaces/delete-for-authenticated-user
 
 C<DELETE /user/codespaces/{codespace_name}>. Delete one of the token
-user's codespaces. This response returns no message body. Not
-implemented yet.
+user's codespaces. It requires C<codespace_name>. GitHub answers 202
+with an empty JSON object before the codespace is gone, and deletes it
+later. The success holds nothing.
 
 L<https://docs.github.com/rest/codespaces/codespaces?apiVersion=2026-03-10#delete-a-codespace-for-the-authenticated-user>
 
 =item * codespaces/delete-from-organization
 
 C<DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}>.
-Delete an organization member's codespace. This response returns no
-message body. Not implemented yet.
+Delete an organization member's codespace. It requires C<org>,
+C<username>, and C<codespace_name>. GitHub answers 202 with an empty
+JSON object before the codespace is gone, and deletes it later. The
+success holds nothing.
 
 L<https://docs.github.com/rest/codespaces/organizations?apiVersion=2026-03-10#delete-a-codespace-from-the-organization>
 

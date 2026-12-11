@@ -805,7 +805,6 @@ my %Endpoints = (
 	'repos/decline-invitation-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/repository_invitations/{invitation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'invitation_id', in => 'path', type => 'integer', required => true },
 			],
@@ -837,7 +836,6 @@ my %Endpoints = (
 	'repos/delete-access-restrictions' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -855,7 +853,6 @@ my %Endpoints = (
 	'repos/delete-admin-branch-protection' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -890,7 +887,6 @@ my %Endpoints = (
 	'repos/delete-autolink' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/autolinks/{autolink_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -908,7 +904,6 @@ my %Endpoints = (
 	'repos/delete-branch-protection' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -926,7 +921,6 @@ my %Endpoints = (
 	'repos/delete-commit-comment' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/comments/{comment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -944,7 +938,6 @@ my %Endpoints = (
 	'repos/delete-commit-signature-protection' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -962,7 +955,6 @@ my %Endpoints = (
 	'repos/delete-deploy-key' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/keys/{key_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -980,7 +972,6 @@ my %Endpoints = (
 	'repos/delete-deployment' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/deployments/{deployment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -991,14 +982,13 @@ my %Endpoints = (
 		list_key    => undef,
 		media_types => { 204 => [] },
 		returns     => undef,
-		scopes      => [ 'repo', 'repo_deployment' ],
+		scopes      => [ 'repo_deployment' ],
 		summary     => 'Delete a deployment',
 		docs        => 'https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#delete-a-deployment',
 		},
 	'repos/delete-deployment-branch-policy' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string',  required => true },
 			{ name => 'repo',             in => 'path', type => 'string',  required => true },
@@ -1039,7 +1029,6 @@ my %Endpoints = (
 	'repos/delete-invitation' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/invitations/{invitation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -1057,7 +1046,6 @@ my %Endpoints = (
 	'repos/delete-org-ruleset' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',        in => 'path', type => 'string',  required => true },
 			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
@@ -1074,7 +1062,6 @@ my %Endpoints = (
 	'repos/delete-pages-site' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/pages',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1091,7 +1078,6 @@ my %Endpoints = (
 	'repos/delete-pull-request-review-protection' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1109,7 +1095,6 @@ my %Endpoints = (
 	'repos/delete-release' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -1127,7 +1112,6 @@ my %Endpoints = (
 	'repos/delete-release-asset' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/releases/assets/{asset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true },
@@ -1145,7 +1129,6 @@ my %Endpoints = (
 	'repos/delete-repo-ruleset' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -1163,7 +1146,6 @@ my %Endpoints = (
 	'repos/delete-webhook' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
@@ -1181,7 +1163,6 @@ my %Endpoints = (
 	'repos/disable-automated-security-fixes' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/automated-security-fixes',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1198,7 +1179,6 @@ my %Endpoints = (
 	'repos/disable-deployment-protection-rule' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true },
@@ -1217,7 +1197,6 @@ my %Endpoints = (
 	'repos/disable-immutable-releases' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/immutable-releases',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1234,7 +1213,6 @@ my %Endpoints = (
 	'repos/disable-private-vulnerability-reporting' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/private-vulnerability-reporting',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1251,7 +1229,6 @@ my %Endpoints = (
 	'repos/disable-vulnerability-alerts' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/vulnerability-alerts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -3290,7 +3267,6 @@ my %Endpoints = (
 	'repos/remove-app-access-restrictions' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3309,7 +3285,6 @@ my %Endpoints = (
 	'repos/remove-collaborator' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/collaborators/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -3327,7 +3302,6 @@ my %Endpoints = (
 	'repos/remove-status-check-contexts' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -3347,7 +3321,6 @@ my %Endpoints = (
 	'repos/remove-status-check-protection' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3365,7 +3338,6 @@ my %Endpoints = (
 	'repos/remove-team-access-restrictions' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -3384,7 +3356,6 @@ my %Endpoints = (
 	'repos/remove-user-access-restrictions' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -4444,8 +4415,8 @@ L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#get
 
 C<DELETE /user/repository_invitations/{invitation_id}>. Decline a
 repository invitation. It takes the C<invitation_id> of an invitation
-to the token user. This response returns no message body. Not
-implemented yet.
+to the token user. GitHub answers 204, or 304 (not modified). This
+response returns no message body.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#decline-a-repository-invitation>
 
@@ -4460,8 +4431,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#delete-a-reposi
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions>.
 Delete access restrictions, so the protected branch no longer limits
-who can push to it. This response returns no message body. Not
-implemented yet.
+who can push to it. This response returns no message body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-access-restrictions>
 
@@ -4470,7 +4440,7 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Delete admin branch protection, so the protected branch's rules no
 longer apply to administrators. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-admin-branch-protection>
 
@@ -4485,7 +4455,7 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#de
 
 C<DELETE /repos/{owner}/{repo}/autolinks/{autolink_id}>. Delete an
 autolink reference from a repository. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#delete-an-autolink-reference-from-a-repository>
 
@@ -4493,14 +4463,14 @@ L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#delete-an-a
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection>. Delete
 branch protection, so the branch is no longer protected. This
-response returns no message body. Not implemented yet.
+response returns no message body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-branch-protection>
 
 =item * repos/delete-commit-comment
 
 C<DELETE /repos/{owner}/{repo}/comments/{comment_id}>. Delete a commit
-comment. This response returns no message body. Not implemented yet.
+comment. This response returns no message body.
 
 L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#delete-a-commit-comment>
 
@@ -4508,15 +4478,14 @@ L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#delete-a-c
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Delete commit signature protection, so the protected branch no longer
-requires signed commits. This response returns no message body. Not
-implemented yet.
+requires signed commits. This response returns no message body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-commit-signature-protection>
 
 =item * repos/delete-deploy-key
 
 C<DELETE /repos/{owner}/{repo}/keys/{key_id}>. Delete a deploy key.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#delete-a-deploy-key>
 
@@ -4525,7 +4494,6 @@ L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#del
 C<DELETE /repos/{owner}/{repo}/deployments/{deployment_id}>. Delete a
 deployment. When the repository has more than one deployment, only an
 inactive one can be deleted. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#delete-a-deployment>
 
@@ -4533,7 +4501,7 @@ L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#del
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}>.
 Delete a deployment branch policy from the environment. This response
-returns no message body. Not implemented yet.
+returns no message body.
 
 L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#delete-a-deployment-branch-policy>
 
@@ -4547,23 +4515,21 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#delete-a-fil
 =item * repos/delete-invitation
 
 C<DELETE /repos/{owner}/{repo}/invitations/{invitation_id}>. Delete a
-repository invitation. This response returns no message body. Not
-implemented yet.
+repository invitation. This response returns no message body.
 
 L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#delete-a-repository-invitation>
 
 =item * repos/delete-org-ruleset
 
 C<DELETE /orgs/{org}/rulesets/{ruleset_id}>. Delete an organization
-repository ruleset. This response returns no message body. Not
-implemented yet.
+repository ruleset. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#delete-an-organization-repository-ruleset>
 
 =item * repos/delete-pages-site
 
 C<DELETE /repos/{owner}/{repo}/pages>. Delete a GitHub Pages site.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#delete-a-apiname-pages-site>
 
@@ -4572,37 +4538,35 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#delete-a-apinam
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Delete pull request review protection, so the protected branch no
 longer requires pull request reviews. This response returns no
-message body. Not implemented yet.
+message body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#delete-pull-request-review-protection>
 
 =item * repos/delete-release
 
 C<DELETE /repos/{owner}/{repo}/releases/{release_id}>. Delete a
-release. This response returns no message body. Not implemented yet.
+release. This response returns no message body.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#delete-a-release>
 
 =item * repos/delete-release-asset
 
 C<DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}>. Delete a
-release asset. This response returns no message body. Not implemented
-yet.
+release asset. This response returns no message body.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#delete-a-release-asset>
 
 =item * repos/delete-repo-ruleset
 
 C<DELETE /repos/{owner}/{repo}/rulesets/{ruleset_id}>. Delete a
-repository ruleset. This response returns no message body. Not
-implemented yet.
+repository ruleset. This response returns no message body.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#delete-a-repository-ruleset>
 
 =item * repos/delete-webhook
 
 C<DELETE /repos/{owner}/{repo}/hooks/{hook_id}>. Delete a repository
-webhook. This response returns no message body. Not implemented yet.
+webhook. This response returns no message body.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#delete-a-repository-webhook>
 
@@ -4610,7 +4574,7 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#delete-a-rep
 
 C<DELETE /repos/{owner}/{repo}/automated-security-fixes>. Disable
 Dependabot security updates for the repository. This response returns
-no message body. Not implemented yet.
+no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-dependabot-security-updates>
 
@@ -4618,7 +4582,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-dependa
 
 C<DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}>.
 Disable a custom protection rule for an environment. This response
-returns no message body. Not implemented yet.
+returns no message body.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#disable-a-custom-protection-rule-for-an-environment>
 
@@ -4626,7 +4590,6 @@ L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-1
 
 C<DELETE /repos/{owner}/{repo}/immutable-releases>. Disable immutable
 releases for the repository. This response returns no message body.
-Not implemented yet.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-immutable-releases>
 
@@ -4634,7 +4597,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-immutab
 
 C<DELETE /repos/{owner}/{repo}/private-vulnerability-reporting>. Disable
 private vulnerability reporting for a repository. This response returns
-no message body. Not implemented yet.
+no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-private-vulnerability-reporting-for-a-repository>
 
@@ -4642,7 +4605,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-private
 
 C<DELETE /repos/{owner}/{repo}/vulnerability-alerts>. Disable
 vulnerability alerts and the dependency graph for the repository.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-vulnerability-alerts>
 
@@ -5579,27 +5542,29 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#redeliver-a-
 =item * repos/remove-app-access-restrictions
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps>.
-Remove app access restrictions, taking the C<apps> (by slug) off the
-list that can push to a protected branch. It returns the
-L<Ghojo::Type::App> objects that can still push. Not implemented yet.
+Remove app access restrictions, taking the required C<apps> (by slug)
+off the list that can push to a protected branch. It returns the
+L<Ghojo::Type::App> objects that can still push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-app-access-restrictions>
 
 =item * repos/remove-collaborator
 
 C<DELETE /repos/{owner}/{repo}/collaborators/{username}>. Remove a
-repository collaborator, or cancel the user's open invitation. This
-response returns no message body. Not implemented yet.
+repository collaborator. This also cancels the invitations the
+collaborator sent and unassigns them from issues; GitHub may finish
+updating their permissions after it answers. This response returns no
+message body.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#remove-a-repository-collaborator>
 
 =item * repos/remove-status-check-contexts
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
-Remove status check contexts, taking the C<contexts> off the checks a
-protected branch requires. It returns a list of
+Remove status check contexts, taking the required C<contexts> off the
+checks a protected branch requires. It returns a list of
 L<Ghojo::Type::Value::String>, one for the name of each check still
-required. Not implemented yet.
+required.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-status-check-contexts>
 
@@ -5607,26 +5572,25 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Remove status check protection, so the branch requires no status checks.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-status-check-protection>
 
 =item * repos/remove-team-access-restrictions
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams>.
-Remove team access restrictions, taking the C<teams> (by slug) off the
-list that can push to a protected branch. It returns the
-L<Ghojo::Type::Organization::Team> objects that can still push. Not
-implemented yet.
+Remove team access restrictions, taking the required C<teams> (by
+slug) off the list that can push to a protected branch. It returns the
+L<Ghojo::Type::Organization::Team> objects that can still push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-team-access-restrictions>
 
 =item * repos/remove-user-access-restrictions
 
 C<DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users>.
-Remove user access restrictions, taking the C<users> off the list that
-can push to a protected branch. It returns the L<Ghojo::Type::User>
-objects that can still push. Not implemented yet.
+Remove user access restrictions, taking the required C<users> off the
+list that can push to a protected branch. It returns the
+L<Ghojo::Type::User> objects that can still push.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#remove-user-access-restrictions>
 

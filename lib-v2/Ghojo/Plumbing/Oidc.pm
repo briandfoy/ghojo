@@ -37,7 +37,6 @@ my %Endpoints = (
 	'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => {
 		method      => 'DELETE',
 		path        => '/enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',           in => 'path', type => 'string', required => true },
 			{ name => 'custom_property_name', in => 'path', type => 'string', required => true },
@@ -54,7 +53,6 @@ my %Endpoints = (
 	'oidc/delete-oidc-custom-property-inclusion-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                  in => 'path', type => 'string', required => true },
 			{ name => 'custom_property_name', in => 'path', type => 'string', required => true },
@@ -264,16 +262,18 @@ L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#create-an-oidc
 =item * oidc/delete-oidc-custom-property-inclusion-for-enterprise
 
 C<DELETE /enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an enterprise.
-This response returns no message body. Not implemented yet.
+Delete an OIDC custom property inclusion for an enterprise. It
+requires C<enterprise> and C<custom_property_name>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-enterprise>
 
 =item * oidc/delete-oidc-custom-property-inclusion-for-org
 
 C<DELETE /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}>.
-Delete an OIDC custom property inclusion for an organization.
-This response returns no message body. Not implemented yet.
+Delete an OIDC custom property inclusion for an organization. It
+requires C<org> and C<custom_property_name>. This response returns no
+message body.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#delete-an-oidc-custom-property-inclusion-for-an-organization>
 

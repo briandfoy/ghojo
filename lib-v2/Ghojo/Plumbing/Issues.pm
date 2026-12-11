@@ -286,7 +286,6 @@ my %Endpoints = (
 	'issues/delete-issue-artifact' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',           in => 'path', type => 'string',  required => true },
 			{ name => 'repo',            in => 'path', type => 'string',  required => true },
@@ -305,7 +304,6 @@ my %Endpoints = (
 	'issues/delete-issue-field-value' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true },
@@ -1010,7 +1008,6 @@ my %Endpoints = (
 	'issues/remove-dependency-blocked-by' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -1047,7 +1044,6 @@ my %Endpoints = (
 	'issues/remove-relates-to' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -1066,7 +1062,6 @@ my %Endpoints = (
 	'issues/remove-sub-issue' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/sub_issue',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -1525,16 +1520,18 @@ L<https://docs.github.com/rest/issues/comments?apiVersion=2026-03-10#delete-an-i
 =item * issues/delete-issue-artifact
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/artifacts/{artifact_number}>.
-Delete an issue artifact. This response returns no message body. Not
-implemented yet.
+Delete an issue artifact. It requires C<owner>, C<repo>,
+C<issue_number>, and C<artifact_number>. This response returns no
+message body.
 
 L<https://docs.github.com/rest/issues/artifacts?apiVersion=2026-03-10#delete-an-issue-artifact>
 
 =item * issues/delete-issue-field-value
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values/{issue_field_id}>.
-Delete an issue field value from an issue. This response returns no
-message body. Not implemented yet.
+Delete an issue field value from an issue. It requires C<owner>,
+C<repo>, C<issue_number>, and C<issue_field_id>. This response returns
+no message body.
 
 L<https://docs.github.com/rest/issues/issue-field-values?apiVersion=2026-03-10#delete-an-issue-field-value-from-an-issue>
 
@@ -1824,9 +1821,10 @@ L<https://docs.github.com/rest/issues/assignees?apiVersion=2026-03-10#remove-ass
 =item * issues/remove-dependency-blocked-by
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}>.
-Remove dependency an issue is blocked by. It returns the issue that
-was blocked as a L<Ghojo::Type::Repository::Issue>. Not implemented
-yet.
+Remove dependency an issue is blocked by. It requires C<owner>,
+C<repo>, C<issue_number>, and the C<issue_id> of the blocking issue,
+and returns the issue that was blocked as a
+L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/issue-dependencies?apiVersion=2026-03-10#remove-dependency-an-issue-is-blocked-by>
 
@@ -1841,17 +1839,18 @@ L<https://docs.github.com/rest/issues/labels?apiVersion=2026-03-10#remove-a-labe
 =item * issues/remove-relates-to
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/relates_to/{issue_id}>.
-Remove a related issue. It returns the issue as a
-L<Ghojo::Type::Repository::Issue>. Not implemented yet.
+Remove a related issue. It requires C<owner>, C<repo>,
+C<issue_number>, and the C<issue_id> of the related issue, and returns
+the issue as a L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/issues?apiVersion=2026-03-10#remove-a-related-issue>
 
 =item * issues/remove-sub-issue
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue>. Remove
-sub-issue. It takes the C<sub_issue_id> to remove, and returns the
-parent issue as a L<Ghojo::Type::Repository::Issue>. Not implemented
-yet.
+sub-issue. It requires C<owner>, C<repo>, C<issue_number>, and the
+C<sub_issue_id> to remove, and returns the parent issue as a
+L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#remove-sub-issue>
 

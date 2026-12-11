@@ -59,6 +59,10 @@ L<Ghojo::Type::Repository::GitTag>.
 Create a tree object. A success holds the new
 L<Ghojo::Type::Repository::Tree>.
 
+=item * git_delete_ref( owner => OWNER, repo => REPO, ref => REF )
+
+Delete a reference, such as C<heads/feature>.
+
 =back
 
 =head2 Stubs
@@ -67,10 +71,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * git_delete_ref( owner => OWNER, repo => REPO, ref => REF )
-
-Delete a reference.
 
 =item * git_get_blob( owner => OWNER, repo => REPO, file_sha => SHA )
 

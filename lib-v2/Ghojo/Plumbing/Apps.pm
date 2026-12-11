@@ -71,7 +71,6 @@ my %Endpoints = (
 	'apps/delete-authorization' => {
 		method      => 'DELETE',
 		path        => '/applications/{client_id}/grant',
-		stub        => true,
 		parameters  => [
 			{ name => 'client_id',    in => 'path', type => 'string', required => true },
 			{ name => 'access_token', in => 'body', type => 'string', required => true },
@@ -88,7 +87,6 @@ my %Endpoints = (
 	'apps/delete-installation' => {
 		method      => 'DELETE',
 		path        => '/app/installations/{installation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true },
 			],
@@ -104,7 +102,6 @@ my %Endpoints = (
 	'apps/delete-token' => {
 		method      => 'DELETE',
 		path        => '/applications/{client_id}/token',
-		stub        => true,
 		parameters  => [
 			{ name => 'client_id',    in => 'path', type => 'string', required => true },
 			{ name => 'access_token', in => 'body', type => 'string', required => true },
@@ -507,7 +504,6 @@ my %Endpoints = (
 	'apps/remove-repo-from-installation-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/installations/{installation_id}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true },
 			{ name => 'repository_id',   in => 'path', type => 'integer', required => true },
@@ -541,7 +537,6 @@ my %Endpoints = (
 	'apps/revoke-installation-access-token' => {
 		method      => 'DELETE',
 		path        => '/installation/token',
-		stub        => true,
 		parameters  => [],
 		success     => [ 204 ],
 		pages       => false,
@@ -593,7 +588,6 @@ my %Endpoints = (
 	'apps/unsuspend-installation' => {
 		method      => 'DELETE',
 		path        => '/app/installations/{installation_id}/suspended',
-		stub        => true,
 		parameters  => [
 			{ name => 'installation_id', in => 'path', type => 'integer', required => true },
 			],
@@ -792,24 +786,31 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#create-an-install
 
 C<DELETE /applications/{client_id}/grant>. Delete the grant that the
 owner of the required C<access_token> gave the application, along
-with all of that user's tokens for it. This response returns no
-message body. Not implemented yet.
+with all of that user's tokens for it. C<client_id> is also required.
+This response returns no message body. GitHub wants the application's
+client ID and secret as basic authentication, which Ghojo doesn't
+send.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#delete-an-app-authorization>
 
 =item * apps/delete-installation
 
 C<DELETE /app/installations/{installation_id}>. Uninstall the app from
-a user, organization or enterprise account. This response returns no
-message body. It needs the app's JWT. Not implemented yet.
+a user, organization or enterprise account, given the required
+C<installation_id>. GitHub accepts the request and uninstalls the app
+later, so a success means only that GitHub will do it; it holds
+nothing. This response returns no message body. It needs the app's
+JWT, which Ghojo doesn't make.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#delete-an-installation-for-the-authenticated-app>
 
 =item * apps/delete-token
 
 C<DELETE /applications/{client_id}/token>. Revoke the required
-C<access_token> for the application. This response returns no message
-body. Not implemented yet.
+C<access_token> for the application. C<client_id> is also required.
+This response returns no message body. GitHub wants the application's
+client ID and secret as basic authentication, which Ghojo doesn't
+send.
 
 L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#delete-an-app-token>
 
@@ -1025,9 +1026,10 @@ L<https://docs.github.com/rest/apps/webhooks?apiVersion=2026-03-10#redeliver-a-d
 
 C<DELETE /user/installations/{installation_id}/repositories/{repository_id}>.
 Remove a repository from an installation that has selected
-repositories. The token user must have admin access to the
-repository. This response returns no message body. A classic token
-needs the C<repo> scope. Not implemented yet.
+repositories. Both C<installation_id> and C<repository_id> are
+required. The token user must have admin access to the repository.
+This response returns no message body. A success can also be a 304,
+which holds nothing either. A classic token needs the C<repo> scope.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#remove-a-repository-from-an-app-installation>
 
@@ -1043,8 +1045,8 @@ L<https://docs.github.com/rest/apps/oauth-applications?apiVersion=2026-03-10#res
 =item * apps/revoke-installation-access-token
 
 C<DELETE /installation/token>. Revoke the installation token used to
-make the request; it can't be used again. This response returns no
-message body. Not implemented yet.
+make the request; it can't be used again. It takes no arguments. This
+response returns no message body. It needs an installation token.
 
 L<https://docs.github.com/rest/apps/installations?apiVersion=2026-03-10#revoke-an-installation-access-token>
 
@@ -1075,8 +1077,9 @@ L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#suspend-an-app-in
 =item * apps/unsuspend-installation
 
 C<DELETE /app/installations/{installation_id}/suspended>. Lift the
-suspension of one of the app's installations. This response returns
-no message body. It needs the app's JWT. Not implemented yet.
+suspension of one of the app's installations, given the required
+C<installation_id>. This response returns no message body. It needs
+the app's JWT, which Ghojo doesn't make.
 
 L<https://docs.github.com/rest/apps/apps?apiVersion=2026-03-10#unsuspend-an-app-installation>
 

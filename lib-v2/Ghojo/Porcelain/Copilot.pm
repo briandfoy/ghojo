@@ -46,6 +46,26 @@ Buy Copilot seats for some organization members.
 
 Turn on the Copilot cloud agent for some of an enterprise's organizations.
 
+=item * copilot_cancel_copilot_seat_assignment_for_teams( org => ORG, selected_teams => ARRAY_REF )
+
+Cancel the Copilot seats of every member of some teams.
+
+=item * copilot_cancel_copilot_seat_assignment_for_users( org => ORG, selected_usernames => ARRAY_REF )
+
+Cancel some organization members' Copilot seats.
+
+=item * copilot_delete_copilot_team_customizations( org => ORG, team_slug => SLUG )
+
+Delete a team's Copilot customizations.
+
+=item * copilot_disable_copilot_coding_agent_for_repository_in_organization( org => ORG, repository_id => ID )
+
+Stop a repository from using the Copilot cloud agent.
+
+=item * copilot_remove_organizations_from_enterprise_coding_agent_policy( enterprise => ENTERPRISE [, organizations => ARRAY_REF, custom_properties => ARRAY_REF ] )
+
+Turn off the Copilot cloud agent for some of an enterprise's organizations.
+
 =back
 
 =head2 Stubs
@@ -54,14 +74,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * copilot_cancel_copilot_seat_assignment_for_teams( org => ORG, selected_teams => ARRAY_REF )
-
-Cancel the Copilot seats of every member of some teams.
-
-=item * copilot_cancel_copilot_seat_assignment_for_users( org => ORG, selected_usernames => ARRAY_REF )
-
-Cancel some organization members' Copilot seats.
 
 =item * copilot_copilot_content_exclusion_for_organization( org => ORG )
 
@@ -115,14 +127,6 @@ Get an enterprise's per-user Copilot usage metrics report for one day.
 
 Get an enterprise's latest 28-day per-user Copilot usage metrics report.
 
-=item * copilot_delete_copilot_team_customizations( org => ORG, team_slug => SLUG )
-
-Delete a team's Copilot customizations.
-
-=item * copilot_disable_copilot_coding_agent_for_repository_in_organization( org => ORG, repository_id => ID )
-
-Stop a repository from using the Copilot cloud agent.
-
 =item * copilot_enable_copilot_coding_agent_for_repository_in_organization( org => ORG, repository_id => ID )
 
 Let a repository use the Copilot cloud agent.
@@ -174,10 +178,6 @@ List the repositories selected to use the Copilot cloud agent.
 =item * copilot_list_copilot_seats( org => ORG [, page => N, per_page => N ] )
 
 List the Copilot seats an organization is billed for.
-
-=item * copilot_remove_organizations_from_enterprise_coding_agent_policy( enterprise => ENTERPRISE [, organizations => ARRAY_REF, custom_properties => ARRAY_REF ] )
-
-Turn off the Copilot cloud agent for some of an enterprise's organizations.
 
 =item * copilot_set_copilot_coding_agent_permissions_organization( org => ORG, enabled_repositories => POLICY )
 

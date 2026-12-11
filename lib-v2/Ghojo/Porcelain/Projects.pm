@@ -76,6 +76,15 @@ L<Ghojo::Type::Project::View>.
 Add a view to a user's project, and get it as a
 L<Ghojo::Type::Project::View>.
 
+=item * projects_delete_item_for_org( org => ORG, project_number => NUMBER, item_id => ID )
+
+Remove an item from an organization's project. GitHub returns no
+message body.
+
+=item * projects_delete_item_for_user( username => USERNAME, project_number => NUMBER, item_id => ID )
+
+Remove an item from a user's project. GitHub returns no message body.
+
 =back
 
 =head2 Stubs
@@ -84,14 +93,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * projects_delete_item_for_org( org => ORG, project_number => NUMBER, item_id => ID )
-
-Remove an item from an organization's project.
-
-=item * projects_delete_item_for_user( username => USERNAME, project_number => NUMBER, item_id => ID )
-
-Remove an item from a user's project.
 
 =item * projects_get_field_for_org( org => ORG, project_number => NUMBER, field_id => ID )
 

@@ -123,7 +123,6 @@ my %Endpoints = (
 	'agents/delete-org-secret' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/agents/secrets/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',         in => 'path', type => 'string', required => true },
 			{ name => 'secret_name', in => 'path', type => 'string', required => true },
@@ -141,7 +140,6 @@ my %Endpoints = (
 	'agents/delete-org-variable' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/agents/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',  in => 'path', type => 'string', required => true },
 			{ name => 'name', in => 'path', type => 'string', required => true },
@@ -159,7 +157,6 @@ my %Endpoints = (
 	'agents/delete-repo-secret' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/agents/secrets/{secret_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true },
 			{ name => 'repo',        in => 'path', type => 'string', required => true },
@@ -177,7 +174,6 @@ my %Endpoints = (
 	'agents/delete-repo-variable' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/agents/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -456,7 +452,6 @@ my %Endpoints = (
 	'agents/remove-selected-repo-from-org-secret' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'secret_name',   in => 'path', type => 'string',  required => true },
@@ -475,7 +470,6 @@ my %Endpoints = (
 	'agents/remove-selected-repo-from-org-variable' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/agents/variables/{name}/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'name',          in => 'path', type => 'string',  required => true },
@@ -750,31 +744,32 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#create-a-r
 =item * agents/delete-org-secret
 
 C<DELETE /orgs/{org}/agents/secrets/{secret_name}>. Delete an
-organization secret. This response returns no message body. Not
-implemented yet.
+organization secret. It requires C<org> and C<secret_name>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#delete-an-organization-secret>
 
 =item * agents/delete-org-variable
 
 C<DELETE /orgs/{org}/agents/variables/{name}>. Delete an organization
-variable. This response returns no message body. Not implemented yet.
+variable. It requires C<org> and C<name>. This response returns no
+message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#delete-an-organization-variable>
 
 =item * agents/delete-repo-secret
 
 C<DELETE /repos/{owner}/{repo}/agents/secrets/{secret_name}>. Delete a
-repository secret. This response returns no message body. Not
-implemented yet.
+repository secret. It requires C<owner>, C<repo> and C<secret_name>.
+This response returns no message body.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#delete-a-repository-secret>
 
 =item * agents/delete-repo-variable
 
 C<DELETE /repos/{owner}/{repo}/agents/variables/{name}>. Delete a
-repository variable. This response returns no message body. Not
-implemented yet.
+repository variable. It requires C<owner>, C<repo> and C<name>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#delete-a-repository-variable>
 
@@ -897,8 +892,8 @@ L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#list-selec
 
 C<DELETE /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}>.
 Remove selected repository from an organization secret whose
-visibility is C<selected>. This response returns no message body. Not
-implemented yet.
+visibility is C<selected>. It requires C<org>, C<secret_name> and
+C<repository_id>. This response returns no message body.
 
 L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-secret>
 
@@ -906,8 +901,8 @@ L<https://docs.github.com/rest/agents/secrets?apiVersion=2026-03-10#remove-selec
 
 C<DELETE /orgs/{org}/agents/variables/{name}/repositories/{repository_id}>.
 Remove selected repository from an organization variable whose
-visibility is C<selected>. This response returns no message body. Not
-implemented yet.
+visibility is C<selected>. It requires C<org>, C<name> and
+C<repository_id>. This response returns no message body.
 
 L<https://docs.github.com/rest/agents/variables?apiVersion=2026-03-10#remove-selected-repository-from-an-organization-variable>
 

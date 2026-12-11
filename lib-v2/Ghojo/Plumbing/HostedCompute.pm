@@ -25,7 +25,6 @@ my %Endpoints = (
 	'hosted-compute/delete-network-configuration-from-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/settings/network-configurations/{network_configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                      in => 'path', type => 'string', required => true },
 			{ name => 'network_configuration_id', in => 'path', type => 'string', required => true },
@@ -240,7 +239,8 @@ L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10
 
 C<DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}>.
 Delete a hosted compute network configuration from an organization.
-This response returns no message body. Not implemented yet.
+It takes the required C<org> and C<network_configuration_id>. A success
+is a 204. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/network-configurations?apiVersion=2026-03-10#delete-a-hosted-compute-network-configuration-from-an-organization>
 

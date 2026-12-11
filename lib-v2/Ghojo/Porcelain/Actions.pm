@@ -121,6 +121,20 @@ the workflow's ID or its file name. The success holds a
 L<Ghojo::Type::Repository::Workflow::DispatchResponse> with the new
 run's ID and URLs.
 
+=item * actions_delete_actions_cache_by_key( owner => OWNER, repo => REPO, key => KEY [, ref => REF ] )
+
+Delete the repository's Actions caches with the cache key KEY, or only
+those that also match REF, a full Git reference such as
+C<refs/heads/main>. The success holds the deleted caches, as
+L<Ghojo::Type::Repository::ActionsCache> objects.
+
+=item * actions_delete_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
+
+Delete one of an organization's GitHub-hosted runners. The success
+holds the runner, as a L<Ghojo::Type::Organization::HostedRunner>.
+GitHub deletes the runner later, so it may still exist when this
+returns.
+
 =item * actions_force_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Force a workflow run to cancel, for a run that
@@ -202,6 +216,30 @@ Re-run a workflow run. It succeeds with no object.
 Re-run the failed jobs, and the jobs that depend on them, in a
 workflow run. It succeeds with no object.
 
+=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
+
+Remove all custom labels from an organization's self-hosted runner.
+The success holds the runner's remaining read-only labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
+
+Remove all custom labels from a repository's self-hosted runner. The
+success holds the runner's remaining read-only labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_remove_custom_label_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, name => NAME )
+
+Remove the custom label NAME from an organization's self-hosted
+runner. The success holds the runner's remaining labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_remove_custom_label_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, name => NAME )
+
+Remove the custom label NAME from a repository's self-hosted runner.
+The success holds the runner's remaining labels, as
+L<Ghojo::Type::Runner::Label> objects.
+
 =item * actions_review_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_ids => ARRAY_REF, state => STATE, comment => COMMENT )
 
 Approve or reject the deployments a workflow run is waiting on. STATE
@@ -239,22 +277,107 @@ Create or update the repository's Actions secret NAME. VALUE must
 already be encrypted with the repository's public key, and KEY_ID
 names that key.
 
+=item * actions_delete_actions_cache_by_id( owner => OWNER, repo => REPO, cache_id => CACHE_ID )
+
+Delete one of a repository's Actions caches by its ID.
+
+=item * actions_delete_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
+
+Delete a workflow artifact.
+
+=item * actions_delete_custom_image_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
+
+Delete one of an organization's custom runner images.
+
+=item * actions_delete_custom_image_version_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
+
+Delete a version of one of an organization's custom runner images.
+VERSION looks like C<1.0.0>.
+
 =item * actions_delete_environment_secret( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, secret_name => NAME )
 
 Delete the environment's Actions secret NAME.
+
+=item * actions_delete_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
+
+Delete the environment's variable NAME.
+
+=item * actions_delete_org_actions_policy( org => ORG, policy_id => POLICY_ID )
+
+Delete one of an organization's Actions policies.
 
 =item * actions_delete_org_secret( org => ORG, secret_name => NAME )
 
 Delete the organization's Actions secret NAME.
 
+=item * actions_delete_org_variable( org => ORG, name => NAME )
+
+Delete the organization's variable NAME.
+
+=item * actions_delete_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
+
+Delete one of a repository's Actions policies.
+
 =item * actions_delete_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
 
 Delete the repository's Actions secret NAME.
+
+=item * actions_delete_repo_variable( owner => OWNER, repo => REPO, name => NAME )
+
+Delete the repository's variable NAME.
+
+=item * actions_delete_self_hosted_runner_from_org( org => ORG, runner_id => RUNNER_ID )
+
+Remove a self-hosted runner from an organization, even when its
+machine no longer exists.
+
+=item * actions_delete_self_hosted_runner_from_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
+
+Remove a self-hosted runner from a repository, even when its machine
+no longer exists.
+
+=item * actions_delete_self_hosted_runner_group_from_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
+
+Delete one of an organization's self-hosted runner groups.
+
+=item * actions_delete_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Delete a workflow run.
+
+=item * actions_delete_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Delete all of a workflow run's logs.
+
+=item * actions_disable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
+
+Remove a repository from the ones that can use GitHub Actions in an
+organization. The organization must allow Actions only in selected
+repositories.
+
+=item * actions_disable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
+
+Remove a repository from the ones that can use an organization's
+self-hosted runners.
+
+=item * actions_remove_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
+
+Take away a repository's access to an organization's self-hosted
+runner group. The group's visibility must be C<selected>.
 
 =item * actions_remove_selected_repo_from_org_secret( org => ORG, secret_name => NAME, repository_id => ID )
 
 Take away the repository's access to the organization's Actions
 secret NAME.
+
+=item * actions_remove_selected_repo_from_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
+
+Take away a repository's access to the organization's variable NAME.
+The variable's visibility must be C<selected>.
+
+=item * actions_remove_self_hosted_runner_from_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
+
+Remove a self-hosted runner from an organization's runner group. The
+runner goes back to the default group.
 
 =item * actions_review_custom_gates_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID, environment_name => ENVIRONMENT [, state => STATE, comment => COMMENT ] )
 
@@ -288,80 +411,6 @@ Give a repository access to an organization variable.
 =item * actions_add_self_hosted_runner_to_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
 
 Add a self-hosted runner to an organization's runner group.
-
-=item * actions_delete_actions_cache_by_id( owner => OWNER, repo => REPO, cache_id => CACHE_ID )
-
-Delete one of a repository's Actions caches by its ID.
-
-=item * actions_delete_actions_cache_by_key( owner => OWNER, repo => REPO, key => KEY [, ref => REF ] )
-
-Delete a repository's Actions caches with a cache key.
-
-=item * actions_delete_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
-
-Delete a workflow artifact.
-
-=item * actions_delete_custom_image_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
-
-Delete one of an organization's custom runner images.
-
-=item * actions_delete_custom_image_version_from_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
-
-Delete a version of one of an organization's custom runner images.
-
-=item * actions_delete_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
-
-Delete an environment variable.
-
-=item * actions_delete_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
-
-Delete one of an organization's GitHub-hosted runners.
-
-=item * actions_delete_org_actions_policy( org => ORG, policy_id => POLICY_ID )
-
-Delete one of an organization's Actions policies.
-
-=item * actions_delete_org_variable( org => ORG, name => NAME )
-
-Delete an organization variable.
-
-=item * actions_delete_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
-
-Delete one of a repository's Actions policies.
-
-=item * actions_delete_repo_variable( owner => OWNER, repo => REPO, name => NAME )
-
-Delete a repository variable.
-
-=item * actions_delete_self_hosted_runner_from_org( org => ORG, runner_id => RUNNER_ID )
-
-Remove a self-hosted runner from an organization.
-
-=item * actions_delete_self_hosted_runner_from_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
-
-Remove a self-hosted runner from a repository.
-
-=item * actions_delete_self_hosted_runner_group_from_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
-
-Delete one of an organization's self-hosted runner groups.
-
-=item * actions_delete_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Delete a workflow run.
-
-=item * actions_delete_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Delete a workflow run's logs.
-
-=item * actions_disable_selected_repository_github_actions_organization( org => ORG, repository_id => REPOSITORY_ID )
-
-Remove a repository from the ones that can use GitHub Actions in an
-organization.
-
-=item * actions_disable_selected_repository_self_hosted_runners_organization( org => ORG, repository_id => REPOSITORY_ID )
-
-Remove a repository from the ones that can use an organization's
-self-hosted runners.
 
 =item * actions_disable_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
 
@@ -746,35 +795,6 @@ List a workflow's runs.
 =item * actions_list_workflow_runs_for_repo( owner => OWNER, repo => REPO [, actor => ACTOR, branch => BRANCH, event => EVENT, status => STATUS, per_page => COUNT, page => PAGE, created => CREATED, exclude_pull_requests => BOOLEAN, check_suite_id => CHECK_SUITE_ID, head_sha => HEAD_SHA ] )
 
 List a repository's workflow runs.
-
-=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
-
-Remove all custom labels from an organization's self-hosted runner.
-
-=item * actions_remove_all_custom_labels_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
-
-Remove all custom labels from a repository's self-hosted runner.
-
-=item * actions_remove_custom_label_from_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID, name => NAME )
-
-Remove a custom label from an organization's self-hosted runner.
-
-=item * actions_remove_custom_label_from_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID, name => NAME )
-
-Remove a custom label from a repository's self-hosted runner.
-
-=item * actions_remove_repo_access_to_self_hosted_runner_group_in_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, repository_id => REPOSITORY_ID )
-
-Take away a repository's access to an organization's self-hosted
-runner group.
-
-=item * actions_remove_selected_repo_from_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
-
-Take away a repository's access to an organization variable.
-
-=item * actions_remove_self_hosted_runner_from_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID, runner_id => RUNNER_ID )
-
-Remove a self-hosted runner from an organization's runner group.
 
 =item * actions_set_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE [, max_cache_retention_days => MAX_CACHE_RETENTION_DAYS ] )
 

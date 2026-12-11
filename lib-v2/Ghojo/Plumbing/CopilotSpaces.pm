@@ -119,7 +119,6 @@ my %Endpoints = (
 	'copilot-spaces/delete-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path', type => 'string',  required => true },
 			{ name => 'space_number', in => 'path', type => 'integer', required => true },
@@ -136,7 +135,6 @@ my %Endpoints = (
 	'copilot-spaces/delete-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/copilot-spaces/{space_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',     in => 'path', type => 'string',  required => true },
 			{ name => 'space_number', in => 'path', type => 'integer', required => true },
@@ -153,7 +151,6 @@ my %Endpoints = (
 	'copilot-spaces/delete-resource-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',               in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',      in => 'path', type => 'integer', required => true },
@@ -171,7 +168,6 @@ my %Endpoints = (
 	'copilot-spaces/delete-resource-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',          in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',      in => 'path', type => 'integer', required => true },
@@ -365,7 +361,6 @@ my %Endpoints = (
 	'copilot-spaces/remove-collaborator-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -384,7 +379,6 @@ my %Endpoints = (
 	'copilot-spaces/remove-collaborator-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',         in => 'path', type => 'string',  required => true },
 			{ name => 'space_number',     in => 'path', type => 'integer', required => true },
@@ -704,7 +698,8 @@ L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#cr
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}>. Delete one of the
 organization's Copilot Spaces and everything attached to it, for good.
-This response returns no message body. Not implemented yet.
+It requires the C<org> and the C<space_number>. This response returns
+no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#delete-an-organization-copilot-space>
 
@@ -712,23 +707,26 @@ L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}>. Delete one
 of the token user's Copilot Spaces and everything attached to it, for
-good. This response returns no message body. Not implemented yet.
+good. It requires the C<username>, which must be the token user, and
+the C<space_number>. This response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/copilot-spaces?apiVersion=2026-03-10#delete-a-copilot-space-for-a-user>
 
 =item * copilot-spaces/delete-resource-for-org
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Remove a resource from an organization Copilot Space. This response
-returns no message body. Not implemented yet.
+Remove a resource from an organization Copilot Space. It requires the
+C<org>, the C<space_number> and the C<space_resource_id>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#delete-a-resource-from-an-organization-copilot-space>
 
 =item * copilot-spaces/delete-resource-for-user
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}/resources/{space_resource_id}>.
-Remove a resource from a user's Copilot Space. This response returns
-no message body. Not implemented yet.
+Remove a resource from a user's Copilot Space. It requires the
+C<username>, the C<space_number> and the C<space_resource_id>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#delete-a-resource-from-a-copilot-space-for-a-user>
 
@@ -820,16 +818,20 @@ L<https://docs.github.com/rest/copilot-spaces/resources?apiVersion=2026-03-10#li
 =item * copilot-spaces/remove-collaborator-for-org
 
 C<DELETE /orgs/{org}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Remove a user or team from an organization Copilot Space. This
-response returns no message body. Not implemented yet.
+Remove a user or team from an organization Copilot Space. It requires
+the C<org>, the C<space_number>, the C<actor_type> (C<User> or
+C<Team>), and the C<actor_identifier> (a login, a team slug, or
+either's numeric ID). This response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#remove-a-collaborator-from-an-organization-copilot-space>
 
 =item * copilot-spaces/remove-collaborator-for-user
 
 C<DELETE /users/{username}/copilot-spaces/{space_number}/collaborators/{actor_type}/{actor_identifier}>.
-Remove a user from a user's Copilot Space. This response returns no
-message body. Not implemented yet.
+Remove a user from a user's Copilot Space. It requires the
+C<username>, the C<space_number>, the C<actor_type>, which must be
+C<User>, and the C<actor_identifier> (a login or a numeric user ID).
+This response returns no message body.
 
 L<https://docs.github.com/rest/copilot-spaces/collaborators?apiVersion=2026-03-10#remove-a-collaborator-from-a-copilot-space-for-a-user>
 

@@ -22,7 +22,6 @@ my %Endpoints = (
 	'activity/delete-repo-subscription' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/subscription',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -39,7 +38,6 @@ my %Endpoints = (
 	'activity/delete-thread-subscription' => {
 		method      => 'DELETE',
 		path        => '/notifications/threads/{thread_id}/subscription',
-		stub        => true,
 		parameters  => [
 			{ name => 'thread_id', in => 'path', type => 'integer', required => true },
 			],
@@ -515,7 +513,6 @@ my %Endpoints = (
 	'activity/mark-thread-as-done' => {
 		method      => 'DELETE',
 		path        => '/notifications/threads/{thread_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'thread_id', in => 'path', type => 'integer', required => true },
 			],
@@ -600,7 +597,6 @@ my %Endpoints = (
 	'activity/unstar-repo-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/starred/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -741,8 +737,8 @@ L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#check-if-
 =item * activity/delete-repo-subscription
 
 C<DELETE /repos/{owner}/{repo}/subscription>. Stop watching a
-repository. It takes the C<owner> and C<repo>. This response returns
-no message body. Not implemented yet.
+repository. It requires the C<owner> and C<repo>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#delete-a-repository-subscription>
 
@@ -750,9 +746,9 @@ L<https://docs.github.com/rest/activity/watching?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /notifications/threads/{thread_id}/subscription>. Delete the
 token user's subscription to a notification thread, which mutes it
-until the token user comments or is mentioned. It takes the
-C<thread_id>. This response returns no message body. Not implemented
-yet.
+until the token user comments or is mentioned. It requires the
+C<thread_id>. This response returns no message body. A success may
+also be a C<304 Not Modified>, with no body.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#delete-a-thread-subscription>
 
@@ -986,8 +982,8 @@ L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark
 =item * activity/mark-thread-as-done
 
 C<DELETE /notifications/threads/{thread_id}>. Mark a notification
-thread as done. It takes the C<thread_id>. This response returns no
-message body. Not implemented yet.
+thread as done. It requires the C<thread_id>. This response returns
+no message body.
 
 L<https://docs.github.com/rest/activity/notifications?apiVersion=2026-03-10#mark-a-thread-as-done>
 
@@ -1030,8 +1026,9 @@ L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#star-a-re
 =item * activity/unstar-repo-for-authenticated-user
 
 C<DELETE /user/starred/{owner}/{repo}>. Unstar a repository for the
-token user. It takes the C<owner> and C<repo>. This response returns
-no message body. Not implemented yet.
+token user. It requires the C<owner> and C<repo>. This response
+returns no message body. A success may also be a
+C<304 Not Modified>, with no body.
 
 L<https://docs.github.com/rest/activity/starring?apiVersion=2026-03-10#unstar-a-repository-for-the-authenticated-user>
 

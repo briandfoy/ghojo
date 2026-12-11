@@ -9,8 +9,12 @@ agent_merge.t - test Ghojo::Plumbing::AgentMerge
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::AgentMerge>. Every operation is a stub, so nothing
-contacts GitHub.
+L<Ghojo::Plumbing::AgentMerge>, then send the implemented operation to
+a repository that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,9 +27,17 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::AgentMerge';
+
+my $owner        = 'briandfoy';
+my $missing_repo = 'ghojo-no-such-repo';
+
+my %implemented = (
+	'agent-merge/delete-agent-merge-enrollment' => [ 'DELETE /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge', undef ],
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -62,22 +74,92 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Aagent-merge/} } @operations ), 0, 'every one is an agent-merge operation';
 	};
 
+=item * implemented
+
+The implemented operation has its method and path, every key of a full
+entry and C<private_scopes>, what it returns, and a
+C<pulls/agent-merge> doc link pinned to the API version. It doesn't
+come in pages, and it lists each placeholder in its path as a required
+path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{stub}, "$id isn't a stub";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/pulls/agent-merge\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Disabling Agent Merge succeeds with a 204 and no body.
+
+=cut
+
+subtest 'success' => sub {
+	my $endpoint = $class->endpoints->{'agent-merge/delete-agent-merge-enrollment'};
+	is_deeply $endpoint->{success}, [ 204 ], 'agent-merge/delete-agent-merge-enrollment success statuses';
+	is_deeply $endpoint->{media_types}, { 204 => [] }, 'agent-merge/delete-agent-merge-enrollment media types';
+	};
+
+=item * body parameters
+
+Disabling Agent Merge sends no body.
+
+=cut
+
+subtest 'body parameters' => sub {
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'agent-merge/delete-agent-merge-enrollment'}{parameters}->@* ],
+		[],
+		'agent-merge/delete-agent-merge-enrollment body parameters';
+	};
+
+=item * scopes
+
+Every operation needs C<public_repo>, and C<repo> as well for a
+private repository.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys $class->endpoints->%* ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{scopes}, [ 'public_repo' ], "$id scopes";
+		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, a C<pulls/agent-merge> doc link pinned to the API version,
 and it lists each placeholder in its path as a required path
-parameter. Every operation needs C<public_repo>, and C<repo> as well
-for a private repository.
+parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 2, 'has 2 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub', ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key and stub";
-		is_deeply $endpoint->{scopes}, [ 'public_repo' ], "$id scopes";
-		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		ok $endpoint->{stub}, "$id is a stub";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/pulls/agent-merge\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -108,6 +190,25 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( agent_merge_get_agent_merge_enrollment => owner => 'briandfoy', repo => 'ghojo', pull_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * authenticated
+
+With the token, disabling Agent Merge for a pull request in a
+repository that doesn't exist gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+		->can_call_ok( 'agent_merge_delete_agent_merge_enrollment' )
+		->call_ok( agent_merge_delete_agent_merge_enrollment => owner => $owner, repo => $missing_repo, pull_number => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

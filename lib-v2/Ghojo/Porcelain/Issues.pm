@@ -190,10 +190,25 @@ L<Ghojo::Type::Repository::Issue::Comment>.
 Take the people in ARRAY_REF off the issue's assignees, and get the
 issue as a L<Ghojo::Type::Repository::Issue>.
 
+=item * issues_remove_dependency_blocked_by( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
+
+Stop the issue from being blocked by the issue with id ID, and get the
+issue that was blocked as a L<Ghojo::Type::Repository::Issue>.
+
 =item * issues_remove_label( owner => OWNER, repo => REPO, issue_number => NUMBER, name => NAME )
 
 Take the label NAME off the issue, and get the labels left on it, as a
 list of L<Ghojo::Type::Repository::Label> objects.
+
+=item * issues_remove_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
+
+Remove the issue with id ID from the issue's related issues, and get
+the issue as a L<Ghojo::Type::Repository::Issue>.
+
+=item * issues_remove_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID )
+
+Remove the sub-issue with id ID from the issue, and get the parent
+issue as a L<Ghojo::Type::Repository::Issue>.
 
 =item * issues_set_labels( owner => OWNER, repo => REPO, issue_number => NUMBER [, labels => ARRAY_REF ] )
 
@@ -225,6 +240,16 @@ C<due_on>, and get the updated L<Ghojo::Type::Repository::Milestone>.
 =item * issues_delete_comment( owner => OWNER, repo => REPO, comment_id => ID )
 
 Delete an issue comment. This response returns no message body.
+
+=item * issues_delete_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER )
+
+Delete an artifact from an issue. This response returns no message
+body.
+
+=item * issues_delete_issue_field_value( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_field_id => ID )
+
+Delete an issue field value from an issue. This response returns no
+message body.
 
 =item * issues_delete_label( owner => OWNER, repo => REPO, name => NAME )
 
@@ -276,14 +301,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * issues_delete_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER )
-
-Delete an artifact from an issue.
-
-=item * issues_delete_issue_field_value( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_field_id => ID )
-
-Delete an issue field value from an issue.
-
 =item * issues_get_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 Get an artifact on an issue.
@@ -332,18 +349,6 @@ List an issue's sub-issues.
 =item * issues_list_suggestions( owner => OWNER, repo => REPO, issue_number => NUMBER [, state => STATE, action => ACTION, per_page => COUNT, page => PAGE ] )
 
 List the suggestions on an issue.
-
-=item * issues_remove_dependency_blocked_by( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
-
-Stop an issue from being blocked by another issue.
-
-=item * issues_remove_relates_to( owner => OWNER, repo => REPO, issue_number => NUMBER, issue_id => ID )
-
-Remove a related issue from an issue.
-
-=item * issues_remove_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID )
-
-Remove a sub-issue from an issue.
 
 =item * issues_reprioritize_sub_issue( owner => OWNER, repo => REPO, issue_number => NUMBER, sub_issue_id => ID [, after_id => ID, before_id => ID ] )
 

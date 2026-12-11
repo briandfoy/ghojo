@@ -41,6 +41,16 @@ Include a custom property in an enterprise's OIDC tokens.
 
 Include a custom property in an organization's OIDC tokens.
 
+=item * oidc_delete_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
+
+Stop including a custom property in an enterprise's OIDC tokens.
+GitHub returns no message body.
+
+=item * oidc_delete_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
+
+Stop including a custom property in an organization's OIDC tokens.
+GitHub returns no message body.
+
 =back
 
 =head2 Stubs
@@ -49,14 +59,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * oidc_delete_oidc_custom_property_inclusion_for_enterprise( enterprise => ENTERPRISE, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Stop including a custom property in an enterprise's OIDC tokens.
-
-=item * oidc_delete_oidc_custom_property_inclusion_for_org( org => ORG, custom_property_name => CUSTOM_PROPERTY_NAME )
-
-Stop including a custom property in an organization's OIDC tokens.
 
 =item * oidc_get_oidc_custom_sub_template_for_org( org => ORG )
 

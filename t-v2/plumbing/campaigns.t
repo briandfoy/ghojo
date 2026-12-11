@@ -9,7 +9,7 @@ campaigns.t - test Ghojo::Plumbing::Campaigns
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::Campaigns>, then send the implemented operation to
+L<Ghojo::Plumbing::Campaigns>, then send the implemented operations to
 an organization that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
@@ -36,6 +36,7 @@ my $missing_org = 'ghojo-no-such-org';
 
 my %implemented = (
 	'campaigns/create-campaign' => [ 'POST /orgs/{org}/campaigns', 'Ghojo::Type::Organization::Campaign' ],
+	'campaigns/delete-campaign' => [ 'DELETE /orgs/{org}/campaigns/{campaign_number}', undef ],
 	);
 
 my %campaign = (
@@ -82,10 +83,11 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a full
-entry and C<one_of>, what it returns, and a C<campaigns> doc link
-pinned to the API version. It doesn't come in pages, and it lists each
-placeholder in its path as a required path parameter.
+Each implemented operation has its method and path, every key of a
+full entry (and C<one_of> for creating a campaign), what it returns,
+and a C<campaigns> doc link pinned to the API version. It doesn't come
+in pages, and it lists each placeholder in its path as a required path
+parameter.
 
 =cut
 
@@ -111,12 +113,15 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a campaign succeeds with a 200.
+Creating a campaign succeeds with a 200, and deleting one with a 204
+and no body.
 
 =cut
 
 subtest 'success' => sub {
 	is_deeply $class->endpoints->{'campaigns/create-campaign'}{success}, [ 200 ], 'campaigns/create-campaign success statuses';
+	is_deeply $class->endpoints->{'campaigns/delete-campaign'}{success}, [ 204 ], 'campaigns/delete-campaign success statuses';
+	is_deeply $class->endpoints->{'campaigns/delete-campaign'}{media_types}, { 204 => [] }, 'campaigns/delete-campaign media types';
 	};
 
 =item * body parameters
@@ -124,6 +129,7 @@ subtest 'success' => sub {
 Creating a campaign requires C<name>, C<description> and C<ends_at> in
 the body, and can send the managers, a contact link, the alerts, and
 C<generate_issues>. Every value in its C<one_of> is a body parameter.
+Deleting a campaign sends no body.
 
 =cut
 
@@ -138,16 +144,22 @@ subtest 'body parameters' => sub {
 		'campaigns/create-campaign body parameters';
 	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(name description ends_at) ], 'campaigns/create-campaign required body parameters';
 	is scalar( grep { ! $body{$_} } map { $_->@* } $endpoint->{one_of}->@* ), 0, 'campaigns/create-campaign one_of names only body parameters';
+
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'campaigns/delete-campaign'}{parameters}->@* ],
+		[],
+		'campaigns/delete-campaign body parameters';
 	};
 
 =item * scopes
 
-Creating a campaign needs the C<security_events> scope.
+Creating and deleting a campaign need the C<security_events> scope.
 
 =cut
 
 subtest 'scopes' => sub {
 	is_deeply $class->endpoints->{'campaigns/create-campaign'}{scopes}, [ 'security_events' ], 'campaigns/create-campaign scopes';
+	is_deeply $class->endpoints->{'campaigns/delete-campaign'}{scopes}, [ 'security_events' ], 'campaigns/delete-campaign scopes';
 	};
 
 =item * stubs
@@ -161,7 +173,7 @@ has C<one_of>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 4, 'has 4 stubs';
+	is scalar @stubs, 3, 'has 3 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -225,8 +237,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating a campaign for an organization that doesn't
-exist gets a 404, and changes nothing.
+With the token, creating or deleting a campaign for an organization
+that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -238,6 +250,11 @@ subtest 'authenticated' => sub {
 		->ghojo_ok
 		->can_call_ok( 'campaigns_create_campaign' )
 		->call_ok( campaigns_create_campaign => %campaign, code_scanning_alerts => $alerts )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'campaigns_delete_campaign' )
+		->call_ok( campaigns_delete_campaign => org => $missing_org, campaign_number => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

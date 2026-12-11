@@ -9,8 +9,8 @@ hosted_compute.t - test Ghojo::Plumbing::HostedCompute
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::HostedCompute>, then ask GitHub to create a network
-configuration for an organization that doesn't exist.
+L<Ghojo::Plumbing::HostedCompute>, then ask GitHub to create and delete
+a network configuration for an organization that doesn't exist.
 
 The authenticated test uses the token from
 L<Local::TestUtils/api_token>, and fails if there is no token.
@@ -34,14 +34,21 @@ my $class = 'Ghojo::Plumbing::HostedCompute';
 my $missing_org = 'ghojo-no-such-org';
 
 my %implemented = (
-	'hosted-compute/create-network-configuration-for-org' => [ 'POST /orgs/{org}/settings/network-configurations', 'Ghojo::Type::Organization::NetworkConfiguration' ],
+	'hosted-compute/create-network-configuration-for-org'  => [ 'POST /orgs/{org}/settings/network-configurations', 'Ghojo::Type::Organization::NetworkConfiguration' ],
+	'hosted-compute/delete-network-configuration-from-org' => [ 'DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}', undef ],
 	);
 
-my %posts = (
+my %operations = (
 	'hosted-compute/create-network-configuration-for-org' => {
 		success  => [ 201 ],
 		body     => [ qw(name compute_service network_settings_ids failover_network_settings_ids failover_network_enabled) ],
 		required => [ qw(name network_settings_ids) ],
+		scopes   => [ 'write:network_configurations' ],
+		},
+	'hosted-compute/delete-network-configuration-from-org' => {
+		success  => [ 204 ],
+		body     => [],
+		required => [],
 		scopes   => [ 'write:network_configurations' ],
 		},
 	);
@@ -77,10 +84,10 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a full
-entry, the type it returns, and a C<network-configurations> doc link
-pinned to the API version. It lists each placeholder in its path as a
-required path parameter.
+Each implemented operation has its method and path, every key of a
+full entry, the type it returns, and a C<network-configurations> doc
+link pinned to the API version. It lists each placeholder in its path
+as a required path parameter.
 
 =cut
 
@@ -105,40 +112,43 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a network configuration succeeds with a 201.
+Creating a network configuration succeeds with a 201, and deleting one
+with a 204.
 
 =cut
 
 subtest 'success' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success";
+	foreach my $id ( sort keys %operations ) {
+		is_deeply $class->endpoints->{$id}{success}, $operations{$id}{success}, "$id success";
 		}
 	};
 
 =item * body parameters
 
-The implemented operation lists what goes in its body, in GitHub's
-order, and which of those values it requires.
+Each implemented operation lists what goes in its body, in GitHub's
+order, and which of those values it requires. Deleting a network
+configuration sends no body.
 
 =cut
 
 subtest 'body parameters' => sub {
-	foreach my $id ( sort keys %posts ) {
+	foreach my $id ( sort keys %operations ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $posts{$id}{required}, "$id required body parameters";
+		is_deeply [ map { $_->{name} } @body ], $operations{$id}{body}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $operations{$id}{required}, "$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-Creating a network configuration needs C<write:network_configurations>.
+Creating or deleting a network configuration needs
+C<write:network_configurations>.
 
 =cut
 
 subtest 'scopes' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+	foreach my $id ( sort keys %operations ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $operations{$id}{scopes}, "$id scopes";
 		}
 	};
 
@@ -172,7 +182,7 @@ parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 5, 'has 5 stubs';
+	is scalar @stubs, 4, 'has 4 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -228,8 +238,8 @@ subtest 'Ghojo methods' => sub {
 
 =item * authenticated
 
-With the token, creating a network configuration for an organization
-that doesn't exist gets a 404, so nothing changes.
+With the token, creating or deleting a network configuration for an
+organization that doesn't exist gets a 404, so nothing changes.
 
 =cut
 
@@ -243,6 +253,13 @@ subtest 'authenticated' => sub {
 			org                  => $missing_org,
 			name                 => 'ghojo-no-such-configuration',
 			network_settings_ids => [ 'ghojo-no-such-settings' ],
+			)
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( hosted_compute_delete_network_configuration_from_org =>
+			org                      => $missing_org,
+			network_configuration_id => 'ghojo-no-such-configuration',
 			)
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );

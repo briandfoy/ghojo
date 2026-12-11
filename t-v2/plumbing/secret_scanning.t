@@ -38,11 +38,15 @@ my $missing_org  = 'ghojo-no-such-org';
 
 my $patterns = [ { name => 'Ghojo test pattern', pattern => 'ghojo_[a-z]{8}' } ];
 
+my $doomed_patterns = [ { pattern_id => 1 } ];
+
 my $custom_pattern = 'Ghojo::Type::SecretScanning::CustomPattern';
 
 my %implemented = (
 	'secret-scanning/bulk-create-org-custom-patterns'  => [ 'POST /orgs/{org}/secret-scanning/custom-patterns', $custom_pattern ],
 	'secret-scanning/bulk-create-repo-custom-patterns' => [ 'POST /repos/{owner}/{repo}/secret-scanning/custom-patterns', $custom_pattern ],
+	'secret-scanning/bulk-delete-org-custom-patterns'  => [ 'DELETE /orgs/{org}/secret-scanning/custom-patterns', undef ],
+	'secret-scanning/bulk-delete-repo-custom-patterns' => [ 'DELETE /repos/{owner}/{repo}/secret-scanning/custom-patterns', undef ],
 	'secret-scanning/create-push-protection-bypass'    => [ 'POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses', 'Ghojo::Type::Repository::SecretScanningPushProtectionBypass' ],
 	);
 
@@ -83,7 +87,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 3 implemented operations has its method and path, every
+Each of the 5 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<secret-scanning> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -111,8 +115,8 @@ subtest 'implemented' => sub {
 
 =item * success
 
-The two bulk creates succeed with a 201, and creating a push
-protection bypass with a 200.
+The two bulk creates succeed with a 201, the two bulk deletes with a
+204, and creating a push protection bypass with a 200.
 
 =cut
 
@@ -120,6 +124,8 @@ subtest 'success' => sub {
 	my %success = (
 		'secret-scanning/bulk-create-org-custom-patterns'  => [ 201 ],
 		'secret-scanning/bulk-create-repo-custom-patterns' => [ 201 ],
+		'secret-scanning/bulk-delete-org-custom-patterns'  => [ 204 ],
+		'secret-scanning/bulk-delete-repo-custom-patterns' => [ 204 ],
 		'secret-scanning/create-push-protection-bypass'    => [ 200 ],
 		);
 
@@ -139,12 +145,16 @@ subtest 'body parameters' => sub {
 	my %body = (
 		'secret-scanning/bulk-create-org-custom-patterns'  => [ qw(patterns) ],
 		'secret-scanning/bulk-create-repo-custom-patterns' => [ qw(patterns) ],
+		'secret-scanning/bulk-delete-org-custom-patterns'  => [ qw(patterns post_delete_action) ],
+		'secret-scanning/bulk-delete-repo-custom-patterns' => [ qw(patterns post_delete_action) ],
 		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
 		);
 
 	my %required = (
 		'secret-scanning/bulk-create-org-custom-patterns'  => [ qw(patterns) ],
 		'secret-scanning/bulk-create-repo-custom-patterns' => [ qw(patterns) ],
+		'secret-scanning/bulk-delete-org-custom-patterns'  => [ qw(patterns) ],
+		'secret-scanning/bulk-delete-repo-custom-patterns' => [ qw(patterns) ],
 		'secret-scanning/create-push-protection-bypass'    => [ qw(reason placeholder_id) ],
 		);
 
@@ -166,6 +176,8 @@ subtest 'scopes' => sub {
 	my %scopes = (
 		'secret-scanning/bulk-create-org-custom-patterns'  => [ 'write:org' ],
 		'secret-scanning/bulk-create-repo-custom-patterns' => [ 'repo' ],
+		'secret-scanning/bulk-delete-org-custom-patterns'  => [ 'write:org' ],
+		'secret-scanning/bulk-delete-repo-custom-patterns' => [ 'repo' ],
 		'secret-scanning/create-push-protection-bypass'    => [ 'repo' ],
 		);
 
@@ -186,7 +198,7 @@ which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 14, 'has 14 stubs';
+	is scalar @stubs, 12, 'has 12 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -261,6 +273,12 @@ subtest 'missing values' => sub {
 		->call_ok( secret_scanning_bulk_create_repo_custom_patterns => owner => $owner, repo => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
+		->call_ok( secret_scanning_bulk_delete_org_custom_patterns => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( secret_scanning_bulk_delete_repo_custom_patterns => owner => $owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
 		->call_ok( secret_scanning_create_push_protection_bypass => owner => $owner, repo => $missing_repo, placeholder_id => 'ghojo0no0such0placeholder' )
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
@@ -289,6 +307,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'secret_scanning_bulk_create_repo_custom_patterns' )
 		->call_ok( secret_scanning_bulk_create_repo_custom_patterns => owner => $owner, repo => $missing_repo, patterns => $patterns )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_bulk_delete_org_custom_patterns' )
+		->call_ok( secret_scanning_bulk_delete_org_custom_patterns => org => $missing_org, patterns => $doomed_patterns )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'secret_scanning_bulk_delete_repo_custom_patterns' )
+		->call_ok( secret_scanning_bulk_delete_repo_custom_patterns => owner => $owner, repo => $missing_repo, patterns => $doomed_patterns )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

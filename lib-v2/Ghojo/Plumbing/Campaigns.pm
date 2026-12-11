@@ -30,7 +30,6 @@ my %Endpoints = (
 	'campaigns/delete-campaign' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/campaigns/{campaign_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'campaign_number', in => 'path', type => 'integer', required => true },
@@ -242,8 +241,8 @@ L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#create-
 =item * campaigns/delete-campaign
 
 C<DELETE /orgs/{org}/campaigns/{campaign_number}>. Delete a campaign
-for an organization. This response returns no message body. Not
-implemented yet.
+for an organization. It requires the C<org> and the
+C<campaign_number>. This response returns no message body.
 
 L<https://docs.github.com/rest/campaigns/campaigns?apiVersion=2026-03-10#delete-a-campaign-for-an-organization>
 

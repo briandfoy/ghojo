@@ -5,7 +5,6 @@ my %Endpoints = (
 	'agent-merge/delete-agent-merge-enrollment' => {
 		method      => 'DELETE',
 		path        => '/agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -179,10 +178,10 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * agent-merge/delete-agent-merge-enrollment
 
 C<DELETE /agents/repos/{owner}/{repo}/pulls/{pull_number}/agent-merge>.
-Disable Agent Merge for a pull request. The token user needs write
-access to the repository, but doesn't need a Copilot subscription, and
-the pull request's state doesn't matter. This response returns no
-message body. Not implemented yet.
+Disable Agent Merge for a pull request. It requires the C<owner>,
+C<repo> and C<pull_number>. The token user needs write access to the
+repository, but doesn't need a Copilot subscription, and the pull
+request's state doesn't matter. This response returns no message body.
 
 L<https://docs.github.com/rest/pulls/agent-merge?apiVersion=2026-03-10#disable-agent-merge-for-a-pull-request>
 

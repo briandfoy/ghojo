@@ -10,8 +10,8 @@ actions.t - test Ghojo::Plumbing::Actions
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Actions>,
 then read a repository's Actions secrets setup from GitHub, and send
-each POST operation to an organization or repository that doesn't
-exist.
+each POST and DELETE operation to an organization or repository that
+doesn't exist.
 
 The tests that contact GitHub use the real test repository that
 C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see F<t-v2/.env>) and
@@ -71,6 +71,32 @@ my %implemented = (
 	'actions/re-run-workflow-failed-jobs'             => [ 'POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs', 'empty_object', 201 ],
 	'actions/review-custom-gates-for-run'             => [ 'POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule', undef, 204 ],
 	'actions/review-pending-deployments-for-run'      => [ 'POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments', 'Ghojo::Type::Repository::Deployment', 200 ],
+
+	'actions/delete-actions-cache-by-id'                                   => [ 'DELETE /repos/{owner}/{repo}/actions/caches/{cache_id}', undef, 204 ],
+	'actions/delete-actions-cache-by-key'                                  => [ 'DELETE /repos/{owner}/{repo}/actions/caches', 'Ghojo::Type::Repository::ActionsCache', 200 ],
+	'actions/delete-artifact'                                              => [ 'DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}', undef, 204 ],
+	'actions/delete-custom-image-from-org'                                 => [ 'DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}', undef, 204 ],
+	'actions/delete-custom-image-version-from-org'                         => [ 'DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}', undef, 204 ],
+	'actions/delete-environment-variable'                                  => [ 'DELETE /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}', undef, 204 ],
+	'actions/delete-hosted-runner-for-org'                                 => [ 'DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}', 'Ghojo::Type::Organization::HostedRunner', 202 ],
+	'actions/delete-org-actions-policy'                                    => [ 'DELETE /orgs/{org}/actions/policies/{policy_id}', undef, 204 ],
+	'actions/delete-org-variable'                                          => [ 'DELETE /orgs/{org}/actions/variables/{name}', undef, 204 ],
+	'actions/delete-repo-actions-policy'                                   => [ 'DELETE /repos/{owner}/{repo}/actions/policies/{policy_id}', undef, 204 ],
+	'actions/delete-repo-variable'                                         => [ 'DELETE /repos/{owner}/{repo}/actions/variables/{name}', undef, 204 ],
+	'actions/delete-self-hosted-runner-from-org'                           => [ 'DELETE /orgs/{org}/actions/runners/{runner_id}', undef, 204 ],
+	'actions/delete-self-hosted-runner-from-repo'                          => [ 'DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}', undef, 204 ],
+	'actions/delete-self-hosted-runner-group-from-org'                     => [ 'DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}', undef, 204 ],
+	'actions/delete-workflow-run'                                          => [ 'DELETE /repos/{owner}/{repo}/actions/runs/{run_id}', undef, 204 ],
+	'actions/delete-workflow-run-logs'                                     => [ 'DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs', undef, 204 ],
+	'actions/disable-selected-repository-github-actions-organization'      => [ 'DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}', undef, 204 ],
+	'actions/disable-selected-repository-self-hosted-runners-organization' => [ 'DELETE /orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}', undef, 204 ],
+	'actions/remove-all-custom-labels-from-self-hosted-runner-for-org'     => [ 'DELETE /orgs/{org}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/remove-all-custom-labels-from-self-hosted-runner-for-repo'    => [ 'DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/remove-custom-label-from-self-hosted-runner-for-org'          => [ 'DELETE /orgs/{org}/actions/runners/{runner_id}/labels/{name}', $label, 200 ],
+	'actions/remove-custom-label-from-self-hosted-runner-for-repo'         => [ 'DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}', $label, 200 ],
+	'actions/remove-repo-access-to-self-hosted-runner-group-in-org'        => [ 'DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}', undef, 204 ],
+	'actions/remove-selected-repo-from-org-variable'                       => [ 'DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}', undef, 204 ],
+	'actions/remove-self-hosted-runner-from-group-for-org'                 => [ 'DELETE /orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}', undef, 204 ],
 
 	'actions/add-selected-repo-to-org-secret'     => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'actions/create-or-update-environment-secret' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', undef, 201 ],
@@ -180,11 +206,18 @@ my %list_key = (
 	( map { $_ => 'secrets' } @lists ),
 	'actions/add-custom-labels-to-self-hosted-runner-for-org'  => 'labels',
 	'actions/add-custom-labels-to-self-hosted-runner-for-repo' => 'labels',
+	'actions/delete-actions-cache-by-key'                      => 'actions_caches',
+	( map { $_ => 'labels' } qw(
+		actions/remove-all-custom-labels-from-self-hosted-runner-for-org
+		actions/remove-all-custom-labels-from-self-hosted-runner-for-repo
+		actions/remove-custom-label-from-self-hosted-runner-for-org
+		actions/remove-custom-label-from-self-hosted-runner-for-repo
+		) ),
 	);
 
-# What the POST operations expect: success statuses, body parameters,
-# the required body parameters, and scopes
-my %posts = (
+# What the POST and DELETE operations expect: success statuses, body
+# parameters, the required body parameters, and scopes
+my %sends = (
 	'actions/add-custom-labels-to-self-hosted-runner-for-org'  => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'admin:org' ] ],
 	'actions/add-custom-labels-to-self-hosted-runner-for-repo' => [ [ 200 ], [ qw(labels) ], [ qw(labels) ], [ 'repo' ] ],
 	'actions/approve-workflow-run'                    => [ [ 201 ], [], [], [ 'repo' ] ],
@@ -209,6 +242,32 @@ my %posts = (
 	'actions/re-run-workflow-failed-jobs'             => [ [ 201 ], [ qw(enable_debug_logging) ], [], [ 'repo' ] ],
 	'actions/review-custom-gates-for-run'             => [ [ 204 ], [ qw(environment_name state comment) ], [ qw(environment_name) ], [] ],
 	'actions/review-pending-deployments-for-run'      => [ [ 200 ], [ qw(environment_ids state comment) ], [ qw(environment_ids state comment) ], [ 'repo' ] ],
+
+	'actions/delete-actions-cache-by-id'                                   => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/delete-actions-cache-by-key'                                  => [ [ 200 ], [], [], [ 'repo' ] ],
+	'actions/delete-artifact'                                              => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/delete-custom-image-from-org'                                 => [ [ 204 ], [], [], [ 'manage_runners:org' ] ],
+	'actions/delete-custom-image-version-from-org'                         => [ [ 204 ], [], [], [ 'manage_runners:org' ] ],
+	'actions/delete-environment-variable'                                  => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/delete-hosted-runner-for-org'                                 => [ [ 202 ], [], [], [] ],
+	'actions/delete-org-actions-policy'                                    => [ [ 204 ], [], [], [] ],
+	'actions/delete-org-variable'                                          => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/delete-repo-actions-policy'                                   => [ [ 204 ], [], [], [] ],
+	'actions/delete-repo-variable'                                         => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/delete-self-hosted-runner-from-org'                           => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/delete-self-hosted-runner-from-repo'                          => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/delete-self-hosted-runner-group-from-org'                     => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/delete-workflow-run'                                          => [ [ 204 ], [], [], [] ],
+	'actions/delete-workflow-run-logs'                                     => [ [ 204 ], [], [], [ 'repo' ] ],
+	'actions/disable-selected-repository-github-actions-organization'      => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/disable-selected-repository-self-hosted-runners-organization' => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/remove-all-custom-labels-from-self-hosted-runner-for-org'     => [ [ 200 ], [], [], [ 'admin:org' ] ],
+	'actions/remove-all-custom-labels-from-self-hosted-runner-for-repo'    => [ [ 200 ], [], [], [ 'repo' ] ],
+	'actions/remove-custom-label-from-self-hosted-runner-for-org'          => [ [ 200 ], [], [], [ 'admin:org' ] ],
+	'actions/remove-custom-label-from-self-hosted-runner-for-repo'         => [ [ 200 ], [], [], [ 'repo' ] ],
+	'actions/remove-repo-access-to-self-hosted-runner-group-in-org'        => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/remove-selected-repo-from-org-variable'                       => [ [ 204 ], [], [], [ 'admin:org' ] ],
+	'actions/remove-self-hosted-runner-from-group-for-org'                 => [ [ 204 ], [], [], [ 'admin:org' ] ],
 	);
 
 # Arguments for each POST method that GitHub would accept, sent to an
@@ -238,12 +297,39 @@ my %live = (
 	actions_re_run_workflow_failed_jobs             => { @missing_repo, run_id => 1 },
 	actions_review_custom_gates_for_run             => { @missing_repo, run_id => 1, environment_name => 'ghojo', state => 'rejected' },
 	actions_review_pending_deployments_for_run      => { @missing_repo, run_id => 1, environment_ids => [ 1 ], state => 'rejected', comment => 'ghojo' },
+
+	actions_delete_actions_cache_by_id                                   => { @missing_repo, cache_id => 1 },
+	actions_delete_actions_cache_by_key                                  => { @missing_repo, key => 'ghojo' },
+	actions_delete_artifact                                              => { @missing_repo, artifact_id => 1 },
+	actions_delete_custom_image_from_org                                 => { org => $missing_org, image_definition_id => 1 },
+	actions_delete_custom_image_version_from_org                         => { org => $missing_org, image_definition_id => 1, version => '1.0.0' },
+	actions_delete_environment_variable                                  => { @missing_repo, environment_name => 'ghojo', name => 'GHOJO' },
+	actions_delete_hosted_runner_for_org                                 => { org => $missing_org, hosted_runner_id => 1 },
+	actions_delete_org_actions_policy                                    => { org => $missing_org, policy_id => 1 },
+	actions_delete_org_variable                                          => { org => $missing_org, name => 'GHOJO' },
+	actions_delete_repo_actions_policy                                   => { @missing_repo, policy_id => 1 },
+	actions_delete_repo_variable                                         => { @missing_repo, name => 'GHOJO' },
+	actions_delete_self_hosted_runner_from_org                           => { org => $missing_org, runner_id => 1 },
+	actions_delete_self_hosted_runner_from_repo                          => { @missing_repo, runner_id => 1 },
+	actions_delete_self_hosted_runner_group_from_org                     => { org => $missing_org, runner_group_id => 1 },
+	actions_delete_workflow_run                                          => { @missing_repo, run_id => 1 },
+	actions_delete_workflow_run_logs                                     => { @missing_repo, run_id => 1 },
+	actions_disable_selected_repository_github_actions_organization      => { org => $missing_org, repository_id => 1 },
+	actions_disable_selected_repository_self_hosted_runners_organization => { org => $missing_org, repository_id => 1 },
+	actions_remove_all_custom_labels_from_self_hosted_runner_for_org     => { org => $missing_org, runner_id => 1 },
+	actions_remove_all_custom_labels_from_self_hosted_runner_for_repo    => { @missing_repo, runner_id => 1 },
+	actions_remove_custom_label_from_self_hosted_runner_for_org          => { org => $missing_org, runner_id => 1, name => 'ghojo' },
+	actions_remove_custom_label_from_self_hosted_runner_for_repo         => { @missing_repo, runner_id => 1, name => 'ghojo' },
+	actions_remove_repo_access_to_self_hosted_runner_group_in_org        => { org => $missing_org, runner_group_id => 1, repository_id => 1 },
+	actions_remove_selected_repo_from_org_variable                       => { org => $missing_org, name => 'GHOJO', repository_id => 1 },
+	actions_remove_self_hosted_runner_from_group_for_org                 => { org => $missing_org, runner_group_id => 1, runner_id => 1 },
 	);
 
-# A required body value to leave out of each method's arguments
+# A required body or query value to leave out of each method's arguments
 my %drop = (
 	actions_add_custom_labels_to_self_hosted_runner_for_org  => 'labels',
 	actions_add_custom_labels_to_self_hosted_runner_for_repo => 'labels',
+	actions_delete_actions_cache_by_key                      => 'key',
 	actions_create_environment_variable             => 'value',
 	actions_create_hosted_runner_for_org            => 'size',
 	actions_create_org_actions_policy               => 'enforcement',
@@ -288,7 +374,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 43 implemented operations has its method and path, every
+Each of the 68 implemented operations has its method and path, every
 key of a full entry, the scopes a private repository needs as well
 (only where GitHub names them), the sets of body values it needs (only
 for reviewing a run's custom deployment protection rules), what it
@@ -365,51 +451,58 @@ subtest 'creates' => sub {
 
 =item * success
 
-Each POST operation succeeds with the statuses GitHub lists: 200 or
-201 for most, 202 for canceling a run, which GitHub does later, and
-204 for reviewing a run's custom deployment protection rules.
+Each POST and DELETE operation succeeds with the statuses GitHub
+lists. A POST succeeds with 200 or 201 for most, 202 for canceling a
+run, which GitHub does later, and 204 for reviewing a run's custom
+deployment protection rules. A DELETE succeeds with 204 for most, 200
+for the ones that answer with the deleted caches or a runner's
+remaining labels, and 202 for deleting a GitHub-hosted runner, which
+GitHub does later.
 
 =cut
 
 subtest 'success' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{success}, $posts{$id}[0], "$id success statuses";
+	foreach my $id ( sort keys %sends ) {
+		is_deeply $class->endpoints->{$id}{success}, $sends{$id}[0], "$id success statuses";
 		}
 	};
 
 =item * body parameters
 
-Each POST operation lists what goes in its body, in GitHub's order,
-and which of those it requires.
+Each POST and DELETE operation lists what goes in its body, in
+GitHub's order, and which of those it requires. No DELETE sends a
+body.
 
 =cut
 
 subtest 'body parameters' => sub {
-	foreach my $id ( sort keys %posts ) {
+	foreach my $id ( sort keys %sends ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], $posts{$id}[1], "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $posts{$id}[2], "$id required body parameters";
+		is_deeply [ map { $_->{name} } @body ], $sends{$id}[1], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $sends{$id}[2], "$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-Each POST operation lists the classic token scopes GitHub names for it.
-The Actions policy operations and reviewing a run's custom deployment
-protection rules name none for every call.
+Each POST and DELETE operation lists the classic token scopes GitHub
+names for it. The Actions policy operations, reviewing a run's custom
+deployment protection rules, deleting a GitHub-hosted runner, and
+deleting a workflow run name none for every call.
 
 =cut
 
 subtest 'scopes' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}[3], "$id scopes";
+	foreach my $id ( sort keys %sends ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $sends{$id}[3], "$id scopes";
 		}
 	};
 
 =item * validation
 
 Without contacting GitHub, each POST method that leaves out a required
-body value fails with L<Ghojo::Error::Validation>, and so does
+body value fails with L<Ghojo::Error::Validation>, as does deleting
+caches by key without the C<key> query value, and so does
 reviewing a run's custom deployment protection rules with neither a
 C<state> nor a C<comment>.
 
@@ -447,7 +540,7 @@ repository has C<private_scopes>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 157, 'has 157 stubs';
+	is scalar @stubs, 132, 'has 132 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -512,8 +605,8 @@ subtest 'Ghojo methods' => sub {
 
 With the token, Ghojo gets the test repository's public key for
 Actions secrets, and can't find a secret that doesn't exist. Each POST
-method, sent to an organization or repository that doesn't exist, gets
-a 404, so it changes nothing.
+and DELETE method, sent to an organization or repository that doesn't
+exist, gets a 404, so it changes nothing.
 
 =cut
 

@@ -273,6 +273,30 @@ merged as a L<Ghojo::Type::Repository::MergedUpstream>.
 Ask GitHub to send a webhook delivery again. GitHub queues it and
 sends it later; the success holds no objects.
 
+=item * repos_remove_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
+
+Take the apps whose slugs are in C<apps> off the list that can push to
+a protected branch, and get the apps that can still push as a list of
+L<Ghojo::Type::App> objects.
+
+=item * repos_remove_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
+
+Take the status checks in C<contexts> off the ones a protected branch
+requires, and get the names of the checks it still requires as a list
+of L<Ghojo::Type::Value::String> objects.
+
+=item * repos_remove_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
+
+Take the teams whose slugs are in C<teams> off the list that can push
+to a protected branch, and get the teams that can still push as a list
+of L<Ghojo::Type::Organization::Team> objects.
+
+=item * repos_remove_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
+
+Take the users whose logins are in C<users> off the list that can push
+to a protected branch, and get the users who can still push as a list
+of L<Ghojo::Type::User> objects.
+
 =item * repos_rename_branch( owner => OWNER, repo => REPO, branch => BRANCH, new_name => NAME )
 
 Rename a branch, and get it as a L<Ghojo::Type::Repository::Branch>.
@@ -319,79 +343,14 @@ Cancel a GitHub Pages deployment.
 
 Send a C<repository_dispatch> event named TYPE.
 
+=item * repos_decline_invitation_for_authenticated_user( invitation_id => ID )
+
+Decline a repository invitation for the token user. GitHub may answer
+304 instead, and that success holds no objects either.
+
 =item * repos_delete( owner => OWNER, repo => REPO )
 
 Delete the repository.
-
-=item * repos_delete_an_environment( owner => OWNER, repo => REPO, environment_name => NAME )
-
-Delete the deployment environment NAME.
-
-=item * repos_ping_webhook( owner => OWNER, repo => REPO, hook_id => ID )
-
-Send a C<ping> event to a repository webhook.
-
-=item * repos_test_push_webhook( owner => OWNER, repo => REPO, hook_id => ID )
-
-Send the latest push to a repository webhook that subscribes to
-C<push> events.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
-=item * repos_accept_invitation_for_authenticated_user( invitation_id => ID )
-
-Accept a repository invitation for the token user.
-
-=item * repos_add_collaborator( owner => OWNER, repo => REPO, username => USERNAME [, permission => PERMISSION ] )
-
-Add a collaborator to a repository.
-
-=item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
-
-Check whether Dependabot security updates are on for a repository.
-
-=item * repos_check_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
-
-Check whether a user is a collaborator on a repository.
-
-=item * repos_check_immutable_releases( owner => OWNER, repo => REPO )
-
-Check whether immutable releases are on for a repository.
-
-=item * repos_check_private_vulnerability_reporting( owner => OWNER, repo => REPO )
-
-Check whether private vulnerability reporting is on for a repository.
-
-=item * repos_check_vulnerability_alerts( owner => OWNER, repo => REPO )
-
-Check whether vulnerability alerts are on for a repository.
-
-=item * repos_codeowners_errors( owner => OWNER, repo => REPO [, ref => REF ] )
-
-List the errors in a repository's CODEOWNERS file.
-
-=item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
-
-Compare two commits.
-
-=item * repos_custom_properties_for_repos_create_or_update_repository_values( owner => OWNER, repo => REPO, properties => ARRAY_REF )
-
-Create or update a repository's custom property values.
-
-=item * repos_custom_properties_for_repos_get_repository_values( owner => OWNER, repo => REPO )
-
-Get all of a repository's custom property values.
-
-=item * repos_decline_invitation_for_authenticated_user( invitation_id => ID )
-
-Decline a repository invitation for the token user.
 
 =item * repos_delete_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH )
 
@@ -400,6 +359,10 @@ Remove the access restrictions from a protected branch.
 =item * repos_delete_admin_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
 
 Stop enforcing a branch's protection for administrators.
+
+=item * repos_delete_an_environment( owner => OWNER, repo => REPO, environment_name => NAME )
+
+Delete the deployment environment NAME.
 
 =item * repos_delete_autolink( owner => OWNER, repo => REPO, autolink_id => ID )
 
@@ -480,6 +443,76 @@ Turn off private vulnerability reporting for a repository.
 =item * repos_disable_vulnerability_alerts( owner => OWNER, repo => REPO )
 
 Turn off vulnerability alerts for a repository.
+
+=item * repos_ping_webhook( owner => OWNER, repo => REPO, hook_id => ID )
+
+Send a C<ping> event to a repository webhook.
+
+=item * repos_remove_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
+
+Remove a collaborator from a repository.
+
+=item * repos_remove_status_check_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Remove the status check protection from a protected branch.
+
+=item * repos_test_push_webhook( owner => OWNER, repo => REPO, hook_id => ID )
+
+Send the latest push to a repository webhook that subscribes to
+C<push> events.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
+
+=item * repos_accept_invitation_for_authenticated_user( invitation_id => ID )
+
+Accept a repository invitation for the token user.
+
+=item * repos_add_collaborator( owner => OWNER, repo => REPO, username => USERNAME [, permission => PERMISSION ] )
+
+Add a collaborator to a repository.
+
+=item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
+
+Check whether Dependabot security updates are on for a repository.
+
+=item * repos_check_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
+
+Check whether a user is a collaborator on a repository.
+
+=item * repos_check_immutable_releases( owner => OWNER, repo => REPO )
+
+Check whether immutable releases are on for a repository.
+
+=item * repos_check_private_vulnerability_reporting( owner => OWNER, repo => REPO )
+
+Check whether private vulnerability reporting is on for a repository.
+
+=item * repos_check_vulnerability_alerts( owner => OWNER, repo => REPO )
+
+Check whether vulnerability alerts are on for a repository.
+
+=item * repos_codeowners_errors( owner => OWNER, repo => REPO [, ref => REF ] )
+
+List the errors in a repository's CODEOWNERS file.
+
+=item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
+
+Compare two commits.
+
+=item * repos_custom_properties_for_repos_create_or_update_repository_values( owner => OWNER, repo => REPO, properties => ARRAY_REF )
+
+Create or update a repository's custom property values.
+
+=item * repos_custom_properties_for_repos_get_repository_values( owner => OWNER, repo => REPO )
+
+Get all of a repository's custom property values.
 
 =item * repos_download_tarball_archive( owner => OWNER, repo => REPO, ref => REF )
 
@@ -832,30 +865,6 @@ List the deliveries for a repository webhook.
 =item * repos_list_webhooks( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 List a repository's webhooks.
-
-=item * repos_remove_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
-
-Remove app access restrictions from a protected branch.
-
-=item * repos_remove_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
-
-Remove a collaborator from a repository.
-
-=item * repos_remove_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH, contexts => ARRAY_REF )
-
-Remove status check contexts from a protected branch.
-
-=item * repos_remove_status_check_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Remove the status check protection from a protected branch.
-
-=item * repos_remove_team_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, teams => ARRAY_REF )
-
-Remove team access restrictions from a protected branch.
-
-=item * repos_remove_user_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, users => ARRAY_REF )
-
-Remove user access restrictions from a protected branch.
 
 =item * repos_set_app_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH, apps => ARRAY_REF )
 

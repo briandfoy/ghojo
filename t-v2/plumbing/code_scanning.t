@@ -40,7 +40,13 @@ my %implemented = (
 	'code-scanning/commit-autofix'          => [ 'POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits', 'Ghojo::Type::Repository::CodeScanningAlert::AutofixCommits' ],
 	'code-scanning/create-autofix'          => [ 'POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix',         'Ghojo::Type::Repository::CodeScanningAlert::Autofix' ],
 	'code-scanning/create-variant-analysis' => [ 'POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses',               'Ghojo::Type::Repository::VariantAnalysis' ],
+	'code-scanning/delete-analysis'         => [ 'DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}',              'Ghojo::Type::Repository::CodeScanningAnalysis::Deletion' ],
+	'code-scanning/delete-codeql-database'  => [ 'DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}',         undef ],
 	'code-scanning/upload-sarif'            => [ 'POST /repos/{owner}/{repo}/code-scanning/sarifs',                                'Ghojo::Type::Repository::CodeScanningSarifsReceipt' ],
+	);
+
+my %query = (
+	'code-scanning/delete-analysis' => [ 'confirm_delete' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -82,12 +88,13 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the four implemented operations has its method and path,
-every key of a full entry, the type it returns, and a
+Each of the six implemented operations has its method and path,
+every key of a full entry, the type it returns (if any), and a
 C<code-scanning> doc link pinned to the API version. It lists each
 placeholder in its path as a required path parameter, and every
-parameter goes in the path or the body. Only creating a variant
-analysis has C<one_of>, which adds that key to the entry.
+parameter goes in the path, the query or the body. Only deleting an
+analysis takes a query parameter, C<confirm_delete>. Only creating a
+variant analysis has C<one_of>, which adds that key to the entry.
 
 =cut
 
@@ -99,7 +106,7 @@ subtest 'implemented' => sub {
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key";
 		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
-		is $endpoint->{returns}, $returns, "$id returns $returns";
+		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
 		is $endpoint->{list_key}, undef, "$id list_key";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/code-scanning/code-scanning\?apiVersion=2026-03-10#}, "$id docs";
@@ -109,8 +116,12 @@ subtest 'implemented' => sub {
 			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
 			\@placeholders,
 			"$id lists its path parameters";
-		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
-			"$id parameters go in the path or the body";
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'query' } $endpoint->{parameters}->@* ],
+			$query{$id} // [],
+			"$id query parameters";
+		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'query' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
+			"$id parameters go in the path, the query or the body";
 		}
 	};
 
@@ -126,7 +137,7 @@ entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 21, 'has 21 stubs';
+	is scalar @stubs, 19, 'has 19 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -149,7 +160,9 @@ subtest 'stubs' => sub {
 Committing an autofix and creating a variant analysis succeed with a
 201. Creating an autofix succeeds with a 200 when the alert already
 has one, or a 202 when GitHub makes it later. Uploading SARIF succeeds
-with a 202, since GitHub processes it later. Every success holds JSON.
+with a 202, since GitHub processes it later. Deleting an analysis
+succeeds with a 200. Every success holds JSON, except deleting a
+CodeQL database, which succeeds with a 204 and no body.
 
 =cut
 
@@ -158,20 +171,23 @@ subtest 'success' => sub {
 		'code-scanning/commit-autofix'          => [ 201 ],
 		'code-scanning/create-autofix'          => [ 200, 202 ],
 		'code-scanning/create-variant-analysis' => [ 201 ],
+		'code-scanning/delete-analysis'         => [ 200 ],
+		'code-scanning/delete-codeql-database'  => [ 204 ],
 		'code-scanning/upload-sarif'            => [ 202 ],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply $endpoint->{success}, $success{$id}, "$id success";
-		is_deeply $endpoint->{media_types}, { map { $_ => [ 'application/json' ] } $success{$id}->@* }, "$id media types";
+		is_deeply $endpoint->{media_types}, { map { $_ => ( $_ == 204 ? [] : [ 'application/json' ] ) } $success{$id}->@* }, "$id media types";
 		}
 	};
 
 =item * body parameters
 
 Each implemented operation lists what goes in its body, and requires
-the values GitHub requires. Creating an autofix sends no body.
+the values GitHub requires. Creating an autofix and the two deletes
+send no body.
 
 =cut
 
@@ -180,6 +196,8 @@ subtest 'body parameters' => sub {
 		'code-scanning/commit-autofix'          => [ qw(target_ref message) ],
 		'code-scanning/create-autofix'          => [],
 		'code-scanning/create-variant-analysis' => [ qw(language query_pack repositories repository_lists repository_owners) ],
+		'code-scanning/delete-analysis'         => [],
+		'code-scanning/delete-codeql-database'  => [],
 		'code-scanning/upload-sarif'            => [ qw(commit_sha ref sarif checkout_uri started_at tool_name validate) ],
 		);
 
@@ -187,6 +205,8 @@ subtest 'body parameters' => sub {
 		'code-scanning/commit-autofix'          => [],
 		'code-scanning/create-autofix'          => [],
 		'code-scanning/create-variant-analysis' => [ qw(language query_pack) ],
+		'code-scanning/delete-analysis'         => [],
+		'code-scanning/delete-codeql-database'  => [],
 		'code-scanning/upload-sarif'            => [ qw(commit_sha ref sarif) ],
 		);
 
@@ -199,8 +219,9 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Committing an autofix and creating a variant analysis need C<repo>.
-Creating an autofix and uploading SARIF need C<security_events>.
+Committing an autofix, creating a variant analysis, deleting an
+analysis and deleting a CodeQL database need C<repo>. Creating an
+autofix and uploading SARIF need C<security_events>.
 
 =cut
 
@@ -209,6 +230,8 @@ subtest 'scopes' => sub {
 		'code-scanning/commit-autofix'          => [ 'repo' ],
 		'code-scanning/create-autofix'          => [ 'security_events' ],
 		'code-scanning/create-variant-analysis' => [ 'repo' ],
+		'code-scanning/delete-analysis'         => [ 'repo' ],
+		'code-scanning/delete-codeql-database'  => [ 'repo' ],
 		'code-scanning/upload-sarif'            => [ 'security_events' ],
 		);
 
@@ -276,7 +299,8 @@ subtest 'validation' => sub {
 =item * authenticated
 
 With the token, Ghojo can't commit or create an autofix, create a
-variant analysis, or upload SARIF in a repository that doesn't exist.
+variant analysis, delete an analysis or a CodeQL database, or upload
+SARIF in a repository that doesn't exist.
 
 =cut
 
@@ -299,6 +323,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'code_scanning_create_variant_analysis' )
 		->call_ok( code_scanning_create_variant_analysis => owner => $owner, repo => $missing_repo, language => 'csharp', query_pack => 'aGVsbG8=', repositories => [ 'octocat/Hello-World' ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'code_scanning_delete_analysis' )
+		->call_ok( code_scanning_delete_analysis => owner => $owner, repo => $missing_repo, analysis_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'code_scanning_delete_codeql_database' )
+		->call_ok( code_scanning_delete_codeql_database => owner => $owner, repo => $missing_repo, language => 'java' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

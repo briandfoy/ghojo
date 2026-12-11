@@ -95,7 +95,6 @@ my %Endpoints = (
 	'reactions/delete-for-commit-comment' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -114,7 +113,6 @@ my %Endpoints = (
 	'reactions/delete-for-issue' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -133,7 +131,6 @@ my %Endpoints = (
 	'reactions/delete-for-issue-comment' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -152,7 +149,6 @@ my %Endpoints = (
 	'reactions/delete-for-pull-request-comment' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -171,7 +167,6 @@ my %Endpoints = (
 	'reactions/delete-for-release' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -464,40 +459,45 @@ L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#create-
 =item * reactions/delete-for-commit-comment
 
 C<DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}>.
-Delete a commit comment reaction.
-This response returns no message body. Not implemented yet.
+Delete a reaction to a commit comment. It requires C<owner>, C<repo>,
+C<comment_id>, and C<reaction_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-commit-comment-reaction>
 
 =item * reactions/delete-for-issue
 
 C<DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}>.
-Delete an issue reaction.
-This response returns no message body. Not implemented yet.
+Delete a reaction to an issue. It requires C<owner>, C<repo>,
+C<issue_number>, and C<reaction_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-an-issue-reaction>
 
 =item * reactions/delete-for-issue-comment
 
 C<DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}>.
-Delete an issue comment reaction.
-This response returns no message body. Not implemented yet.
+Delete a reaction to an issue comment. It requires C<owner>, C<repo>,
+C<comment_id>, and C<reaction_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-an-issue-comment-reaction>
 
 =item * reactions/delete-for-pull-request-comment
 
 C<DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}>.
-Delete a reaction to a pull request review comment.
-This response returns no message body. Not implemented yet.
+Delete a reaction to a pull request review comment. It requires
+C<owner>, C<repo>, C<comment_id>, and C<reaction_id>. This response
+returns no message body.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-pull-request-comment-reaction>
 
 =item * reactions/delete-for-release
 
 C<DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}>.
-Delete a release reaction.
-This response returns no message body. Not implemented yet.
+Delete a reaction to a release. It requires C<owner>, C<repo>,
+C<release_id>, and C<reaction_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/reactions/reactions?apiVersion=2026-03-10#delete-a-release-reaction>
 

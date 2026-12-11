@@ -38,6 +38,10 @@ L<Ghojo::Engine> for the errors a result can have.
 Create a hosted compute network configuration for an organization, and
 get it as a L<Ghojo::Type::Organization::NetworkConfiguration>.
 
+=item * hosted_compute_delete_network_configuration_from_org( org => ORG, network_configuration_id => ID )
+
+Delete one of an organization's hosted compute network configurations.
+
 =back
 
 =head2 Stubs
@@ -46,10 +50,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * hosted_compute_delete_network_configuration_from_org( org => ORG, network_configuration_id => ID )
-
-Delete one of an organization's hosted compute network configurations.
 
 =item * hosted_compute_get_network_configuration_for_org( org => ORG, network_configuration_id => ID )
 

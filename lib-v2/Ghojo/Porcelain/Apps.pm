@@ -46,14 +46,38 @@ Create a GitHub App from a manifest.
 
 Create an access token for one of the app's installations.
 
+=item * apps_delete_authorization( client_id => CLIENT_ID, access_token => TOKEN )
+
+Delete a user's grant for an application.
+
+=item * apps_delete_installation( installation_id => ID )
+
+Uninstall the app from an account. GitHub does it later.
+
+=item * apps_delete_token( client_id => CLIENT_ID, access_token => TOKEN )
+
+Revoke a token for an application.
+
 =item * apps_redeliver_webhook_delivery( delivery_id => ID )
 
 Ask GitHub to redeliver a delivery for the app's webhook. GitHub
 redelivers it later.
 
+=item * apps_remove_repo_from_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
+
+Remove a repository from an installation.
+
+=item * apps_revoke_installation_access_token
+
+Revoke the installation token used to make the request.
+
 =item * apps_scope_token( client_id => CLIENT_ID, access_token => TOKEN [, target => LOGIN, target_id => ID, repositories => ARRAY_REF, repository_ids => ARRAY_REF, permissions => HASH_REF ] )
 
 Create a user access token limited to some repositories or permissions.
+
+=item * apps_unsuspend_installation( installation_id => ID )
+
+Lift the suspension of one of the app's installations.
 
 =back
 
@@ -67,18 +91,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * apps_add_repo_to_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
 
 Add a repository to an installation.
-
-=item * apps_delete_authorization( client_id => CLIENT_ID, access_token => TOKEN )
-
-Delete a user's grant for an application.
-
-=item * apps_delete_installation( installation_id => ID )
-
-Uninstall the app from an account.
-
-=item * apps_delete_token( client_id => CLIENT_ID, access_token => TOKEN )
-
-Revoke a token for an application.
 
 =item * apps_get_authenticated
 
@@ -168,25 +180,13 @@ List the token user's Marketplace subscriptions, stubbed.
 
 List the deliveries for the app's webhook.
 
-=item * apps_remove_repo_from_installation_for_authenticated_user( installation_id => ID, repository_id => ID )
-
-Remove a repository from an installation.
-
 =item * apps_reset_token( client_id => CLIENT_ID, access_token => TOKEN )
 
 Replace a token with a new one.
 
-=item * apps_revoke_installation_access_token
-
-Revoke the installation token used to make the request.
-
 =item * apps_suspend_installation( installation_id => ID )
 
 Suspend one of the app's installations.
-
-=item * apps_unsuspend_installation( installation_id => ID )
-
-Lift the suspension of one of the app's installations.
 
 =item * apps_update_webhook_config_for_app( [ url => URL, content_type => TYPE, secret => SECRET, insecure_ssl => SETTING ] )
 

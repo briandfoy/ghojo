@@ -173,10 +173,9 @@ my %Endpoints = (
 	'projects/delete-item-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/projectsV2/{project_number}/items/{item_id}',
-		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'org',            in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'item_id',        in => 'path', type => 'integer', required => true },
 			],
 		success     => [ 204 ],
@@ -191,10 +190,9 @@ my %Endpoints = (
 	'projects/delete-item-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/projectsV2/{project_number}/items/{item_id}',
-		stub        => true,
 		parameters  => [
-			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'username',       in => 'path', type => 'string',  required => true },
+			{ name => 'project_number', in => 'path', type => 'integer', required => true },
 			{ name => 'item_id',        in => 'path', type => 'integer', required => true },
 			],
 		success     => [ 204 ],
@@ -731,16 +729,18 @@ L<https://docs.github.com/rest/projects/views?apiVersion=2026-03-10#create-a-vie
 =item * projects/delete-item-for-org
 
 C<DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}>.
-Delete project item for organization.
-This response returns no message body. Not implemented yet.
+Delete an item from an organization's project. It requires C<org>,
+C<project_number> and C<item_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/projects/items?apiVersion=2026-03-10#delete-project-item-for-organization>
 
 =item * projects/delete-item-for-user
 
 C<DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}>.
-Delete project item for user.
-This response returns no message body. Not implemented yet.
+Delete an item from a user's project. It requires C<username>,
+C<project_number> and C<item_id>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/projects/items?apiVersion=2026-03-10#delete-project-item-for-user>
 

@@ -41,6 +41,14 @@ Create several custom patterns for an organization.
 
 Create several custom patterns for a repository.
 
+=item * secret_scanning_bulk_delete_org_custom_patterns( org => ORG, patterns => ARRAY_REF [, post_delete_action => ACTION ] )
+
+Delete several of an organization's custom patterns.
+
+=item * secret_scanning_bulk_delete_repo_custom_patterns( owner => OWNER, repo => REPO, patterns => ARRAY_REF [, post_delete_action => ACTION ] )
+
+Delete several of a repository's custom patterns.
+
 =item * secret_scanning_create_push_protection_bypass( owner => OWNER, repo => REPO, reason => REASON, placeholder_id => ID )
 
 Allow a secret that push protection blocked.
@@ -53,14 +61,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * secret_scanning_bulk_delete_org_custom_patterns( org => ORG, patterns => ARRAY_REF [, post_delete_action => ACTION ] )
-
-Delete several of an organization's custom patterns.
-
-=item * secret_scanning_bulk_delete_repo_custom_patterns( owner => OWNER, repo => REPO, patterns => ARRAY_REF [, post_delete_action => ACTION ] )
-
-Delete several of a repository's custom patterns.
 
 =item * secret_scanning_get_alert( owner => OWNER, repo => REPO, alert_number => NUMBER [, hide_secret => BOOLEAN ] )
 

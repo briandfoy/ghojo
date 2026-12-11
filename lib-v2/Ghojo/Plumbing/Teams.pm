@@ -160,7 +160,6 @@ my %Endpoints = (
 	'teams/delete-in-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/teams/{team_slug}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true },
 			{ name => 'team_slug', in => 'path', type => 'string', required => true },
@@ -177,7 +176,6 @@ my %Endpoints = (
 	'teams/delete-legacy' => {
 		method      => 'DELETE',
 		path        => '/teams/{team_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id', in => 'path', type => 'integer', required => true },
 			],
@@ -464,7 +462,6 @@ my %Endpoints = (
 	'teams/remove-member-legacy' => {
 		method      => 'DELETE',
 		path        => '/teams/{team_id}/members/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',  in => 'path', type => 'integer', required => true },
 			{ name => 'username', in => 'path', type => 'string',  required => true },
@@ -481,7 +478,6 @@ my %Endpoints = (
 	'teams/remove-membership-for-user-in-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/teams/{team_slug}/memberships/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true },
 			{ name => 'team_slug', in => 'path', type => 'string', required => true },
@@ -499,7 +495,6 @@ my %Endpoints = (
 	'teams/remove-membership-for-user-legacy' => {
 		method      => 'DELETE',
 		path        => '/teams/{team_id}/memberships/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id',  in => 'path', type => 'integer', required => true },
 			{ name => 'username', in => 'path', type => 'string',  required => true },
@@ -516,7 +511,6 @@ my %Endpoints = (
 	'teams/remove-repo-in-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true },
 			{ name => 'team_slug', in => 'path', type => 'string', required => true },
@@ -535,7 +529,6 @@ my %Endpoints = (
 	'teams/remove-repo-legacy' => {
 		method      => 'DELETE',
 		path        => '/teams/{team_id}/repos/{owner}/{repo}',
-		stub        => true,
 		parameters  => [
 			{ name => 'team_id', in => 'path', type => 'integer', required => true },
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
@@ -804,16 +797,17 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#create-a-team>
 =item * teams/delete-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}>. Delete a team, and its child
-teams too when the token user is an organization owner.
-This response returns no message body. Not implemented yet.
+teams too when the token user is an organization owner. It requires
+the C<org> and the C<team_slug>. This response returns no message
+body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#delete-a-team>
 
 =item * teams/delete-legacy
 
-C<DELETE /teams/{team_id}>. Delete a team by its C<team_id>. GitHub is
-closing this route down; C<teams/delete-in-org> replaces it.
-This response returns no message body. Not implemented yet.
+C<DELETE /teams/{team_id}>. Delete a team by its C<team_id>, which it
+requires. GitHub is closing this route down; C<teams/delete-in-org>
+replaces it. This response returns no message body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#delete-a-team-legacy>
 
@@ -951,43 +945,47 @@ L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#list-team-repos
 =item * teams/remove-member-legacy
 
 C<DELETE /teams/{team_id}/members/{username}>. Remove a user from a
-team. GitHub is closing this route down;
-C<teams/remove-membership-for-user-in-org> replaces it.
-This response returns no message body. Not implemented yet.
+team. It requires the C<team_id> and the C<username>. GitHub is
+closing this route down; C<teams/remove-membership-for-user-in-org>
+replaces it. This response returns no message body.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-member-legacy>
 
 =item * teams/remove-membership-for-user-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}>. Remove
-a user from a team.
-This response returns no message body. Not implemented yet.
+a user from a team, whether their membership is active or pending. It
+requires the C<org>, the C<team_slug> and the C<username>. This
+response returns no message body.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-membership-for-a-user>
 
 =item * teams/remove-membership-for-user-legacy
 
 C<DELETE /teams/{team_id}/memberships/{username}>. Remove a user from a
-team by the team's C<team_id>. GitHub is closing this route down;
-C<teams/remove-membership-for-user-in-org> replaces it.
-This response returns no message body. Not implemented yet.
+team by the team's C<team_id>. It requires the C<team_id> and the
+C<username>. GitHub is closing this route down;
+C<teams/remove-membership-for-user-in-org> replaces it. This response
+returns no message body.
 
 L<https://docs.github.com/rest/teams/members?apiVersion=2026-03-10#remove-team-membership-for-a-user-legacy>
 
 =item * teams/remove-repo-in-org
 
 C<DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}>. Remove a
-repository from a team; the repository itself stays.
-This response returns no message body. Not implemented yet.
+repository from a team; the repository itself stays. It requires the
+C<org>, the C<team_slug>, and the repository's C<owner> and C<repo>.
+This response returns no message body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-repository-from-a-team>
 
 =item * teams/remove-repo-legacy
 
 C<DELETE /teams/{team_id}/repos/{owner}/{repo}>. Remove a repository
-from a team by the team's C<team_id>. GitHub is closing this route
-down; C<teams/remove-repo-in-org> replaces it.
-This response returns no message body. Not implemented yet.
+from a team by the team's C<team_id>; the repository itself stays. It
+requires the C<team_id>, and the repository's C<owner> and C<repo>.
+GitHub is closing this route down; C<teams/remove-repo-in-org>
+replaces it. This response returns no message body.
 
 L<https://docs.github.com/rest/teams/teams?apiVersion=2026-03-10#remove-a-repository-from-a-team-legacy>
 

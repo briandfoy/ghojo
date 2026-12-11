@@ -123,7 +123,6 @@ my %Endpoints = (
 	'code-security/delete-configuration' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/code-security/configurations/{configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'configuration_id', in => 'path', type => 'integer', required => true },
@@ -140,7 +139,6 @@ my %Endpoints = (
 	'code-security/delete-configuration-for-enterprise' => {
 		method      => 'DELETE',
 		path        => '/enterprises/{enterprise}/code-security/configurations/{configuration_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',       in => 'path', type => 'string',  required => true },
 			{ name => 'configuration_id', in => 'path', type => 'integer', required => true },
@@ -157,7 +155,6 @@ my %Endpoints = (
 	'code-security/detach-configuration' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/code-security/configurations/detach',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                     in => 'path', type => 'string', required => true },
 			{ name => 'selected_repository_ids', in => 'body', type => 'array',  required => true },
@@ -633,22 +630,22 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 =item * code-security/delete-configuration
 
 C<DELETE /orgs/{org}/code-security/configurations/{configuration_id}>.
-Delete a code security configuration from an organization. The
-repositories it was attached to keep their settings but no longer have
-a configuration. The token user must be an administrator or security
-manager of the organization. This response returns no message body.
-Not implemented yet.
+Delete a code security configuration from an organization. It requires
+the C<org> and the C<configuration_id>. The repositories it was
+attached to keep their settings but no longer have a configuration.
+The token user must be an administrator or security manager of the
+organization. This response returns no message body.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#delete-a-code-security-configuration>
 
 =item * code-security/delete-configuration-for-enterprise
 
 C<DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}>.
-Delete a code security configuration from an enterprise. The
-repositories it was attached to keep their settings but no longer have
-a configuration. The token user must be an administrator of the
-enterprise. This response returns no message body. Not implemented
-yet.
+Delete a code security configuration from an enterprise. It requires
+the C<enterprise> and the C<configuration_id>. The repositories it was
+attached to keep their settings but no longer have a configuration.
+The token user must be an administrator of the enterprise. This
+response returns no message body.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#delete-a-code-security-configuration-for-an-enterprise>
 
@@ -656,13 +653,15 @@ L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-1
 
 C<DELETE /orgs/{org}/code-security/configurations/detach>. Detach
 whatever code security configuration each repository in
-C<selected_repository_ids> (up to 250 repository IDs) has. The
-repositories keep their settings but no longer have a configuration.
-A repository with an active enterprise-enforced configuration is
-skipped unless the token user can manage the enterprise's code
-security settings. The token user must be an administrator or
-security manager of the organization. This response returns no
-message body. Not implemented yet.
+C<selected_repository_ids> has. It requires the C<org> and
+C<selected_repository_ids>, an array reference of 1 to 250 repository
+IDs. The repositories keep their settings but no longer have a
+configuration. A repository with an active enterprise-enforced
+configuration is skipped unless the token user can manage the
+enterprise's code security settings, and the call still succeeds if
+every repository is skipped. The token user must be an administrator
+or security manager of the organization. This response returns no
+message body.
 
 L<https://docs.github.com/rest/code-security/configurations?apiVersion=2026-03-10#detach-configurations-from-repositories>
 

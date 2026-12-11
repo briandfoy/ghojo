@@ -63,7 +63,6 @@ my %Endpoints = (
 	'code-scanning/delete-analysis' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',           in => 'path',  type => 'string',  required => true  },
@@ -82,7 +81,6 @@ my %Endpoints = (
 	'code-scanning/delete-codeql-database' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/code-scanning/codeql/databases/{language}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -670,20 +668,22 @@ L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10
 =item * code-scanning/delete-analysis
 
 C<DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}>.
-Delete a code scanning analysis from a repository. Only the newest
-analysis in a set (the same ref, tool and category) can be deleted,
-and deleting the last one in a set also needs C<confirm_delete>. It
-returns a L<Ghojo::Type::Repository::CodeScanningAnalysis::Deletion>,
-with the URLs for deleting the next analysis in the set. Not
-implemented yet.
+Delete a code scanning analysis from a repository. It requires
+C<owner>, C<repo> and C<analysis_id>. Only the newest analysis in a
+set (the same ref, tool and category) can be deleted, and deleting
+the last one in a set also needs the optional C<confirm_delete> set to
+C<true>. It returns a
+L<Ghojo::Type::Repository::CodeScanningAnalysis::Deletion>, with the
+URLs for deleting the next analysis in the set.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#delete-a-code-scanning-analysis-from-a-repository>
 
 =item * code-scanning/delete-codeql-database
 
 C<DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}>.
-Delete the CodeQL database for one C<language> in a repository. This
-response returns no message body. Not implemented yet.
+Delete the CodeQL database for one C<language> in a repository. It
+requires C<owner>, C<repo> and C<language>. This response returns no
+message body.
 
 L<https://docs.github.com/rest/code-scanning/code-scanning?apiVersion=2026-03-10#delete-a-codeql-database>
 

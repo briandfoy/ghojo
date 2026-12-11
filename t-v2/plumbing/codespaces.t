@@ -10,12 +10,13 @@ codespaces.t - test Ghojo::Plumbing::Codespaces
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Codespaces>,
 check that calls with missing body values send nothing, then send
-each codespace POST that has a placeholder in its path to a target
-that doesn't exist.
+each codespace POST and DELETE that has a placeholder in its path to
+a target that doesn't exist.
 
 The tests that ask GitHub change nothing: every target is a
 repository, organization, user, or codespace that doesn't exist, so
-nothing can be created, started, stopped, published, or exported.
+nothing can be created, started, stopped, published, exported, or
+deleted.
 They use the token from L<Local::TestUtils/api_token>, and fail if
 there is no token. Creating a codespace with C<POST /user/codespaces>
 has no placeholder to aim at a missing target, so it has no live
@@ -57,6 +58,9 @@ my %implemented = (
 	'codespaces/create-or-update-secret-for-authenticated-user'      => [ 'PUT /user/codespaces/secrets/{secret_name}', undef, 201 ],
 	'codespaces/create-with-pr-for-authenticated-user'               => [ 'POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces', $codespace, 201 ],
 	'codespaces/create-with-repo-for-authenticated-user'             => [ 'POST /repos/{owner}/{repo}/codespaces', $codespace, 201 ],
+	'codespaces/delete-codespaces-access-users'                      => [ 'DELETE /orgs/{org}/codespaces/access/selected_users', undef, 204 ],
+	'codespaces/delete-for-authenticated-user'                       => [ 'DELETE /user/codespaces/{codespace_name}', 'empty_object', 202 ],
+	'codespaces/delete-from-organization'                            => [ 'DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}', 'empty_object', 202 ],
 	'codespaces/delete-org-secret'                                   => [ 'DELETE /orgs/{org}/codespaces/secrets/{secret_name}', undef, 204 ],
 	'codespaces/delete-repo-secret'                                  => [ 'DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}', undef, 204 ],
 	'codespaces/delete-secret-for-authenticated-user'                => [ 'DELETE /user/codespaces/secrets/{secret_name}', undef, 204 ],
@@ -87,11 +91,26 @@ my @create_codespace_body = qw(
 	display_name retention_period_minutes
 	);
 
-my %posts = (
+my %writes = (
 	'codespaces/create-for-authenticated-user' => {
 		success => [ 201, 202 ],
 		body    => [ 'repository_id', 'ref', @create_codespace_body, 'pull_request' ],
 		scopes  => [ 'codespace' ],
+		},
+	'codespaces/delete-codespaces-access-users' => {
+		success => [ 204, 304 ],
+		body    => [ qw(selected_usernames) ],
+		scopes  => [ 'admin:org' ],
+		},
+	'codespaces/delete-for-authenticated-user' => {
+		success => [ 202, 304 ],
+		body    => [],
+		scopes  => [ 'codespace' ],
+		},
+	'codespaces/delete-from-organization' => {
+		success => [ 202, 304 ],
+		body    => [],
+		scopes  => [ 'admin:org' ],
 		},
 	'codespaces/create-with-pr-for-authenticated-user' => {
 		success => [ 201, 202 ],
@@ -185,7 +204,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 30 implemented operations has its method and path, every
+Each of the 33 implemented operations has its method and path, every
 key of a full entry, what it returns, one of its success statuses, and
 a C<codespaces> doc link pinned to the API version. It lists each
 placeholder in its path as a required path parameter. Only getting a
@@ -279,47 +298,49 @@ subtest 'user scopes' => sub {
 
 =item * success
 
-Each codespace POST lists its success statuses. Creating a codespace
-succeeds with a 201, or a 202 when GitHub keeps working on it later,
-and an export always with a 202.
+Each codespace POST and DELETE lists its success statuses. Creating a
+codespace succeeds with a 201, or a 202 when GitHub keeps working on
+it later, and an export always with a 202. Deleting a codespace
+succeeds with a 202, since GitHub deletes it later.
 
 =cut
 
 subtest 'success' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{success}, $posts{$id}{success}, "$id success statuses";
+	foreach my $id ( sort keys %writes ) {
+		is_deeply $class->endpoints->{$id}{success}, $writes{$id}{success}, "$id success statuses";
 		}
 	};
 
 =item * body parameters
 
-Each codespace POST lists what goes in its body, in GitHub's order.
-Adding users to an organization's Codespaces access requires
-C<selected_usernames>, and no other body value is required.
+Each codespace POST and DELETE lists what goes in its body, in
+GitHub's order. Adding users to or removing users from an
+organization's Codespaces access requires C<selected_usernames>, and
+no other body value is required.
 
 =cut
 
 subtest 'body parameters' => sub {
-	foreach my $id ( sort keys %posts ) {
+	foreach my $id ( sort keys %writes ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], $posts{$id}{body}, "$id body parameters";
+		is_deeply [ map { $_->{name} } @body ], $writes{$id}{body}, "$id body parameters";
 		is_deeply
 			[ map { $_->{name} } grep { $_->{required} } @body ],
-			( $id eq 'codespaces/set-codespaces-access-users' ? [ 'selected_usernames' ] : [] ),
+			( $id =~ m{-codespaces-access-users\z} ? [ 'selected_usernames' ] : [] ),
 			"$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-The organization's codespace POSTs need the C<admin:org> scope, and
-the token user's need the C<codespace> scope.
+The organization's codespace POSTs and DELETEs need the C<admin:org>
+scope, and the token user's need the C<codespace> scope.
 
 =cut
 
 subtest 'scopes' => sub {
-	foreach my $id ( sort keys %posts ) {
-		is_deeply $class->endpoints->{$id}{scopes}, $posts{$id}{scopes}, "$id scopes";
+	foreach my $id ( sort keys %writes ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $writes{$id}{scopes}, "$id scopes";
 		}
 	};
 
@@ -337,6 +358,9 @@ subtest 'validation' => sub {
 		->ghojo_ok
 
 		->call_ok( codespaces_set_codespaces_access_users => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( codespaces_delete_codespaces_access_users => org => $missing_org )
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( 'codespaces_create_for_authenticated_user' )
@@ -362,7 +386,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 18, 'has 18 stubs';
+	is scalar @stubs, 15, 'has 15 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -399,10 +423,11 @@ subtest 'Ghojo methods' => sub {
 
 =item * authenticated
 
-With the token, each codespace POST with a placeholder in its path
-goes to a repository, organization, user, or codespace that doesn't
-exist, and GitHub answers 404. None of them can create, start, stop,
-publish, or export a real codespace.
+With the token, each codespace POST and DELETE with a placeholder in
+its path goes to a repository, organization, user, or codespace that
+doesn't exist, and GitHub answers 404. None of them can create, start,
+stop, publish, export, or delete a real codespace, or change who can
+use an organization's codespaces.
 
 =cut
 
@@ -442,6 +467,18 @@ subtest 'authenticated' => sub {
 		->http_status_is( 404 )
 
 		->call_ok( codespaces_set_codespaces_access_users => org => $missing_org, selected_usernames => [ $missing_user ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_delete_codespaces_access_users => org => $missing_org, selected_usernames => [ $missing_user ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_delete_for_authenticated_user => codespace_name => $missing_codespace )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->call_ok( codespaces_delete_from_organization => org => $missing_org, username => $missing_user, codespace_name => $missing_codespace )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

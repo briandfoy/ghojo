@@ -41,6 +41,32 @@ Create an organization's agent variable. The result has no objects.
 
 Create a repository's agent variable. The result has no objects.
 
+=item * agents_delete_org_secret( org => ORG, secret_name => NAME )
+
+Delete an organization's agent secret. The result has no objects.
+
+=item * agents_delete_org_variable( org => ORG, name => NAME )
+
+Delete an organization's agent variable. The result has no objects.
+
+=item * agents_delete_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
+
+Delete a repository's agent secret. The result has no objects.
+
+=item * agents_delete_repo_variable( owner => OWNER, repo => REPO, name => NAME )
+
+Delete a repository's agent variable. The result has no objects.
+
+=item * agents_remove_selected_repo_from_org_secret( org => ORG, secret_name => NAME, repository_id => REPOSITORY_ID )
+
+Take a repository's access to an organization's agent secret away. The
+result has no objects.
+
+=item * agents_remove_selected_repo_from_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
+
+Take a repository's access to an organization's agent variable away.
+The result has no objects.
+
 =back
 
 =head2 Stubs
@@ -65,22 +91,6 @@ Create or update an organization's agent secret.
 =item * agents_create_or_update_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME, encrypted_value => VALUE, key_id => KEY_ID )
 
 Create or update a repository's agent secret.
-
-=item * agents_delete_org_secret( org => ORG, secret_name => NAME )
-
-Delete an organization's agent secret.
-
-=item * agents_delete_org_variable( org => ORG, name => NAME )
-
-Delete an organization's agent variable.
-
-=item * agents_delete_repo_secret( owner => OWNER, repo => REPO, secret_name => NAME )
-
-Delete a repository's agent secret.
-
-=item * agents_delete_repo_variable( owner => OWNER, repo => REPO, name => NAME )
-
-Delete a repository's agent variable.
 
 =item * agents_get_org_public_key( org => ORG )
 
@@ -137,14 +147,6 @@ List the repositories that can use an organization's agent secret.
 =item * agents_list_selected_repos_for_org_variable( org => ORG, name => NAME [, page => N, per_page => N ] )
 
 List the repositories that can use an organization's agent variable.
-
-=item * agents_remove_selected_repo_from_org_secret( org => ORG, secret_name => NAME, repository_id => REPOSITORY_ID )
-
-Take a repository's access to an organization's agent secret away.
-
-=item * agents_remove_selected_repo_from_org_variable( org => ORG, name => NAME, repository_id => REPOSITORY_ID )
-
-Take a repository's access to an organization's agent variable away.
 
 =item * agents_set_selected_repos_for_org_secret( org => ORG, secret_name => NAME, selected_repository_ids => ARRAY_REF )
 

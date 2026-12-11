@@ -38,6 +38,10 @@ Start a security campaign for an organization's alerts,
 and get the new L<Ghojo::Type::Organization::Campaign>. Give exactly
 one of C<code_scanning_alerts> or C<secret_scanning_alerts>.
 
+=item * campaigns_delete_campaign( org => ORG, campaign_number => NUMBER )
+
+Delete a security campaign.
+
 =back
 
 =head2 Stubs
@@ -46,10 +50,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * campaigns_delete_campaign( org => ORG, campaign_number => NUMBER )
-
-Delete a security campaign.
 
 =item * campaigns_get_campaign_summary( org => ORG, campaign_number => NUMBER )
 

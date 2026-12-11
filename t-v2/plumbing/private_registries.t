@@ -9,7 +9,7 @@ private_registries.t - test Ghojo::Plumbing::PrivateRegistries
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::PrivateRegistries>, then send the implemented
+L<Ghojo::Plumbing::PrivateRegistries>, then send each implemented
 operation to an organization that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
@@ -36,6 +36,7 @@ my $missing_org = 'ghojo-no-such-org';
 
 my %implemented = (
 	'private-registries/create-org-private-registry' => [ 'POST /orgs/{org}/private-registries', 'Ghojo::Type::Organization::PrivateRegistry' ],
+	'private-registries/delete-org-private-registry' => [ 'DELETE /orgs/{org}/private-registries/{secret_name}', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -69,8 +70,8 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a
-full entry, what it returns, and a C<private-registries> doc link
+Each of the 2 implemented operations has its method and path, every
+key of a full entry, what it returns, and a C<private-registries> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
 
@@ -97,7 +98,8 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a private registry succeeds with a 201 and a JSON body.
+Creating a private registry succeeds with a 201 and a JSON body, and
+deleting one with a 204 and no body.
 
 =cut
 
@@ -105,12 +107,17 @@ subtest 'success' => sub {
 	my $endpoint = $class->endpoints->{'private-registries/create-org-private-registry'};
 	is_deeply $endpoint->{success}, [ 201 ], 'private-registries/create-org-private-registry success statuses';
 	is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, 'private-registries/create-org-private-registry media types';
+
+	my $delete = $class->endpoints->{'private-registries/delete-org-private-registry'};
+	is_deeply $delete->{success}, [ 204 ], 'private-registries/delete-org-private-registry success statuses';
+	is_deeply $delete->{media_types}, { 204 => [] }, 'private-registries/delete-org-private-registry media types';
 	};
 
 =item * body parameters
 
 Creating a private registry sends the registry's settings in the body,
-and requires C<registry_type>, C<url> and C<visibility>.
+and requires C<registry_type>, C<url> and C<visibility>. Deleting a
+private registry sends no body.
 
 =cut
 
@@ -132,16 +139,24 @@ subtest 'body parameters' => sub {
 		[ map { $_->{name} } grep { $_->{required} } @body ],
 		[ qw(registry_type url visibility) ],
 		'private-registries/create-org-private-registry required body parameters';
+
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'private-registries/delete-org-private-registry'}{parameters}->@* ],
+		[],
+		'private-registries/delete-org-private-registry body parameters';
 	};
 
 =item * scopes
 
-A classic token needs C<admin:org> to create a private registry.
+A classic token needs C<admin:org> to create or delete a private
+registry.
 
 =cut
 
 subtest 'scopes' => sub {
-	is_deeply $class->endpoints->{'private-registries/create-org-private-registry'}{scopes}, [ 'admin:org' ], 'private-registries/create-org-private-registry scopes';
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [ 'admin:org' ], "$id scopes";
+		}
 	};
 
 =item * stubs
@@ -155,7 +170,7 @@ parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 5, 'has 5 stubs';
+	is scalar @stubs, 4, 'has 4 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -227,8 +242,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating a private registry for an organization that
-doesn't exist gets a 404, and changes nothing.
+With the token, creating or deleting a private registry for an
+organization that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -238,8 +253,14 @@ subtest 'authenticated' => sub {
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
+
 		->can_call_ok( 'private_registries_create_org_private_registry' )
 		->call_ok( private_registries_create_org_private_registry => org => $missing_org, registry_type => 'npm_registry', url => 'https://npm.example.com/', visibility => 'private', auth_type => 'anonymous' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'private_registries_delete_org_private_registry' )
+		->call_ok( private_registries_delete_org_private_registry => org => $missing_org, secret_name => 'GHOJO_NO_SUCH_REGISTRY' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

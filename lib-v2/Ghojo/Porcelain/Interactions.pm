@@ -29,6 +29,28 @@ arguments and returns a L<Mojo::Promise> that resolves to the same
 result. Every method returns a result; see L<Ghojo::Engine> for the
 errors a result can have.
 
+=head2 Methods
+
+=over 4
+
+=item * interactions_remove_pull_request_bypass_list_for_repo( owner => OWNER, repo => REPO, users => ARRAY_REF )
+
+Remove users from a repository's pull request creation cap bypass list.
+
+=item * interactions_remove_restrictions_for_authenticated_user
+
+Remove the interaction restrictions from the token user's public repositories.
+
+=item * interactions_remove_restrictions_for_org( org => ORG )
+
+Remove the interaction restrictions from an organization's public repositories.
+
+=item * interactions_remove_restrictions_for_repo( owner => OWNER, repo => REPO )
+
+Remove the interaction restrictions from a repository.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -59,22 +81,6 @@ Get the interaction restrictions on an organization's public repositories.
 =item * interactions_get_restrictions_for_repo( owner => OWNER, repo => REPO )
 
 Get the interaction restrictions on a repository.
-
-=item * interactions_remove_pull_request_bypass_list_for_repo( owner => OWNER, repo => REPO, users => ARRAY_REF )
-
-Remove users from a repository's pull request creation cap bypass list.
-
-=item * interactions_remove_restrictions_for_authenticated_user
-
-Remove the interaction restrictions from the token user's public repositories.
-
-=item * interactions_remove_restrictions_for_org( org => ORG )
-
-Remove the interaction restrictions from an organization's public repositories.
-
-=item * interactions_remove_restrictions_for_repo( owner => OWNER, repo => REPO )
-
-Remove the interaction restrictions from a repository.
 
 =item * interactions_set_pull_request_bypass_list_for_repo( owner => OWNER, repo => REPO, users => ARRAY_REF )
 

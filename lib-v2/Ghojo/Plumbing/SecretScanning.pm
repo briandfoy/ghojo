@@ -38,7 +38,6 @@ my %Endpoints = (
 	'secret-scanning/bulk-delete-org-custom-patterns' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/secret-scanning/custom-patterns',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true  },
 			{ name => 'patterns',           in => 'body', type => 'array',  required => true  },
@@ -56,7 +55,6 @@ my %Endpoints = (
 	'secret-scanning/bulk-delete-repo-custom-patterns' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/secret-scanning/custom-patterns',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string', required => true  },
 			{ name => 'repo',               in => 'path', type => 'string', required => true  },
@@ -514,22 +512,23 @@ L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-0
 =item * secret-scanning/bulk-delete-org-custom-patterns
 
 C<DELETE /orgs/{org}/secret-scanning/custom-patterns>. Delete up to
-500 of an organization's custom patterns at once. It takes
-C<patterns>, an array reference of hash references, each with a
-C<pattern_id> and optionally its C<custom_pattern_version>, and an
-optional C<post_delete_action>: C<delete_alerts> (the default) to
+500 of an organization's custom patterns at once. It requires C<org>
+and C<patterns>, an array reference of hash references, each with a
+C<pattern_id> and optionally its C<custom_pattern_version>, and takes
+an optional C<post_delete_action>: C<delete_alerts> (the default) to
 remove the patterns' alerts, or C<resolve_alerts> to resolve them.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-delete-organization-custom-patterns>
 
 =item * secret-scanning/bulk-delete-repo-custom-patterns
 
 C<DELETE /repos/{owner}/{repo}/secret-scanning/custom-patterns>.
-Delete up to 500 of a repository's custom patterns at once. It takes
-C<patterns> and an optional C<post_delete_action>, like
+Delete up to 500 of a repository's custom patterns at once. It
+requires C<owner>, C<repo> and C<patterns>, and takes an optional
+C<post_delete_action>, like
 C<secret-scanning/bulk-delete-org-custom-patterns>.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/secret-scanning/custom-patterns?apiVersion=2026-03-10#bulk-delete-repository-custom-patterns>
 

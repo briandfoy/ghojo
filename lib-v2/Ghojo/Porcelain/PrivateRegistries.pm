@@ -37,6 +37,10 @@ errors a result can have.
 
 Create a private registry for an organization.
 
+=item * private_registries_delete_org_private_registry( org => ORG, secret_name => NAME )
+
+Delete one of an organization's private registries.
+
 =back
 
 =head2 Stubs
@@ -45,10 +49,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * private_registries_delete_org_private_registry( org => ORG, secret_name => NAME )
-
-Delete one of an organization's private registries.
 
 =item * private_registries_get_org_private_registry( org => ORG, secret_name => NAME )
 

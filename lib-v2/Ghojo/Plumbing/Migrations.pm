@@ -5,7 +5,6 @@ my %Endpoints = (
 	'migrations/cancel-import' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/import',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'migrations/delete-archive-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/migrations/{migration_id}/archive',
-		stub        => true,
 		parameters  => [
 			{ name => 'migration_id', in => 'path', type => 'integer', required => true },
 			],
@@ -38,7 +36,6 @@ my %Endpoints = (
 	'migrations/delete-archive-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/migrations/{migration_id}/archive',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path', type => 'string',  required => true },
 			{ name => 'migration_id', in => 'path', type => 'integer', required => true },
@@ -355,7 +352,6 @@ my %Endpoints = (
 	'migrations/unlock-repo-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/migrations/{migration_id}/repos/{repo_name}/lock',
-		stub        => true,
 		parameters  => [
 			{ name => 'migration_id', in => 'path', type => 'integer', required => true },
 			{ name => 'repo_name',    in => 'path', type => 'string',  required => true },
@@ -372,7 +368,6 @@ my %Endpoints = (
 	'migrations/unlock-repo-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path', type => 'string',  required => true },
 			{ name => 'migration_id', in => 'path', type => 'integer', required => true },
@@ -522,9 +517,9 @@ sub endpoints ( $class ) { \%Endpoints }
 =item * migrations/cancel-import
 
 C<DELETE /repos/{owner}/{repo}/import>. Cancel a source import into the
-repository. This response returns no message body. GitHub has
-deprecated this
-operation and no longer answers it. Not implemented yet.
+repository. C<owner> and C<repo> are required. This response returns
+no message body. GitHub has deprecated this operation and no longer
+answers it.
 
 L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#cancel-an-import>
 
@@ -532,8 +527,9 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#c
 
 C<DELETE /user/migrations/{migration_id}/archive>. Delete the archive
 of one of the token user's migrations before GitHub deletes it on its
-own after seven days. The migration itself stays listed. This response
-returns no message body. Not implemented yet.
+own after seven days. C<migration_id> is required. The migration itself
+stays listed. This response returns no message body. A success may
+also be a C<304 Not Modified>, with no body.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#delete-a-user-migration-archive>
 
@@ -541,8 +537,8 @@ L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#delete-a-u
 
 C<DELETE /orgs/{org}/migrations/{migration_id}/archive>. Delete an
 organization migration archive before GitHub deletes it on its own
-after seven days. This response returns no message body. Not
-implemented yet.
+after seven days. C<org> and C<migration_id> are required. This
+response returns no message body.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#delete-an-organization-migration-archive>
 
@@ -716,8 +712,10 @@ L<https://docs.github.com/rest/migrations/source-imports?apiVersion=2026-03-10#s
 
 C<DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock>.
 Unlock the token user's repository C<repo_name> that was locked for
-the migration. A repository that isn't locked is not found. This
-response returns no message body. Not implemented yet.
+the migration. C<migration_id> and C<repo_name> are required. A
+repository that isn't locked is not found. This response returns no
+message body. A success may also be a C<304 Not Modified>, with no
+body.
 
 L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#unlock-a-user-repository>
 
@@ -725,8 +723,8 @@ L<https://docs.github.com/rest/migrations/users?apiVersion=2026-03-10#unlock-a-u
 
 C<DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock>.
 Unlock the organization repository C<repo_name> that was locked for
-the migration. This response returns no message body. Not implemented
-yet.
+the migration. C<org>, C<migration_id> and C<repo_name> are required.
+This response returns no message body.
 
 L<https://docs.github.com/rest/migrations/orgs?apiVersion=2026-03-10#unlock-an-organization-repository>
 

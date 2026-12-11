@@ -9,8 +9,12 @@ interactions.t - test Ghojo::Plumbing::Interactions
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::Interactions>. Every operation is a stub, so
-nothing contacts GitHub.
+L<Ghojo::Plumbing::Interactions>, then send the implemented operations
+to an organization or repository that doesn't exist.
+
+The tests that ask GitHub change nothing. The authenticated ones use
+the token from L<Local::TestUtils/api_token>, and fail if there is no
+token.
 
 =head1 TESTS
 
@@ -23,9 +27,22 @@ use Test::More 1;
 
 use lib qw(lib-v2 t-v2/lib);
 
+use Local::TestUtils qw(api_token);
 use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Interactions';
+
+my $missing_owner = 'briandfoy';
+my $missing_repo  = 'ghojo-no-such-repo';
+my $missing_org   = 'ghojo-no-such-org';
+my $missing_user  = 'ghojo-no-such-user';
+
+my %implemented = (
+	'interactions/remove-pull-request-bypass-list-for-repo'   => [ 'DELETE /repos/{owner}/{repo}/interaction-limits/pulls/bypass-list', undef ],
+	'interactions/remove-restrictions-for-authenticated-user' => [ 'DELETE /user/interaction-limits',                                    undef ],
+	'interactions/remove-restrictions-for-org'                => [ 'DELETE /orgs/{org}/interaction-limits',                              undef ],
+	'interactions/remove-restrictions-for-repo'               => [ 'DELETE /repos/{owner}/{repo}/interaction-limits',                    undef ],
+	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
 
@@ -56,16 +73,92 @@ subtest 'operations' => sub {
 	is scalar( grep { ! m{\Ainteractions/} } @operations ), 0, 'every one is an interactions operation';
 	};
 
+=item * implemented
+
+Each implemented operation has its method and path, every key of a
+full entry, what it returns, and an C<interactions> doc link pinned to
+the API version. It doesn't come in pages, and it lists each
+placeholder in its path as a required path parameter.
+
+=cut
+
+subtest 'implemented' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my( $route, $returns ) = $implemented{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+
+		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
+		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
+		is $endpoint->{returns}, $returns, "$id returns";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/interactions/\w+\?apiVersion=2026-03-10#}, "$id docs";
+
+		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
+			\@placeholders,
+			"$id lists its path parameters";
+		}
+	};
+
+=item * success
+
+Every implemented operation succeeds with a 204 and no body.
+
+=cut
+
+subtest 'success' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, [ 204 ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
+		}
+	};
+
+=item * body parameters
+
+Removing users from the bypass list requires C<users> in the body. The
+other implemented operations send no body.
+
+=cut
+
+subtest 'body parameters' => sub {
+	my %body = (
+		'interactions/remove-pull-request-bypass-list-for-repo' => [ qw(users) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $body{$id} // [], "$id required body parameters";
+		}
+	};
+
+=item * scopes
+
+GitHub names no scope for any implemented operation, so none lists one.
+
+=cut
+
+subtest 'scopes' => sub {
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
+	};
+
 =item * stubs
 
-Every operation is a stub. It has every key of a full entry and
+Every other operation is a stub. It has every key of a full entry and
 C<stub>, an C<interactions> doc link pinned to the API version, and it
 lists each placeholder in its path as a required path parameter.
 
 =cut
 
 subtest 'stubs' => sub {
-	foreach my $id ( sort keys $class->endpoints->%* ) {
+	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
+	is scalar @stubs, 12, 'has 12 stubs';
+
+	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, 'stub' ], "$id has every key and stub";
 		ok $endpoint->{stub}, "$id is a stub";
@@ -111,6 +204,51 @@ subtest 'Ghojo methods' => sub {
 		->ghojo_ok
 		->call_ok( interactions_get_restrictions_for_repo => owner => 'briandfoy', repo => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
+	};
+
+=item * missing values
+
+Removing users from the bypass list without C<users> returns a
+L<Ghojo::Error::Validation> and sends nothing.
+
+=cut
+
+subtest 'missing values' => sub {
+	Local::Test::Ghojo->new
+		->ghojo_ok
+		->call_ok( interactions_remove_pull_request_bypass_list_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::Validation' );
+	};
+
+=item * authenticated
+
+With the token, removing the restrictions or bypass list users of a
+repository that doesn't exist, or the restrictions of an organization
+that doesn't exist, gets a 404, and changes nothing.
+
+=cut
+
+subtest 'authenticated' => sub {
+	my $token = api_token;
+	ok defined $token, 'has an API token' or return;
+
+	Local::Test::Ghojo->new( { token => $token } )
+		->ghojo_ok
+
+		->can_call_ok( 'interactions_remove_pull_request_bypass_list_for_repo' )
+		->call_ok( interactions_remove_pull_request_bypass_list_for_repo => owner => $missing_owner, repo => $missing_repo, users => [ $missing_user ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_remove_restrictions_for_org' )
+		->call_ok( interactions_remove_restrictions_for_org => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'interactions_remove_restrictions_for_repo' )
+		->call_ok( interactions_remove_restrictions_for_repo => owner => $missing_owner, repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;

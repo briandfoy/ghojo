@@ -62,10 +62,8 @@ C<heart>, C<hooray>, C<rocket> and C<eyes>.
 
 =back
 
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
+Each of these deletes a reaction. This response returns no message
+body.
 
 =over 4
 
@@ -88,6 +86,15 @@ Delete a reaction from a pull request review comment.
 =item * reactions_delete_for_release( owner => OWNER, repo => REPO, release_id => ID, reaction_id => ID )
 
 Delete a reaction from a release.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * reactions_list_for_commit_comment( owner => OWNER, repo => REPO, comment_id => ID [, content => REACTION, per_page => N, page => N ] )
 

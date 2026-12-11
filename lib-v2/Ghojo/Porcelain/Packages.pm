@@ -33,6 +33,31 @@ can have.
 
 =over 4
 
+=item * packages_delete_package_for_authenticated_user( package_type => TYPE, package_name => NAME )
+
+Delete one of the token user's packages. A success holds nothing.
+
+=item * packages_delete_package_for_org( org => ORG, package_type => TYPE, package_name => NAME )
+
+Delete a package in an organization. A success holds nothing.
+
+=item * packages_delete_package_for_user( username => USERNAME, package_type => TYPE, package_name => NAME )
+
+Delete a user's package. A success holds nothing.
+
+=item * packages_delete_package_version_for_authenticated_user( package_type => TYPE, package_name => NAME, package_version_id => ID )
+
+Delete a version of one of the token user's packages. A success holds
+nothing.
+
+=item * packages_delete_package_version_for_org( org => ORG, package_type => TYPE, package_name => NAME, package_version_id => ID )
+
+Delete a package version in an organization. A success holds nothing.
+
+=item * packages_delete_package_version_for_user( username => USERNAME, package_type => TYPE, package_name => NAME, package_version_id => ID )
+
+Delete a version of a user's package. A success holds nothing.
+
 =item * packages_restore_package_for_authenticated_user( package_type => TYPE, package_name => NAME [, token => TOKEN ] )
 
 Restore one of the token user's deleted packages. A success holds
@@ -68,30 +93,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * packages_delete_package_for_authenticated_user( package_type => TYPE, package_name => NAME )
-
-Delete one of the token user's packages.
-
-=item * packages_delete_package_for_org( org => ORG, package_type => TYPE, package_name => NAME )
-
-Delete a package in an organization.
-
-=item * packages_delete_package_for_user( username => USERNAME, package_type => TYPE, package_name => NAME )
-
-Delete a user's package.
-
-=item * packages_delete_package_version_for_authenticated_user( package_type => TYPE, package_name => NAME, package_version_id => ID )
-
-Delete a version of one of the token user's packages.
-
-=item * packages_delete_package_version_for_org( org => ORG, package_type => TYPE, package_name => NAME, package_version_id => ID )
-
-Delete a package version in an organization.
-
-=item * packages_delete_package_version_for_user( username => USERNAME, package_type => TYPE, package_name => NAME, package_version_id => ID )
-
-Delete a version of a user's package.
 
 =item * packages_get_all_package_versions_for_package_owned_by_authenticated_user( package_type => TYPE, package_name => NAME [, page => N, per_page => N, state => STATE ] )
 

@@ -5,7 +5,6 @@ my %Endpoints = (
 	'packages/delete-package-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/packages/{package_type}/{package_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'package_type', in => 'path', type => 'string', required => true },
 			{ name => 'package_name', in => 'path', type => 'string', required => true },
@@ -22,7 +21,6 @@ my %Endpoints = (
 	'packages/delete-package-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/packages/{package_type}/{package_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',          in => 'path', type => 'string', required => true },
 			{ name => 'package_type', in => 'path', type => 'string', required => true },
@@ -40,7 +38,6 @@ my %Endpoints = (
 	'packages/delete-package-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/packages/{package_type}/{package_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',     in => 'path', type => 'string', required => true },
 			{ name => 'package_type', in => 'path', type => 'string', required => true },
@@ -58,7 +55,6 @@ my %Endpoints = (
 	'packages/delete-package-version-for-authenticated-user' => {
 		method      => 'DELETE',
 		path        => '/user/packages/{package_type}/{package_name}/versions/{package_version_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
 			{ name => 'package_name',       in => 'path', type => 'string',  required => true },
@@ -76,7 +72,6 @@ my %Endpoints = (
 	'packages/delete-package-version-for-org' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string',  required => true },
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
@@ -95,7 +90,6 @@ my %Endpoints = (
 	'packages/delete-package-version-for-user' => {
 		method      => 'DELETE',
 		path        => '/users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',           in => 'path', type => 'string',  required => true },
 			{ name => 'package_type',       in => 'path', type => 'string',  required => true },
@@ -603,8 +597,9 @@ sub endpoints ( $class ) { \%Endpoints }
 
 C<DELETE /user/packages/{package_type}/{package_name}>. Delete one of
 the token user's packages. GitHub won't delete a public package that
-has a version with more than 5,000 downloads.
-This response returns no message body. Not implemented yet.
+has a version with more than 5,000 downloads. It requires
+C<package_type> and C<package_name>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-the-authenticated-user>
 
@@ -612,8 +607,9 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /orgs/{org}/packages/{package_type}/{package_name}>. Delete a
 whole package in an organization. GitHub won't delete a public package
-that has a version with more than 5,000 downloads.
-This response returns no message body. Not implemented yet.
+that has a version with more than 5,000 downloads. It requires C<org>,
+C<package_type> and C<package_name>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-an-organization>
 
@@ -621,8 +617,10 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /users/{username}/packages/{package_type}/{package_name}>.
 Delete a whole package of a user. GitHub won't delete a public package
-that has a version with more than 5,000 downloads.
-This response returns no message body. Not implemented yet.
+that has a version with more than 5,000 downloads. It requires
+C<username>, C<package_type> and C<package_name>. A success holds
+nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-for-a-user>
 
@@ -631,8 +629,9 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 C<DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a version of one of the token user's packages. GitHub won't
 delete a version of a public package that has more than 5,000
-downloads.
-This response returns no message body. Not implemented yet.
+downloads. It requires C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-package-version-for-the-authenticated-user>
 
@@ -640,8 +639,10 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-a-
 
 C<DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a package version in an organization. GitHub won't delete a
-version of a public package that has more than 5,000 downloads.
-This response returns no message body. Not implemented yet.
+version of a public package that has more than 5,000 downloads. It
+requires C<org>, C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-package-version-for-an-organization>
 
@@ -649,8 +650,10 @@ L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-pa
 
 C<DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}>.
 Delete a version of a user's package. GitHub won't delete a version of
-a public package that has more than 5,000 downloads.
-This response returns no message body. Not implemented yet.
+a public package that has more than 5,000 downloads. It requires
+C<username>, C<package_type>, C<package_name> and
+C<package_version_id>. A success holds nothing.
+This response returns no message body.
 
 L<https://docs.github.com/rest/packages/packages?apiVersion=2026-03-10#delete-package-version-for-a-user>
 

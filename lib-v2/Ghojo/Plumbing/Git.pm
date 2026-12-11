@@ -102,7 +102,6 @@ my %Endpoints = (
 	'git/delete-ref' => {
 		method      => 'DELETE',
 		path        => '/repos/{owner}/{repo}/git/refs/{ref}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -414,8 +413,9 @@ L<https://docs.github.com/rest/git/trees?apiVersion=2026-03-10#create-a-tree>
 =item * git/delete-ref
 
 C<DELETE /repos/{owner}/{repo}/git/refs/{ref}>. Delete a reference.
-It can't delete the default branch. This response returns no message
-body. Not implemented yet.
+It requires the C<owner>, the C<repo>, and the C<ref>, named as
+C<heads/BRANCH> or C<tags/TAG>. It can't delete the default branch.
+This response returns no message body.
 
 L<https://docs.github.com/rest/git/refs?apiVersion=2026-03-10#delete-a-reference>
 

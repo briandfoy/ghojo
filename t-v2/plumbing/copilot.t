@@ -35,12 +35,18 @@ my $class = 'Ghojo::Plumbing::Copilot';
 my $missing_org        = 'ghojo-no-such-org';
 my $missing_enterprise = 'ghojo-no-such-enterprise';
 
-my $seats = 'Ghojo::Type::Copilot::SeatsCreated';
+my $seats     = 'Ghojo::Type::Copilot::SeatsCreated';
+my $cancelled = 'Ghojo::Type::Copilot::SeatsCancelled';
 
 my %implemented = (
-	'copilot/add-copilot-seats-for-teams'                         => [ 'POST /orgs/{org}/copilot/billing/selected_teams', $seats ],
-	'copilot/add-copilot-seats-for-users'                         => [ 'POST /orgs/{org}/copilot/billing/selected_users', $seats ],
-	'copilot/add-organizations-to-enterprise-coding-agent-policy' => [ 'POST /enterprises/{enterprise}/copilot/policies/coding_agent/organizations', undef ],
+	'copilot/add-copilot-seats-for-teams'                                 => [ 'POST /orgs/{org}/copilot/billing/selected_teams', $seats ],
+	'copilot/add-copilot-seats-for-users'                                 => [ 'POST /orgs/{org}/copilot/billing/selected_users', $seats ],
+	'copilot/add-organizations-to-enterprise-coding-agent-policy'         => [ 'POST /enterprises/{enterprise}/copilot/policies/coding_agent/organizations', undef ],
+	'copilot/cancel-copilot-seat-assignment-for-teams'                    => [ 'DELETE /orgs/{org}/copilot/billing/selected_teams', $cancelled ],
+	'copilot/cancel-copilot-seat-assignment-for-users'                    => [ 'DELETE /orgs/{org}/copilot/billing/selected_users', $cancelled ],
+	'copilot/delete-copilot-team-customizations'                          => [ 'DELETE /orgs/{org}/teams/{team_slug}/copilot/customizations', undef ],
+	'copilot/disable-copilot-coding-agent-for-repository-in-organization' => [ 'DELETE /orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}', undef ],
+	'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => [ 'DELETE /enterprises/{enterprise}/copilot/policies/coding_agent/organizations', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -78,7 +84,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 3 implemented operations has its method and path, every
+Each of the 8 implemented operations has its method and path, every
 key of a full entry, what it returns, its media types, and a
 C<copilot> doc link pinned to the API version. It doesn't come in
 pages, and it lists each placeholder in its path as a required path
@@ -88,9 +94,14 @@ parameter.
 
 subtest 'implemented' => sub {
 	my %media_types = (
-		'copilot/add-copilot-seats-for-teams'                         => { 201 => [ 'application/json' ] },
-		'copilot/add-copilot-seats-for-users'                         => { 201 => [ 'application/json' ] },
-		'copilot/add-organizations-to-enterprise-coding-agent-policy' => { 204 => [] },
+		'copilot/add-copilot-seats-for-teams'                                 => { 201 => [ 'application/json' ] },
+		'copilot/add-copilot-seats-for-users'                                 => { 201 => [ 'application/json' ] },
+		'copilot/add-organizations-to-enterprise-coding-agent-policy'         => { 204 => [] },
+		'copilot/cancel-copilot-seat-assignment-for-teams'                    => { 200 => [ 'application/json' ] },
+		'copilot/cancel-copilot-seat-assignment-for-users'                    => { 200 => [ 'application/json' ] },
+		'copilot/delete-copilot-team-customizations'                          => { 204 => [] },
+		'copilot/disable-copilot-coding-agent-for-repository-in-organization' => { 204 => [] },
+		'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => { 204 => [] },
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -114,16 +125,23 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Adding seats succeeds with a 201. Adding organizations to the
-enterprise's cloud agent policy succeeds with a 204.
+Adding seats succeeds with a 201, and cancelling them with a 200.
+Adding organizations to or removing them from the enterprise's cloud
+agent policy, deleting a team's customizations, and disabling a
+repository for the cloud agent succeed with a 204.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
-		'copilot/add-copilot-seats-for-teams'                         => [ 201 ],
-		'copilot/add-copilot-seats-for-users'                         => [ 201 ],
-		'copilot/add-organizations-to-enterprise-coding-agent-policy' => [ 204 ],
+		'copilot/add-copilot-seats-for-teams'                                 => [ 201 ],
+		'copilot/add-copilot-seats-for-users'                                 => [ 201 ],
+		'copilot/add-organizations-to-enterprise-coding-agent-policy'         => [ 204 ],
+		'copilot/cancel-copilot-seat-assignment-for-teams'                    => [ 200 ],
+		'copilot/cancel-copilot-seat-assignment-for-users'                    => [ 200 ],
+		'copilot/delete-copilot-team-customizations'                          => [ 204 ],
+		'copilot/disable-copilot-coding-agent-for-repository-in-organization' => [ 204 ],
+		'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => [ 204 ],
 		);
 
 	foreach my $id ( sort keys %success ) {
@@ -140,15 +158,25 @@ those it requires.
 
 subtest 'body parameters' => sub {
 	my %body = (
-		'copilot/add-copilot-seats-for-teams'                         => [ qw(selected_teams) ],
-		'copilot/add-copilot-seats-for-users'                         => [ qw(selected_usernames) ],
-		'copilot/add-organizations-to-enterprise-coding-agent-policy' => [ qw(organizations custom_properties) ],
+		'copilot/add-copilot-seats-for-teams'                                 => [ qw(selected_teams) ],
+		'copilot/add-copilot-seats-for-users'                                 => [ qw(selected_usernames) ],
+		'copilot/add-organizations-to-enterprise-coding-agent-policy'         => [ qw(organizations custom_properties) ],
+		'copilot/cancel-copilot-seat-assignment-for-teams'                    => [ qw(selected_teams) ],
+		'copilot/cancel-copilot-seat-assignment-for-users'                    => [ qw(selected_usernames) ],
+		'copilot/delete-copilot-team-customizations'                          => [],
+		'copilot/disable-copilot-coding-agent-for-repository-in-organization' => [],
+		'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => [ qw(organizations custom_properties) ],
 		);
 
 	my %required = (
-		'copilot/add-copilot-seats-for-teams'                         => [ qw(selected_teams) ],
-		'copilot/add-copilot-seats-for-users'                         => [ qw(selected_usernames) ],
-		'copilot/add-organizations-to-enterprise-coding-agent-policy' => [],
+		'copilot/add-copilot-seats-for-teams'                                 => [ qw(selected_teams) ],
+		'copilot/add-copilot-seats-for-users'                                 => [ qw(selected_usernames) ],
+		'copilot/add-organizations-to-enterprise-coding-agent-policy'         => [],
+		'copilot/cancel-copilot-seat-assignment-for-teams'                    => [ qw(selected_teams) ],
+		'copilot/cancel-copilot-seat-assignment-for-users'                    => [ qw(selected_usernames) ],
+		'copilot/delete-copilot-team-customizations'                          => [],
+		'copilot/disable-copilot-coding-agent-for-repository-in-organization' => [],
+		'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => [],
 		);
 
 	foreach my $id ( sort keys %body ) {
@@ -167,9 +195,14 @@ it.
 
 subtest 'scopes' => sub {
 	my %scopes = (
-		'copilot/add-copilot-seats-for-teams'                         => [ 'manage_billing:copilot', 'admin:org' ],
-		'copilot/add-copilot-seats-for-users'                         => [ 'manage_billing:copilot', 'admin:org' ],
-		'copilot/add-organizations-to-enterprise-coding-agent-policy' => [ 'manage_billing:copilot', 'admin:enterprise' ],
+		'copilot/add-copilot-seats-for-teams'                                 => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/add-copilot-seats-for-users'                                 => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/add-organizations-to-enterprise-coding-agent-policy'         => [ 'manage_billing:copilot', 'admin:enterprise' ],
+		'copilot/cancel-copilot-seat-assignment-for-teams'                    => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/cancel-copilot-seat-assignment-for-users'                    => [ 'manage_billing:copilot', 'admin:org' ],
+		'copilot/delete-copilot-team-customizations'                          => [ 'admin:org' ],
+		'copilot/disable-copilot-coding-agent-for-repository-in-organization' => [ 'admin:org' ],
+		'copilot/remove-organizations-from-enterprise-coding-agent-policy'    => [ 'manage_billing:copilot', 'admin:enterprise' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -188,7 +221,7 @@ content exclusion rules are a C<map>, which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 41, 'has 41 stubs';
+	is scalar @stubs, 36, 'has 36 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -248,7 +281,7 @@ subtest 'Ghojo methods' => sub {
 
 =item * missing values
 
-Adding seats without the teams or users returns a
+Adding or cancelling seats without the teams or users returns a
 L<Ghojo::Error::Validation> and sends nothing.
 
 =cut
@@ -261,14 +294,22 @@ subtest 'missing values' => sub {
 		->error_isa_ok( 'Ghojo::Error::Validation' )
 
 		->call_ok( copilot_add_copilot_seats_for_users => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_cancel_copilot_seat_assignment_for_teams => org => $missing_org )
+		->error_isa_ok( 'Ghojo::Error::Validation' )
+
+		->call_ok( copilot_cancel_copilot_seat_assignment_for_users => org => $missing_org )
 		->error_isa_ok( 'Ghojo::Error::Validation' );
 	};
 
 =item * authenticated
 
-With the token, adding seats in an organization that doesn't exist,
-or organizations to the policy of an enterprise that doesn't exist,
-gets a 404, and changes nothing.
+With the token, adding or cancelling seats, deleting a team's
+customizations, or disabling a repository for the cloud agent in an
+organization that doesn't exist, or adding or removing organizations
+in the policy of an enterprise that doesn't exist, gets a 404, and
+changes nothing.
 
 =cut
 
@@ -291,6 +332,31 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'copilot_add_organizations_to_enterprise_coding_agent_policy' )
 		->call_ok( copilot_add_organizations_to_enterprise_coding_agent_policy => enterprise => $missing_enterprise, organizations => [ $missing_org ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_cancel_copilot_seat_assignment_for_teams' )
+		->call_ok( copilot_cancel_copilot_seat_assignment_for_teams => org => $missing_org, selected_teams => [ 'ghojo-no-such-team' ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_cancel_copilot_seat_assignment_for_users' )
+		->call_ok( copilot_cancel_copilot_seat_assignment_for_users => org => $missing_org, selected_usernames => [ 'ghojo-no-such-user' ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_delete_copilot_team_customizations' )
+		->call_ok( copilot_delete_copilot_team_customizations => org => $missing_org, team_slug => 'ghojo-no-such-team' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_disable_copilot_coding_agent_for_repository_in_organization' )
+		->call_ok( copilot_disable_copilot_coding_agent_for_repository_in_organization => org => $missing_org, repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'copilot_remove_organizations_from_enterprise_coding_agent_policy' )
+		->call_ok( copilot_remove_organizations_from_enterprise_coding_agent_policy => enterprise => $missing_enterprise, organizations => [ $missing_org ] )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

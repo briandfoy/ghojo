@@ -54,7 +54,6 @@ my %Endpoints = (
 	'copilot/cancel-copilot-seat-assignment-for-teams' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot/billing/selected_teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string', required => true },
 			{ name => 'selected_teams', in => 'body', type => 'array',  required => true },
@@ -71,7 +70,6 @@ my %Endpoints = (
 	'copilot/cancel-copilot-seat-assignment-for-users' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot/billing/selected_users',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                in => 'path', type => 'string', required => true },
 			{ name => 'selected_usernames', in => 'body', type => 'array',  required => true },
@@ -305,7 +303,6 @@ my %Endpoints = (
 	'copilot/delete-copilot-team-customizations' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/teams/{team_slug}/copilot/customizations',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string', required => true },
 			{ name => 'team_slug', in => 'path', type => 'string', required => true },
@@ -322,7 +319,6 @@ my %Endpoints = (
 	'copilot/disable-copilot-coding-agent-for-repository-in-organization' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -556,7 +552,6 @@ my %Endpoints = (
 	'copilot/remove-organizations-from-enterprise-coding-agent-policy' => {
 		method      => 'DELETE',
 		path        => '/enterprises/{enterprise}/copilot/policies/coding_agent/organizations',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise',        in => 'path', type => 'string', required => true  },
 			{ name => 'organizations',     in => 'body', type => 'array',  required => false },
@@ -906,10 +901,10 @@ L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersio
 
 C<DELETE /orgs/{org}/copilot/billing/selected_teams>. Mark the Copilot
 seats of every member of some of an organization's teams for
-cancellation at the end of the billing cycle. It takes the C<org> and
-C<selected_teams>, an array reference of team names, and returns a
-L<Ghojo::Type::Copilot::SeatsCancelled> with the number of seats
-marked. Not implemented yet.
+cancellation at the end of the billing cycle. It requires the C<org>
+and C<selected_teams>, an array reference of at least one team name,
+and returns a L<Ghojo::Type::Copilot::SeatsCancelled> with the number
+of seats marked.
 
 L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-03-10#remove-teams-from-the-copilot-subscription-for-an-organization>
 
@@ -917,10 +912,10 @@ L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-0
 
 C<DELETE /orgs/{org}/copilot/billing/selected_users>. Mark some of an
 organization's members' Copilot seats for cancellation at the end of
-the billing cycle. It takes the C<org> and C<selected_usernames>, an
-array reference of logins, and returns a
+the billing cycle. It requires the C<org> and C<selected_usernames>,
+an array reference of at least one login, and returns a
 L<Ghojo::Type::Copilot::SeatsCancelled> with the number of seats
-marked. Not implemented yet.
+marked.
 
 L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-03-10#remove-users-from-the-copilot-subscription-for-an-organization>
 
@@ -1069,9 +1064,9 @@ L<https://docs.github.com/rest/copilot/copilot-usage-metrics?apiVersion=2026-03-
 =item * copilot/delete-copilot-team-customizations
 
 C<DELETE /orgs/{org}/teams/{team_slug}/copilot/customizations>. Delete
-a team's Copilot customization document. It takes the C<org> and the
-C<team_slug>, and succeeds even if the team had no document. This
-response returns no message body. Not implemented yet.
+a team's Copilot customization document. It requires the C<org> and
+the C<team_slug>, and succeeds even if the team had no document. This
+response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-team-customizations?apiVersion=2026-03-10#delete-copilot-customizations-for-a-team>
 
@@ -1079,9 +1074,9 @@ L<https://docs.github.com/rest/copilot/copilot-team-customizations?apiVersion=20
 
 C<DELETE /orgs/{org}/copilot/coding-agent/permissions/repositories/{repository_id}>.
 Remove a repository from the ones that can use the Copilot cloud
-agent, when the organization's policy is C<selected>. It takes the
+agent, when the organization's policy is C<selected>. It requires the
 C<org> and the C<repository_id>. This response returns no message
-body. Not implemented yet.
+body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#disable-a-repository-for-copilot-cloud-agent-in-an-organization>
 
@@ -1227,12 +1222,11 @@ L<https://docs.github.com/rest/copilot/copilot-user-management?apiVersion=2026-0
 C<DELETE /enterprises/{enterprise}/copilot/policies/coding_agent/organizations>.
 Turn off the Copilot cloud agent for some of an enterprise's
 organizations. The enterprise's policy must be
-C<enabled_for_selected_orgs>. It takes the C<enterprise> slug and
-either or both of C<organizations>, an array reference of organization
-logins, and C<custom_properties>, an array reference of hash
-references with a C<property_name> and an array reference of
-C<values> to match. This response returns no message body. Not
-implemented yet.
+C<enabled_for_selected_orgs>. It requires the C<enterprise> slug, and
+takes either or both of C<organizations>, an array reference of
+organization logins, and C<custom_properties>, an array reference of
+hash references with a C<property_name> and an array reference of
+C<values> to match. This response returns no message body.
 
 L<https://docs.github.com/rest/copilot/copilot-coding-agent-management?apiVersion=2026-03-10#remove-organizations-from-the-enterprise-coding-agent-policy>
 

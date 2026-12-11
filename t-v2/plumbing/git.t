@@ -9,7 +9,8 @@ git.t - test Ghojo::Plumbing::Git
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Git>, then
-ask GitHub to create Git objects in a repository that doesn't exist.
+ask GitHub to create Git objects in, and delete a reference from, a
+repository that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -41,6 +42,7 @@ my %implemented = (
 	'git/create-ref'    => 'POST /repos/{owner}/{repo}/git/refs',
 	'git/create-tag'    => 'POST /repos/{owner}/{repo}/git/tags',
 	'git/create-tree'   => 'POST /repos/{owner}/{repo}/git/trees',
+	'git/delete-ref'    => 'DELETE /repos/{owner}/{repo}/git/refs/{ref}',
 	);
 
 my %returns = (
@@ -49,6 +51,7 @@ my %returns = (
 	'git/create-ref'    => 'Ghojo::Type::Repository::GitRef',
 	'git/create-tag'    => 'Ghojo::Type::Repository::GitTag',
 	'git/create-tree'   => 'Ghojo::Type::Repository::Tree',
+	'git/delete-ref'    => undef,
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -82,11 +85,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the five operations that create a Git object or a reference
-has its method and path, every key of a full entry, the type it
-returns, doesn't come in pages, has no C<list_key>, and has a C<git>
-doc link pinned to the API version. It lists each placeholder in its
-path as a required path parameter, and takes nothing in the query.
+Each of the five operations that create a Git object or a reference,
+and the one that deletes a reference, has its method and path, every
+key of a full entry, the type it returns, doesn't come in pages, has
+no C<list_key>, and has a C<git> doc link pinned to the API version.
+It lists each placeholder in its path as a required path parameter,
+and takes nothing in the query.
 
 =cut
 
@@ -113,22 +117,31 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Every create succeeds with a 201 and JSON.
+Every create succeeds with a 201 and JSON. Deleting a reference
+succeeds with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
+	my %success = (
+		'git/delete-ref' => [ 204 ],
+		);
+
+	my %media_types = (
+		'git/delete-ref' => { 204 => [] },
+		);
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply $endpoint->{success}, [ 201 ], "$id succeeds with 201";
-		is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, "$id media types";
+		is_deeply $endpoint->{success}, $success{$id} // [ 201 ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, $media_types{$id} // { 201 => [ 'application/json' ] }, "$id media types";
 		}
 	};
 
 =item * body parameters
 
 Each create lists what goes in its body, and which of those are
-required.
+required. Deleting a reference sends no body.
 
 =cut
 
@@ -139,6 +152,7 @@ subtest 'body parameters' => sub {
 		'git/create-ref'    => [ qw(ref sha) ],
 		'git/create-tag'    => [ qw(tag message object type tagger) ],
 		'git/create-tree'   => [ qw(tree base_tree) ],
+		'git/delete-ref'    => [],
 		);
 
 	my %required = (
@@ -147,6 +161,7 @@ subtest 'body parameters' => sub {
 		'git/create-ref'    => [ qw(ref sha) ],
 		'git/create-tag'    => [ qw(tag message object type) ],
 		'git/create-tree'   => [ qw(tree) ],
+		'git/delete-ref'    => [],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -158,7 +173,8 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-GitHub names no scope for any create, so none lists one.
+GitHub names no scope for any create or for deleting a reference, so
+none lists one.
 
 =cut
 
@@ -178,7 +194,7 @@ each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 8, 'has 8 stubs';
+	is scalar @stubs, 7, 'has 7 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -245,7 +261,8 @@ subtest 'validation' => sub {
 =item * authenticated
 
 With the token, Ghojo can't create a blob, commit, reference, tag or
-tree in a repository that doesn't exist.
+tree in a repository that doesn't exist, or delete a reference from
+it, so nothing changes.
 
 =cut
 
@@ -278,6 +295,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'git_create_tree' )
 		->call_ok( git_create_tree => owner => $owner, repo => $missing_repo, tree => [ { path => 'README', mode => '100644', type => 'blob', content => 'ghojo test' } ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'git_delete_ref' )
+		->call_ok( git_delete_ref => owner => $owner, repo => $missing_repo, ref => 'heads/ghojo-no-such-branch' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

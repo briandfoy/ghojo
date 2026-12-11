@@ -62,8 +62,14 @@ my %implemented = (
 	'orgs/custom-properties-for-repos-get-organization-definitions'              => 'GET /orgs/{org}/properties/schema',
 	'orgs/delete'                                                                => 'DELETE /orgs/{org}',
 	'orgs/delete-attestations-bulk'                                              => 'POST /orgs/{org}/attestations/delete-request',
+	'orgs/delete-attestations-by-id'                                             => 'DELETE /orgs/{org}/attestations/{attestation_id}',
+	'orgs/delete-attestations-by-subject-digest'                                 => 'DELETE /orgs/{org}/attestations/digest/{subject_digest}',
+	'orgs/delete-issue-field'                                                    => 'DELETE /orgs/{org}/issue-fields/{issue_field_id}',
 	'orgs/delete-issue-type'                                                     => 'DELETE /orgs/{org}/issue-types/{issue_type_id}',
+	'orgs/delete-webhook'                                                        => 'DELETE /orgs/{org}/hooks/{hook_id}',
+	'orgs/disable-selected-repository-immutable-releases-organization'           => 'DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
 	'orgs/enable-or-disable-security-product-on-all-org-repos'                   => 'POST /orgs/{org}/{security_product}/{enablement}',
+	'orgs/external-properties-for-repos-delete-organization-values'              => 'DELETE /orgs/{org}/properties/installations/values/{property_name}',
 	'orgs/external-properties-for-repos-register-organization-app-installation'  => 'POST /orgs/{org}/properties/installations',
 	'orgs/get'                                                                   => 'GET /orgs/{org}',
 	'orgs/get-membership-for-authenticated-user'                                 => 'GET /user/memberships/orgs/{org}',
@@ -123,6 +129,8 @@ my %returns = (
 	'orgs/create-issue-field'                                                    => 'Ghojo::Type::Organization::IssueField',
 	'orgs/create-webhook'                                                        => 'Ghojo::Type::Hook',
 	'orgs/delete-attestations-bulk'                                              => undef,
+	'orgs/delete-attestations-by-id'                                             => undef,
+	'orgs/delete-attestations-by-subject-digest'                                 => undef,
 	'orgs/enable-or-disable-security-product-on-all-org-repos'                   => undef,
 	'orgs/external-properties-for-repos-register-organization-app-installation'  => 'Ghojo::Type::Organization::ExternalPropertyInstallation',
 	'orgs/ping-webhook'                                                          => undef,
@@ -241,9 +249,11 @@ subtest 'lists' => sub {
 
 =item * success
 
-Each operation that changes something with a POST succeeds with the
-statuses GitHub lists, and each status says what its body holds: JSON,
-or nothing.
+Each operation that changes something with a POST, and each DELETE
+implemented with them, succeeds with the statuses GitHub lists, and
+each status says what its body holds: JSON, or nothing. Deleting
+attestations by ID or by subject digest succeeds with a 200 or a 204,
+neither with a body.
 
 =cut
 
@@ -257,7 +267,13 @@ subtest 'success' => sub {
 		'orgs/create-issue-type'                                                    => [ 200 ],
 		'orgs/create-webhook'                                                       => [ 201 ],
 		'orgs/delete-attestations-bulk'                                             => [ 200 ],
+		'orgs/delete-attestations-by-id'                                            => [ 200, 204 ],
+		'orgs/delete-attestations-by-subject-digest'                                => [ 200, 204 ],
+		'orgs/delete-issue-field'                                                   => [ 204 ],
+		'orgs/delete-webhook'                                                       => [ 204 ],
+		'orgs/disable-selected-repository-immutable-releases-organization'          => [ 204 ],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ 204 ],
+		'orgs/external-properties-for-repos-delete-organization-values'             => [ 204 ],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ 201 ],
 		'orgs/ping-webhook'                                                         => [ 204 ],
 		'orgs/redeliver-webhook-delivery'                                           => [ 202 ],
@@ -270,7 +286,13 @@ subtest 'success' => sub {
 
 	my %no_body = map { $_ => true } qw(
 		orgs/delete-attestations-bulk
+		orgs/delete-attestations-by-id
+		orgs/delete-attestations-by-subject-digest
+		orgs/delete-issue-field
+		orgs/delete-webhook
+		orgs/disable-selected-repository-immutable-releases-organization
 		orgs/enable-or-disable-security-product-on-all-org-repos
+		orgs/external-properties-for-repos-delete-organization-values
 		orgs/ping-webhook
 		orgs/review-pat-grant-request
 		orgs/update-pat-access
@@ -306,7 +328,8 @@ subtest 'other statuses' => sub {
 =item * body parameters
 
 Each operation that changes something with a POST lists what goes in
-its body, and requires the values GitHub requires.
+its body, and requires the values GitHub requires. The DELETEs
+implemented with them send no body.
 
 =cut
 
@@ -320,7 +343,13 @@ subtest 'body parameters' => sub {
 		'orgs/create-issue-type'                                                    => [ qw(name is_enabled description color) ],
 		'orgs/create-webhook'                                                       => [ qw(name config events active) ],
 		'orgs/delete-attestations-bulk'                                             => [ qw(subject_digests attestation_ids) ],
+		'orgs/delete-attestations-by-id'                                            => [],
+		'orgs/delete-attestations-by-subject-digest'                                => [],
+		'orgs/delete-issue-field'                                                   => [],
+		'orgs/delete-webhook'                                                       => [],
+		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [ qw(query_suite) ],
+		'orgs/external-properties-for-repos-delete-organization-values'             => [],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(installation_id display_name) ],
 		'orgs/ping-webhook'                                                         => [],
 		'orgs/redeliver-webhook-delivery'                                           => [],
@@ -340,7 +369,13 @@ subtest 'body parameters' => sub {
 		'orgs/create-issue-type'                                                    => [ qw(name is_enabled) ],
 		'orgs/create-webhook'                                                       => [ qw(name config) ],
 		'orgs/delete-attestations-bulk'                                             => [],
+		'orgs/delete-attestations-by-id'                                            => [],
+		'orgs/delete-attestations-by-subject-digest'                                => [],
+		'orgs/delete-issue-field'                                                   => [],
+		'orgs/delete-webhook'                                                       => [],
+		'orgs/disable-selected-repository-immutable-releases-organization'          => [],
 		'orgs/enable-or-disable-security-product-on-all-org-repos'                  => [],
+		'orgs/external-properties-for-repos-delete-organization-values'             => [],
 		'orgs/external-properties-for-repos-register-organization-app-installation' => [ qw(display_name) ],
 		'orgs/ping-webhook'                                                         => [],
 		'orgs/redeliver-webhook-delivery'                                           => [],
@@ -360,23 +395,37 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-The operations that change something with a POST list the classic
-scopes GitHub names for them. Turning a security feature on or off
-lists three, which GitHub gives as alternatives.
+The operations that change something with a POST, and the DELETEs
+implemented with them, list the classic scopes GitHub names for them.
+Turning a security feature on or off lists three, and taking a
+repository out of immutable releases lists two, which GitHub gives as
+alternatives.
 
 =cut
 
 subtest 'scopes' => sub {
 	my %scopes = (
-		'orgs/create-issue-field'                                  => [ 'admin:org' ],
-		'orgs/create-issue-type'                                   => [ 'admin:org' ],
-		'orgs/create-webhook'                                      => [ 'admin:org_hook' ],
-		'orgs/enable-or-disable-security-product-on-all-org-repos' => [ 'admin:org', 'write:org', 'repo' ],
-		'orgs/ping-webhook'                                        => [ 'admin:org_hook' ],
-		'orgs/redeliver-webhook-delivery'                          => [ 'admin:org_hook' ],
+		'orgs/create-issue-field'                                          => [ 'admin:org' ],
+		'orgs/create-issue-type'                                           => [ 'admin:org' ],
+		'orgs/create-webhook'                                              => [ 'admin:org_hook' ],
+		'orgs/delete-issue-field'                                          => [ 'admin:org' ],
+		'orgs/delete-webhook'                                              => [ 'admin:org_hook' ],
+		'orgs/disable-selected-repository-immutable-releases-organization' => [ 'admin:org', 'repo' ],
+		'orgs/enable-or-disable-security-product-on-all-org-repos'         => [ 'admin:org', 'write:org', 'repo' ],
+		'orgs/ping-webhook'                                                => [ 'admin:org_hook' ],
+		'orgs/redeliver-webhook-delivery'                                  => [ 'admin:org_hook' ],
 		);
 
-	foreach my $id ( sort grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
+	my @deletes = qw(
+		orgs/delete-attestations-by-id
+		orgs/delete-attestations-by-subject-digest
+		orgs/delete-issue-field
+		orgs/delete-webhook
+		orgs/disable-selected-repository-immutable-releases-organization
+		orgs/external-properties-for-repos-delete-organization-values
+		);
+
+	foreach my $id ( sort @deletes, grep { $implemented{$_} =~ m/\APOST / } keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id} // [], "$id scopes";
 		}
 	};
@@ -391,7 +440,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 41, 'has 41 stubs';
+	is scalar @stubs, 35, 'has 35 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -505,9 +554,10 @@ subtest 'unauthenticated' => sub {
 =item * authenticated
 
 With the token, Ghojo gets the C<github> organization. Each operation
-that changes something with a POST reaches GitHub, which can't find
-the organization that doesn't exist. The fine-grained token operations
-are for GitHub Apps only, so they aren't sent.
+that changes something with a POST, and each DELETE implemented with
+them, reaches GitHub, which can't find the organization that doesn't
+exist. The fine-grained token operations are for GitHub Apps only, so
+they aren't sent.
 
 =cut
 
@@ -557,8 +607,38 @@ subtest 'authenticated' => sub {
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 
+		->can_call_ok( 'orgs_delete_attestations_by_id' )
+		->call_ok( orgs_delete_attestations_by_id => org => $missing_org, attestation_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_delete_attestations_by_subject_digest' )
+		->call_ok( orgs_delete_attestations_by_subject_digest => org => $missing_org, subject_digest => $digest )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_delete_issue_field' )
+		->call_ok( orgs_delete_issue_field => org => $missing_org, issue_field_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_delete_webhook' )
+		->call_ok( orgs_delete_webhook => org => $missing_org, hook_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_disable_selected_repository_immutable_releases_organization' )
+		->call_ok( orgs_disable_selected_repository_immutable_releases_organization => org => $missing_org, repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
 		->can_call_ok( 'orgs_enable_or_disable_security_product_on_all_org_repos' )
 		->call_ok( orgs_enable_or_disable_security_product_on_all_org_repos => org => $missing_org, security_product => 'dependabot_alerts', enablement => 'disable_all' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'orgs_external_properties_for_repos_delete_organization_values' )
+		->call_ok( orgs_external_properties_for_repos_delete_organization_values => org => $missing_org, property_name => 'ghojo' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 )
 

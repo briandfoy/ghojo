@@ -9,11 +9,12 @@ teams.t - test Ghojo::Plumbing::Teams
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Teams>, then
-send the implemented operation to an organization that doesn't exist.
+send the implemented operations to an organization that doesn't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
-token.
+token. The operations that name a team by its C<team_id> get no live
+test, since no team id is certain not to exist.
 
 =head1 TESTS
 
@@ -31,10 +32,20 @@ use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Teams';
 
-my $missing_org = 'ghojo-no-such-org';
+my $missing_org  = 'ghojo-no-such-org';
+my $missing_team = 'ghojo-no-such-team';
+my $missing_user = 'ghojo-no-such-user';
+my $missing_repo = 'ghojo-no-such-repo';
 
 my %implemented = (
-	'teams/create' => [ 'POST /orgs/{org}/teams', 'Ghojo::Type::Organization::Team' ],
+	'teams/create'                            => [ 'POST /orgs/{org}/teams', 'Ghojo::Type::Organization::Team' ],
+	'teams/delete-in-org'                     => [ 'DELETE /orgs/{org}/teams/{team_slug}', undef ],
+	'teams/delete-legacy'                     => [ 'DELETE /teams/{team_id}', undef ],
+	'teams/remove-member-legacy'              => [ 'DELETE /teams/{team_id}/members/{username}', undef ],
+	'teams/remove-membership-for-user-in-org' => [ 'DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}', undef ],
+	'teams/remove-membership-for-user-legacy' => [ 'DELETE /teams/{team_id}/memberships/{username}', undef ],
+	'teams/remove-repo-in-org'                => [ 'DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}', undef ],
+	'teams/remove-repo-legacy'                => [ 'DELETE /teams/{team_id}/repos/{owner}/{repo}', undef ],
 	);
 
 my %private_scopes = (
@@ -72,9 +83,9 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a
+Each implemented operation has its method and path, every key of a
 full entry, what it returns, and a C<teams> doc link pinned to the API
-version. It doesn't come in pages, and it lists each placeholder in its
+version. None comes in pages, and each lists every placeholder in its
 path as a required path parameter.
 
 =cut
@@ -100,42 +111,64 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a team succeeds with a 201 and a JSON body.
+Creating a team succeeds with a 201 and a JSON body. The deletions and
+removals succeed with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
-	my $endpoint = $class->endpoints->{'teams/create'};
-	is_deeply $endpoint->{success}, [ 201 ], 'teams/create success statuses';
-	is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ] }, 'teams/create media types';
+	my %success = (
+		'teams/create'                            => [ 201, [ 'application/json' ] ],
+		'teams/delete-in-org'                     => [ 204, [] ],
+		'teams/delete-legacy'                     => [ 204, [] ],
+		'teams/remove-member-legacy'              => [ 204, [] ],
+		'teams/remove-membership-for-user-in-org' => [ 204, [] ],
+		'teams/remove-membership-for-user-legacy' => [ 204, [] ],
+		'teams/remove-repo-in-org'                => [ 204, [] ],
+		'teams/remove-repo-legacy'                => [ 204, [] ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		my( $status, $media_types ) = $success{$id}->@*;
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, [ $status ], "$id success statuses";
+		is_deeply $endpoint->{media_types}, { $status => $media_types }, "$id media types";
+		}
 	};
 
 =item * body parameters
 
 Creating a team sends its settings in the body, and requires only
-C<name>.
+C<name>. The deletions and removals send no body.
 
 =cut
 
 subtest 'body parameters' => sub {
+	my %body = (
+		'teams/create' => [ qw(name description maintainers repo_names privacy notification_setting parent_team_id parent_team_slug) ],
+		);
+
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply
+			[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@* ],
+			$body{$id} // [],
+			"$id body parameters";
+		}
+
 	my @body = grep { $_->{in} eq 'body' } $class->endpoints->{'teams/create'}{parameters}->@*;
-
-	is_deeply
-		[ map { $_->{name} } @body ],
-		[ qw(name description maintainers repo_names privacy notification_setting parent_team_id parent_team_slug) ],
-		'teams/create body parameters';
-
 	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(name) ], 'teams/create required body parameters';
 	};
 
 =item * scopes
 
-GitHub names no scope for creating a team.
+GitHub names no scope for any implemented operation.
 
 =cut
 
 subtest 'scopes' => sub {
-	is_deeply $class->endpoints->{'teams/create'}{scopes}, [], 'teams/create scopes';
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{scopes}, [], "$id scopes";
+		}
 	};
 
 =item * stubs
@@ -150,7 +183,7 @@ which adds that key to the entry.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 31, 'has 31 stubs';
+	is scalar @stubs, 24, 'has 24 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -226,8 +259,9 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating a team in an organization that doesn't exist
-gets a 404, and changes nothing.
+With the token, creating a team in an organization that doesn't exist,
+and deleting a team, removing a member, or removing a repository in
+one, gets a 404, and changes nothing.
 
 =cut
 
@@ -238,7 +272,22 @@ subtest 'authenticated' => sub {
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
 		->can_call_ok( 'teams_create' )
-		->call_ok( teams_create => org => $missing_org, name => 'ghojo-no-such-team' )
+		->call_ok( teams_create => org => $missing_org, name => $missing_team )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'teams_delete_in_org' )
+		->call_ok( teams_delete_in_org => org => $missing_org, team_slug => $missing_team )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'teams_remove_membership_for_user_in_org' )
+		->call_ok( teams_remove_membership_for_user_in_org => org => $missing_org, team_slug => $missing_team, username => $missing_user )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'teams_remove_repo_in_org' )
+		->call_ok( teams_remove_repo_in_org => org => $missing_org, team_slug => $missing_team, owner => 'briandfoy', repo => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

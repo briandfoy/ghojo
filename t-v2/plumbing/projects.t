@@ -46,6 +46,8 @@ my %implemented = (
 	'projects/create-draft-item-for-org'                => [ 'POST /orgs/{org}/projectsV2/{project_number}/drafts',      'Ghojo::Type::Project::Item' ],
 	'projects/create-view-for-org'                      => [ 'POST /orgs/{org}/projectsV2/{project_number}/views',       'Ghojo::Type::Project::View' ],
 	'projects/create-view-for-user'                     => [ 'POST /users/{user_id}/projectsV2/{project_number}/views',  'Ghojo::Type::Project::View' ],
+	'projects/delete-item-for-org'                      => [ 'DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}',       undef ],
+	'projects/delete-item-for-user'                     => [ 'DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -85,12 +87,13 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the eight implemented operations has its method and path,
-every key of a full entry, the type it returns, and a C<projects> doc
-link pinned to the API version. It lists each placeholder in its path
-as a required path parameter, and every parameter goes in the path or
-the body. Only adding an organization field and adding an item have
-C<one_of>, which adds that key to the entry.
+Each of the ten implemented operations has its method and path,
+every key of a full entry, the type it returns (if any), and a
+C<projects> doc link pinned to the API version. It lists each
+placeholder in its path as a required path parameter, in placeholder
+order, and every parameter goes in the path or the body. Only adding
+an organization field and adding an item have C<one_of>, which adds
+that key to the entry.
 
 =cut
 
@@ -102,7 +105,7 @@ subtest 'implemented' => sub {
 		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $one_of{$id} ? 'one_of' : () ) ], "$id has every key";
 		is_deeply $endpoint->{one_of}, $one_of{$id}, "$id one_of";
-		is $endpoint->{returns}, $returns, "$id returns $returns";
+		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/projects/\w+\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -126,7 +129,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 18, 'has 18 stubs';
+	is scalar @stubs, 16, 'has 16 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -179,23 +182,32 @@ subtest 'cursor paging' => sub {
 
 =item * success
 
-Each implemented operation succeeds with a 201 that holds JSON, or a
-304 with no body.
+Each implemented operation that adds something succeeds with a 201
+that holds JSON, or a 304 with no body. Deleting an item succeeds with
+a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
+	my %deletes = map { $_ => 1 } qw(projects/delete-item-for-org projects/delete-item-for-user);
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
-		is_deeply $endpoint->{success}, [ 201, 304 ], "$id succeeds with 201 or 304";
-		is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ], 304 => [] }, "$id media types";
+		if( $deletes{$id} ) {
+			is_deeply $endpoint->{success}, [ 204 ], "$id succeeds with 204";
+			is_deeply $endpoint->{media_types}, { 204 => [] }, "$id media types";
+			}
+		else {
+			is_deeply $endpoint->{success}, [ 201, 304 ], "$id succeeds with 201 or 304";
+			is_deeply $endpoint->{media_types}, { 201 => [ 'application/json' ], 304 => [] }, "$id media types";
+			}
 		}
 	};
 
 =item * body parameters
 
 Each implemented operation lists what goes in its body, and requires
-the values GitHub requires.
+the values GitHub requires. Deleting an item sends no body.
 
 =cut
 
@@ -209,6 +221,8 @@ subtest 'body parameters' => sub {
 		'projects/create-draft-item-for-org'                => [ qw(title body) ],
 		'projects/create-view-for-org'                      => [ qw(name layout filter visible_fields sort_by group_by vertical_group_by) ],
 		'projects/create-view-for-user'                     => [ qw(name layout filter visible_fields sort_by group_by vertical_group_by) ],
+		'projects/delete-item-for-org'                      => [],
+		'projects/delete-item-for-user'                     => [],
 		);
 
 	my %required = (
@@ -220,6 +234,8 @@ subtest 'body parameters' => sub {
 		'projects/create-draft-item-for-org'                => [ qw(title) ],
 		'projects/create-view-for-org'                      => [ qw(name layout) ],
 		'projects/create-view-for-user'                     => [ qw(name layout) ],
+		'projects/delete-item-for-org'                      => [],
+		'projects/delete-item-for-user'                     => [],
 		);
 
 	foreach my $id ( sort keys %implemented ) {
@@ -312,7 +328,8 @@ subtest 'validation' => sub {
 =item * authenticated
 
 With the token, Ghojo can't add a field, an item, a draft issue or a
-view to a project of an organization or a user that doesn't exist.
+view to a project of an organization or a user that doesn't exist, or
+delete an item from one.
 
 =cut
 
@@ -360,6 +377,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'projects_create_view_for_user' )
 		->call_ok( projects_create_view_for_user => user_id => $missing_user_id, project_number => 1, name => 'Board', layout => 'board' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'projects_delete_item_for_org' )
+		->call_ok( projects_delete_item_for_org => org => $missing_org, project_number => 1, item_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'projects_delete_item_for_user' )
+		->call_ok( projects_delete_item_for_user => username => $missing_user, project_number => 1, item_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

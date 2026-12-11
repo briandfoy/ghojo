@@ -33,25 +33,6 @@ can have.
 
 =over 4
 
-=item * migrations_start_for_authenticated_user( repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
-
-Start a migration of the token user's repositories. GitHub makes the
-archive later.
-
-=item * migrations_start_for_org( org => ORG, repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
-
-Start a migration of an organization's repositories. GitHub makes the
-archive later.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
 =item * migrations_cancel_import( owner => OWNER, repo => REPO )
 
 Cancel a source import. GitHub has deprecated this.
@@ -63,6 +44,33 @@ Delete one of the token user's migration archives.
 =item * migrations_delete_archive_for_org( org => ORG, migration_id => ID )
 
 Delete an organization migration's archive.
+
+=item * migrations_start_for_authenticated_user( repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
+
+Start a migration of the token user's repositories. GitHub makes the
+archive later.
+
+=item * migrations_start_for_org( org => ORG, repositories => ARRAY_REF [, lock_repositories => BOOLEAN, exclude_metadata => BOOLEAN, exclude_git_data => BOOLEAN, exclude_attachments => BOOLEAN, exclude_releases => BOOLEAN, exclude_owner_projects => BOOLEAN, org_metadata_only => BOOLEAN, exclude => ARRAY_REF ] )
+
+Start a migration of an organization's repositories. GitHub makes the
+archive later.
+
+=item * migrations_unlock_repo_for_authenticated_user( migration_id => ID, repo_name => NAME )
+
+Unlock one of the token user's repositories locked for a migration.
+
+=item * migrations_unlock_repo_for_org( org => ORG, migration_id => ID, repo_name => NAME )
+
+Unlock an organization repository locked for a migration.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * migrations_download_archive_for_org( org => ORG, migration_id => ID )
 
@@ -123,14 +131,6 @@ has deprecated this.
 =item * migrations_start_import( owner => OWNER, repo => REPO, vcs_url => URL [, vcs => VCS, vcs_username => USERNAME, vcs_password => PASSWORD, tfvc_project => PROJECT ] )
 
 Start a source import. GitHub has deprecated this.
-
-=item * migrations_unlock_repo_for_authenticated_user( migration_id => ID, repo_name => NAME )
-
-Unlock one of the token user's repositories locked for a migration.
-
-=item * migrations_unlock_repo_for_org( org => ORG, migration_id => ID, repo_name => NAME )
-
-Unlock an organization repository locked for a migration.
 
 =item * migrations_update_import( owner => OWNER, repo => REPO [, vcs_username => USERNAME, vcs_password => PASSWORD, vcs => VCS, tfvc_project => PROJECT ] )
 

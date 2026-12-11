@@ -9,7 +9,8 @@ migrations.t - test Ghojo::Plumbing::Migrations
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Migrations>,
-then start a migration for an organization that doesn't exist.
+then start a migration, delete an archive and unlock a repository
+where none of them exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -31,13 +32,27 @@ use Local::Test::Ghojo;
 
 my $class = 'Ghojo::Plumbing::Migrations';
 
-my $missing_org = 'ghojo-no-such-org';
+my $missing_org  = 'ghojo-no-such-org';
+my $missing_repo = 'ghojo-no-such-repo';
 
 my $migration = 'Ghojo::Type::Migration';
 
 my %implemented = (
-	'migrations/start-for-authenticated-user' => [ 'POST /user/migrations', $migration ],
-	'migrations/start-for-org'                => [ 'POST /orgs/{org}/migrations', $migration ],
+	'migrations/cancel-import'                         => [ 'DELETE /repos/{owner}/{repo}/import', undef ],
+	'migrations/delete-archive-for-authenticated-user' => [ 'DELETE /user/migrations/{migration_id}/archive', undef ],
+	'migrations/delete-archive-for-org'                => [ 'DELETE /orgs/{org}/migrations/{migration_id}/archive', undef ],
+	'migrations/start-for-authenticated-user'          => [ 'POST /user/migrations', $migration ],
+	'migrations/start-for-org'                         => [ 'POST /orgs/{org}/migrations', $migration ],
+	'migrations/unlock-repo-for-authenticated-user'    => [ 'DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
+	'migrations/unlock-repo-for-org'                   => [ 'DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock', undef ],
+	);
+
+my @deletes = qw(
+	migrations/cancel-import
+	migrations/delete-archive-for-authenticated-user
+	migrations/delete-archive-for-org
+	migrations/unlock-repo-for-authenticated-user
+	migrations/unlock-repo-for-org
 	);
 
 my @start_body = qw(lock_repositories exclude_metadata exclude_git_data exclude_attachments exclude_releases exclude_owner_projects org_metadata_only exclude);
@@ -73,7 +88,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 2 implemented operations has its method and path, every
+Each of the 7 implemented operations has its method and path, every
 key of a full entry, what it returns, and a C<migrations> doc link
 pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
@@ -101,29 +116,44 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Starting a migration succeeds with a 201. Starting one for the token
-user may also answer 304 with no body.
+Starting a migration succeeds with a 201. Canceling an import,
+deleting an archive and unlocking a repository succeed with a 204 and
+no body. The token user's operations may also answer 304 with no body.
 
 =cut
 
 subtest 'success' => sub {
 	my %success = (
-		'migrations/start-for-authenticated-user' => [ 201, 304 ],
-		'migrations/start-for-org'                => [ 201 ],
+		'migrations/cancel-import'                         => [ 204 ],
+		'migrations/delete-archive-for-authenticated-user' => [ 204, 304 ],
+		'migrations/delete-archive-for-org'                => [ 204 ],
+		'migrations/start-for-authenticated-user'          => [ 201, 304 ],
+		'migrations/start-for-org'                         => [ 201 ],
+		'migrations/unlock-repo-for-authenticated-user'    => [ 204, 304 ],
+		'migrations/unlock-repo-for-org'                   => [ 204 ],
+		);
+
+	my %media_types = (
+		'migrations/cancel-import'                         => { 204 => [] },
+		'migrations/delete-archive-for-authenticated-user' => { 204 => [], 304 => [] },
+		'migrations/delete-archive-for-org'                => { 204 => [] },
+		'migrations/start-for-authenticated-user'          => { 201 => [ 'application/json' ], 304 => [] },
+		'migrations/start-for-org'                         => { 201 => [ 'application/json' ] },
+		'migrations/unlock-repo-for-authenticated-user'    => { 204 => [], 304 => [] },
+		'migrations/unlock-repo-for-org'                   => { 204 => [] },
 		);
 
 	foreach my $id ( sort keys %success ) {
 		is_deeply $class->endpoints->{$id}{success}, $success{$id}, "$id success statuses";
-		is_deeply $class->endpoints->{$id}{media_types}{201}, [ 'application/json' ], "$id 201 is JSON";
+		is_deeply $class->endpoints->{$id}{media_types}, $media_types{$id}, "$id media types";
 		}
-
-	is_deeply $class->endpoints->{'migrations/start-for-authenticated-user'}{media_types}{304}, [], 'migrations/start-for-authenticated-user 304 has no media type';
 	};
 
 =item * body parameters
 
 Starting a migration requires C<repositories> in the body and takes
-eight optional settings.
+eight optional settings. Canceling an import, deleting an archive and
+unlocking a repository take no body.
 
 =cut
 
@@ -138,12 +168,16 @@ subtest 'body parameters' => sub {
 		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
 		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ 'repositories' ], "$id requires repositories";
 		}
+
+	foreach my $id ( @deletes ) {
+		is_deeply [ grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@* ], [], "$id has no body parameters";
+		}
 	};
 
 =item * scopes
 
-GitHub names no scope for either implemented operation, so neither
-lists one.
+GitHub names no scope for any implemented operation, so none lists
+one.
 
 =cut
 
@@ -163,7 +197,7 @@ placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 20, 'has 20 stubs';
+	is scalar @stubs, 15, 'has 15 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -246,9 +280,14 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, starting a migration for an organization that doesn't
-exist gets a 404, and changes nothing. Starting one for the token user
-has no target that doesn't exist, so it isn't sent.
+With the token, starting a migration, deleting an archive and
+unlocking a repository for an organization that doesn't exist each get
+a 404, as does canceling an import into a repository that doesn't
+exist. Deleting an archive and unlocking a repository for the token
+user use migration 0, which can't exist because GitHub's ids start at
+1, and the unlock names a repository that doesn't exist; each gets a
+404. None of them changes anything. Starting a migration for the token
+user has no target that doesn't exist, so it isn't sent.
 
 =cut
 
@@ -260,7 +299,32 @@ subtest 'authenticated' => sub {
 		->ghojo_ok
 
 		->can_call_ok( 'migrations_start_for_org' )
-		->call_ok( migrations_start_for_org => org => $missing_org, repositories => [ "$missing_org/ghojo-no-such-repo" ] )
+		->call_ok( migrations_start_for_org => org => $missing_org, repositories => [ "$missing_org/$missing_repo" ] )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_cancel_import' )
+		->call_ok( migrations_cancel_import => owner => 'briandfoy', repo => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_delete_archive_for_org' )
+		->call_ok( migrations_delete_archive_for_org => org => $missing_org, migration_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_unlock_repo_for_org' )
+		->call_ok( migrations_unlock_repo_for_org => org => $missing_org, migration_id => 1, repo_name => $missing_repo )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_delete_archive_for_authenticated_user' )
+		->call_ok( migrations_delete_archive_for_authenticated_user => migration_id => 0 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'migrations_unlock_repo_for_authenticated_user' )
+		->call_ok( migrations_unlock_repo_for_authenticated_user => migration_id => 0, repo_name => $missing_repo )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

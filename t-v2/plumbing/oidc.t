@@ -35,8 +35,10 @@ my $missing_enterprise = 'ghojo-no-such-enterprise';
 my $missing_org        = 'ghojo-no-such-org';
 
 my %implemented = (
-	'oidc/create-oidc-custom-property-inclusion-for-enterprise' => 'POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo',
-	'oidc/create-oidc-custom-property-inclusion-for-org'        => 'POST /orgs/{org}/actions/oidc/customization/properties/repo',
+	'oidc/create-oidc-custom-property-inclusion-for-enterprise' => [ 'POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo',                          'Ghojo::Type::Oidc::CustomPropertyInclusion' ],
+	'oidc/create-oidc-custom-property-inclusion-for-org'        => [ 'POST /orgs/{org}/actions/oidc/customization/properties/repo',                                        'Ghojo::Type::Oidc::CustomPropertyInclusion' ],
+	'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [ 'DELETE /enterprises/{enterprise}/actions/oidc/customization/properties/repo/{custom_property_name}', undef ],
+	'oidc/delete-oidc-custom-property-inclusion-for-org'        => [ 'DELETE /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}',               undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -70,21 +72,23 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 2 implemented operations has its method and path, every
+Each of the 4 implemented operations has its method and path, every
 key of a full entry, and an C<actions/oidc> doc link pinned to the API
-version. It returns a L<Ghojo::Type::Oidc::CustomPropertyInclusion>,
-doesn't come in pages, and lists each placeholder in its path as a
-required path parameter.
+version. Creating an inclusion returns a
+L<Ghojo::Type::Oidc::CustomPropertyInclusion>, and deleting one
+returns no type. None comes in pages, and each lists each placeholder
+in its path as a required path parameter.
 
 =cut
 
 subtest 'implemented' => sub {
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
+		my( $method_path, $returns ) = $implemented{$id}->@*;
 
-		is "$endpoint->{method} $endpoint->{path}", $implemented{$id}, "$id method and path";
+		is "$endpoint->{method} $endpoint->{path}", $method_path, "$id method and path";
 		is_deeply [ sort keys $endpoint->%* ], \@entry_keys, "$id has every key";
-		is $endpoint->{returns}, 'Ghojo::Type::Oidc::CustomPropertyInclusion', "$id returns";
+		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/actions/oidc\?apiVersion=2026-03-10#}, "$id docs";
 
@@ -98,36 +102,51 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Each implemented operation succeeds with a 201 and a JSON body.
+Creating an inclusion succeeds with a 201 and a JSON body. Deleting
+one succeeds with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
+	my %media_types = (
+		'oidc/create-oidc-custom-property-inclusion-for-enterprise' => { 201 => [ 'application/json' ] },
+		'oidc/create-oidc-custom-property-inclusion-for-org'        => { 201 => [ 'application/json' ] },
+		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => { 204 => [] },
+		'oidc/delete-oidc-custom-property-inclusion-for-org'        => { 204 => [] },
+		);
+
 	foreach my $id ( sort keys %implemented ) {
-		is_deeply $class->endpoints->{$id}{success}, [ 201 ], "$id success statuses";
-		is_deeply $class->endpoints->{$id}{media_types}{201}, [ 'application/json' ], "$id 201 media type";
+		is_deeply $class->endpoints->{$id}{success}, [ keys $media_types{$id}->%* ], "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}, $media_types{$id}, "$id media types";
 		}
 	};
 
 =item * body parameters
 
-Each implemented operation requires C<custom_property_name> in the
-body.
+Creating an inclusion requires C<custom_property_name> in the body.
+Deleting one sends no body; C<custom_property_name> goes in the path.
 
 =cut
 
 subtest 'body parameters' => sub {
+	my %body = (
+		'oidc/create-oidc-custom-property-inclusion-for-enterprise' => [ qw(custom_property_name) ],
+		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ qw(custom_property_name) ],
+		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [],
+		'oidc/delete-oidc-custom-property-inclusion-for-org'        => [],
+		);
+
 	foreach my $id ( sort keys %implemented ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], [ qw(custom_property_name) ], "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [ qw(custom_property_name) ], "$id required body parameters";
+		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $body{$id}, "$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-The enterprise operation needs C<admin:enterprise>, and the
-organization one needs C<admin:org>.
+The enterprise operations need C<admin:enterprise>, and the
+organization ones need C<admin:org>.
 
 =cut
 
@@ -135,6 +154,8 @@ subtest 'scopes' => sub {
 	my %scopes = (
 		'oidc/create-oidc-custom-property-inclusion-for-enterprise' => [ 'admin:enterprise' ],
 		'oidc/create-oidc-custom-property-inclusion-for-org'        => [ 'admin:org' ],
+		'oidc/delete-oidc-custom-property-inclusion-for-enterprise' => [ 'admin:enterprise' ],
+		'oidc/delete-oidc-custom-property-inclusion-for-org'        => [ 'admin:org' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -152,7 +173,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 6, 'has 6 stubs';
+	is scalar @stubs, 4, 'has 4 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -209,8 +230,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating an inclusion for an enterprise or an
-organization that doesn't exist gets a 404, and changes nothing.
+With the token, creating or deleting an inclusion for an enterprise
+or an organization that doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -228,6 +249,16 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'oidc_create_oidc_custom_property_inclusion_for_org' )
 		->call_ok( oidc_create_oidc_custom_property_inclusion_for_org => org => $missing_org, custom_property_name => 'environment' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'oidc_delete_oidc_custom_property_inclusion_for_enterprise' )
+		->call_ok( oidc_delete_oidc_custom_property_inclusion_for_enterprise => enterprise => $missing_enterprise, custom_property_name => 'environment' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'oidc_delete_oidc_custom_property_inclusion_for_org' )
+		->call_ok( oidc_delete_oidc_custom_property_inclusion_for_org => org => $missing_org, custom_property_name => 'environment' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

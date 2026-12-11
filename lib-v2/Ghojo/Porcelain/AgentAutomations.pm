@@ -49,6 +49,20 @@ Ask GitHub to run an automation. GitHub runs it later; the success
 holds a L<Ghojo::Type::Repository::Automation::RunResult> with the ID
 of the task GitHub will create, which may not exist yet.
 
+=item * agent_automations_delete_repo_automation( owner => OWNER, repo => REPO, automation_id => ID )
+
+Delete an automation. This response returns no message body.
+
+=item * agent_automations_delete_repo_automation_tag( owner => OWNER, repo => REPO, tag_id => ID, expected_tag_version => VERSION )
+
+Delete an automation tag, without deleting its automations. This
+response returns no message body.
+
+=item * agent_automations_detach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
+
+Remove an automation from a tag, and get the automation's remaining
+tags as a L<Ghojo::Type::Repository::Automation::TagMembership>.
+
 =back
 
 =head2 Stubs
@@ -61,18 +75,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * agent_automations_attach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
 
 Add an automation to a tag.
-
-=item * agent_automations_delete_repo_automation( owner => OWNER, repo => REPO, automation_id => ID )
-
-Delete an automation.
-
-=item * agent_automations_delete_repo_automation_tag( owner => OWNER, repo => REPO, tag_id => ID, expected_tag_version => VERSION )
-
-Delete an automation tag.
-
-=item * agent_automations_detach_automation_tag( owner => OWNER, repo => REPO, automation_id => ID, tag_id => ID, expected_tag_membership_version => VERSION )
-
-Remove an automation from a tag.
 
 =item * agent_automations_edit_repo_automation( owner => OWNER, repo => REPO, automation_id => ID [, name => NAME, enabled => BOOLEAN, require_actor_write_permission => BOOLEAN, continuous_history => BOOLEAN, model => MODEL, reasoning_effort => EFFORT, triggers => HASH_REF, prompt => TEXT, tools => ARRAY_REF ] )
 

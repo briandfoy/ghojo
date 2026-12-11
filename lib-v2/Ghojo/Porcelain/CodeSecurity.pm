@@ -55,6 +55,21 @@ new L<Ghojo::Type::CodeSecurity::Configuration>.
 Create a code security configuration in an enterprise, and get the new
 L<Ghojo::Type::CodeSecurity::Configuration>.
 
+=item * code_security_delete_configuration( org => ORG, configuration_id => ID )
+
+Delete a code security configuration from an organization. A success
+holds nothing.
+
+=item * code_security_delete_configuration_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID )
+
+Delete a code security configuration from an enterprise. A success
+holds nothing.
+
+=item * code_security_detach_configuration( org => ORG, selected_repository_ids => ARRAY_REF )
+
+Detach the code security configurations from some repositories. A
+success holds nothing.
+
 =back
 
 =head2 Stubs
@@ -63,18 +78,6 @@ Ghojo doesn't implement these methods yet. Each returns a failure with
 L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
-
-=item * code_security_delete_configuration( org => ORG, configuration_id => ID )
-
-Delete a code security configuration from an organization.
-
-=item * code_security_delete_configuration_for_enterprise( enterprise => ENTERPRISE, configuration_id => ID )
-
-Delete a code security configuration from an enterprise.
-
-=item * code_security_detach_configuration( org => ORG, selected_repository_ids => ARRAY_REF )
-
-Detach the code security configurations from some repositories.
 
 =item * code_security_get_configuration( org => ORG, configuration_id => ID )
 

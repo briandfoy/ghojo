@@ -89,7 +89,6 @@ my %Endpoints = (
 	'agent-automations/delete-repo-automation' => {
 		method      => 'DELETE',
 		path        => '/agents/repos/{owner}/{repo}/automations/{automation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string', required => true },
 			{ name => 'repo',          in => 'path', type => 'string', required => true },
@@ -107,7 +106,6 @@ my %Endpoints = (
 	'agent-automations/delete-repo-automation-tag' => {
 		method      => 'DELETE',
 		path        => '/agents/repos/{owner}/{repo}/automation-tags/{tag_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                in => 'path',  type => 'string', required => true },
 			{ name => 'repo',                 in => 'path',  type => 'string', required => true },
@@ -126,7 +124,6 @@ my %Endpoints = (
 	'agent-automations/detach-automation-tag' => {
 		method      => 'DELETE',
 		path        => '/agents/repos/{owner}/{repo}/automations/{automation_id}/tags/{tag_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                           in => 'path',  type => 'string', required => true },
 			{ name => 'repo',                            in => 'path',  type => 'string', required => true },
@@ -542,17 +539,18 @@ L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=20
 =item * agent-automations/delete-repo-automation
 
 C<DELETE /agents/repos/{owner}/{repo}/automations/{automation_id}>.
-Delete an automation. This response returns no message body. Not
-implemented yet.
+Delete an automation. It requires the C<owner>, C<repo>, and
+C<automation_id>. This response returns no message body.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#delete-an-automation>
 
 =item * agent-automations/delete-repo-automation-tag
 
 C<DELETE /agents/repos/{owner}/{repo}/automation-tags/{tag_id}>.
-Delete an automation tag, without deleting its automations. It takes
-the C<expected_tag_version> from the tag as last read. This response
-returns no message body. Not implemented yet.
+Delete an automation tag, without deleting its automations. It
+requires the C<owner>, C<repo>, and C<tag_id>, and the
+C<expected_tag_version> from the tag as last read. This response
+returns no message body.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#delete-an-automation-tag-in-a-repository>
 
@@ -560,10 +558,10 @@ L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=20
 
 C<DELETE /agents/repos/{owner}/{repo}/automations/{automation_id}/tags/{tag_id}>.
 Remove an automation from a tag, without deleting the automation. It
-takes the C<expected_tag_membership_version> from the automation as
-last read, and returns the automation's remaining tags as a
-L<Ghojo::Type::Repository::Automation::TagMembership>. Not implemented
-yet.
+requires the C<owner>, C<repo>, C<automation_id>, and C<tag_id>, and
+the C<expected_tag_membership_version> from the automation as last
+read. A success holds the automation's remaining tags as a
+L<Ghojo::Type::Repository::Automation::TagMembership>.
 
 L<https://docs.github.com/rest/agent-automations/agent-automations?apiVersion=2026-03-10#detach-an-automation-tag>
 

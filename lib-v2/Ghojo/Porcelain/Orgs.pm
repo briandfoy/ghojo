@@ -261,15 +261,41 @@ C<subject_digests> or C<attestation_ids>, not both; with neither or
 both, the result is a failure with L<Ghojo::Error::Validation> and
 nothing is sent.
 
+=item * orgs_delete_attestations_by_id( org => ORG, attestation_id => ID )
+
+Delete one of ORG's artifact attestations by ID.
+
+=item * orgs_delete_attestations_by_subject_digest( org => ORG, subject_digest => DIGEST )
+
+Delete ORG's artifact attestations for a subject digest.
+
+=item * orgs_delete_issue_field( org => ORG, issue_field_id => ID )
+
+Delete one of ORG's issue fields.
+
 =item * orgs_delete_issue_type( org => ORG, issue_type_id => ID )
 
 Delete one of ORG's issue types.
+
+=item * orgs_delete_webhook( org => ORG, hook_id => ID )
+
+Delete one of ORG's webhooks.
+
+=item * orgs_disable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
+
+Take the repository out of ORG's selected repositories for immutable
+releases.
 
 =item * orgs_enable_or_disable_security_product_on_all_org_repos( org => ORG, security_product => PRODUCT, enablement => ENABLEMENT [, query_suite => SUITE ] )
 
 Turn a security feature on or off for every eligible repository in
 ORG. GitHub starts the change and finishes it later. GitHub has
 deprecated this in favor of code security configurations.
+
+=item * orgs_external_properties_for_repos_delete_organization_values( org => ORG, property_name => NAME )
+
+Remove one external custom property's values from all of ORG's
+repositories.
 
 =item * orgs_ping_webhook( org => ORG, hook_id => ID )
 
@@ -384,26 +410,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 List the custom property values of an organization's repositories.
 
-=item * orgs_delete_attestations_by_id( org => ORG, attestation_id => ID )
-
-Delete an organization's artifact attestation by ID.
-
-=item * orgs_delete_attestations_by_subject_digest( org => ORG, subject_digest => DIGEST )
-
-Delete an organization's artifact attestations for a subject digest.
-
-=item * orgs_delete_issue_field( org => ORG, issue_field_id => ID )
-
-Delete one of an organization's issue fields.
-
-=item * orgs_delete_webhook( org => ORG, hook_id => ID )
-
-Delete an organization webhook.
-
-=item * orgs_disable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
-
-Take a repository out of an organization's immutable releases.
-
 =item * orgs_enable_selected_repository_immutable_releases_organization( org => ORG, repository_id => ID )
 
 Add a repository to an organization's immutable releases.
@@ -416,11 +422,6 @@ Set external custom property values on an organization's repositories.
 
 Set one external custom property's values across an organization's
 repositories.
-
-=item * orgs_external_properties_for_repos_delete_organization_values( org => ORG, property_name => NAME )
-
-Remove one external custom property's values from all of an
-organization's repositories.
 
 =item * orgs_external_properties_for_repos_get_organization_app_installations( org => ORG )
 

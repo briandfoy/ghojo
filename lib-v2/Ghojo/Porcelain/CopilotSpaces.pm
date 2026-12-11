@@ -57,15 +57,6 @@ Attach a resource to an organization's Copilot Space.
 
 Attach a resource to a user's Copilot Space.
 
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
 =item * copilot_spaces_delete_for_org( org => ORG, space_number => NUMBER )
 
 Delete an organization's Copilot Space.
@@ -81,6 +72,23 @@ Remove a resource from an organization's Copilot Space.
 =item * copilot_spaces_delete_resource_for_user( username => USERNAME, space_number => NUMBER, space_resource_id => ID )
 
 Remove a resource from a user's Copilot Space.
+
+=item * copilot_spaces_remove_collaborator_for_org( org => ORG, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER )
+
+Remove a user or team from an organization's Copilot Space.
+
+=item * copilot_spaces_remove_collaborator_for_user( username => USERNAME, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER )
+
+Remove a user from a user's Copilot Space.
+
+=back
+
+=head2 Stubs
+
+Ghojo doesn't implement these methods yet. Each returns a failure with
+L<Ghojo::Error::NoMethod> and sends nothing.
+
+=over 4
 
 =item * copilot_spaces_get_for_org( org => ORG, space_number => NUMBER )
 
@@ -121,14 +129,6 @@ List the resources attached to an organization's Copilot Space.
 =item * copilot_spaces_list_resources_for_user( username => USERNAME, space_number => NUMBER )
 
 List the resources attached to a user's Copilot Space.
-
-=item * copilot_spaces_remove_collaborator_for_org( org => ORG, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER )
-
-Remove a user or team from an organization's Copilot Space.
-
-=item * copilot_spaces_remove_collaborator_for_user( username => USERNAME, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER )
-
-Remove a user from a user's Copilot Space.
 
 =item * copilot_spaces_update_collaborator_for_org( org => ORG, space_number => NUMBER, actor_type => TYPE, actor_identifier => IDENTIFIER, role => ROLE )
 

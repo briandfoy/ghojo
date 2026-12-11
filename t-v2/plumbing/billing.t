@@ -9,7 +9,7 @@ billing.t - test Ghojo::Plumbing::Billing
 =head1 DESCRIPTION
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Billing>,
-then send the implemented operation to an organization that doesn't
+then send each implemented operation to an organization that doesn't
 exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
@@ -34,8 +34,11 @@ my $class = 'Ghojo::Plumbing::Billing';
 
 my $missing_org = 'ghojo-no-such-org';
 
+my $missing_budget = '2066deda-923f-43f9-88d2-62395a28c0e9';
+
 my %implemented = (
 	'billing/create-organization-budget' => [ 'POST /organizations/{org}/settings/billing/budgets', 'Ghojo::Type::Billing::CreateBudget' ],
+	'billing/delete-budget-org'          => [ 'DELETE /organizations/{org}/settings/billing/budgets/{budget_id}', 'Ghojo::Type::Billing::DeleteBudget' ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -69,9 +72,9 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-The implemented operation has its method and path, every key of a full
-entry, what it returns, and a C<billing/budgets> doc link pinned to
-the API version. It doesn't come in pages, and it lists each
+Each of the 2 implemented operations has its method and path, every
+key of a full entry, what it returns, and a C<billing/budgets> doc link
+pinned to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter.
 
 =cut
@@ -97,18 +100,22 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Creating a budget succeeds with a 200.
+Creating a budget and deleting one each succeed with a 200 and a
+JSON body.
 
 =cut
 
 subtest 'success' => sub {
-	is_deeply $class->endpoints->{'billing/create-organization-budget'}{success}, [ 200 ], 'billing/create-organization-budget success statuses';
+	foreach my $id ( sort keys %implemented ) {
+		is_deeply $class->endpoints->{$id}{success}, [ 200 ], "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}, { 200 => [ 'application/json' ] }, "$id media types";
+		}
 	};
 
 =item * body parameters
 
 Creating a budget can send nine values in the body, and requires none
-of them.
+of them. Deleting a budget sends no body.
 
 =cut
 
@@ -119,11 +126,16 @@ subtest 'body parameters' => sub {
 		[ qw(budget_amount prevent_further_usage budget_alerting budget_scope budget_entity_name budget_type budget_product_sku user expires_at) ],
 		'billing/create-organization-budget body parameters';
 	is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], [], 'billing/create-organization-budget requires no body parameters';
+
+	is_deeply
+		[ map { $_->{name} } grep { $_->{in} eq 'body' } $class->endpoints->{'billing/delete-budget-org'}{parameters}->@* ],
+		[],
+		'billing/delete-budget-org body parameters';
 	};
 
 =item * scopes
 
-GitHub names no scope for the implemented operation.
+GitHub names no scope for either implemented operation.
 
 =cut
 
@@ -143,7 +155,7 @@ placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 12, 'has 12 stubs';
+	is scalar @stubs, 11, 'has 11 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -195,7 +207,7 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( billing_get_budget_org => org => 'ghojo-test', budget_id => '2066deda-923f-43f9-88d2-62395a28c0e9' )
+		->call_ok( billing_get_budget_org => org => 'ghojo-test', budget_id => $missing_budget )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
@@ -220,8 +232,8 @@ subtest 'missing values' => sub {
 
 =item * authenticated
 
-With the token, creating a budget for an organization that doesn't
-exist gets a 404, and changes nothing.
+With the token, creating or deleting a budget for an organization that
+doesn't exist gets a 404, and changes nothing.
 
 =cut
 
@@ -231,8 +243,14 @@ subtest 'authenticated' => sub {
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
+
 		->can_call_ok( 'billing_create_organization_budget' )
 		->call_ok( billing_create_organization_budget => org => $missing_org, budget_amount => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'billing_delete_budget_org' )
+		->call_ok( billing_delete_budget_org => org => $missing_org, budget_id => $missing_budget )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

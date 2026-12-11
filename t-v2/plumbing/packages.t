@@ -9,8 +9,8 @@ packages.t - test Ghojo::Plumbing::Packages
 =head1 DESCRIPTION
 
 These tests check the endpoint table in
-L<Ghojo::Plumbing::Packages>, then ask GitHub to restore packages that
-don't exist.
+L<Ghojo::Plumbing::Packages>, then ask GitHub to delete and restore
+packages that don't exist.
 
 The tests that ask GitHub change nothing. The authenticated ones use
 the token from L<Local::TestUtils/api_token>, and fail if there is no
@@ -37,6 +37,12 @@ my $missing_user    = 'ghojo-no-such-user';
 my $missing_package = 'ghojo-no-such-package-' . time;
 
 my %implemented = (
+	'packages/delete-package-for-authenticated-user'          => 'DELETE /user/packages/{package_type}/{package_name}',
+	'packages/delete-package-for-org'                         => 'DELETE /orgs/{org}/packages/{package_type}/{package_name}',
+	'packages/delete-package-for-user'                        => 'DELETE /users/{username}/packages/{package_type}/{package_name}',
+	'packages/delete-package-version-for-authenticated-user'  => 'DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}',
+	'packages/delete-package-version-for-org'                 => 'DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}',
+	'packages/delete-package-version-for-user'                => 'DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}',
 	'packages/restore-package-for-authenticated-user'         => 'POST /user/packages/{package_type}/{package_name}/restore',
 	'packages/restore-package-for-org'                        => 'POST /orgs/{org}/packages/{package_type}/{package_name}/restore',
 	'packages/restore-package-for-user'                       => 'POST /users/{username}/packages/{package_type}/{package_name}/restore',
@@ -49,6 +55,21 @@ my %query = (
 	'packages/restore-package-for-authenticated-user' => [ qw(token) ],
 	'packages/restore-package-for-org'                => [ qw(token) ],
 	'packages/restore-package-for-user'               => [ qw(token) ],
+	);
+
+my %scopes = (
+	'packages/delete-package-for-authenticated-user'          => [ qw(read:packages delete:packages) ],
+	'packages/delete-package-for-org'                         => [ qw(read:packages delete:packages) ],
+	'packages/delete-package-for-user'                        => [ qw(read:packages delete:packages) ],
+	'packages/delete-package-version-for-authenticated-user'  => [ qw(read:packages delete:packages) ],
+	'packages/delete-package-version-for-org'                 => [ qw(read:packages delete:packages) ],
+	'packages/delete-package-version-for-user'                => [ qw(read:packages delete:packages) ],
+	'packages/restore-package-for-authenticated-user'         => [ qw(read:packages write:packages) ],
+	'packages/restore-package-for-org'                        => [ qw(read:packages write:packages) ],
+	'packages/restore-package-for-user'                       => [ qw(read:packages write:packages) ],
+	'packages/restore-package-version-for-authenticated-user' => [ qw(read:packages write:packages) ],
+	'packages/restore-package-version-for-org'                => [ qw(read:packages write:packages) ],
+	'packages/restore-package-version-for-user'               => [ qw(read:packages write:packages) ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -82,12 +103,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the six operations that restore a package or a package version
-has its method and path, every key of a full entry, returns nothing,
-doesn't come in pages, and has a C<packages> doc link pinned to the API
-version. It lists each placeholder in its path as a required path
-parameter. Restoring a whole package takes an optional C<token> in the
-query; restoring a version takes nothing in the query.
+Each of the twelve operations that delete or restore a package or a
+package version has its method and path, every key of a full entry,
+returns nothing, doesn't come in pages, and has a C<packages> doc link
+pinned to the API version. It lists each placeholder in its path as a
+required path parameter. Restoring a whole package takes an optional
+C<token> in the query; the others take nothing in the query.
 
 =cut
 
@@ -115,7 +136,7 @@ subtest 'implemented' => sub {
 
 =item * success
 
-Every restore succeeds with a 204 and no body.
+Every delete and restore succeeds with a 204 and no body.
 
 =cut
 
@@ -129,7 +150,7 @@ subtest 'success' => sub {
 
 =item * body parameters
 
-No restore sends a body.
+No delete or restore sends a body.
 
 =cut
 
@@ -144,13 +165,14 @@ subtest 'body parameters' => sub {
 
 =item * scopes
 
-Every restore needs C<read:packages> and C<write:packages>.
+Every delete needs C<read:packages> and C<delete:packages>. Every
+restore needs C<read:packages> and C<write:packages>.
 
 =cut
 
 subtest 'scopes' => sub {
 	foreach my $id ( sort keys %implemented ) {
-		is_deeply $class->endpoints->{$id}{scopes}, [ qw(read:packages write:packages) ], "$id scopes";
+		is_deeply $class->endpoints->{$id}{scopes}, $scopes{$id}, "$id scopes";
 		}
 	};
 
@@ -164,7 +186,7 @@ lists each placeholder in its path as a required path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 21, 'has 21 stubs';
+	is scalar @stubs, 15, 'has 15 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -234,8 +256,8 @@ subtest 'validation' => sub {
 
 =item * authenticated
 
-With the token, Ghojo can't restore a package, or a version of a
-package, that doesn't exist: not the token user's own, not in an
+With the token, Ghojo can't delete or restore a package, or a version
+of a package, that doesn't exist: not the token user's own, not in an
 organization that doesn't exist, and not of a user that doesn't exist.
 
 =cut
@@ -246,6 +268,36 @@ subtest 'authenticated' => sub {
 
 	Local::Test::Ghojo->new( { token => $token } )
 		->ghojo_ok
+
+		->can_call_ok( 'packages_delete_package_for_authenticated_user' )
+		->call_ok( packages_delete_package_for_authenticated_user => package_type => 'container', package_name => $missing_package )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'packages_delete_package_for_org' )
+		->call_ok( packages_delete_package_for_org => org => $missing_org, package_type => 'container', package_name => $missing_package )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'packages_delete_package_for_user' )
+		->call_ok( packages_delete_package_for_user => username => $missing_user, package_type => 'container', package_name => $missing_package )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'packages_delete_package_version_for_authenticated_user' )
+		->call_ok( packages_delete_package_version_for_authenticated_user => package_type => 'container', package_name => $missing_package, package_version_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'packages_delete_package_version_for_org' )
+		->call_ok( packages_delete_package_version_for_org => org => $missing_org, package_type => 'container', package_name => $missing_package, package_version_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'packages_delete_package_version_for_user' )
+		->call_ok( packages_delete_package_version_for_user => username => $missing_user, package_type => 'container', package_name => $missing_package, package_version_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
 
 		->can_call_ok( 'packages_restore_package_for_authenticated_user' )
 		->call_ok( packages_restore_package_for_authenticated_user => package_type => 'container', package_name => $missing_package )

@@ -37,6 +37,34 @@ have.
 
 Create a team, and get it as a L<Ghojo::Type::Organization::Team>.
 
+=item * teams_delete_in_org( org => ORG, team_slug => SLUG )
+
+Delete a team.
+
+=item * teams_delete_legacy( team_id => ID )
+
+Delete a team by its ID (closing down).
+
+=item * teams_remove_member_legacy( team_id => ID, username => USERNAME )
+
+Remove a user from a team (closing down).
+
+=item * teams_remove_membership_for_user_in_org( org => ORG, team_slug => SLUG, username => USERNAME )
+
+Remove a user from a team.
+
+=item * teams_remove_membership_for_user_legacy( team_id => ID, username => USERNAME )
+
+Remove a user from a team by the team's ID (closing down).
+
+=item * teams_remove_repo_in_org( org => ORG, team_slug => SLUG, owner => OWNER, repo => REPO )
+
+Remove a repository from a team.
+
+=item * teams_remove_repo_legacy( team_id => ID, owner => OWNER, repo => REPO )
+
+Remove a repository from a team by the team's ID (closing down).
+
 =back
 
 =head2 Stubs
@@ -75,14 +103,6 @@ Whether a team has any permission on a repository.
 
 Whether a team, by its ID, has any permission on a repository (closing
 down).
-
-=item * teams_delete_in_org( org => ORG, team_slug => SLUG )
-
-Delete a team.
-
-=item * teams_delete_legacy( team_id => ID )
-
-Delete a team by its ID (closing down).
 
 =item * teams_get_by_name( org => ORG, team_slug => SLUG )
 
@@ -143,26 +163,6 @@ List a team's repositories.
 =item * teams_list_repos_legacy( team_id => ID [, per_page => N, page => N ] )
 
 List a team's repositories by its ID (closing down).
-
-=item * teams_remove_member_legacy( team_id => ID, username => USERNAME )
-
-Remove a user from a team (closing down).
-
-=item * teams_remove_membership_for_user_in_org( org => ORG, team_slug => SLUG, username => USERNAME )
-
-Remove a user from a team.
-
-=item * teams_remove_membership_for_user_legacy( team_id => ID, username => USERNAME )
-
-Remove a user from a team by the team's ID (closing down).
-
-=item * teams_remove_repo_in_org( org => ORG, team_slug => SLUG, owner => OWNER, repo => REPO )
-
-Remove a repository from a team.
-
-=item * teams_remove_repo_legacy( team_id => ID, owner => OWNER, repo => REPO )
-
-Remove a repository from a team by the team's ID (closing down).
 
 =item * teams_update_in_org( org => ORG, team_slug => SLUG [, name => NAME, description => TEXT, privacy => PRIVACY, notification_setting => SETTING, permission => PERMISSION, parent_team_id => ID, parent_team_slug => SLUG ] )
 

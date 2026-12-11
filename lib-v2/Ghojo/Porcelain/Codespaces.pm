@@ -53,6 +53,24 @@ Create a codespace for the token user in the repository, as a
 L<Ghojo::Type::Codespace>. With a 202, GitHub hasn't finished making
 the codespace and keeps trying later.
 
+=item * codespaces_delete_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
+
+Take users away from the organization's Codespaces access, so the
+organization no longer pays for their codespaces. This response
+returns no message body.
+
+=item * codespaces_delete_for_authenticated_user( codespace_name => CODESPACE )
+
+Delete the token user's codespace CODESPACE. GitHub answers before
+the codespace is gone, and deletes it later. The success holds
+nothing.
+
+=item * codespaces_delete_from_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
+
+Delete the organization member's codespace CODESPACE. GitHub answers
+before the codespace is gone, and deletes it later. The success holds
+nothing.
+
 =item * codespaces_export_for_authenticated_user( codespace_name => CODESPACE )
 
 Start an export of the token user's codespace CODESPACE, and get a
@@ -215,18 +233,6 @@ devcontainer asks for.
 =item * codespaces_codespace_machines_for_authenticated_user( codespace_name => CODESPACE )
 
 List the machine types a codespace can use.
-
-=item * codespaces_delete_codespaces_access_users( org => ORG, selected_usernames => ARRAY_REF )
-
-Take users away from an organization's Codespaces access.
-
-=item * codespaces_delete_for_authenticated_user( codespace_name => CODESPACE )
-
-Delete one of the token user's codespaces.
-
-=item * codespaces_delete_from_organization( org => ORG, username => USERNAME, codespace_name => CODESPACE )
-
-Delete an organization member's codespace.
 
 =item * codespaces_get_codespaces_for_user_in_org( org => ORG, username => USERNAME [, per_page => COUNT, page => PAGE ] )
 

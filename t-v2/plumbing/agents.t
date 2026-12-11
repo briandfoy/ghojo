@@ -37,8 +37,14 @@ my $missing_repo = 'ghojo-no-such-repo';
 my $missing_org  = 'ghojo-no-such-org';
 
 my %implemented = (
-	'agents/create-org-variable'  => [ 'POST /orgs/{org}/agents/variables', 'empty_object' ],
-	'agents/create-repo-variable' => [ 'POST /repos/{owner}/{repo}/agents/variables', 'empty_object' ],
+	'agents/create-org-variable'                    => [ 'POST /orgs/{org}/agents/variables', 'empty_object' ],
+	'agents/create-repo-variable'                   => [ 'POST /repos/{owner}/{repo}/agents/variables', 'empty_object' ],
+	'agents/delete-org-secret'                      => [ 'DELETE /orgs/{org}/agents/secrets/{secret_name}', undef ],
+	'agents/delete-org-variable'                    => [ 'DELETE /orgs/{org}/agents/variables/{name}', undef ],
+	'agents/delete-repo-secret'                     => [ 'DELETE /repos/{owner}/{repo}/agents/secrets/{secret_name}', undef ],
+	'agents/delete-repo-variable'                   => [ 'DELETE /repos/{owner}/{repo}/agents/variables/{name}', undef ],
+	'agents/remove-selected-repo-from-org-secret'   => [ 'DELETE /orgs/{org}/agents/secrets/{secret_name}/repositories/{repository_id}', undef ],
+	'agents/remove-selected-repo-from-org-variable' => [ 'DELETE /orgs/{org}/agents/variables/{name}/repositories/{repository_id}', undef ],
 	);
 
 my @entry_keys = qw(docs list_key media_types method pages parameters path returns scopes success summary);
@@ -94,7 +100,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 2 implemented operations has its method and path, every
+Each of the 8 implemented operations has its method and path, every
 key of a full entry, what it returns, and an C<agents> doc link pinned
 to the API version. It doesn't come in pages, and it lists each
 placeholder in its path as a required path parameter. An operation
@@ -113,7 +119,7 @@ subtest 'implemented' => sub {
 		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		is $endpoint->{returns}, $returns, "$id returns";
 		ok ! $endpoint->{pages}, "$id doesn't come in pages";
-		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/agents/variables\?apiVersion=2026-03-10#}, "$id docs";
+		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/agents/\w+\?apiVersion=2026-03-10#}a, "$id docs";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
 		is_deeply
@@ -126,14 +132,18 @@ subtest 'implemented' => sub {
 =item * success
 
 Creating a variable succeeds with a 201 whose body is an empty JSON
-object.
+object. Deleting a secret or a variable, or removing a repository from
+one, succeeds with a 204 and no body.
 
 =cut
 
 subtest 'success' => sub {
+	my %created = map { $_ => 1 } qw(agents/create-org-variable agents/create-repo-variable);
+
 	foreach my $id ( sort keys %implemented ) {
-		is_deeply $class->endpoints->{$id}{success}, [ 201 ], "$id success statuses";
-		is_deeply $class->endpoints->{$id}{media_types}, { 201 => [ 'application/json' ] }, "$id media types";
+		my( $status, $media_types ) = $created{$id} ? ( 201, [ 'application/json' ] ) : ( 204, [] );
+		is_deeply $class->endpoints->{$id}{success}, [ $status ], "$id success statuses";
+		is_deeply $class->endpoints->{$id}{media_types}, { $status => $media_types }, "$id media types";
 		}
 	};
 
@@ -141,7 +151,8 @@ subtest 'success' => sub {
 
 Creating an organization variable requires C<name>, C<value> and
 C<visibility>, and takes C<selected_repository_ids>. Creating a
-repository variable requires C<name> and C<value>.
+repository variable requires C<name> and C<value>. The delete and
+remove operations send no body.
 
 =cut
 
@@ -156,24 +167,30 @@ subtest 'body parameters' => sub {
 		'agents/create-repo-variable' => [ qw(name value) ],
 		);
 
-	foreach my $id ( sort keys %body ) {
+	foreach my $id ( sort keys %implemented ) {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
-		is_deeply [ map { $_->{name} } @body ], $body{$id}, "$id body parameters";
-		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id}, "$id required body parameters";
+		is_deeply [ map { $_->{name} } @body ], $body{$id} // [], "$id body parameters";
+		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $required{$id} // [], "$id required body parameters";
 		}
 	};
 
 =item * scopes
 
-Creating an organization variable needs C<admin:org>, and creating a
-repository variable needs C<repo>.
+The organization operations need C<admin:org>, and the repository
+operations need C<repo>.
 
 =cut
 
 subtest 'scopes' => sub {
 	my %scopes = (
-		'agents/create-org-variable'  => [ 'admin:org' ],
-		'agents/create-repo-variable' => [ 'repo' ],
+		'agents/create-org-variable'                    => [ 'admin:org' ],
+		'agents/create-repo-variable'                   => [ 'repo' ],
+		'agents/delete-org-secret'                      => [ 'admin:org' ],
+		'agents/delete-org-variable'                    => [ 'admin:org' ],
+		'agents/delete-repo-secret'                     => [ 'repo' ],
+		'agents/delete-repo-variable'                   => [ 'repo' ],
+		'agents/remove-selected-repo-from-org-secret'   => [ 'admin:org' ],
+		'agents/remove-selected-repo-from-org-variable' => [ 'admin:org' ],
 		);
 
 	foreach my $id ( sort keys %scopes ) {
@@ -193,7 +210,7 @@ C<private_scopes>.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 28, 'has 28 stubs';
+	is scalar @stubs, 22, 'has 22 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -320,6 +337,36 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'agents_create_repo_variable' )
 		->call_ok( agents_create_repo_variable => owner => $owner, repo => $missing_repo, name => 'GHOJO_TEST', value => 'ghojo' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_delete_org_secret' )
+		->call_ok( agents_delete_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_delete_org_variable' )
+		->call_ok( agents_delete_org_variable => org => $missing_org, name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_delete_repo_secret' )
+		->call_ok( agents_delete_repo_secret => owner => $owner, repo => $missing_repo, secret_name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_delete_repo_variable' )
+		->call_ok( agents_delete_repo_variable => owner => $owner, repo => $missing_repo, name => 'GHOJO_TEST' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_remove_selected_repo_from_org_secret' )
+		->call_ok( agents_remove_selected_repo_from_org_secret => org => $missing_org, secret_name => 'GHOJO_TEST', repository_id => 1 )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'agents_remove_selected_repo_from_org_variable' )
+		->call_ok( agents_remove_selected_repo_from_org_variable => org => $missing_org, name => 'GHOJO_TEST', repository_id => 1 )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

@@ -456,7 +456,6 @@ my %Endpoints = (
 	'orgs/delete-attestations-by-id' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/attestations/{attestation_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string',  required => true },
 			{ name => 'attestation_id', in => 'path', type => 'integer', required => true },
@@ -473,7 +472,6 @@ my %Endpoints = (
 	'orgs/delete-attestations-by-subject-digest' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/attestations/digest/{subject_digest}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string', required => true },
 			{ name => 'subject_digest', in => 'path', type => 'string', required => true },
@@ -490,7 +488,6 @@ my %Endpoints = (
 	'orgs/delete-issue-field' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/issue-fields/{issue_field_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',            in => 'path', type => 'string',  required => true },
 			{ name => 'issue_field_id', in => 'path', type => 'integer', required => true },
@@ -523,7 +520,6 @@ my %Endpoints = (
 	'orgs/delete-webhook' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/hooks/{hook_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',     in => 'path', type => 'string',  required => true },
 			{ name => 'hook_id', in => 'path', type => 'integer', required => true },
@@ -540,7 +536,6 @@ my %Endpoints = (
 	'orgs/disable-selected-repository-immutable-releases-organization' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/settings/immutable-releases/repositories/{repository_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string',  required => true },
 			{ name => 'repository_id', in => 'path', type => 'integer', required => true },
@@ -628,7 +623,6 @@ my %Endpoints = (
 	'orgs/external-properties-for-repos-delete-organization-values' => {
 		method      => 'DELETE',
 		path        => '/orgs/{org}/properties/installations/values/{property_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',           in => 'path', type => 'string', required => true },
 			{ name => 'property_name', in => 'path', type => 'string', required => true },
@@ -2250,22 +2244,23 @@ L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-at
 =item * orgs/delete-attestations-by-id
 
 C<DELETE /orgs/{org}/attestations/{attestation_id}>. Delete
-attestations by ID. This response returns no message body. Not implemented yet.
+attestations by ID. A success is a 200 or a 204. This response
+returns no message body.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-id>
 
 =item * orgs/delete-attestations-by-subject-digest
 
 C<DELETE /orgs/{org}/attestations/digest/{subject_digest}>. Delete
-attestations by subject digest. This response returns no message body. Not implemented
-yet.
+attestations by subject digest. A success is a 200 or a 204. This
+response returns no message body.
 
 L<https://docs.github.com/rest/orgs/attestations?apiVersion=2026-03-10#delete-attestations-by-subject-digest>
 
 =item * orgs/delete-issue-field
 
 C<DELETE /orgs/{org}/issue-fields/{issue_field_id}>. Delete issue field
-for an organization. This response returns no message body. Not implemented yet.
+for an organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/issue-fields?apiVersion=2026-03-10#delete-issue-field-for-an-organization>
 
@@ -2279,7 +2274,7 @@ L<https://docs.github.com/rest/orgs/issue-types?apiVersion=2026-03-10#delete-iss
 =item * orgs/delete-webhook
 
 C<DELETE /orgs/{org}/hooks/{hook_id}>. Delete an organization webhook.
-This response returns no message body. Not implemented yet.
+This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-organization-webhook>
 
@@ -2287,7 +2282,7 @@ L<https://docs.github.com/rest/orgs/webhooks?apiVersion=2026-03-10#delete-an-org
 
 C<DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}>.
 Disable a selected repository for immutable releases in an
-organization. This response returns no message body. Not implemented yet.
+organization. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/orgs?apiVersion=2026-03-10#disable-a-selected-repository-for-immutable-releases-in-an-organization>
 
@@ -2332,7 +2327,7 @@ L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#crea
 
 C<DELETE /orgs/{org}/properties/installations/values/{property_name}>.
 Remove all external custom property values for a property across all
-organization repositories. This response returns no message body. Not implemented yet.
+organization repositories. This response returns no message body.
 
 L<https://docs.github.com/rest/orgs/custom-properties?apiVersion=2026-03-10#remove-all-external-custom-property-values-for-a-property-across-all-organization-repositories>
 

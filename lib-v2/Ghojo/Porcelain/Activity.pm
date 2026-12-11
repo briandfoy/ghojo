@@ -29,6 +29,28 @@ and returns a L<Mojo::Promise> that resolves to the same result. Every
 method returns a result; see L<Ghojo::Engine> for the errors a result
 can have.
 
+=head2 Methods
+
+=over 4
+
+=item * activity_delete_repo_subscription( owner => OWNER, repo => REPO )
+
+Stop watching a repository.
+
+=item * activity_delete_thread_subscription( thread_id => ID )
+
+Mute a notification thread.
+
+=item * activity_mark_thread_as_done( thread_id => ID )
+
+Mark a notification thread as done.
+
+=item * activity_unstar_repo_for_authenticated_user( owner => OWNER, repo => REPO )
+
+Unstar a repository for the token user.
+
+=back
+
 =head2 Stubs
 
 Ghojo doesn't implement these methods yet. Each returns a failure with
@@ -39,14 +61,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * activity_check_repo_is_starred_by_authenticated_user( owner => OWNER, repo => REPO )
 
 Whether the token user starred a repository.
-
-=item * activity_delete_repo_subscription( owner => OWNER, repo => REPO )
-
-Stop watching a repository.
-
-=item * activity_delete_thread_subscription( thread_id => ID )
-
-Mute a notification thread.
 
 =item * activity_get_feeds
 
@@ -148,10 +162,6 @@ Mark the token user's notifications as read.
 
 Mark the token user's notifications in a repository as read.
 
-=item * activity_mark_thread_as_done( thread_id => ID )
-
-Mark a notification thread as done.
-
 =item * activity_mark_thread_as_read( thread_id => ID )
 
 Mark a notification thread as read.
@@ -167,10 +177,6 @@ Subscribe to or ignore a notification thread.
 =item * activity_star_repo_for_authenticated_user( owner => OWNER, repo => REPO )
 
 Star a repository for the token user.
-
-=item * activity_unstar_repo_for_authenticated_user( owner => OWNER, repo => REPO )
-
-Unstar a repository for the token user.
 
 =back
 
