@@ -1,0 +1,357 @@
+#!/usr/bin/env perl
+use v5.40;
+
+use Mojolicious::Lite;
+use Mojo::IOLoop;
+use Mojo::JSON;
+use Mojo::Message::Response;
+
+app->log->level( $ENV{MOJO_LOG_LEVEL} // 'fatal' );
+
+my $docs = 'https://docs.github.com/rest';
+
+my %user = (
+	login      => 'mock-user',
+	id         => 1,
+	node_id    => 'U_mock1',
+	type       => 'User',
+	site_admin => Mojo::JSON::false,
+	created_at => '2026-01-01T00:00:00Z',
+	);
+my @users = ( { %user }, { %user, login => 'mock-user-2', id => 2, node_id => 'U_mock2' } );
+
+# Lexical subs, so loading the app again in one process makes fresh ones
+my sub error_body ( $message, %more ) {
+	return { message => $message, documentation_url => $docs, %more };
+	}
+
+my %Scenarios = (
+	# errors
+	'mock-needs-auth'           => { code => 401, json => error_body( 'Bad credentials' ) },
+	'mock-rate-limited'         => { code => 403, exhausted => true, json => error_body( 'API rate limit exceeded' ) },
+	'mock-secondary-rate-limit' => { code => 403, headers => { 'Retry-After' => 60 }, json => error_body( 'You have exceeded a secondary rate limit' ) },
+	'mock-too-many-requests'    => { code => 429, headers => { 'Retry-After' => 60 }, json => error_body( 'Too Many Requests' ) },
+	'mock-429-bare'             => { code => 429, bare => true, json => error_body( 'Too Many Requests' ) },
+	'mock-missing-scope'        => { code => 403, headers => { 'X-Accepted-OAuth-Scopes' => 'repo', 'X-OAuth-Scopes' => 'read:user' }, json => error_body( 'Resource not accessible by personal access token' ) },
+	'mock-not-found'            => { code => 404, json => error_body( 'Not Found' ) },
+	'mock-conflict'             => { code => 409, json => error_body( 'Conflict', details => { uuid => 'mock-uuid' } ) },
+	'mock-gone'                 => { code => 410, json => error_body( 'Gone' ) },
+	'mock-validation'           => { code => 422, json => error_body( 'Validation Failed', errors => [ { resource => 'Issue', field => 'title', code => 'missing_field' } ] ) },
+	'mock-server-error'         => { code => 500, json => error_body( 'Server Error' ) },
+	'mock-bad-gateway'          => { code => 502, json => error_body( 'Bad Gateway' ) },
+	'mock-unavailable'          => { code => 503, json => error_body( 'Service Unavailable' ) },
+	'mock-html-error'           => { code => 500, type => 'text/html', body => '<html><body>Server Error</body></html>' },
+	'mock-drop'                 => { drop => true },
+
+	# successes
+	'mock-user'                 => { code => 200, json => { %user } },
+	'mock-users'                => { code => 200, json => [ @users ] },
+	'mock-wrapped-users'        => { code => 200, json => { total_count => 2, incomplete_results => Mojo::JSON::false, items => [ @users ] } },
+	'mock-strings'              => { code => 200, json => [ 'alpha', 'beta' ] },
+	'mock-mixed-list'           => { code => 200, json => [ 'alpha', 1, undef, { a => 1 } ] },
+	'mock-emojis'               => { code => 200, json => { '+1' => 'https://example.com/1.png', '-1' => 'https://example.com/2.png' } },
+	'mock-text'                 => { code => 200, type => 'text/plain', body => 'mock text' },
+	'mock-empty-object'         => { code => 200, json => {} },
+	'mock-object-with-fields'   => { code => 200, json => { a => 1 } },
+	'mock-null'                 => { code => 200, json => undef },
+	'mock-no-body'              => { code => 200 },
+	'mock-not-json'             => { code => 200, type => 'text/html', body => '<html></html>' },
+	'mock-201'                  => { code => 201, json => { %user } },
+	'mock-202'                  => { code => 202, json => { %user } },
+	'mock-204'                  => { code => 204 },
+	'mock-205'                  => { code => 205 },
+	'mock-304'                  => { code => 304 },
+	'mock-301'                  => { code => 301, location => '/users/mock-user' },
+	# A redirect target's first part must not start with mock-, or it
+	# would name the scenario instead of the part after it
+	'mock-302'                  => { code => 302, location => '/downloads/mock-file' },
+	'mock-302-no-location'      => { code => 302 },
+	'mock-302-to-404'           => { code => 302, location => '/downloads/404' },
+	'mock-302-to-500'           => { code => 302, location => '/downloads/500' },
+	'mock-file'                 => { code => 200, type => 'application/octet-stream', body => "mock file contents\n" },
+	'mock-paged'                => { code => 200, paged => true, json => [ @users ] },
+	);
+
+my sub is_status ( $code ) {
+	return true if $code == 204 or $code == 205 or $code == 304;
+	return $code >= 400 && $code <= 599 && $code != 418;
+	}
+
+# The first path part that names a scenario, then the token
+my sub scenario_name ( $c ) {
+	foreach my $part ( $c->req->url->path->parts->@* ) {
+		return $part if $part =~ m/\Amock-/;
+		return $part if $part =~ m/\A\d+\z/a and is_status( $part );
+		}
+
+	my $authorization = $c->req->headers->authorization // '';
+	return $1 if $authorization =~ m/\A(?:Bearer|token)\s+(mock-\S+)\z/a;
+
+	return;
+	}
+
+my sub scenario_for ( $name ) {
+	return $Scenarios{$name} if exists $Scenarios{$name};
+
+	if( $name =~ m/\A\d+\z/a ) {
+		return { code => $name } if $name == 204 or $name == 205 or $name == 304;
+		my $message = Mojo::Message::Response->default_message( $name ) // 'Error';
+		return { code => $name, json => error_body( $message ) };
+		}
+
+	return { code => 418, json => error_body( "Unknown mock scenario <$name>" ) };
+	}
+
+my sub rate_limit_scenario () {
+	my $reset = time + 3600;
+	return {
+		code => 200,
+		json => {
+			resources => {
+				core   => { limit => 5000, used => 1, remaining => 4999, reset => $reset },
+				search => { limit => 30,   used => 0, remaining => 30,   reset => $reset },
+				},
+			},
+		};
+	}
+
+my sub render_scenario ( $c, $scenario ) {
+	# The connection is on the shared event loop for a real server, for
+	# a non-blocking request in process (how Ghojo sends), and for any
+	# Test::Mojo request, but not for a blocking request from a plain
+	# Mojo::UserAgent, whose in-process server is on its own loop
+	if( $scenario->{drop} ) {
+		my $stream = Mojo::IOLoop->stream( $c->tx->connection );
+		return $c->render( json => error_body( 'mock-drop needs a non-blocking request' ), status => 500 )
+			unless defined $stream;
+		$c->render_later;
+		$stream->close;
+		return;
+		}
+
+	my $headers = $c->res->headers;
+
+	unless( $scenario->{bare} ) {
+		my %rate = ( Limit => 5000, Remaining => 4999, Used => 1, Reset => time + 3600, Resource => 'core' );
+		%rate = ( %rate, Remaining => 0, Used => 5000, Reset => time + 60 ) if $scenario->{exhausted};
+		$headers->header( "X-RateLimit-$_" => $rate{$_} ) foreach keys %rate;
+		}
+
+	my $extra = $scenario->{headers} // {};
+	$headers->header( $_ => $extra->{$_} ) foreach keys $extra->%*;
+
+	$headers->location( $c->url_for( $scenario->{location} )->to_abs->to_string )
+		if defined $scenario->{location};
+
+	if( $scenario->{paged} ) {
+		my $page = $c->req->url->to_abs->query( page => 2 )->to_string;
+		$headers->link( qq(<$page>; rel="next", <$page>; rel="last") );
+		}
+
+	return $c->render( json => $scenario->{json}, status => $scenario->{code} )
+		if exists $scenario->{json};
+
+	if( exists $scenario->{body} ) {
+		$headers->content_type( $scenario->{type} );
+		return $c->render( data => $scenario->{body}, status => $scenario->{code} );
+		}
+
+	return $c->rendered( $scenario->{code} );
+	}
+
+any '/*anything' => { anything => '' } => sub ( $c ) {
+	my $name = scenario_name( $c );
+	return render_scenario( $c, scenario_for( $name ) ) if defined $name;
+
+	return render_scenario( $c, rate_limit_scenario() )
+		if $c->req->method eq 'GET' and $c->req->url->path->to_string eq '/rate_limit';
+
+	return render_scenario( $c, scenario_for( 'mock-not-found' ) );
+	} => 'scenario';
+
+app->start;
+
+__END__
+
+=encoding utf8
+
+=head1 NAME
+
+mock-github - a stand-in for api.github.com with canned responses
+
+=head1 SYNOPSIS
+
+Run it as a server, and point Ghojo at it:
+
+	% perl t-v2/bin/mock-github daemon -l http://127.0.0.1:3000
+
+	my $ghojo = Ghojo->new( { base_url => 'http://127.0.0.1:3000' } );
+
+Or load it in a test's process, with no port:
+
+	use lib qw(lib-v2 t-v2/lib);
+	use Local::Mock::GitHub;
+
+	my $tester = Local::Mock::GitHub->tester;
+
+=head1 DESCRIPTION
+
+This app answers like GitHub's REST API so the tests can check how
+L<Ghojo::Engine> handles each kind of response. It doesn't know which
+operation a request is for. It answers with the canned response, or
+I<scenario>, that the request names.
+
+=head2 Choosing a scenario
+
+The app looks at the request's path parts, decoded, from left to right,
+and uses the first that names a scenario:
+
+=over 4
+
+=item * A part that starts with C<mock->, such as C<mock-rate-limited>.
+
+=item * A part that is a whole number from 400 to 599, except 418, or
+204, 205 or 304. A 4xx or 5xx gets GitHub's usual error body for that
+status; 204, 205 and 304 get no body. This lets a placeholder that
+takes an id name a scenario.
+
+=back
+
+An escaped C</> in a placeholder value splits it into two parts, so a
+value of C<x%2F404> names the 404 scenario.
+
+If no path part names one, an C<Authorization> header of
+C<Bearer mock-NAME> or C<token mock-NAME> names one. This is the only
+way to reach C</rate_limit>, so it's how a test makes C<< Ghojo->new >>
+fail.
+
+A C<mock-> name the app doesn't know gets a 418 with the message
+C<< Unknown mock scenario <NAME> >>. No scenario uses 418.
+
+With no scenario, C<GET /rate_limit> answers a healthy rate limit, and
+anything else answers GitHub's 404 C<Not Found>.
+
+Every response has C<X-RateLimit-Limit>, C<X-RateLimit-Remaining>,
+C<X-RateLimit-Used>, C<X-RateLimit-Reset> and C<X-RateLimit-Resource>,
+with healthy values unless the scenario says otherwise.
+
+=head2 Error scenarios
+
+=over 4
+
+=item * mock-needs-auth: 401, C<Bad credentials>
+
+=item * mock-rate-limited: 403, no requests remaining, resets in a minute
+
+=item * mock-secondary-rate-limit: 403 with C<Retry-After: 60>
+
+=item * mock-too-many-requests: 429 with C<Retry-After: 60>
+
+=item * mock-429-bare: 429 with no rate-limit headers or C<Retry-After>
+
+=item * mock-missing-scope: 403, needs C<repo>, has C<read:user>
+
+=item * mock-not-found: 404
+
+=item * mock-conflict: 409, with a C<details> object
+
+=item * mock-gone: 410
+
+=item * mock-validation: 422, with an C<errors> list
+
+=item * mock-server-error, mock-bad-gateway, mock-unavailable: 500,
+502, 503
+
+=item * mock-html-error: 500 with an HTML body
+
+=item * mock-drop: closes the connection without answering. In a
+test's process this works for a non-blocking request, which is how
+Ghojo sends, and for any L<Test::Mojo> request. A blocking request from
+a plain L<Mojo::UserAgent> gets a 500 that says it can't.
+
+=back
+
+=head2 Success scenarios
+
+=over 4
+
+=item * mock-user: one user object
+
+=item * mock-users: a list of two users
+
+=item * mock-wrapped-users: the two users under C<items>, with
+C<total_count> and C<incomplete_results>
+
+=item * mock-strings: a list of two strings
+
+=item * mock-mixed-list: a list of a string, a number, a C<null> and an
+object
+
+=item * mock-emojis: an object mapping two emoji names to URLs
+
+=item * mock-text: a C<text/plain> body
+
+=item * mock-empty-object: C<{}>
+
+=item * mock-object-with-fields: C<{"a":1}>
+
+=item * mock-null: a C<null> body
+
+=item * mock-no-body: a 200 with no body
+
+=item * mock-not-json: a 200 with an HTML body
+
+=item * mock-201, mock-202: that status with one user object
+
+=item * mock-204, mock-205, mock-304: that status with no body
+
+=item * mock-301: redirects to C</users/mock-user>
+
+=item * mock-302: redirects to C</downloads/mock-file>
+
+=item * mock-302-no-location: a 302 with no C<Location>
+
+=item * mock-302-to-404, mock-302-to-500: redirect to a path that
+answers that status
+
+=item * mock-file: C<application/octet-stream> bytes, the download
+
+=item * mock-paged: the two users, with a C<Link> header to page 2
+
+=back
+
+=head2 Adding a route
+
+The catch-all route is named C<scenario>. To answer a path some other
+way, move your route ahead of it:
+
+	my $app       = Local::Mock::GitHub->app;
+	my $catch_all = $app->routes->find( 'scenario' )->remove;
+	$app->routes->get( '/users/special' => sub ( $c ) {
+		$c->render( json => { special => 1 } );
+		} );
+	$app->routes->add_child( $catch_all );
+
+=head1 SEE ALSO
+
+L<Local::Mock::GitHub>, L<Ghojo::Engine>
+
+=head1 SOURCE AVAILABILITY
+
+This program is in Github:
+
+	https://github.com/briandfoy/ghojo
+
+=head1 AUTHOR
+
+brian d foy, C<< <bdfoy@cpan.org> >>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright © 2026, brian d foy <bdfoy@cpan.org>. All rights reserved.
+
+This program is free software; you can redistribute it and/or modify
+it under the Artistic License 2. A LICENSE file should have accompanied
+this distribution.
+
+=cut
