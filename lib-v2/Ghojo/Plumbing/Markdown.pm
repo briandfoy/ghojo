@@ -33,7 +33,7 @@ my %Endpoints = (
 		returns      => 'Ghojo::Type::Value::HTML',
 		scopes       => [],
 		summary      => 'Render a Markdown document in raw mode',
-		docs         =>'https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode',
+		docs         => 'https://docs.github.com/rest/markdown/markdown?apiVersion=2026-03-10#render-a-markdown-document-in-raw-mode',
 		},
 	);
 
