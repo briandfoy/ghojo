@@ -1295,7 +1295,10 @@ C<per_page>, C<before> and C<after>. A success holds one
 L<Ghojo::Type::Attestation::BulkList> for one page, which maps each
 subject digest to its attestations; its C<page_info> has the cursors
 to pass as C<before> and C<after> for the others. It leaves out
-attestations from repositories the token user can't read.
+attestations from repositories the token user can't read, and leaves
+out each digest that has no attestations. When none of the digests has
+an attestation, GitHub answers 404 and the result is a
+L<Ghojo::Error::NotFound>.
 
 L<https://docs.github.com/rest/users/attestations?apiVersion=2026-03-10#list-attestations-by-bulk-subject-digests>
 

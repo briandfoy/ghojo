@@ -379,8 +379,9 @@ subtest 'unauthenticated' => sub {
 
 With the token, Ghojo gets the authenticated user, which is the test
 account, and gets the test account by username and by id. Listing the
-test account's attestations for a digest that nothing has gets one
-page with no bundles for it. It only reads, so it changes nothing.
+test account's attestations for a digest that nothing has gets a
+L<Ghojo::Error::NotFound>, because GitHub answers 404 when none of the
+digests has an attestation. It only reads, so it changes nothing.
 
 =cut
 
@@ -411,14 +412,8 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'users_list_attestations_bulk' )
 		->call_ok( users_list_attestations_bulk => username => $owner, subject_digests => [ $no_digest ] )
-		->success_isa_ok( 'Ghojo::Type::Attestation::BulkList' )
-		->interstitial( sub ( $ghojo, $result ) {
-			$result->objects->size == 1;
-			}, 'the success holds one page' )
-		->interstitial( sub ( $ghojo, $result ) {
-			my $bundles = ( $result->objects->first->attestations_subject_digests // {} )->{$no_digest};
-			! defined $bundles or ! $bundles->@*;
-			}, 'the digest has no bundles' );
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 );
 	};
 
 done_testing;
