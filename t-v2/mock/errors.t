@@ -57,7 +57,7 @@ subtest 'error classes' => sub {
 		[ 'mock-secondary-rate-limit', 'RateLimited',  403, 'You have exceeded a secondary rate limit' ],
 		[ 'mock-too-many-requests',    'RateLimited',  429, 'Too Many Requests' ],
 		[ 'mock-429-bare',             'Unclassified', 429, 'Too Many Requests' ],
-		[ 'mock-missing-scope',        'MissingScope', 403, 'Resource not accessible by personal access token' ],
+		[ 'mock-missing-scope',        'MissingScope', 403, 'Resource not accessible by personal access token (needs repo)' ],
 		[ 'mock-not-found',            'NotFound',     404, 'Not Found' ],
 		[ '404',                       'NotFound',     404, 'Not Found' ],
 		# items 89 and 124: the 409's details aren't surfaced
