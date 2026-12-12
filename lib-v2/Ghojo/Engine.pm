@@ -117,8 +117,11 @@ same token.
 
 It returns a L<Ghojo::Result::Success> holding the response as the
 endpoint's type, or holding nothing for an endpoint whose response has
-no body. A 204 or 205 always holds nothing, even for an endpoint that
-has a type for its other statuses. An endpoint's C<media_types> is
+no body. An endpoint's C<returns> is either one type for every status,
+or a hash that maps each status to its type, for an endpoint whose
+statuses answer with different things; a status the hash doesn't name
+has no body. A 204 or 205 always holds nothing, even for an endpoint
+that has a type for its other statuses. An endpoint's C<media_types> is
 either a hash that maps each status to its list of media types, or one
 list for every status. When none of the media types for the status is JSON,
 such as C<text/html>, the success holds one of the endpoint's type,
@@ -341,7 +344,7 @@ sub _download_p ( $self, $endpoint, $tx ) {
 			my $res = $download->res;
 			return $self->_error( $endpoint, $res ) unless $res->is_success;
 
-			my $type = load_module( $endpoint->{returns} );
+			my $type = load_module( _returns( $endpoint, 302 ) );
 			Ghojo::Result::Base->new( objects => [
 				$type->new( {
 					url          => $url->to_string,
@@ -377,12 +380,14 @@ sub _result ( $self, $endpoint, $res ) {
 	# Not Modified has no body
 	return Ghojo::Result::Base->simple_success if $code == 304;
 
-	if( defined $endpoint->{returns} and $endpoint->{returns} eq 'boolean' ) {
+	my $returns = _returns( $endpoint, $code );
+
+	if( defined $returns and $returns eq 'boolean' ) {
 		return Ghojo::Result::Base->new( objects => [ $code == 404 ? false : true ] );
 		}
 
 	# No Content and Reset Content have no body, even for an endpoint with a type
-	if( $code == 204 or $code == 205 or ! defined $endpoint->{returns} ) {
+	if( $code == 204 or $code == 205 or ! defined $returns ) {
 		return Ghojo::Result::Base->simple_success unless length $res->body;
 		return _failure( 'Mismatch',
 			code     => $code,
@@ -392,7 +397,7 @@ sub _result ( $self, $endpoint, $res ) {
 			);
 		}
 
-	if( $endpoint->{returns} eq 'empty_object' ) {
+	if( $returns eq 'empty_object' ) {
 		my $json = $res->json;
 		return Ghojo::Result::Base->simple_success if ref $json eq ref {} and ! keys $json->%*;
 		return _failure( 'Mismatch',
@@ -407,12 +412,12 @@ sub _result ( $self, $endpoint, $res ) {
 	$media_types = $media_types->{$code} // [] if ref $media_types eq ref {};
 	my @media_types = $media_types->@*;
 	if( @media_types and ! grep { /json/ } @media_types ) {
-		my $object = load_module( $endpoint->{returns} )->new( { content => $res->body } );
+		my $object = load_module( $returns )->new( { content => $res->body } );
 		unless( defined $object ) {
 			return _failure( 'Mismatch',
 				code     => $code,
-				message  => "The response is not a $endpoint->{returns}",
-				expected => $endpoint->{returns},
+				message  => "The response is not a $returns",
+				expected => $returns,
 				got      => $res->body,
 				);
 			}
@@ -462,7 +467,7 @@ sub _result ( $self, $endpoint, $res ) {
 			);
 		}
 
-	my $type = load_module( $endpoint->{returns} );
+	my $type = load_module( $returns );
 
 	my @objects;
 	foreach my $element ( @elements ) {
@@ -489,8 +494,8 @@ sub _result ( $self, $endpoint, $res ) {
 		unless( defined $object ) {
 			return _failure( 'Mismatch',
 				code     => $code,
-				message  => "The response is not a $endpoint->{returns}",
-				expected => $endpoint->{returns},
+				message  => "The response is not a $returns",
+				expected => $returns,
 				got      => $element,
 				);
 			}
@@ -498,6 +503,13 @@ sub _result ( $self, $endpoint, $res ) {
 		}
 
 	return Ghojo::Result::Base->new( objects => \@objects, extras => \%extras );
+	}
+
+# What the endpoint returns for this status: one value for every
+# status, or a hash keyed by status
+sub _returns ( $endpoint, $code ) {
+	my $returns = $endpoint->{returns};
+	return ref $returns eq ref {} ? $returns->{$code} : $returns;
 	}
 
 sub _error ( $self, $endpoint, $res ) {

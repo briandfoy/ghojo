@@ -10,8 +10,9 @@ actions.t - test Ghojo::Plumbing::Actions
 
 These tests check the endpoint table in L<Ghojo::Plumbing::Actions>,
 then read a repository's Actions secrets setup from GitHub, and send
-each POST, DELETE, PUT and PATCH operation to an organization,
-enterprise or repository that doesn't exist.
+each implemented GET that doesn't come in pages, and each POST,
+DELETE, PUT and PATCH operation, to an organization, enterprise or
+repository that doesn't exist.
 
 The tests that contact GitHub use the real test repository that
 C<GHOJO_TEST_OWNER> and C<GHOJO_TEST_REPO> name (see F<t-v2/.env>) and
@@ -42,6 +43,13 @@ my $label      = 'Ghojo::Type::Runner::Label';
 my $token_type = 'Ghojo::Type::App::Installation::Token';
 my $policy     = 'Ghojo::Type::Actions::Policy';
 my $jit        = 'Ghojo::Type::Runner::JitConfig';
+
+my $download      = 'Ghojo::Type::Download';
+my $variable      = 'Ghojo::Type::Variable';
+my $run           = 'Ghojo::Type::Repository::Workflow::Run';
+my $custom_image  = 'Ghojo::Type::Organization::HostedRunner::CustomImage';
+my $image_version = 'Ghojo::Type::Organization::HostedRunner::CustomImage::Version';
+my $curated_image = 'Ghojo::Type::Organization::HostedRunner::CuratedImage';
 
 my $missing_org = 'ghojo-no-such-org';
 my $missing_enterprise = 'ghojo-no-such-enterprise';
@@ -142,6 +150,69 @@ my %implemented = (
 	'actions/update-org-variable'                     => [ 'PATCH /orgs/{org}/actions/variables/{current_name}', undef, 204 ],
 	'actions/update-repo-variable'                    => [ 'PATCH /repos/{owner}/{repo}/actions/variables/{current_name}', undef, 204 ],
 	'actions/update-self-hosted-runner-group-for-org' => [ 'PATCH /orgs/{org}/actions/runner-groups/{runner_group_id}', 'Ghojo::Type::Organization::RunnerGroup', 200 ],
+
+	'actions/download-artifact'                                    => [ 'GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}', $download, 302 ],
+	'actions/download-job-logs-for-workflow-run'                   => [ 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs', $download, 302 ],
+	'actions/download-step-logs-for-workflow-run-job'              => [ 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs', $download, 302 ],
+	'actions/download-workflow-run-attempt-logs'                   => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs', $download, 302 ],
+	'actions/download-workflow-run-logs'                           => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs', $download, 302 ],
+	'actions/get-actions-cache-retention-limit-for-enterprise'     => [ 'GET /enterprises/{enterprise}/actions/cache/retention-limit', 'Ghojo::Type::Enterprise::ActionsCacheRetentionLimit', 200 ],
+	'actions/get-actions-cache-retention-limit-for-organization'   => [ 'GET /organizations/{org}/actions/cache/retention-limit', 'Ghojo::Type::Organization::ActionsCacheRetentionLimit', 200 ],
+	'actions/get-actions-cache-retention-limit-for-repository'     => [ 'GET /repos/{owner}/{repo}/actions/cache/retention-limit', 'Ghojo::Type::Repository::ActionsCacheRetentionLimit', 200 ],
+	'actions/get-actions-cache-storage-limit-for-enterprise'       => [ 'GET /enterprises/{enterprise}/actions/cache/storage-limit', 'Ghojo::Type::Enterprise::ActionsCacheStorageLimit', 200 ],
+	'actions/get-actions-cache-storage-limit-for-organization'     => [ 'GET /organizations/{org}/actions/cache/storage-limit', 'Ghojo::Type::Organization::ActionsCacheStorageLimit', 200 ],
+	'actions/get-actions-cache-storage-limit-for-repository'       => [ 'GET /repos/{owner}/{repo}/actions/cache/storage-limit', 'Ghojo::Type::Repository::ActionsCacheStorageLimit', 200 ],
+	'actions/get-actions-cache-usage'                              => [ 'GET /repos/{owner}/{repo}/actions/cache/usage', 'Ghojo::Type::Repository::ActionsCacheUsage', 200 ],
+	'actions/get-actions-cache-usage-for-org'                      => [ 'GET /orgs/{org}/actions/cache/usage', 'Ghojo::Type::Actions::CacheUsageOrgEnterprise', 200 ],
+	'actions/get-allowed-actions-organization'                     => [ 'GET /orgs/{org}/actions/permissions/selected-actions', 'Ghojo::Type::Actions::SelectedActions', 200 ],
+	'actions/get-allowed-actions-repository'                       => [ 'GET /repos/{owner}/{repo}/actions/permissions/selected-actions', 'Ghojo::Type::Actions::SelectedActions', 200 ],
+	'actions/get-artifact'                                         => [ 'GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}', 'Ghojo::Type::Repository::Workflow::Run::Artifact', 200 ],
+	'actions/get-artifact-and-log-retention-settings-organization' => [ 'GET /orgs/{org}/actions/permissions/artifact-and-log-retention', 'Ghojo::Type::Actions::ArtifactAndLogRetention', 200 ],
+	'actions/get-artifact-and-log-retention-settings-repository'   => [ 'GET /repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention', 'Ghojo::Type::Actions::ArtifactAndLogRetention', 200 ],
+	'actions/get-concurrency-group-for-repository'                 => [ 'GET /repos/{owner}/{repo}/actions/concurrency_groups/{concurrency_group_name}', 'Ghojo::Type::Repository::ConcurrencyGroup', 200 ],
+	'actions/get-custom-image-for-org'                             => [ 'GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}', $custom_image, 200 ],
+	'actions/get-custom-image-version-for-org'                     => [ 'GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}', $image_version, 200 ],
+	'actions/get-custom-oidc-sub-claim-for-repo'                   => [ 'GET /repos/{owner}/{repo}/actions/oidc/customization/sub', 'Ghojo::Type::Repository::OidcCustomSub', 200 ],
+	'actions/get-environment-variable'                             => [ 'GET /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}', $variable, 200 ],
+	'actions/get-fork-pr-contributor-approval-permissions-organization' => [ 'GET /orgs/{org}/actions/permissions/fork-pr-contributor-approval', 'Ghojo::Type::Actions::ForkPrContributorApproval', 200 ],
+	'actions/get-fork-pr-contributor-approval-permissions-repository'   => [ 'GET /repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval', 'Ghojo::Type::Actions::ForkPrContributorApproval', 200 ],
+	'actions/get-github-actions-default-workflow-permissions-organization' => [ 'GET /orgs/{org}/actions/permissions/workflow', 'Ghojo::Type::Actions::DefaultWorkflowPermissions', 200 ],
+	'actions/get-github-actions-default-workflow-permissions-repository'   => [ 'GET /repos/{owner}/{repo}/actions/permissions/workflow', 'Ghojo::Type::Actions::DefaultWorkflowPermissions', 200 ],
+	'actions/get-github-actions-permissions-organization'          => [ 'GET /orgs/{org}/actions/permissions', 'Ghojo::Type::Organization::ActionsPermissions', 200 ],
+	'actions/get-github-actions-permissions-repository'            => [ 'GET /repos/{owner}/{repo}/actions/permissions', 'Ghojo::Type::Repository::ActionsPermissions', 200 ],
+	'actions/get-hosted-runner-for-org'                            => [ 'GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}', 'Ghojo::Type::Organization::HostedRunner', 200 ],
+	'actions/get-hosted-runners-github-owned-images-for-org'       => [ 'GET /orgs/{org}/actions/hosted-runners/images/github-owned', $curated_image, 200 ],
+	'actions/get-hosted-runners-limits-for-org'                    => [ 'GET /orgs/{org}/actions/hosted-runners/limits', 'Ghojo::Type::Organization::HostedRunner::Limits', 200 ],
+	'actions/get-hosted-runners-machine-specs-for-org'             => [ 'GET /orgs/{org}/actions/hosted-runners/machine-sizes', 'Ghojo::Type::Organization::HostedRunner::MachineSpec', 200 ],
+	'actions/get-hosted-runners-partner-images-for-org'            => [ 'GET /orgs/{org}/actions/hosted-runners/images/partner', $curated_image, 200 ],
+	'actions/get-hosted-runners-platforms-for-org'                 => [ 'GET /orgs/{org}/actions/hosted-runners/platforms', 'Ghojo::Type::Value::String', 200 ],
+	'actions/get-job-for-workflow-run'                             => [ 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}', 'Ghojo::Type::Repository::Workflow::Run::Job', 200 ],
+	'actions/get-org-actions-policy'                               => [ 'GET /orgs/{org}/actions/policies/{policy_id}', $policy, 200 ],
+	'actions/get-org-variable'                                     => [ 'GET /orgs/{org}/actions/variables/{name}', $variable, 200 ],
+	'actions/get-pending-deployments-for-run'                      => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments', 'Ghojo::Type::Repository::Workflow::Run::PendingDeployment', 200 ],
+	'actions/get-private-repo-fork-pr-workflows-settings-organization' => [ 'GET /orgs/{org}/actions/permissions/fork-pr-workflows-private-repos', 'Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos', 200 ],
+	'actions/get-private-repo-fork-pr-workflows-settings-repository'   => [ 'GET /repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos', 'Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos', 200 ],
+	'actions/get-repo-actions-policy'                              => [ 'GET /repos/{owner}/{repo}/actions/policies/{policy_id}', $policy, 200 ],
+	'actions/get-repo-variable'                                    => [ 'GET /repos/{owner}/{repo}/actions/variables/{name}', $variable, 200 ],
+	'actions/get-reviews-for-run'                                  => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals', 'Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval', 200 ],
+	'actions/get-runner-version-deprecation-for-org'               => [ 'GET /orgs/{org}/actions/runners/deprecations/{version}', 'Ghojo::Type::Runner::VersionDeprecation', 200 ],
+	'actions/get-runner-version-deprecation-for-repo'              => [ 'GET /repos/{owner}/{repo}/actions/runners/deprecations/{version}', 'Ghojo::Type::Runner::VersionDeprecation', 200 ],
+	'actions/get-self-hosted-runner-for-org'                       => [ 'GET /orgs/{org}/actions/runners/{runner_id}', 'Ghojo::Type::Runner', 200 ],
+	'actions/get-self-hosted-runner-for-repo'                      => [ 'GET /repos/{owner}/{repo}/actions/runners/{runner_id}', 'Ghojo::Type::Runner', 200 ],
+	'actions/get-self-hosted-runner-group-for-org'                 => [ 'GET /orgs/{org}/actions/runner-groups/{runner_group_id}', 'Ghojo::Type::Organization::RunnerGroup', 200 ],
+	'actions/get-self-hosted-runners-permissions-organization'     => [ 'GET /orgs/{org}/actions/permissions/self-hosted-runners', 'Ghojo::Type::Organization::SelfHostedRunnersSettings', 200 ],
+	'actions/get-workflow'                                         => [ 'GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}', 'Ghojo::Type::Repository::Workflow', 200 ],
+	'actions/get-workflow-access-to-repository'                    => [ 'GET /repos/{owner}/{repo}/actions/permissions/access', 'Ghojo::Type::Repository::WorkflowAccess', 200 ],
+	'actions/get-workflow-run'                                     => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}', $run, 200 ],
+	'actions/get-workflow-run-attempt'                             => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}', $run, 200 ],
+	'actions/get-workflow-run-usage'                               => [ 'GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing', 'Ghojo::Type::Repository::Workflow::Run::Usage', 200 ],
+	'actions/get-workflow-usage'                                   => [ 'GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing', 'Ghojo::Type::Repository::Workflow::Usage', 200 ],
+	'actions/list-custom-image-versions-for-org'                   => [ 'GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions', $image_version, 200 ],
+	'actions/list-custom-images-for-org'                           => [ 'GET /orgs/{org}/actions/hosted-runners/images/custom', $custom_image, 200 ],
+	'actions/list-labels-for-self-hosted-runner-for-org'           => [ 'GET /orgs/{org}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/list-labels-for-self-hosted-runner-for-repo'          => [ 'GET /repos/{owner}/{repo}/actions/runners/{runner_id}/labels', $label, 200 ],
+	'actions/list-runner-applications-for-org'                     => [ 'GET /orgs/{org}/actions/runners/downloads', 'Ghojo::Type::Runner::Application', 200 ],
+	'actions/list-runner-applications-for-repo'                    => [ 'GET /repos/{owner}/{repo}/actions/runners/downloads', 'Ghojo::Type::Runner::Application', 200 ],
 
 	'actions/add-selected-repo-to-org-secret'     => [ 'PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}', undef, 204 ],
 	'actions/create-or-update-environment-secret' => [ 'PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}', 'empty_object', 201 ],
@@ -260,6 +331,84 @@ my %list_key = (
 		actions/set-custom-labels-for-self-hosted-runner-for-org
 		actions/set-custom-labels-for-self-hosted-runner-for-repo
 		) ),
+	'actions/get-hosted-runners-github-owned-images-for-org' => 'images',
+	'actions/get-hosted-runners-machine-specs-for-org'       => 'machine_specs',
+	'actions/get-hosted-runners-partner-images-for-org'      => 'images',
+	'actions/get-hosted-runners-platforms-for-org'           => 'platforms',
+	'actions/list-custom-image-versions-for-org'             => 'image_versions',
+	'actions/list-custom-images-for-org'                     => 'images',
+	'actions/list-labels-for-self-hosted-runner-for-org'     => 'labels',
+	'actions/list-labels-for-self-hosted-runner-for-repo'    => 'labels',
+	);
+
+# What the GET operations that don't come in pages expect: success
+# statuses, media types, query parameters, and scopes
+my $json     = { 200 => [ 'application/json' ] };
+my $redirect = { 302 => [] };
+
+my %reads = (
+	'actions/download-artifact'                                    => [ [ 302 ], $redirect, [], [ 'repo' ] ],
+	'actions/download-job-logs-for-workflow-run'                   => [ [ 302 ], $redirect, [], [] ],
+	'actions/download-step-logs-for-workflow-run-job'              => [ [ 302 ], $redirect, [], [] ],
+	'actions/download-workflow-run-attempt-logs'                   => [ [ 302 ], $redirect, [], [] ],
+	'actions/download-workflow-run-logs'                           => [ [ 302 ], $redirect, [], [] ],
+	'actions/get-actions-cache-retention-limit-for-enterprise'     => [ [ 200 ], $json, [], [ 'admin:enterprise' ] ],
+	'actions/get-actions-cache-retention-limit-for-organization'   => [ [ 200 ], $json, [], [ 'admin:organization' ] ],
+	'actions/get-actions-cache-retention-limit-for-repository'     => [ [ 200 ], $json, [], [ 'admin:repository' ] ],
+	'actions/get-actions-cache-storage-limit-for-enterprise'       => [ [ 200 ], $json, [], [ 'admin:enterprise' ] ],
+	'actions/get-actions-cache-storage-limit-for-organization'     => [ [ 200 ], $json, [], [ 'admin:organization' ] ],
+	'actions/get-actions-cache-storage-limit-for-repository'       => [ [ 200 ], $json, [], [ 'admin:repository' ] ],
+	'actions/get-actions-cache-usage'                              => [ [ 200 ], $json, [], [] ],
+	'actions/get-actions-cache-usage-for-org'                      => [ [ 200 ], $json, [], [ 'read:org' ] ],
+	'actions/get-allowed-actions-organization'                     => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-allowed-actions-repository'                       => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-artifact'                                         => [ [ 200 ], $json, [], [] ],
+	'actions/get-artifact-and-log-retention-settings-organization' => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-artifact-and-log-retention-settings-repository'   => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-concurrency-group-for-repository'                 => [ [ 200 ], $json, [ qw(ahead_of_run ahead_of_job) ], [] ],
+	'actions/get-custom-image-for-org'                             => [ [ 200 ], $json, [], [ 'manage_runners:org' ] ],
+	'actions/get-custom-image-version-for-org'                     => [ [ 200 ], $json, [], [ 'manage_runners:org' ] ],
+	'actions/get-custom-oidc-sub-claim-for-repo'                   => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-environment-variable'                             => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-fork-pr-contributor-approval-permissions-organization' => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-fork-pr-contributor-approval-permissions-repository'   => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-github-actions-default-workflow-permissions-organization' => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-github-actions-default-workflow-permissions-repository'   => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-github-actions-permissions-organization'          => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-github-actions-permissions-repository'            => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-hosted-runner-for-org'                            => [ [ 200 ], $json, [], [ 'manage_runners:org' ] ],
+	'actions/get-hosted-runners-github-owned-images-for-org'       => [ [ 200 ], $json, [], [] ],
+	'actions/get-hosted-runners-limits-for-org'                    => [ [ 200 ], $json, [], [] ],
+	'actions/get-hosted-runners-machine-specs-for-org'             => [ [ 200 ], $json, [], [] ],
+	'actions/get-hosted-runners-partner-images-for-org'            => [ [ 200 ], $json, [], [] ],
+	'actions/get-hosted-runners-platforms-for-org'                 => [ [ 200 ], $json, [], [] ],
+	'actions/get-job-for-workflow-run'                             => [ [ 200 ], $json, [], [] ],
+	'actions/get-org-actions-policy'                               => [ [ 200 ], $json, [], [] ],
+	'actions/get-org-variable'                                     => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-pending-deployments-for-run'                      => [ [ 200 ], $json, [], [] ],
+	'actions/get-private-repo-fork-pr-workflows-settings-organization' => [ [ 200 ], $json, [], [] ],
+	'actions/get-private-repo-fork-pr-workflows-settings-repository'   => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-repo-actions-policy'                              => [ [ 200 ], $json, [], [] ],
+	'actions/get-repo-variable'                                    => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-reviews-for-run'                                  => [ [ 200 ], $json, [], [] ],
+	'actions/get-runner-version-deprecation-for-org'               => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-runner-version-deprecation-for-repo'              => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-self-hosted-runner-for-org'                       => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-self-hosted-runner-for-repo'                      => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-self-hosted-runner-group-for-org'                 => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-self-hosted-runners-permissions-organization'     => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/get-workflow'                                         => [ [ 200 ], $json, [], [] ],
+	'actions/get-workflow-access-to-repository'                    => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/get-workflow-run'                                     => [ [ 200 ], $json, [ qw(exclude_pull_requests) ], [] ],
+	'actions/get-workflow-run-attempt'                             => [ [ 200 ], $json, [ qw(exclude_pull_requests) ], [] ],
+	'actions/get-workflow-run-usage'                               => [ [ 200 ], $json, [], [] ],
+	'actions/get-workflow-usage'                                   => [ [ 200 ], $json, [], [] ],
+	'actions/list-custom-image-versions-for-org'                   => [ [ 200 ], $json, [], [ 'manage_runners:org' ] ],
+	'actions/list-custom-images-for-org'                           => [ [ 200 ], $json, [], [ 'manage_runners:org' ] ],
+	'actions/list-labels-for-self-hosted-runner-for-org'           => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/list-labels-for-self-hosted-runner-for-repo'          => [ [ 200 ], $json, [], [ 'repo' ] ],
+	'actions/list-runner-applications-for-org'                     => [ [ 200 ], $json, [], [ 'admin:org' ] ],
+	'actions/list-runner-applications-for-repo'                    => [ [ 200 ], $json, [], [ 'repo' ] ],
 	);
 
 # What the POST, DELETE, PUT and PATCH operations expect: success statuses, body
@@ -361,10 +510,73 @@ my %sends = (
 	'actions/update-self-hosted-runner-group-for-org' => [ [ 200 ], [ qw(name visibility allows_public_repositories restricted_to_workflows selected_workflows network_configuration_id) ], [ qw(name) ], [ 'admin:org' ] ],
 	);
 
-# Arguments for each POST, DELETE, PUT and PATCH method that GitHub would
-# accept, sent to an organization, enterprise or repository that
-# doesn't exist
+# Arguments for each GET method checked here, and each POST, DELETE,
+# PUT and PATCH method, that GitHub would accept, sent to an
+# organization, enterprise or repository that doesn't exist
 my %live = (
+	actions_download_artifact                                    => { @missing_repo, artifact_id => 1, archive_format => 'zip' },
+	actions_download_job_logs_for_workflow_run                   => { @missing_repo, job_id => 1 },
+	actions_download_step_logs_for_workflow_run_job              => { @missing_repo, job_id => 1, step_number => 1 },
+	actions_download_workflow_run_attempt_logs                   => { @missing_repo, run_id => 1, attempt_number => 1 },
+	actions_download_workflow_run_logs                           => { @missing_repo, run_id => 1 },
+	actions_get_actions_cache_retention_limit_for_enterprise     => { enterprise => $missing_enterprise },
+	actions_get_actions_cache_retention_limit_for_organization   => { org => $missing_org },
+	actions_get_actions_cache_retention_limit_for_repository     => { @missing_repo },
+	actions_get_actions_cache_storage_limit_for_enterprise       => { enterprise => $missing_enterprise },
+	actions_get_actions_cache_storage_limit_for_organization     => { org => $missing_org },
+	actions_get_actions_cache_storage_limit_for_repository       => { @missing_repo },
+	actions_get_actions_cache_usage                              => { @missing_repo },
+	actions_get_actions_cache_usage_for_org                      => { org => $missing_org },
+	actions_get_allowed_actions_organization                     => { org => $missing_org },
+	actions_get_allowed_actions_repository                       => { @missing_repo },
+	actions_get_artifact                                         => { @missing_repo, artifact_id => 1 },
+	actions_get_artifact_and_log_retention_settings_organization => { org => $missing_org },
+	actions_get_artifact_and_log_retention_settings_repository   => { @missing_repo },
+	actions_get_concurrency_group_for_repository                 => { @missing_repo, concurrency_group_name => 'ghojo' },
+	actions_get_custom_image_for_org                             => { org => $missing_org, image_definition_id => 1 },
+	actions_get_custom_image_version_for_org                     => { org => $missing_org, image_definition_id => 1, version => '1.0.0' },
+	actions_get_custom_oidc_sub_claim_for_repo                   => { @missing_repo },
+	actions_get_environment_variable                             => { @missing_repo, environment_name => 'ghojo', name => 'GHOJO' },
+	actions_get_fork_pr_contributor_approval_permissions_organization => { org => $missing_org },
+	actions_get_fork_pr_contributor_approval_permissions_repository   => { @missing_repo },
+	actions_get_github_actions_default_workflow_permissions_organization => { org => $missing_org },
+	actions_get_github_actions_default_workflow_permissions_repository   => { @missing_repo },
+	actions_get_github_actions_permissions_organization          => { org => $missing_org },
+	actions_get_github_actions_permissions_repository            => { @missing_repo },
+	actions_get_hosted_runner_for_org                            => { org => $missing_org, hosted_runner_id => 1 },
+	actions_get_hosted_runners_github_owned_images_for_org       => { org => $missing_org },
+	actions_get_hosted_runners_limits_for_org                    => { org => $missing_org },
+	actions_get_hosted_runners_machine_specs_for_org             => { org => $missing_org },
+	actions_get_hosted_runners_partner_images_for_org            => { org => $missing_org },
+	actions_get_hosted_runners_platforms_for_org                 => { org => $missing_org },
+	actions_get_job_for_workflow_run                             => { @missing_repo, job_id => 1 },
+	actions_get_org_actions_policy                               => { org => $missing_org, policy_id => 1 },
+	actions_get_org_variable                                     => { org => $missing_org, name => 'GHOJO' },
+	actions_get_pending_deployments_for_run                      => { @missing_repo, run_id => 1 },
+	actions_get_private_repo_fork_pr_workflows_settings_organization => { org => $missing_org },
+	actions_get_private_repo_fork_pr_workflows_settings_repository   => { @missing_repo },
+	actions_get_repo_actions_policy                              => { @missing_repo, policy_id => 1 },
+	actions_get_repo_variable                                    => { @missing_repo, name => 'GHOJO' },
+	actions_get_reviews_for_run                                  => { @missing_repo, run_id => 1 },
+	actions_get_runner_version_deprecation_for_org               => { org => $missing_org, version => '2.300.0' },
+	actions_get_runner_version_deprecation_for_repo              => { @missing_repo, version => '2.300.0' },
+	actions_get_self_hosted_runner_for_org                       => { org => $missing_org, runner_id => 1 },
+	actions_get_self_hosted_runner_for_repo                      => { @missing_repo, runner_id => 1 },
+	actions_get_self_hosted_runner_group_for_org                 => { org => $missing_org, runner_group_id => 1 },
+	actions_get_self_hosted_runners_permissions_organization     => { org => $missing_org },
+	actions_get_workflow                                         => { @missing_repo, workflow_id => 'ghojo.yml' },
+	actions_get_workflow_access_to_repository                    => { @missing_repo },
+	actions_get_workflow_run                                     => { @missing_repo, run_id => 1 },
+	actions_get_workflow_run_attempt                             => { @missing_repo, run_id => 1, attempt_number => 1 },
+	actions_get_workflow_run_usage                               => { @missing_repo, run_id => 1 },
+	actions_get_workflow_usage                                   => { @missing_repo, workflow_id => 'ghojo.yml' },
+	actions_list_custom_image_versions_for_org                   => { org => $missing_org, image_definition_id => 1 },
+	actions_list_custom_images_for_org                           => { org => $missing_org },
+	actions_list_labels_for_self_hosted_runner_for_org           => { org => $missing_org, runner_id => 1 },
+	actions_list_labels_for_self_hosted_runner_for_repo          => { @missing_repo, runner_id => 1 },
+	actions_list_runner_applications_for_org                     => { org => $missing_org },
+	actions_list_runner_applications_for_repo                    => { @missing_repo },
+
 	actions_add_custom_labels_to_self_hosted_runner_for_org  => { org => $missing_org, runner_id => 1, labels => [ 'ghojo' ] },
 	actions_add_custom_labels_to_self_hosted_runner_for_repo => { @missing_repo, runner_id => 1, labels => [ 'ghojo' ] },
 	actions_approve_workflow_run                    => { @missing_repo, run_id => 1 },
@@ -531,11 +743,12 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 110 implemented operations has its method and path, every
+Each of the 172 implemented operations has its method and path, every
 key of a full entry, the scopes a private repository needs as well
 (only where GitHub names them), the sets of body values it needs (only
 for reviewing a run's custom deployment protection rules), what it
-returns, the key of a list GitHub wraps in an object, one of its
+returns, the key of a list GitHub wraps in an object, whether it is a
+list of plain values (only the hosted runner platforms), one of its
 success statuses, and an C<actions> doc link pinned to the API
 version. It lists each placeholder in its path as a required path
 parameter.
@@ -543,16 +756,19 @@ parameter.
 =cut
 
 subtest 'implemented' => sub {
+	is scalar keys %implemented, 172, 'checks 172 implemented operations';
+
 	foreach my $id ( sort keys %implemented ) {
 		my( $route, $returns, $status ) = $implemented{$id}->@*;
 		my $endpoint = $class->endpoints->{$id};
 
 		is "$endpoint->{method} $endpoint->{path}", $route, "$id method and path";
-		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key";
+		is_deeply [ sort keys $endpoint->%* ], [ sort @entry_keys, ( $listed{$id} ? 'list' : () ), ( $any_of{$id} ? 'any_of' : () ), ( $private_scopes{$id} ? 'private_scopes' : () ) ], "$id has every key";
 		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		is $endpoint->{returns}, $returns, "$id returns";
 		is $endpoint->{list_key}, $list_key{$id}, "$id list_key";
+		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
 		ok scalar( grep { $_ == $status } $endpoint->{success}->@* ), "$id succeeds with $status";
 		like $endpoint->{docs}, qr{\Ahttps://docs\.github\.com/rest/actions/[\w-]+\?apiVersion=2026-03-10#}a, "$id docs";
 
@@ -620,11 +836,22 @@ Actions policy, and 201 for setting a repository's OIDC subject claim
 template. A PATCH succeeds with 204 for updating a variable, and 200
 for updating a GitHub-hosted runner or a self-hosted runner group.
 
+Each GET checked here succeeds with 302 and no body for a download,
+where Ghojo fetches the file from the URL GitHub answers with, and
+with 200 and JSON for the rest.
+
 =cut
 
 subtest 'success' => sub {
 	foreach my $id ( sort keys %sends ) {
 		is_deeply $class->endpoints->{$id}{success}, $sends{$id}[0], "$id success statuses";
+		}
+
+	foreach my $id ( sort keys %reads ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{success}, $reads{$id}[0], "$id success statuses";
+		is_deeply $endpoint->{media_types}, $reads{$id}[1], "$id media types";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
 		}
 	};
 
@@ -634,6 +861,12 @@ Each POST, DELETE, PUT and PATCH operation checked here lists what
 goes in its body, in GitHub's order, and which of those it requires.
 No DELETE sends a body.
 
+No GET checked here sends a body. Each lists its query parameters, in
+GitHub's order, and requires none of them. Only getting a concurrency
+group, which takes C<ahead_of_run> or C<ahead_of_job>, and getting a
+workflow run or one of its attempts, which take
+C<exclude_pull_requests>, have any.
+
 =cut
 
 subtest 'body parameters' => sub {
@@ -641,6 +874,14 @@ subtest 'body parameters' => sub {
 		my @body = grep { $_->{in} eq 'body' } $class->endpoints->{$id}{parameters}->@*;
 		is_deeply [ map { $_->{name} } @body ], $sends{$id}[1], "$id body parameters";
 		is_deeply [ map { $_->{name} } grep { $_->{required} } @body ], $sends{$id}[2], "$id required body parameters";
+		}
+
+	foreach my $id ( sort keys %reads ) {
+		my @parameters = $class->endpoints->{$id}{parameters}->@*;
+		my @query      = grep { $_->{in} eq 'query' } @parameters;
+		is_deeply [ grep { $_->{in} eq 'body' } @parameters ], [], "$id has no body parameters";
+		is_deeply [ map { $_->{name} } @query ], $reads{$id}[2], "$id query parameters";
+		is_deeply [ grep { $_->{required} } @query ], [], "$id requires no query parameter";
 		}
 	};
 
@@ -653,11 +894,22 @@ GitHub-hosted runner, deleting a workflow run, and setting an
 organization's private repository fork pull request workflow settings
 name none for every call.
 
+Each GET checked here lists the classic token scopes GitHub names for
+it. Getting an organization's private repository fork pull request
+workflow settings names none, though its repository twin names
+C<repo>. Getting an Actions policy, the GitHub-hosted runner images,
+limits, machine specs and platforms, and the operations that need
+C<repo> only for a private repository name none either.
+
 =cut
 
 subtest 'scopes' => sub {
 	foreach my $id ( sort keys %sends ) {
 		is_deeply $class->endpoints->{$id}{scopes}, $sends{$id}[3], "$id scopes";
+		}
+
+	foreach my $id ( sort keys %reads ) {
+		is_deeply $class->endpoints->{$id}{scopes}, $reads{$id}[3], "$id scopes";
 		}
 	};
 
@@ -693,17 +945,17 @@ subtest 'validation' => sub {
 
 =item * stubs
 
-Every other operation is a stub. It has every key of a full entry
-and C<stub>, and it lists each placeholder in its path as a required
-path parameter. Only the hosted runner platforms are a C<list>, and
-none has C<any_of>. An operation that needs C<repo> only for a private
-repository has C<private_scopes>.
+Every other operation is a stub, and each of them is a GET that comes
+in pages. It has every key of a full entry and C<stub>, and it lists
+each placeholder in its path as a required path parameter. None is a
+C<list>, and none has C<any_of>. An operation that needs C<repo> only
+for a private repository has C<private_scopes>.
 
 =cut
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 90, 'has 90 stubs';
+	is scalar @stubs, 28, 'has 28 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -711,6 +963,8 @@ subtest 'stubs' => sub {
 		is_deeply $endpoint->{any_of}, $any_of{$id}, "$id any_of";
 		is_deeply $endpoint->{private_scopes}, $private_scopes{$id}, "$id private_scopes";
 		ok $endpoint->{stub}, "$id is a stub";
+		is $endpoint->{method}, 'GET', "$id is a GET";
+		ok $endpoint->{pages}, "$id comes in pages";
 		is !! $endpoint->{list}, !! $listed{$id}, "$id list";
 
 		my @placeholders = $endpoint->{path} =~ m/\{(\w+)\}/ag;
@@ -760,17 +1014,17 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( actions_get_workflow => owner => 'octocat', repo => 'Hello-World', workflow_id => 1 )
+		->call_ok( actions_list_repo_workflows => owner => 'octocat', repo => 'Hello-World' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' );
 	};
 
 =item * authenticated
 
 With the token, Ghojo gets the test repository's public key for
-Actions secrets, and can't find a secret that doesn't exist. Each
-POST, DELETE, PUT and PATCH method checked here, sent to an
-organization, enterprise or repository that doesn't exist, gets a
-404, so it changes nothing.
+Actions secrets, and can't find a secret that doesn't exist. Each GET
+method checked here, and each POST, DELETE, PUT and PATCH method, sent
+to an organization, enterprise or repository that doesn't exist, gets
+a 404, so it changes nothing.
 
 =cut
 

@@ -128,7 +128,6 @@ my %Endpoints = (
 	'repos/check-automated-security-fixes' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/automated-security-fixes',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -145,7 +144,6 @@ my %Endpoints = (
 	'repos/check-collaborator' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/collaborators/{username}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -163,7 +161,6 @@ my %Endpoints = (
 	'repos/check-immutable-releases' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/immutable-releases',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -180,7 +177,6 @@ my %Endpoints = (
 	'repos/check-private-vulnerability-reporting' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/private-vulnerability-reporting',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -197,7 +193,6 @@ my %Endpoints = (
 	'repos/check-vulnerability-alerts' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/vulnerability-alerts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -214,7 +209,6 @@ my %Endpoints = (
 	'repos/codeowners-errors' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/codeowners/errors',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path',  type => 'string', required => true  },
 			{ name => 'repo',  in => 'path',  type => 'string', required => true  },
@@ -232,13 +226,12 @@ my %Endpoints = (
 	'repos/compare-commits' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/compare/{basehead}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',     in => 'path',  type => 'string',  required => true  },
+			{ name => 'basehead', in => 'path',  type => 'string',  required => true  },
 			{ name => 'page',     in => 'query', type => 'integer', required => false },
 			{ name => 'per_page', in => 'query', type => 'integer', required => false },
-			{ name => 'basehead', in => 'path',  type => 'string',  required => true  },
 			],
 		success     => [ 200 ],
 		pages       => false,
@@ -385,7 +378,10 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
-		returns     => 'Ghojo::Type::Repository::Deployment',
+		returns     => {
+			201 => 'Ghojo::Type::Repository::Deployment',
+			202 => 'Ghojo::Type::Repository::Deployment::MergedBranch',
+			},
 		scopes      => [ 'repo_deployment' ],
 		summary     => 'Create a deployment',
 		docs        => 'https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#create-a-deployment',
@@ -785,7 +781,6 @@ my %Endpoints = (
 	'repos/custom-properties-for-repos-get-repository-values' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/properties/values',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1242,7 +1237,6 @@ my %Endpoints = (
 	'repos/download-tarball-archive' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/tarball/{ref}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1260,7 +1254,6 @@ my %Endpoints = (
 	'repos/download-zipball-archive' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/zipball/{ref}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1378,7 +1371,6 @@ my %Endpoints = (
 	'repos/get-access-restrictions' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1396,7 +1388,6 @@ my %Endpoints = (
 	'repos/get-admin-branch-protection' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1414,7 +1405,6 @@ my %Endpoints = (
 	'repos/get-all-deployment-protection-rules' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string', required => true },
 			{ name => 'repo',             in => 'path', type => 'string', required => true },
@@ -1452,7 +1442,6 @@ my %Endpoints = (
 	'repos/get-all-status-check-contexts' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1489,7 +1478,6 @@ my %Endpoints = (
 	'repos/get-apps-with-access-to-protected-branch' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1507,7 +1495,6 @@ my %Endpoints = (
 	'repos/get-autolink' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/autolinks/{autolink_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -1525,7 +1512,6 @@ my %Endpoints = (
 	'repos/get-branch' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1543,7 +1529,6 @@ my %Endpoints = (
 	'repos/get-branch-protection' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1581,7 +1566,6 @@ my %Endpoints = (
 	'repos/get-clones' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/traffic/clones',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path',  type => 'string', required => true  },
 			{ name => 'repo',  in => 'path',  type => 'string', required => true  },
@@ -1616,7 +1600,6 @@ my %Endpoints = (
 	'repos/get-collaborator-permission-level' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/collaborators/{username}/permission',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string', required => true },
 			{ name => 'repo',     in => 'path', type => 'string', required => true },
@@ -1634,7 +1617,6 @@ my %Endpoints = (
 	'repos/get-combined-status-for-ref' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/commits/{ref}/status',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',     in => 'path',  type => 'string',  required => true  },
@@ -1692,7 +1674,6 @@ my %Endpoints = (
 	'repos/get-commit-comment' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/comments/{comment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -1710,7 +1691,6 @@ my %Endpoints = (
 	'repos/get-commit-signature-protection' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -1728,7 +1708,6 @@ my %Endpoints = (
 	'repos/get-community-profile-metrics' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/community/profile',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1780,7 +1759,6 @@ my %Endpoints = (
 	'repos/get-custom-deployment-protection-rule' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',              in => 'path', type => 'string',  required => true },
 			{ name => 'repo',               in => 'path', type => 'string',  required => true },
@@ -1800,7 +1778,6 @@ my %Endpoints = (
 	'repos/get-deploy-key' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/keys/{key_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -1818,7 +1795,6 @@ my %Endpoints = (
 	'repos/get-deployment' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/deployments/{deployment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -1836,7 +1812,6 @@ my %Endpoints = (
 	'repos/get-deployment-branch-policy' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string',  required => true },
 			{ name => 'repo',             in => 'path', type => 'string',  required => true },
@@ -1856,7 +1831,6 @@ my %Endpoints = (
 	'repos/get-deployment-status' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',         in => 'path', type => 'string',  required => true },
 			{ name => 'repo',          in => 'path', type => 'string',  required => true },
@@ -1893,7 +1867,6 @@ my %Endpoints = (
 	'repos/get-hash-algorithm' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/hash-algorithm',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1910,7 +1883,6 @@ my %Endpoints = (
 	'repos/get-latest-pages-build' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pages/builds/latest',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1927,7 +1899,6 @@ my %Endpoints = (
 	'repos/get-latest-release' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/releases/latest',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1944,7 +1915,6 @@ my %Endpoints = (
 	'repos/get-org-rule-suite' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/rulesets/rule-suites/{rule_suite_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path',  type => 'string',  required => true  },
 			{ name => 'rule_suite_id',    in => 'path',  type => 'integer', required => true  },
@@ -1986,7 +1956,6 @@ my %Endpoints = (
 	'repos/get-org-ruleset' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',        in => 'path', type => 'string',  required => true },
 			{ name => 'ruleset_id', in => 'path', type => 'integer', required => true },
@@ -2022,7 +1991,6 @@ my %Endpoints = (
 	'repos/get-pages' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pages',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2039,7 +2007,6 @@ my %Endpoints = (
 	'repos/get-pages-build' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pages/builds/{build_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true },
@@ -2057,7 +2024,6 @@ my %Endpoints = (
 	'repos/get-pages-deployment' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',               in => 'path', type => 'string', required => true },
 			{ name => 'repo',                in => 'path', type => 'string', required => true },
@@ -2075,7 +2041,6 @@ my %Endpoints = (
 	'repos/get-pages-health-check' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pages/health',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2085,15 +2050,13 @@ my %Endpoints = (
 		list_key    => undef,
 		media_types => { 200 => [ 'application/json' ], 202 => [ 'application/json' ] },
 		returns     => 'Ghojo::Type::Repository::Pages::HealthCheck',
-		scopes      => [],
-		private_scopes => [ 'repo' ],
+		scopes      => [ 'repo' ],
 		summary     => 'Get a DNS health check for GitHub Pages',
 		docs        => 'https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-health-check-for-github-pages',
 		},
 	'repos/get-participation-stats' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/stats/participation',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2110,7 +2073,6 @@ my %Endpoints = (
 	'repos/get-pull-request-review-protection' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -2180,7 +2142,6 @@ my %Endpoints = (
 	'repos/get-release' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/releases/{release_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -2198,7 +2159,6 @@ my %Endpoints = (
 	'repos/get-release-asset' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/releases/assets/{asset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',    in => 'path', type => 'string',  required => true },
 			{ name => 'repo',     in => 'path', type => 'string',  required => true },
@@ -2216,7 +2176,6 @@ my %Endpoints = (
 	'repos/get-release-by-tag' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/releases/tags/{tag}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2234,7 +2193,6 @@ my %Endpoints = (
 	'repos/get-repo-rule-suite' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',             in => 'path',  type => 'string',  required => true  },
@@ -2277,7 +2235,6 @@ my %Endpoints = (
 	'repos/get-repo-ruleset' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/rulesets/{ruleset_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',             in => 'path',  type => 'string',  required => true  },
@@ -2316,7 +2273,6 @@ my %Endpoints = (
 	'repos/get-repo-ruleset-version' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string',  required => true },
 			{ name => 'repo',       in => 'path', type => 'string',  required => true },
@@ -2356,7 +2312,6 @@ my %Endpoints = (
 	'repos/get-status-checks-protection' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -2374,7 +2329,6 @@ my %Endpoints = (
 	'repos/get-teams-with-access-to-protected-branch' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -2392,7 +2346,6 @@ my %Endpoints = (
 	'repos/get-top-paths' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/traffic/popular/paths',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2409,7 +2362,6 @@ my %Endpoints = (
 	'repos/get-top-referrers' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/traffic/popular/referrers',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2426,7 +2378,6 @@ my %Endpoints = (
 	'repos/get-users-with-access-to-protected-branch' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string', required => true },
 			{ name => 'repo',   in => 'path', type => 'string', required => true },
@@ -2444,7 +2395,6 @@ my %Endpoints = (
 	'repos/get-views' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/traffic/views',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path',  type => 'string', required => true  },
 			{ name => 'repo',  in => 'path',  type => 'string', required => true  },
@@ -2462,7 +2412,6 @@ my %Endpoints = (
 	'repos/get-webhook' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
@@ -2480,7 +2429,6 @@ my %Endpoints = (
 	'repos/get-webhook-config-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/config',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string',  required => true },
 			{ name => 'repo',    in => 'path', type => 'string',  required => true },
@@ -2498,7 +2446,6 @@ my %Endpoints = (
 	'repos/get-webhook-delivery' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -2564,7 +2511,6 @@ my %Endpoints = (
 	'repos/list-autolinks' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/autolinks',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -2601,7 +2547,6 @@ my %Endpoints = (
 	'repos/list-branches-for-head-commit' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',      in => 'path', type => 'string', required => true },
 			{ name => 'repo',       in => 'path', type => 'string', required => true },
@@ -2611,7 +2556,7 @@ my %Endpoints = (
 		pages       => false,
 		list_key    => undef,
 		media_types => { 200 => [ 'application/json' ] },
-		returns     => 'Ghojo::Type::Repository::Branch',
+		returns     => 'Ghojo::Type::Repository::Branch::Short',
 		scopes      => [],
 		summary     => 'List branches for HEAD commit',
 		docs        => 'https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#list-branches-for-head-commit',
@@ -2965,7 +2910,6 @@ my %Endpoints = (
 	'repos/list-issue-types' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/issue-types',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -3018,7 +2962,6 @@ my %Endpoints = (
 	'repos/list-planning-statuses' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/planning-statuses',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -4110,7 +4053,7 @@ C<GET /repos/{owner}/{repo}/automated-security-fixes>. Check if
 Dependabot security updates are enabled for a repository. It returns a
 L<Ghojo::Type::Repository::AutomatedSecurityFixes> that says whether
 they are enabled or paused. GitHub answers 404 when they are not
-enabled. Not implemented yet.
+enabled, so this returns a L<Ghojo::Error::NotFound> then.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-dependabot-security-updates-are-enabled-for-a-repository>
 
@@ -4118,7 +4061,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-depend
 
 C<GET /repos/{owner}/{repo}/collaborators/{username}>. Check if a user
 is a repository collaborator. It returns true if C<username> is a
-collaborator and false if not. Not implemented yet.
+collaborator and false if not. GitHub gives the same answer for a
+repository that doesn't exist, so that is false too.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#check-if-a-user-is-a-repository-collaborator>
 
@@ -4128,7 +4072,8 @@ C<GET /repos/{owner}/{repo}/immutable-releases>. Check if immutable
 releases are enabled for a repository. It returns a
 L<Ghojo::Type::Repository::ImmutableReleases> that says whether they
 are enabled and whether the owner enforces them. GitHub answers 404
-when they are not enabled. Not implemented yet.
+when they are not enabled, so this returns a
+L<Ghojo::Error::NotFound> then.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-immutable-releases-are-enabled-for-a-repository>
 
@@ -4137,7 +4082,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-immuta
 C<GET /repos/{owner}/{repo}/private-vulnerability-reporting>. Check if
 private vulnerability reporting is enabled for a repository. It returns
 a L<Ghojo::Type::Repository::PrivateVulnerabilityReporting> that says
-whether it is enabled. Not implemented yet.
+whether it is enabled.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-private-vulnerability-reporting-is-enabled-for-a-repository>
 
@@ -4145,7 +4090,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-privat
 
 C<GET /repos/{owner}/{repo}/vulnerability-alerts>. Check if
 vulnerability alerts are enabled for a repository. It returns true if
-they are enabled and false if not. Not implemented yet.
+they are enabled and false if not. GitHub gives the same answer for a
+repository that doesn't exist, so that is false too.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-vulnerability-alerts-are-enabled-for-a-repository>
 
@@ -4154,8 +4100,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#check-if-vulner
 C<GET /repos/{owner}/{repo}/codeowners/errors>. List CODEOWNERS errors,
 the syntax errors in the repository's CODEOWNERS file. Give C<ref> to
 check the file in a branch, tag, or commit other than the default
-branch. It returns a L<Ghojo::Type::Repository::CodeownersErrors>. Not
-implemented yet.
+branch. It returns a L<Ghojo::Type::Repository::CodeownersErrors>
+that lists the errors.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-codeowners-errors>
 
@@ -4164,8 +4110,8 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#list-codeowners
 C<GET /repos/{owner}/{repo}/compare/{basehead}>. Compare two commits.
 C<basehead> is C<BASE...HEAD>, or C<USERNAME:BASE...USERNAME:HEAD> to
 compare across forks. C<page> and C<per_page> page through the commits
-in the comparison. It returns a L<Ghojo::Type::Repository::Comparison>,
-or the diff or patch for those media types. Not implemented yet.
+in the comparison. It returns a
+L<Ghojo::Type::Repository::Comparison>.
 
 L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#compare-two-commits>
 
@@ -4229,10 +4175,10 @@ L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#cre
 C<POST /repos/{owner}/{repo}/deployments>. Create a deployment of the
 required C<ref>, a branch, tag, or SHA. With a 201, it returns a
 L<Ghojo::Type::Repository::Deployment>. When GitHub merges the default
-branch into C<ref> instead of deploying, it answers 202 with only a
-message, and the success holds a
-L<Ghojo::Type::Repository::Deployment> with no fields; create the
-deployment again once the merge is done.
+branch into C<ref> instead of deploying, it answers 202, and the
+success holds a L<Ghojo::Type::Repository::Deployment::MergedBranch>
+with GitHub's message; create the deployment again once the merge is
+done.
 
 L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#create-a-deployment>
 
@@ -4395,8 +4341,8 @@ L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#cre
 
 C<GET /repos/{owner}/{repo}/properties/values>. Get all custom property
 values for a repository. It returns a list of
-L<Ghojo::Type::Organization::CustomProperty::Value>. Not implemented
-yet.
+L<Ghojo::Type::Organization::CustomProperty::Value>, one for each
+property.
 
 L<https://docs.github.com/rest/repos/custom-properties?apiVersion=2026-03-10#get-all-custom-property-values-for-a-repository>
 
@@ -4603,7 +4549,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#disable-vulnera
 C<GET /repos/{owner}/{repo}/tarball/{ref}>. Download a repository
 archive (tar) of C<ref>. GitHub answers with a temporary URL for the
 archive, and Ghojo fetches the archive from it. It returns a
-L<Ghojo::Type::Download>. Not implemented yet.
+L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-tar>
 
@@ -4612,7 +4558,7 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-r
 C<GET /repos/{owner}/{repo}/zipball/{ref}>. Download a repository
 archive (zip) of C<ref>. GitHub answers with a temporary URL for the
 archive, and Ghojo fetches the archive from it. It returns a
-L<Ghojo::Type::Download>. Not implemented yet.
+L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#download-a-repository-archive-zip>
 
@@ -4670,8 +4616,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-a-repositor
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions>.
 Get access restrictions, the users, teams and apps that can push to a
 protected branch. It returns a
-L<Ghojo::Type::Repository::Branch::Protection::Restrictions>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::Restrictions>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-access-restrictions>
 
@@ -4680,8 +4625,7 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins>.
 Get admin branch protection, whether the branch's protection applies to
 administrators too. It returns a
-L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-admin-branch-protection>
 
@@ -4689,9 +4633,10 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules>.
 Get all deployment protection rules for an environment, the custom
-rules enabled for it. It returns
-L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>
-objects. Not implemented yet.
+rules enabled for it. It returns a
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule> for
+each rule, which GitHub sends under
+C<custom_deployment_protection_rules>.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-all-deployment-protection-rules-for-an-environment>
 
@@ -4708,7 +4653,7 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#li
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts>.
 Get all status check contexts, the names of the checks a protected
 branch requires. It returns a list of L<Ghojo::Type::Value::String>,
-one for the name of each check. Not implemented yet.
+one for the name of each check.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-all-status-check-contexts>
 
@@ -4723,8 +4668,7 @@ L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-all-reposit
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps>.
 Get apps with access to the protected branch, the GitHub Apps that can
-push to it. It returns L<Ghojo::Type::App> objects. Not implemented
-yet.
+push to it. It returns a L<Ghojo::Type::App> for each app.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-apps-with-access-to-the-protected-branch>
 
@@ -4732,7 +4676,7 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/autolinks/{autolink_id}>. Get an autolink
 reference of a repository. It returns a
-L<Ghojo::Type::Repository::Autolink>. Not implemented yet.
+L<Ghojo::Type::Repository::Autolink>.
 
 L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#get-an-autolink-reference-of-a-repository>
 
@@ -4740,7 +4684,7 @@ L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#get-an-auto
 
 C<GET /repos/{owner}/{repo}/branches/{branch}>. Get a branch, with its
 latest commit and whether it is protected. It returns a
-L<Ghojo::Type::Repository::Branch>. Not implemented yet.
+L<Ghojo::Type::Repository::Branch>.
 
 L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#get-a-branch>
 
@@ -4748,7 +4692,7 @@ L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#get-a-bra
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection>. Get branch
 protection, all the protection settings of a branch. It returns a
-L<Ghojo::Type::Repository::Branch::Protection>. Not implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-branch-protection>
 
@@ -4764,8 +4708,10 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-rules-for-a
 =item * repos/get-clones
 
 C<GET /repos/{owner}/{repo}/traffic/clones>. Get repository clones for
-the last 14 days, counted by C<day> or C<week> as C<per> says. It
-returns a L<Ghojo::Type::Repository::Traffic>. Not implemented yet.
+the last 14 days, counted by day or by week as the optional C<per>
+says. C<per> takes only C<day> (the default) or C<week>. It needs push
+access to the repository. It returns a
+L<Ghojo::Type::Repository::Traffic>.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-repository-clones>
 
@@ -4783,8 +4729,7 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-
 
 C<GET /repos/{owner}/{repo}/collaborators/{username}/permission>. Get
 repository permissions for a user. It returns a
-L<Ghojo::Type::Repository::CollaboratorPermission>. Not implemented
-yet.
+L<Ghojo::Type::Repository::CollaboratorPermission>.
 
 L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10#get-repository-permissions-for-a-user>
 
@@ -4792,9 +4737,9 @@ L<https://docs.github.com/rest/collaborators/collaborators?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/commits/{ref}/status>. Get the combined
 status for a specific reference, the overall state and the latest
-status for each context. It returns a
-L<Ghojo::Type::Repository::Commit::CombinedStatus>. Not implemented
-yet.
+status for each context. C<per_page> and C<page> page through the
+statuses in it. It returns a
+L<Ghojo::Type::Repository::Commit::CombinedStatus>.
 
 L<https://docs.github.com/rest/commits/statuses?apiVersion=2026-03-10#get-the-combined-status-for-a-specific-reference>
 
@@ -4818,8 +4763,7 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-
 =item * repos/get-commit-comment
 
 C<GET /repos/{owner}/{repo}/comments/{comment_id}>. Get a commit
-comment. It returns a L<Ghojo::Type::Repository::Commit::Comment>. Not
-implemented yet.
+comment. It returns a L<Ghojo::Type::Repository::Commit::Comment>.
 
 L<https://docs.github.com/rest/commits/comments?apiVersion=2026-03-10#get-a-commit-comment>
 
@@ -4829,7 +4773,7 @@ C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures>.
 Get commit signature protection, whether the protected branch requires
 signed commits. It returns a
 L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>, whose
-C<enabled> says whether the setting is on. Not implemented yet.
+C<enabled> says whether the setting is on.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-commit-signature-protection>
 
@@ -4837,8 +4781,7 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/community/profile>. Get community profile
 metrics, a health percentage and which community files the repository
-has. It returns a L<Ghojo::Type::Repository::CommunityProfile>. Not
-implemented yet.
+has. It returns a L<Ghojo::Type::Repository::CommunityProfile>.
 
 L<https://docs.github.com/rest/metrics/community?apiVersion=2026-03-10#get-community-profile-metrics>
 
@@ -4865,23 +4808,21 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-all-
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}>.
 Get a custom deployment protection rule enabled for an environment. It
 returns a
-L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>.
 
 L<https://docs.github.com/rest/deployments/protection-rules?apiVersion=2026-03-10#get-a-custom-deployment-protection-rule>
 
 =item * repos/get-deploy-key
 
 C<GET /repos/{owner}/{repo}/keys/{key_id}>. Get a deploy key. It
-returns a L<Ghojo::Type::Repository::DeployKey>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::DeployKey>.
 
 L<https://docs.github.com/rest/deploy-keys/deploy-keys?apiVersion=2026-03-10#get-a-deploy-key>
 
 =item * repos/get-deployment
 
 C<GET /repos/{owner}/{repo}/deployments/{deployment_id}>. Get a
-deployment. It returns a L<Ghojo::Type::Repository::Deployment>. Not
-implemented yet.
+deployment. It returns a L<Ghojo::Type::Repository::Deployment>.
 
 L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#get-a-deployment>
 
@@ -4889,8 +4830,7 @@ L<https://docs.github.com/rest/deployments/deployments?apiVersion=2026-03-10#get
 
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}>.
 Get a deployment branch policy for an environment. It returns a
-L<Ghojo::Type::Repository::Environment::BranchPolicy>. Not implemented
-yet.
+L<Ghojo::Type::Repository::Environment::BranchPolicy>.
 
 L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10#get-a-deployment-branch-policy>
 
@@ -4898,7 +4838,7 @@ L<https://docs.github.com/rest/deployments/branch-policies?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}>.
 Get a deployment status. It returns a
-L<Ghojo::Type::Repository::Deployment::Status>. Not implemented yet.
+L<Ghojo::Type::Repository::Deployment::Status>.
 
 L<https://docs.github.com/rest/deployments/statuses?apiVersion=2026-03-10#get-a-deployment-status>
 
@@ -4913,15 +4853,14 @@ L<https://docs.github.com/rest/deployments/environments?apiVersion=2026-03-10#ge
 
 C<GET /repos/{owner}/{repo}/hash-algorithm>. Get the hash algorithm for
 a repository, such as SHA-1 or SHA-256. It returns a
-L<Ghojo::Type::Repository::HashAlgorithm>. Not implemented yet.
+L<Ghojo::Type::Repository::HashAlgorithm>.
 
 L<https://docs.github.com/rest/repos/repos?apiVersion=2026-03-10#get-the-hash-algorithm-for-a-repository>
 
 =item * repos/get-latest-pages-build
 
 C<GET /repos/{owner}/{repo}/pages/builds/latest>. Get latest Pages
-build. It returns a L<Ghojo::Type::Repository::Pages::Build>. Not
-implemented yet.
+build. It returns a L<Ghojo::Type::Repository::Pages::Build>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-latest-pages-build>
 
@@ -4929,7 +4868,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-latest-page
 
 C<GET /repos/{owner}/{repo}/releases/latest>. Get the latest release,
 the newest published release that isn't a draft or a prerelease. It
-returns a L<Ghojo::Type::Repository::Release>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::Release>.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-the-latest-release>
 
@@ -4937,7 +4876,7 @@ L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-the-l
 
 C<GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}>. Get an
 organization rule suite. It takes an optional C<include_metadata>, and
-returns a L<Ghojo::Type::Repository::RuleSuite>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::RuleSuite>.
 
 L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#get-an-organization-rule-suite>
 
@@ -4954,8 +4893,7 @@ L<https://docs.github.com/rest/orgs/rule-suites?apiVersion=2026-03-10#list-organ
 =item * repos/get-org-ruleset
 
 C<GET /orgs/{org}/rulesets/{ruleset_id}>. Get an organization
-repository ruleset. It returns a L<Ghojo::Type::Ruleset>. Not
-implemented yet.
+repository ruleset. It returns a L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-an-organization-repository-ruleset>
 
@@ -4970,15 +4908,14 @@ L<https://docs.github.com/rest/orgs/rules?apiVersion=2026-03-10#get-all-organiza
 =item * repos/get-pages
 
 C<GET /repos/{owner}/{repo}/pages>. Get a GitHub Pages site. It returns
-a L<Ghojo::Type::Repository::Pages>. Not implemented yet.
+a L<Ghojo::Type::Repository::Pages>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-apiname-pages-site>
 
 =item * repos/get-pages-build
 
 C<GET /repos/{owner}/{repo}/pages/builds/{build_id}>. Get GitHub Pages
-build. It returns a L<Ghojo::Type::Repository::Pages::Build>. Not
-implemented yet.
+build. It returns a L<Ghojo::Type::Repository::Pages::Build>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-apiname-pages-build>
 
@@ -4987,8 +4924,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-apiname-pag
 C<GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}>.
 Get the status of a GitHub Pages deployment. C<pages_deployment_id> is
 the deployment's ID or its commit SHA. It returns a
-L<Ghojo::Type::Repository::Pages::Deployment::Status>. Not implemented
-yet.
+L<Ghojo::Type::Repository::Pages::Deployment::Status>.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-the-status-of-a-github-pages-deployment>
 
@@ -4997,8 +4933,8 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-the-status-
 C<GET /repos/{owner}/{repo}/pages/health>. Get a DNS health check for
 GitHub Pages, for the site's custom domain. It returns a
 L<Ghojo::Type::Repository::Pages::HealthCheck>. GitHub answers 202
-while it runs the check; ask again later for the result. Not
-implemented yet.
+while it runs the check, and then the object has no fields; ask again
+later for the result.
 
 L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-health-check-for-github-pages>
 
@@ -5006,7 +4942,7 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#get-a-dns-healt
 
 C<GET /repos/{owner}/{repo}/stats/participation>. Get the weekly commit
 count for the last 52 weeks, for the owner and for everyone. It returns
-a L<Ghojo::Type::Repository::ParticipationStats>. Not implemented yet.
+a L<Ghojo::Type::Repository::ParticipationStats>.
 
 L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-weekly-commit-count>
 
@@ -5015,8 +4951,7 @@ L<https://docs.github.com/rest/metrics/statistics?apiVersion=2026-03-10#get-the-
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews>.
 Get pull request review protection, the reviews a protected branch
 requires before a merge. It returns a
-L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-pull-request-review-protection>
 
@@ -5047,7 +4982,7 @@ L<https://docs.github.com/rest/repos/contents?apiVersion=2026-03-10#get-a-reposi
 =item * repos/get-release
 
 C<GET /repos/{owner}/{repo}/releases/{release_id}>. Get a release. It
-returns a L<Ghojo::Type::Repository::Release>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::Release>.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-a-release>
 
@@ -5055,7 +4990,8 @@ L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-a-rel
 
 C<GET /repos/{owner}/{repo}/releases/assets/{asset_id}>. Get a release
 asset. It returns a L<Ghojo::Type::Repository::Release::Asset>, whose
-C<browser_download_url> has the asset's contents. Not implemented yet.
+C<browser_download_url> has the asset's contents. Ghojo asks for the
+asset's JSON description, not the file itself.
 
 L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#get-a-release-asset>
 
@@ -5063,7 +4999,7 @@ L<https://docs.github.com/rest/releases/assets?apiVersion=2026-03-10#get-a-relea
 
 C<GET /repos/{owner}/{repo}/releases/tags/{tag}>. Get a release by tag
 name, the published release for C<tag>. It returns a
-L<Ghojo::Type::Repository::Release>. Not implemented yet.
+L<Ghojo::Type::Repository::Release>.
 
 L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-a-release-by-tag-name>
 
@@ -5071,8 +5007,8 @@ L<https://docs.github.com/rest/releases/releases?apiVersion=2026-03-10#get-a-rel
 
 C<GET /repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}>. Get
 a repository rule suite, the results of evaluating the rules for one
-push. It returns a L<Ghojo::Type::Repository::RuleSuite>. Not
-implemented yet.
+push. It takes an optional C<include_metadata>, and returns a
+L<Ghojo::Type::Repository::RuleSuite>.
 
 L<https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#get-a-repository-rule-suite>
 
@@ -5089,8 +5025,8 @@ L<https://docs.github.com/rest/repos/rule-suites?apiVersion=2026-03-10#list-repo
 
 C<GET /repos/{owner}/{repo}/rulesets/{ruleset_id}>. Get a repository
 ruleset. Only users with write access to the ruleset see its
-C<bypass_actors>. It returns a L<Ghojo::Type::Ruleset>. Not
-implemented yet.
+C<bypass_actors>. It takes an optional C<includes_parents>, and returns
+a L<Ghojo::Type::Ruleset>.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-a-repository-ruleset>
 
@@ -5107,8 +5043,7 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-
 
 C<GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}>.
 Get repository ruleset version, with the ruleset as it was in that
-version. It returns a L<Ghojo::Type::Ruleset::Version>. Not
-implemented yet.
+version. It returns a L<Ghojo::Type::Ruleset::Version>.
 
 L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-repository-ruleset-version>
 
@@ -5126,8 +5061,7 @@ L<https://docs.github.com/rest/repos/rules?apiVersion=2026-03-10#get-all-reposit
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks>.
 Get status checks protection, the checks a protected branch requires
 before a merge. It returns a
-L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>. Not
-implemented yet.
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-status-checks-protection>
 
@@ -5135,26 +5069,25 @@ L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams>.
 Get teams with access to the protected branch, the teams that can push
-to it. It returns L<Ghojo::Type::Organization::Team> objects. Not
-implemented yet.
+to it. It returns a L<Ghojo::Type::Organization::Team> for each team.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-teams-with-access-to-the-protected-branch>
 
 =item * repos/get-top-paths
 
 C<GET /repos/{owner}/{repo}/traffic/popular/paths>. Get top referral
-paths, the ten most viewed content paths of the last 14 days. It
-returns L<Ghojo::Type::Repository::Traffic::Path> objects. Not
-implemented yet.
+paths, the ten most viewed content paths of the last 14 days. It needs
+push access to the repository. It returns a
+L<Ghojo::Type::Repository::Traffic::Path> for each path.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-paths>
 
 =item * repos/get-top-referrers
 
 C<GET /repos/{owner}/{repo}/traffic/popular/referrers>. Get top
-referral sources, the ten top referrers of the last 14 days. It
-returns L<Ghojo::Type::Repository::Traffic::Referrer> objects. Not
-implemented yet.
+referral sources, the ten top referrers of the last 14 days. It needs
+push access to the repository. It returns a
+L<Ghojo::Type::Repository::Traffic::Referrer> for each referrer.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-referral-sources>
 
@@ -5162,22 +5095,23 @@ L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-top-ref
 
 C<GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users>.
 Get users with access to the protected branch, the users who can push
-to it. It returns L<Ghojo::Type::User> objects. Not implemented yet.
+to it. It returns a L<Ghojo::Type::User> for each user.
 
 L<https://docs.github.com/rest/branches/branch-protection?apiVersion=2026-03-10#get-users-with-access-to-the-protected-branch>
 
 =item * repos/get-views
 
 C<GET /repos/{owner}/{repo}/traffic/views>. Get page views for the last
-14 days, counted by C<day> or C<week> as C<per> says. It returns a
-L<Ghojo::Type::Repository::Traffic>. Not implemented yet.
+14 days, counted by day or by week as the optional C<per> says. C<per>
+takes only C<day> (the default) or C<week>. It needs push access to the
+repository. It returns a L<Ghojo::Type::Repository::Traffic>.
 
 L<https://docs.github.com/rest/metrics/traffic?apiVersion=2026-03-10#get-page-views>
 
 =item * repos/get-webhook
 
 C<GET /repos/{owner}/{repo}/hooks/{hook_id}>. Get a repository webhook.
-It returns a L<Ghojo::Type::Hook>. Not implemented yet.
+It returns a L<Ghojo::Type::Hook>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-repository-webhook>
 
@@ -5185,8 +5119,7 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-reposi
 
 C<GET /repos/{owner}/{repo}/hooks/{hook_id}/config>. Get a webhook
 configuration for a repository: its URL, content type, secret and SSL
-setting. It returns a L<Ghojo::Type::Hook::Config>. Not implemented
-yet.
+setting. It returns a L<Ghojo::Type::Hook::Config>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-webhook-configuration-for-a-repository>
 
@@ -5194,7 +5127,7 @@ L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-webhoo
 
 C<GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}>.
 Get a delivery for a repository webhook, with its request and response.
-It returns a L<Ghojo::Type::Hook::Delivery>. Not implemented yet.
+It returns a L<Ghojo::Type::Hook::Delivery>.
 
 L<https://docs.github.com/rest/repos/webhooks?apiVersion=2026-03-10#get-a-delivery-for-a-repository-webhook>
 
@@ -5223,8 +5156,7 @@ L<https://docs.github.com/rest/repos/attestations?apiVersion=2026-03-10#list-att
 
 C<GET /repos/{owner}/{repo}/autolinks>. Get all autolinks of a
 repository. Only administrators of the repository can see them. It
-returns L<Ghojo::Type::Repository::Autolink> objects. Not implemented
-yet.
+returns a L<Ghojo::Type::Repository::Autolink> for each autolink.
 
 L<https://docs.github.com/rest/repos/autolinks?apiVersion=2026-03-10#get-all-autolinks-of-a-repository>
 
@@ -5241,8 +5173,8 @@ L<https://docs.github.com/rest/branches/branches?apiVersion=2026-03-10#list-bran
 
 C<GET /repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head>.
 List branches for HEAD commit, the branches whose latest commit is
-C<commit_sha>. It returns L<Ghojo::Type::Repository::Branch> objects.
-Not implemented yet.
+C<commit_sha>. It returns a L<Ghojo::Type::Repository::Branch::Short>
+for each branch.
 
 L<https://docs.github.com/rest/commits/commits?apiVersion=2026-03-10#list-branches-for-head-commit>
 
@@ -5391,8 +5323,8 @@ L<https://docs.github.com/rest/collaborators/invitations?apiVersion=2026-03-10#l
 =item * repos/list-issue-types
 
 C<GET /repos/{owner}/{repo}/issue-types>. List issue types for a
-repository. It returns L<Ghojo::Type::Organization::IssueType> objects.
-Not implemented yet.
+repository. It returns a L<Ghojo::Type::Organization::IssueType> for
+each issue type.
 
 L<https://docs.github.com/rest/repos/issue-types?apiVersion=2026-03-10#list-issue-types-for-a-repository>
 
@@ -5415,9 +5347,8 @@ L<https://docs.github.com/rest/pages/pages?apiVersion=2026-03-10#list-apiname-pa
 =item * repos/list-planning-statuses
 
 C<GET /repos/{owner}/{repo}/planning-statuses>. List planning statuses
-for a repository. It returns
-L<Ghojo::Type::Repository::PlanningStatus> objects. Not implemented
-yet.
+for a repository. It returns a
+L<Ghojo::Type::Repository::PlanningStatus> for each status.
 
 L<https://docs.github.com/rest/repos/planning-statuses?apiVersion=2026-03-10#list-planning-statuses-for-a-repository>
 

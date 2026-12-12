@@ -188,7 +188,6 @@ my %Endpoints = (
 	'pulls/get-merge-async-result' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -323,7 +322,6 @@ my %Endpoints = (
 	'pulls/list-requested-reviewers' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -807,10 +805,12 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-a-pull-requ
 =item * pulls/get-merge-async-result
 
 C<GET /repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}>.
-Get the result of an asynchronous merge. It takes the C<uuid> that
-GitHub gave when the merge was requested, and returns a
-L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>. Not
-implemented yet.
+Get the result of an asynchronous merge. It requires the C<owner>,
+C<repo>, C<pull_number>, and the C<uuid> that GitHub gave when the
+merge was requested, and returns one
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>. GitHub
+keeps the result for 24 hours after its last change; after that, the
+C<uuid> is not found.
 
 L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#get-the-result-of-an-asynchronous-merge>
 
@@ -864,9 +864,11 @@ L<https://docs.github.com/rest/pulls/pulls?apiVersion=2026-03-10#list-pull-reque
 =item * pulls/list-requested-reviewers
 
 C<GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers>.
-Get all requested reviewers for a pull request. It returns a
+Get all requested reviewers for a pull request. It requires the
+C<owner>, C<repo> and C<pull_number>, and returns one
 L<Ghojo::Type::Repository::PullRequest::ReviewRequest> with the users
-and the teams. Not implemented yet.
+and the teams. A reviewer who has submitted a review is no longer
+requested.
 
 L<https://docs.github.com/rest/pulls/review-requests?apiVersion=2026-03-10#get-all-requested-reviewers-for-a-pull-request>
 

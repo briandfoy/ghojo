@@ -480,7 +480,6 @@ my %Endpoints = (
 	'issues/get-parent' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/issues/{issue_number}/parent',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',        in => 'path', type => 'string',  required => true },
 			{ name => 'repo',         in => 'path', type => 'string',  required => true },
@@ -1603,8 +1602,9 @@ L<https://docs.github.com/rest/issues/milestones?apiVersion=2026-03-10#get-a-mil
 =item * issues/get-parent
 
 C<GET /repos/{owner}/{repo}/issues/{issue_number}/parent>. Get parent
-issue. It returns the sub-issue's parent as a
-L<Ghojo::Type::Repository::Issue>. Not implemented yet.
+issue. It requires C<owner>, C<repo>, and the C<issue_number> of a
+sub-issue, and returns its parent as one
+L<Ghojo::Type::Repository::Issue>.
 
 L<https://docs.github.com/rest/issues/sub-issues?apiVersion=2026-03-10#get-parent-issue>
 

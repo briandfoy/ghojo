@@ -61,10 +61,13 @@ my %implemented = (
 	'users/get-authenticated'                             => [ 'GET /user',                                                     'Ghojo::Type::User' ],
 	'users/get-by-id'                                     => [ 'GET /user/{account_id}',                                        'Ghojo::Type::User' ],
 	'users/get-by-username'                               => [ 'GET /users/{username}',                                         'Ghojo::Type::User' ],
+	'users/get-context-for-user'                          => [ 'GET /users/{username}/hovercard',                               'Ghojo::Type::User::Hovercard' ],
 	'users/get-gpg-key-for-authenticated-user'            => [ 'GET /user/gpg_keys/{gpg_key_id}',                               'Ghojo::Type::User::GPGKey' ],
 	'users/get-public-ssh-key-for-authenticated-user'     => [ 'GET /user/keys/{key_id}',                                       'Ghojo::Type::User::SSHKey' ],
 	'users/get-ssh-signing-key-for-authenticated-user'    => [ 'GET /user/ssh_signing_keys/{ssh_signing_key_id}',               'Ghojo::Type::User::SSHSigningKey' ],
 	'users/list-attestations-bulk'                        => [ 'POST /users/{username}/attestations/bulk-list',                 'Ghojo::Type::Attestation::BulkList' ],
+	'users/list-issue-fields-for-authenticated-user'      => [ 'GET /user/issue-fields',                                        'Ghojo::Type::User::IssueField' ],
+	'users/list-issue-types-for-authenticated-user'       => [ 'GET /user/issue-types',                                         'Ghojo::Type::Organization::IssueType' ],
 	'users/set-primary-email-visibility-for-authenticated-user' => [ 'PATCH /user/email/visibility',                            'Ghojo::Type::User::Email' ],
 	'users/unblock'                                       => [ 'DELETE /user/blocks/{username}',                                undef ],
 	'users/unfollow'                                      => [ 'DELETE /user/following/{username}',                             undef ],
@@ -107,7 +110,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 35 implemented operations has its method and path, every
+Each of the 38 implemented operations has its method and path, every
 key of a full entry, and a C<users> doc link pinned to the API version.
 It returns its type, C<undef> when it answers with no body, or
 C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
@@ -115,12 +118,18 @@ C<boolean> when it answers yes or no. It succeeds with a 200, 201, or
 placeholder in its path as a required path parameter, and every
 parameter goes in the path or the body, except that listing
 attestations in bulk also takes C<per_page>, C<before> and C<after> in
-the query and comes in pages. Only deleting attestations in bulk has
-C<one_of>, which adds that key to the entry.
+the query and comes in pages, and getting a user's hovercard also
+takes C<subject_type> and C<subject_id> in the query, neither of them
+required. Only deleting attestations in bulk has C<one_of>, which adds
+that key to the entry.
 
 =cut
 
 subtest 'implemented' => sub {
+	is scalar keys %implemented, 38, 'has 38 implemented operations';
+
+	my %has_query = map { $_ => 1 } qw(users/get-context-for-user users/list-attestations-bulk);
+
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
 		my( $method_path, $returns ) = $implemented{$id}->@*;
@@ -139,7 +148,7 @@ subtest 'implemented' => sub {
 			[ map { $_->{name} } grep { $_->{in} eq 'path' and $_->{required} } $endpoint->{parameters}->@* ],
 			\@placeholders,
 			"$id lists its path parameters";
-		next if $id eq 'users/list-attestations-bulk';
+		next if $has_query{$id};
 		is scalar( grep { $_->{in} ne 'path' and $_->{in} ne 'body' } $endpoint->{parameters}->@* ), 0,
 			"$id parameters go in the path or the body";
 		}
@@ -151,6 +160,10 @@ subtest 'implemented' => sub {
 		'users/list-attestations-bulk query parameters';
 	ok $bulk->{pages}, 'users/list-attestations-bulk comes in pages';
 	ok ! defined $bulk->{list_key}, 'users/list-attestations-bulk has no list_key';
+
+	my @hovercard = grep { $_->{in} eq 'query' } $class->endpoints->{'users/get-context-for-user'}{parameters}->@*;
+	is_deeply [ map { $_->{name} } @hovercard ], [ qw(subject_type subject_id) ], 'users/get-context-for-user query parameters';
+	is scalar( grep { $_->{required} } @hovercard ), 0, 'users/get-context-for-user requires no query parameters';
 	};
 
 =item * stubs
@@ -163,7 +176,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 20, 'has 20 stubs';
+	is scalar @stubs, 17, 'has 17 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -218,6 +231,28 @@ subtest 'success' => sub {
 
 	foreach my $id ( sort keys %implemented ) {
 		is_deeply $class->endpoints->{$id}{success}, $success{$id} // [ 200 ], "$id success";
+		}
+	};
+
+=item * media types
+
+Getting a user's hovercard and listing the token user's issue fields
+or issue types each answer a 200 with JSON. None comes in pages or is
+wrapped in an object: the hovercard is one object, and each list is a
+bare list.
+
+=cut
+
+subtest 'media types' => sub {
+	foreach my $id ( qw(
+		users/get-context-for-user
+		users/list-issue-fields-for-authenticated-user
+		users/list-issue-types-for-authenticated-user
+		) ) {
+		my $endpoint = $class->endpoints->{$id};
+		is_deeply $endpoint->{media_types}, { 200 => [ 'application/json' ] }, "$id media types";
+		ok ! $endpoint->{pages}, "$id doesn't come in pages";
+		ok ! defined $endpoint->{list_key}, "$id has no list_key";
 		}
 	};
 
@@ -293,9 +328,12 @@ subtest 'scopes' => sub {
 		'users/delete-social-account-for-authenticated-user'  => [ 'user' ],
 		'users/delete-ssh-signing-key-for-authenticated-user' => [ 'admin:ssh_signing_key' ],
 		'users/follow'                                        => [ 'user:follow' ],
+		'users/get-context-for-user'                          => [ 'repo' ],
 		'users/get-gpg-key-for-authenticated-user'            => [ 'read:gpg_key' ],
 		'users/get-public-ssh-key-for-authenticated-user'     => [ 'read:public_key' ],
 		'users/get-ssh-signing-key-for-authenticated-user'    => [ 'read:ssh_signing_key' ],
+		'users/list-issue-fields-for-authenticated-user'      => [ 'read:user' ],
+		'users/list-issue-types-for-authenticated-user'       => [ 'read:user' ],
 		'users/unfollow'                                      => [ 'user:follow' ],
 		'users/update-issue-field-for-authenticated-user'     => [ 'user' ],
 		'users/update-issue-type-for-authenticated-user'      => [ 'user' ],
@@ -327,7 +365,7 @@ subtest 'Ghojo methods' => sub {
 
 	Local::Test::Ghojo->new
 		->ghojo_ok
-		->call_ok( users_get_context_for_user => username => 'octocat' )
+		->call_ok( 'users_list' )
 		->error_isa_ok( 'Ghojo::Error::NoMethod' )
 
 		->can_call_ok( 'users_add_email_for_authenticated_user' )
@@ -396,6 +434,8 @@ L<Ghojo::Error::NotFound>, because GitHub answers 404 when none of the
 digests has an attestation. It only reads, so it changes nothing.
 Updating the token user's issue field with id 0, which no issue field
 has, gets a L<Ghojo::Error::NotFound>, so it changes nothing either.
+Getting the hovercard of a user that doesn't exist gets a
+L<Ghojo::Error::NotFound>.
 
 =cut
 
@@ -431,6 +471,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'users_update_issue_field_for_authenticated_user' )
 		->call_ok( users_update_issue_field_for_authenticated_user => issue_field_id => 0, name => 'ghojo-no-such-field' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'users_get_context_for_user' )
+		->call_ok( users_get_context_for_user => username => 'ghojo-no-such-user' )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

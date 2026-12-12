@@ -394,7 +394,6 @@ my %Endpoints = (
 	'users/get-context-for-user' => {
 		method      => 'GET',
 		path        => '/users/{username}/hovercard',
-		stub        => true,
 		parameters  => [
 			{ name => 'username',     in => 'path',  type => 'string', required => true  },
 			{ name => 'subject_type', in => 'query', type => 'string', required => false },
@@ -654,7 +653,6 @@ my %Endpoints = (
 	'users/list-issue-fields-for-authenticated-user' => {
 		method      => 'GET',
 		path        => '/user/issue-fields',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200 ],
 		pages       => false,
@@ -668,7 +666,6 @@ my %Endpoints = (
 	'users/list-issue-types-for-authenticated-user' => {
 		method      => 'GET',
 		path        => '/user/issue-types',
-		stub        => true,
 		parameters  => [],
 		success     => [ 200 ],
 		pages       => false,
@@ -1236,9 +1233,14 @@ L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-a-user>
 =item * users/get-context-for-user
 
 C<GET /users/{username}/hovercard>. Get contextual information for a
-user. It takes an optional C<subject_type> and C<subject_id>, given
-together, and returns a L<Ghojo::Type::User::Hovercard>. A classic
-token needs the C<repo> scope. Not implemented yet.
+user. It requires the C<username>. It also takes C<subject_type>
+(C<organization>, C<repository>, C<issue> or C<pull_request>) and
+C<subject_id>, the ID of that thing, to add what the user has to do
+with it. Those two go together: give both or neither. Ghojo doesn't
+check that, and GitHub answers a lone one with a 422, a
+L<Ghojo::Error::Validation>. It returns one
+L<Ghojo::Type::User::Hovercard>. A classic token needs the C<repo>
+scope, and a GitHub App can't use it.
 
 L<https://docs.github.com/rest/users/users?apiVersion=2026-03-10#get-contextual-information-for-a-user>
 
@@ -1364,17 +1366,19 @@ L<https://docs.github.com/rest/users/gpg-keys?apiVersion=2026-03-10#list-gpg-key
 
 =item * users/list-issue-fields-for-authenticated-user
 
-C<GET /user/issue-fields>. List issue fields. It returns a list of
-L<Ghojo::Type::User::IssueField>. A classic token needs the
-C<read:user> scope. Not implemented yet.
+C<GET /user/issue-fields>. List the token user's issue fields. It takes
+no arguments, and returns one L<Ghojo::Type::User::IssueField> for each
+field. A classic token needs the C<read:user> scope, and a GitHub App
+can't use it.
 
 L<https://docs.github.com/rest/users/issue-fields?apiVersion=2026-03-10#list-issue-fields>
 
 =item * users/list-issue-types-for-authenticated-user
 
-C<GET /user/issue-types>. List issue types. It returns a list of
-L<Ghojo::Type::Organization::IssueType>. A classic token needs the
-C<read:user> scope. Not implemented yet.
+C<GET /user/issue-types>. List the token user's issue types. It takes
+no arguments, and returns one L<Ghojo::Type::Organization::IssueType>
+for each type. A classic token needs the C<read:user> scope, and a
+GitHub App can't use it.
 
 L<https://docs.github.com/rest/users/issue-types?apiVersion=2026-03-10#list-issue-types>
 

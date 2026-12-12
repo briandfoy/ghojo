@@ -63,6 +63,43 @@ Give the users whose logins are in C<users> push access to a protected
 branch, and get every user who can push to it as a list of
 L<Ghojo::Type::User> objects.
 
+=item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
+
+Check whether Dependabot security updates are on for a repository, and
+get a L<Ghojo::Type::Repository::AutomatedSecurityFixes>. When they are
+off, GitHub answers 404, and the result has a
+L<Ghojo::Error::NotFound>.
+
+=item * repos_check_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
+
+Check whether a user is a collaborator on a repository, and get true or
+false. A repository that doesn't exist also gives false.
+
+=item * repos_check_immutable_releases( owner => OWNER, repo => REPO )
+
+Check whether immutable releases are on for a repository, and get a
+L<Ghojo::Type::Repository::ImmutableReleases>. When they are off,
+GitHub answers 404, and the result has a L<Ghojo::Error::NotFound>.
+
+=item * repos_check_private_vulnerability_reporting( owner => OWNER, repo => REPO )
+
+Check whether private vulnerability reporting is on for a repository,
+and get a L<Ghojo::Type::Repository::PrivateVulnerabilityReporting>.
+
+=item * repos_check_vulnerability_alerts( owner => OWNER, repo => REPO )
+
+Check whether vulnerability alerts are on for a repository, and get
+true or false. A repository that doesn't exist also gives false.
+
+=item * repos_codeowners_errors( owner => OWNER, repo => REPO [, ref => REF ] )
+
+List the errors in a repository's CODEOWNERS file, as a
+L<Ghojo::Type::Repository::CodeownersErrors>.
+
+=item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
+
+Compare two commits, and get a L<Ghojo::Type::Repository::Comparison>.
+
 =item * repos_create_attestation( owner => OWNER, repo => REPO, bundle => HASH_REF )
 
 Store an artifact attestation from a Sigstore bundle, and get its ID
@@ -178,11 +215,26 @@ L<Ghojo::Type::Repository>.
 Create a webhook for a repository, and get it as a
 L<Ghojo::Type::Hook>.
 
+=item * repos_custom_properties_for_repos_get_repository_values( owner => OWNER, repo => REPO )
+
+Get all of a repository's custom property values, as a list of
+L<Ghojo::Type::Organization::CustomProperty::Value> objects.
+
 =item * repos_delete_file( owner => OWNER, repo => REPO, path => PATH, message => MESSAGE, sha => SHA [, branch => BRANCH, committer => HASH_REF, author => HASH_REF ] )
 
 Delete the file at PATH in one commit, and get a
 L<Ghojo::Type::Repository::Content::FileCommit>. SHA is the file's
 current SHA.
+
+=item * repos_download_tarball_archive( owner => OWNER, repo => REPO, ref => REF )
+
+Download a repository archive of REF as a tar file, and get it as a
+L<Ghojo::Type::Download>.
+
+=item * repos_download_zipball_archive( owner => OWNER, repo => REPO, ref => REF )
+
+Download a repository archive of REF as a zip file, and get it as a
+L<Ghojo::Type::Download>.
 
 =item * repos_generate_release_notes( owner => OWNER, repo => REPO, tag_name => TAG [, target_commitish => COMMITISH, previous_tag_name => TAG, configuration_file_path => PATH ] )
 
@@ -193,19 +245,89 @@ a L<Ghojo::Type::Repository::Release::Notes>.
 
 Get the repository, as a L<Ghojo::Type::Repository>.
 
+=item * repos_get_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get the access restrictions on a protected branch, as a
+L<Ghojo::Type::Repository::Branch::Protection::Restrictions>.
+
+=item * repos_get_admin_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get whether a branch's protection is enforced for administrators, as a
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
+
+=item * repos_get_all_deployment_protection_rules( owner => OWNER, repo => REPO, environment_name => NAME )
+
+Get all of an environment's custom deployment protection rules, as a
+list of L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>
+objects.
+
 =item * repos_get_all_environments( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 List the repository's deployment environments, as a list of
 L<Ghojo::Type::Repository::Environment> objects.
 
+=item * repos_get_all_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get the names of the status checks a protected branch requires, as a
+list of L<Ghojo::Type::Value::String> objects.
+
 =item * repos_get_all_topics( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 Get the repository's topics, as a L<Ghojo::Type::Repository::Topic>.
+
+=item * repos_get_apps_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
+
+List the apps that can push to a protected branch, as a list of
+L<Ghojo::Type::App> objects.
+
+=item * repos_get_autolink( owner => OWNER, repo => REPO, autolink_id => ID )
+
+Get an autolink reference of a repository, as a
+L<Ghojo::Type::Repository::Autolink>.
+
+=item * repos_get_branch( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get a branch, as a L<Ghojo::Type::Repository::Branch>.
+
+=item * repos_get_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get a branch's protection, as a
+L<Ghojo::Type::Repository::Branch::Protection>.
+
+=item * repos_get_clones( owner => OWNER, repo => REPO [, per => PER ] )
+
+Get a repository's clone counts for the last 14 days, as a
+L<Ghojo::Type::Repository::Traffic>. PER is C<day> (the default) or
+C<week>.
+
+=item * repos_get_collaborator_permission_level( owner => OWNER, repo => REPO, username => USERNAME )
+
+Get a user's permissions for a repository, as a
+L<Ghojo::Type::Repository::CollaboratorPermission>.
+
+=item * repos_get_combined_status_for_ref( owner => OWNER, repo => REPO, ref => REF [, per_page => N, page => N ] )
+
+Get the combined status for a reference, as a
+L<Ghojo::Type::Repository::Commit::CombinedStatus>.
 
 =item * repos_get_commit( owner => OWNER, repo => REPO, ref => REF [, per_page => N, page => N ] )
 
 Get the commit that REF (a SHA, branch, or tag) names, as a
 L<Ghojo::Type::Repository::Commit>.
+
+=item * repos_get_commit_comment( owner => OWNER, repo => REPO, comment_id => ID )
+
+Get a commit comment, as a L<Ghojo::Type::Repository::Commit::Comment>.
+
+=item * repos_get_commit_signature_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get whether a protected branch requires signed commits, as a
+L<Ghojo::Type::Repository::Branch::Protection::AdminEnforced>.
+
+=item * repos_get_community_profile_metrics( owner => OWNER, repo => REPO )
+
+Get a repository's community profile metrics, as a
+L<Ghojo::Type::Repository::CommunityProfile>.
 
 =item * repos_get_content( owner => OWNER, repo => REPO, path => PATH [, ref => REF ] )
 
@@ -213,10 +335,86 @@ Get what is at PATH, as a L<Ghojo::Type::Repository::Content> of the
 kind it is. Give REF to look at a branch, tag, or commit other than the
 default branch.
 
+=item * repos_get_custom_deployment_protection_rule( owner => OWNER, repo => REPO, environment_name => NAME, protection_rule_id => ID )
+
+Get a custom deployment protection rule, as a
+L<Ghojo::Type::Repository::Environment::DeploymentProtectionRule>.
+
+=item * repos_get_deploy_key( owner => OWNER, repo => REPO, key_id => ID )
+
+Get a deploy key, as a L<Ghojo::Type::Repository::DeployKey>.
+
+=item * repos_get_deployment( owner => OWNER, repo => REPO, deployment_id => ID )
+
+Get a deployment, as a L<Ghojo::Type::Repository::Deployment>.
+
+=item * repos_get_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, branch_policy_id => ID )
+
+Get a deployment branch policy, as a
+L<Ghojo::Type::Repository::Environment::BranchPolicy>.
+
+=item * repos_get_deployment_status( owner => OWNER, repo => REPO, deployment_id => ID, status_id => ID )
+
+Get a deployment status, as a
+L<Ghojo::Type::Repository::Deployment::Status>.
+
 =item * repos_get_environment( owner => OWNER, repo => REPO, environment_name => NAME )
 
 Get the deployment environment NAME, as a
 L<Ghojo::Type::Repository::Environment>.
+
+=item * repos_get_hash_algorithm( owner => OWNER, repo => REPO )
+
+Get a repository's hash algorithm, as a
+L<Ghojo::Type::Repository::HashAlgorithm>.
+
+=item * repos_get_latest_pages_build( owner => OWNER, repo => REPO )
+
+Get the latest GitHub Pages build, as a
+L<Ghojo::Type::Repository::Pages::Build>.
+
+=item * repos_get_latest_release( owner => OWNER, repo => REPO )
+
+Get a repository's latest release, as a
+L<Ghojo::Type::Repository::Release>.
+
+=item * repos_get_org_rule_suite( org => ORG, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
+
+Get an organization rule suite, as a
+L<Ghojo::Type::Repository::RuleSuite>.
+
+=item * repos_get_org_ruleset( org => ORG, ruleset_id => ID )
+
+Get an organization repository ruleset, as a L<Ghojo::Type::Ruleset>.
+
+=item * repos_get_pages( owner => OWNER, repo => REPO )
+
+Get a GitHub Pages site, as a L<Ghojo::Type::Repository::Pages>.
+
+=item * repos_get_pages_build( owner => OWNER, repo => REPO, build_id => ID )
+
+Get a GitHub Pages build, as a L<Ghojo::Type::Repository::Pages::Build>.
+
+=item * repos_get_pages_deployment( owner => OWNER, repo => REPO, pages_deployment_id => ID )
+
+Get the status of a GitHub Pages deployment, as a
+L<Ghojo::Type::Repository::Pages::Deployment::Status>.
+
+=item * repos_get_pages_health_check( owner => OWNER, repo => REPO )
+
+Get a DNS health check for a GitHub Pages site, as a
+L<Ghojo::Type::Repository::Pages::HealthCheck>. While GitHub still runs
+the check (a 202), the object has no fields; ask again later.
+
+=item * repos_get_participation_stats( owner => OWNER, repo => REPO )
+
+Get a repository's weekly commit count, as a
+L<Ghojo::Type::Repository::ParticipationStats>.
+
+=item * repos_get_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get the pull request review protection on a protected branch, as a
+L<Ghojo::Type::Repository::Branch::Protection::PullRequestReview>.
 
 =item * repos_get_readme( owner => OWNER, repo => REPO [, ref => REF ] )
 
@@ -227,6 +425,89 @@ L<Ghojo::Type::Repository::Content::File>.
 
 Get the README in the directory DIR, as a
 L<Ghojo::Type::Repository::Content::File>.
+
+=item * repos_get_release( owner => OWNER, repo => REPO, release_id => ID )
+
+Get a release, as a L<Ghojo::Type::Repository::Release>.
+
+=item * repos_get_release_asset( owner => OWNER, repo => REPO, asset_id => ID )
+
+Get a release asset's description, as a
+L<Ghojo::Type::Repository::Release::Asset>.
+
+=item * repos_get_release_by_tag( owner => OWNER, repo => REPO, tag => TAG )
+
+Get a release by its tag name, as a
+L<Ghojo::Type::Repository::Release>.
+
+=item * repos_get_repo_rule_suite( owner => OWNER, repo => REPO, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
+
+Get a repository rule suite, as a
+L<Ghojo::Type::Repository::RuleSuite>.
+
+=item * repos_get_repo_ruleset( owner => OWNER, repo => REPO, ruleset_id => ID [, includes_parents => BOOLEAN ] )
+
+Get a repository ruleset, as a L<Ghojo::Type::Ruleset>.
+
+=item * repos_get_repo_ruleset_version( owner => OWNER, repo => REPO, ruleset_id => ID, version_id => ID )
+
+Get one version of a repository ruleset, as a
+L<Ghojo::Type::Ruleset::Version>.
+
+=item * repos_get_status_checks_protection( owner => OWNER, repo => REPO, branch => BRANCH )
+
+Get the status checks protection on a protected branch, as a
+L<Ghojo::Type::Repository::Branch::Protection::StatusChecks>.
+
+=item * repos_get_teams_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
+
+List the teams that can push to a protected branch, as a list of
+L<Ghojo::Type::Organization::Team> objects.
+
+=item * repos_get_top_paths( owner => OWNER, repo => REPO )
+
+Get a repository's top referral paths, as a list of
+L<Ghojo::Type::Repository::Traffic::Path> objects.
+
+=item * repos_get_top_referrers( owner => OWNER, repo => REPO )
+
+Get a repository's top referral sources, as a list of
+L<Ghojo::Type::Repository::Traffic::Referrer> objects.
+
+=item * repos_get_users_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
+
+List the users who can push to a protected branch, as a list of
+L<Ghojo::Type::User> objects.
+
+=item * repos_get_views( owner => OWNER, repo => REPO [, per => PER ] )
+
+Get a repository's page views for the last 14 days, as a
+L<Ghojo::Type::Repository::Traffic>. PER is C<day> (the default) or
+C<week>.
+
+=item * repos_get_webhook( owner => OWNER, repo => REPO, hook_id => ID )
+
+Get a repository webhook, as a L<Ghojo::Type::Hook>.
+
+=item * repos_get_webhook_config_for_repo( owner => OWNER, repo => REPO, hook_id => ID )
+
+Get a repository webhook's configuration, as a
+L<Ghojo::Type::Hook::Config>.
+
+=item * repos_get_webhook_delivery( owner => OWNER, repo => REPO, hook_id => ID, delivery_id => ID )
+
+Get a delivery for a repository webhook, as a
+L<Ghojo::Type::Hook::Delivery>.
+
+=item * repos_list_autolinks( owner => OWNER, repo => REPO )
+
+Get all of a repository's autolinks, as a list of
+L<Ghojo::Type::Repository::Autolink> objects.
+
+=item * repos_list_branches_for_head_commit( owner => OWNER, repo => REPO, commit_sha => SHA )
+
+List the branches whose HEAD is a commit, as a list of
+L<Ghojo::Type::Repository::Branch::Short> objects.
 
 =item * repos_list_commits( owner => OWNER, repo => REPO [, sha => SHA, path => PATH, author => AUTHOR, committer => COMMITTER, since => TIME, until => TIME, per_page => N, page => N ] )
 
@@ -255,10 +536,20 @@ L<Ghojo::Type::Repository> objects.
 List USERNAME's repositories, as a list of L<Ghojo::Type::Repository>
 objects.
 
+=item * repos_list_issue_types( owner => OWNER, repo => REPO )
+
+List a repository's issue types, as a list of
+L<Ghojo::Type::Organization::IssueType> objects.
+
 =item * repos_list_languages( owner => OWNER, repo => REPO )
 
 Get the repository's languages, as a list of
 L<Ghojo::Type::Repository::Language> objects.
+
+=item * repos_list_planning_statuses( owner => OWNER, repo => REPO )
+
+List a repository's planning statuses, as a list of
+L<Ghojo::Type::Repository::PlanningStatus> objects.
 
 =item * repos_list_tags( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
@@ -607,265 +898,45 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * repos_check_automated_security_fixes( owner => OWNER, repo => REPO )
-
-Check whether Dependabot security updates are on for a repository.
-
-=item * repos_check_collaborator( owner => OWNER, repo => REPO, username => USERNAME )
-
-Check whether a user is a collaborator on a repository.
-
-=item * repos_check_immutable_releases( owner => OWNER, repo => REPO )
-
-Check whether immutable releases are on for a repository.
-
-=item * repos_check_private_vulnerability_reporting( owner => OWNER, repo => REPO )
-
-Check whether private vulnerability reporting is on for a repository.
-
-=item * repos_check_vulnerability_alerts( owner => OWNER, repo => REPO )
-
-Check whether vulnerability alerts are on for a repository.
-
-=item * repos_codeowners_errors( owner => OWNER, repo => REPO [, ref => REF ] )
-
-List the errors in a repository's CODEOWNERS file.
-
-=item * repos_compare_commits( owner => OWNER, repo => REPO, basehead => BASEHEAD [, page => N, per_page => N ] )
-
-Compare two commits.
-
-=item * repos_custom_properties_for_repos_get_repository_values( owner => OWNER, repo => REPO )
-
-Get all of a repository's custom property values.
-
-=item * repos_download_tarball_archive( owner => OWNER, repo => REPO, ref => REF )
-
-Download a repository archive as a tar file.
-
-=item * repos_download_zipball_archive( owner => OWNER, repo => REPO, ref => REF )
-
-Download a repository archive as a zip file.
-
-=item * repos_get_access_restrictions( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get the access restrictions on a protected branch.
-
-=item * repos_get_admin_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get whether a branch's protection is enforced for administrators.
-
-=item * repos_get_all_deployment_protection_rules( owner => OWNER, repo => REPO, environment_name => NAME )
-
-Get all of an environment's deployment protection rules.
-
-=item * repos_get_all_status_check_contexts( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get all the status check contexts on a protected branch.
-
-=item * repos_get_apps_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
-
-List the apps that can push to a protected branch.
-
-=item * repos_get_autolink( owner => OWNER, repo => REPO, autolink_id => ID )
-
-Get an autolink reference of a repository.
-
-=item * repos_get_branch( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get a branch.
-
-=item * repos_get_branch_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get a branch's protection.
-
 =item * repos_get_branch_rules( owner => OWNER, repo => REPO, branch => BRANCH [, per_page => N, page => N ] )
 
 Get the rules that apply to a branch.
-
-=item * repos_get_clones( owner => OWNER, repo => REPO [, per => PER ] )
-
-Get a repository's clone counts.
 
 =item * repos_get_code_frequency_stats( owner => OWNER, repo => REPO )
 
 Get a repository's weekly commit activity.
 
-=item * repos_get_collaborator_permission_level( owner => OWNER, repo => REPO, username => USERNAME )
-
-Get a user's permissions for a repository.
-
-=item * repos_get_combined_status_for_ref( owner => OWNER, repo => REPO, ref => REF [, per_page => N, page => N ] )
-
-Get the combined status for a reference.
-
 =item * repos_get_commit_activity_stats( owner => OWNER, repo => REPO )
 
 Get the last year of a repository's commit activity.
-
-=item * repos_get_commit_comment( owner => OWNER, repo => REPO, comment_id => ID )
-
-Get a commit comment.
-
-=item * repos_get_commit_signature_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get whether a protected branch requires signed commits.
-
-=item * repos_get_community_profile_metrics( owner => OWNER, repo => REPO )
-
-Get a repository's community profile metrics.
 
 =item * repos_get_contributors_stats( owner => OWNER, repo => REPO )
 
 Get the commit activity of all of a repository's contributors.
 
-=item * repos_get_custom_deployment_protection_rule( owner => OWNER, repo => REPO, environment_name => NAME, protection_rule_id => ID )
-
-Get a custom deployment protection rule.
-
-=item * repos_get_deploy_key( owner => OWNER, repo => REPO, key_id => ID )
-
-Get a deploy key.
-
-=item * repos_get_deployment( owner => OWNER, repo => REPO, deployment_id => ID )
-
-Get a deployment.
-
-=item * repos_get_deployment_branch_policy( owner => OWNER, repo => REPO, environment_name => NAME, branch_policy_id => ID )
-
-Get a deployment branch policy.
-
-=item * repos_get_deployment_status( owner => OWNER, repo => REPO, deployment_id => ID, status_id => ID )
-
-Get a deployment status.
-
-=item * repos_get_hash_algorithm( owner => OWNER, repo => REPO )
-
-Get a repository's hash algorithm.
-
-=item * repos_get_latest_pages_build( owner => OWNER, repo => REPO )
-
-Get the latest GitHub Pages build.
-
-=item * repos_get_latest_release( owner => OWNER, repo => REPO )
-
-Get a repository's latest release.
-
-=item * repos_get_org_rule_suite( org => ORG, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
-
-Get an organization rule suite.
-
 =item * repos_get_org_rule_suites( org => ORG [, ref => REF, repository_name => NAME, time_period => PERIOD, actor_name => NAME, rule_suite_result => RESULT, evaluate_status => STATUS, per_page => N, page => N ] )
 
 List an organization's rule suites.
-
-=item * repos_get_org_ruleset( org => ORG, ruleset_id => ID )
-
-Get an organization repository ruleset.
 
 =item * repos_get_org_rulesets( org => ORG [, per_page => N, page => N, targets => TARGETS ] )
 
 List an organization's repository rulesets.
 
-=item * repos_get_pages( owner => OWNER, repo => REPO )
-
-Get a GitHub Pages site.
-
-=item * repos_get_pages_build( owner => OWNER, repo => REPO, build_id => ID )
-
-Get a GitHub Pages build.
-
-=item * repos_get_pages_deployment( owner => OWNER, repo => REPO, pages_deployment_id => ID )
-
-Get the status of a GitHub Pages deployment.
-
-=item * repos_get_pages_health_check( owner => OWNER, repo => REPO )
-
-Get a DNS health check for a GitHub Pages site.
-
-=item * repos_get_participation_stats( owner => OWNER, repo => REPO )
-
-Get a repository's weekly commit count.
-
-=item * repos_get_pull_request_review_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get the pull request review protection on a protected branch.
-
 =item * repos_get_punch_card_stats( owner => OWNER, repo => REPO )
 
 Get a repository's hourly commit count for each day.
-
-=item * repos_get_release( owner => OWNER, repo => REPO, release_id => ID )
-
-Get a release.
-
-=item * repos_get_release_asset( owner => OWNER, repo => REPO, asset_id => ID )
-
-Get a release asset.
-
-=item * repos_get_release_by_tag( owner => OWNER, repo => REPO, tag => TAG )
-
-Get a release by its tag name.
-
-=item * repos_get_repo_rule_suite( owner => OWNER, repo => REPO, rule_suite_id => ID [, include_metadata => BOOLEAN ] )
-
-Get a repository rule suite.
 
 =item * repos_get_repo_rule_suites( owner => OWNER, repo => REPO [, ref => REF, time_period => PERIOD, actor_name => LOGIN, rule_suite_result => RESULT, evaluate_status => STATUS, per_page => N, page => N ] )
 
 List a repository's rule suites.
 
-=item * repos_get_repo_ruleset( owner => OWNER, repo => REPO, ruleset_id => ID [, includes_parents => BOOLEAN ] )
-
-Get a repository ruleset.
-
 =item * repos_get_repo_ruleset_history( owner => OWNER, repo => REPO, ruleset_id => ID [, per_page => N, page => N ] )
 
 Get a repository ruleset's history.
 
-=item * repos_get_repo_ruleset_version( owner => OWNER, repo => REPO, ruleset_id => ID, version_id => ID )
-
-Get one version of a repository ruleset.
-
 =item * repos_get_repo_rulesets( owner => OWNER, repo => REPO [, includes_parents => BOOLEAN, targets => TARGETS, per_page => N, page => N ] )
 
 Get all of a repository's rulesets.
-
-=item * repos_get_status_checks_protection( owner => OWNER, repo => REPO, branch => BRANCH )
-
-Get the status checks protection on a protected branch.
-
-=item * repos_get_teams_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
-
-List the teams that can push to a protected branch.
-
-=item * repos_get_top_paths( owner => OWNER, repo => REPO )
-
-Get a repository's top referral paths.
-
-=item * repos_get_top_referrers( owner => OWNER, repo => REPO )
-
-Get a repository's top referral sources.
-
-=item * repos_get_users_with_access_to_protected_branch( owner => OWNER, repo => REPO, branch => BRANCH )
-
-List the users who can push to a protected branch.
-
-=item * repos_get_views( owner => OWNER, repo => REPO [, per => PER ] )
-
-Get a repository's page views.
-
-=item * repos_get_webhook( owner => OWNER, repo => REPO, hook_id => ID )
-
-Get a repository webhook.
-
-=item * repos_get_webhook_config_for_repo( owner => OWNER, repo => REPO, hook_id => ID )
-
-Get a repository webhook's configuration.
-
-=item * repos_get_webhook_delivery( owner => OWNER, repo => REPO, hook_id => ID, delivery_id => ID )
-
-Get a delivery for a repository webhook.
 
 =item * repos_list_activities( owner => OWNER, repo => REPO [, direction => DIRECTION, ref => REF, actor => LOGIN, time_period => PERIOD, activity_type => TYPE, per_page => N, before => CURSOR, after => CURSOR ] )
 
@@ -875,17 +946,9 @@ List a repository's activities.
 
 List a repository's artifact attestations for a subject digest.
 
-=item * repos_list_autolinks( owner => OWNER, repo => REPO )
-
-Get all of a repository's autolinks.
-
 =item * repos_list_branches( owner => OWNER, repo => REPO [, protected => BOOLEAN, per_page => N, page => N ] )
 
 List a repository's branches.
-
-=item * repos_list_branches_for_head_commit( owner => OWNER, repo => REPO, commit_sha => SHA )
-
-List the branches whose HEAD is a commit.
 
 =item * repos_list_collaborators( owner => OWNER, repo => REPO [, affiliation => AFFILIATION, permission => PERMISSION, per_page => N, page => N ] )
 
@@ -935,17 +998,9 @@ List a repository's invitations.
 
 List the token user's repository invitations.
 
-=item * repos_list_issue_types( owner => OWNER, repo => REPO )
-
-List a repository's issue types.
-
 =item * repos_list_pages_builds( owner => OWNER, repo => REPO [, per_page => N, page => N ] )
 
 List GitHub Pages builds.
-
-=item * repos_list_planning_statuses( owner => OWNER, repo => REPO )
-
-List a repository's planning statuses.
 
 =item * repos_list_public( [ since => ID ] )
 

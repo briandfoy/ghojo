@@ -86,6 +86,10 @@ What v2 should feel like to a user:
 * Reusing v1 code. Ideas only.
 * Keeping v1's API. v2 can break compatibility.
 * Hand-writing low-level endpoint subs.
+* GitHub Classroom. Ghojo deliberately leaves out the `classroom/`
+  operations: GitHub shut Classroom down, and all six of its
+  operations answer only `410 Gone`. There is no Classroom plumbing
+  or porcelain module.
 
 ## Anti-goals
 
@@ -344,6 +348,13 @@ The owner decided these on 2026-12-10 (to-do items 9 to 19):
   as `Value::String` or `Value::Date`, and the result holds them all.
   This matches `map => true`, where each name and value of a JSON
   object becomes one `returns` object.
+* **A type for each status.** When an operation's success statuses
+  answer with different things, its `returns` is a hash keyed by
+  status, like `media_types`, such as `repos/create-deployment`'s
+  `{ 201 => 'Ghojo::Type::Repository::Deployment',
+  202 => 'Ghojo::Type::Repository::Deployment::MergedBranch' }`. A
+  status the hash doesn't name has no body. (Owner's decision,
+  2026-12-11.)
 * **Scopes for private repositories.** When GitHub says a scope is
   needed only for a private repository (usually `repo`), the entry
   lists it in a separate `private_scopes` key, such as

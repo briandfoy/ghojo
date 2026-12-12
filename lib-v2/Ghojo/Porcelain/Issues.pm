@@ -122,6 +122,11 @@ Get the repository's label NAME, as a L<Ghojo::Type::Repository::Label>.
 
 Get a milestone, as a L<Ghojo::Type::Repository::Milestone>.
 
+=item * issues_get_parent( owner => OWNER, repo => REPO, issue_number => NUMBER )
+
+Get the parent of the sub-issue, as a
+L<Ghojo::Type::Repository::Issue>.
+
 =item * issues_list_assignees( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 Get the people who can be assigned to the repository's issues, as a
@@ -321,10 +326,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 =item * issues_get_issue_artifact( owner => OWNER, repo => REPO, issue_number => NUMBER, artifact_number => NUMBER [, per_page => COUNT, page => PAGE ] )
 
 Get an artifact on an issue.
-
-=item * issues_get_parent( owner => OWNER, repo => REPO, issue_number => NUMBER )
-
-Get an issue's parent issue.
 
 =item * issues_list( [ filter => FILTER, state => STATE, labels => LABELS, sort => SORT, direction => DIRECTION, since => TIMESTAMP, collab => BOOLEAN, orgs => BOOLEAN, owned => BOOLEAN, pulls => BOOLEAN, per_page => COUNT, page => PAGE ] )
 

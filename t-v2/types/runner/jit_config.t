@@ -88,7 +88,8 @@ subtest 'fields' => sub {
 	is $runner->status, 'offline', 'runner status';
 	ok ! $runner->busy, 'runner is not busy';
 	is scalar $runner->labels->@*, 2, 'runner has two labels';
-	is $runner->labels->[1]{name}, 'no-gpu', 'second label name';
+	isa_ok $runner->labels->[1], 'Ghojo::Type::Runner::Label', 'second label';
+	is $runner->labels->[1]->name, 'no-gpu', 'second label name';
 	};
 
 =item * missing required fields

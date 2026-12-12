@@ -800,7 +800,6 @@ my %Endpoints = (
 	'actions/download-artifact' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true },
@@ -819,7 +818,6 @@ my %Endpoints = (
 	'actions/download-job-logs-for-workflow-run' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/jobs/{job_id}/logs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -838,7 +836,6 @@ my %Endpoints = (
 	'actions/download-step-logs-for-workflow-run-job' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -858,7 +855,6 @@ my %Endpoints = (
 	'actions/download-workflow-run-attempt-logs' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',          in => 'path', type => 'string',  required => true },
 			{ name => 'repo',           in => 'path', type => 'string',  required => true },
@@ -878,7 +874,6 @@ my %Endpoints = (
 	'actions/download-workflow-run-logs' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/logs',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -1026,7 +1021,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-retention-limit-for-enterprise' => {
 		method      => 'GET',
 		path        => '/enterprises/{enterprise}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise', in => 'path', type => 'string', required => true },
 			],
@@ -1042,7 +1036,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-retention-limit-for-organization' => {
 		method      => 'GET',
 		path        => '/organizations/{org}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1058,7 +1051,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-retention-limit-for-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/cache/retention-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1075,7 +1067,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-storage-limit-for-enterprise' => {
 		method      => 'GET',
 		path        => '/enterprises/{enterprise}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'enterprise', in => 'path', type => 'string', required => true },
 			],
@@ -1091,7 +1082,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-storage-limit-for-organization' => {
 		method      => 'GET',
 		path        => '/organizations/{org}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1107,7 +1097,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-storage-limit-for-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/cache/storage-limit',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1124,7 +1113,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-usage' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/cache/usage',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1160,7 +1148,6 @@ my %Endpoints = (
 	'actions/get-actions-cache-usage-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/cache/usage',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1176,7 +1163,6 @@ my %Endpoints = (
 	'actions/get-allowed-actions-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/selected-actions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1192,7 +1178,6 @@ my %Endpoints = (
 	'actions/get-allowed-actions-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/selected-actions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1209,7 +1194,6 @@ my %Endpoints = (
 	'actions/get-artifact' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/artifacts/{artifact_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string',  required => true },
 			{ name => 'repo',        in => 'path', type => 'string',  required => true },
@@ -1228,7 +1212,6 @@ my %Endpoints = (
 	'actions/get-artifact-and-log-retention-settings-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/artifact-and-log-retention',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1244,7 +1227,6 @@ my %Endpoints = (
 	'actions/get-artifact-and-log-retention-settings-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1261,7 +1243,6 @@ my %Endpoints = (
 	'actions/get-concurrency-group-for-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/concurrency_groups/{concurrency_group_name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                  in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',                   in => 'path',  type => 'string',  required => true  },
@@ -1282,7 +1263,6 @@ my %Endpoints = (
 	'actions/get-custom-image-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path', type => 'string',  required => true },
 			{ name => 'image_definition_id', in => 'path', type => 'integer', required => true },
@@ -1299,7 +1279,6 @@ my %Endpoints = (
 	'actions/get-custom-image-version-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path', type => 'string',  required => true },
 			{ name => 'image_definition_id', in => 'path', type => 'integer', required => true },
@@ -1317,7 +1296,6 @@ my %Endpoints = (
 	'actions/get-custom-oidc-sub-claim-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/oidc/customization/sub',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1370,7 +1348,6 @@ my %Endpoints = (
 	'actions/get-environment-variable' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/environments/{environment_name}/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',            in => 'path', type => 'string', required => true },
 			{ name => 'repo',             in => 'path', type => 'string', required => true },
@@ -1389,7 +1366,6 @@ my %Endpoints = (
 	'actions/get-fork-pr-contributor-approval-permissions-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/fork-pr-contributor-approval',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1405,7 +1381,6 @@ my %Endpoints = (
 	'actions/get-fork-pr-contributor-approval-permissions-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1422,7 +1397,6 @@ my %Endpoints = (
 	'actions/get-github-actions-default-workflow-permissions-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/workflow',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1438,7 +1412,6 @@ my %Endpoints = (
 	'actions/get-github-actions-default-workflow-permissions-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/workflow',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1455,7 +1428,6 @@ my %Endpoints = (
 	'actions/get-github-actions-permissions-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1471,7 +1443,6 @@ my %Endpoints = (
 	'actions/get-github-actions-permissions-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1488,7 +1459,6 @@ my %Endpoints = (
 	'actions/get-hosted-runner-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/{hosted_runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',              in => 'path', type => 'string',  required => true },
 			{ name => 'hosted_runner_id', in => 'path', type => 'integer', required => true },
@@ -1505,7 +1475,6 @@ my %Endpoints = (
 	'actions/get-hosted-runners-github-owned-images-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/github-owned',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1521,7 +1490,6 @@ my %Endpoints = (
 	'actions/get-hosted-runners-limits-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/limits',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1537,7 +1505,6 @@ my %Endpoints = (
 	'actions/get-hosted-runners-machine-specs-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/machine-sizes',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1553,7 +1520,6 @@ my %Endpoints = (
 	'actions/get-hosted-runners-partner-images-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/partner',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1569,7 +1535,6 @@ my %Endpoints = (
 	'actions/get-hosted-runners-platforms-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/platforms',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1586,7 +1551,6 @@ my %Endpoints = (
 	'actions/get-job-for-workflow-run' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/jobs/{job_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -1624,7 +1588,6 @@ my %Endpoints = (
 	'actions/get-org-actions-policy' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'policy_id', in => 'path', type => 'integer', required => true },
@@ -1674,7 +1637,6 @@ my %Endpoints = (
 	'actions/get-org-variable' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',  in => 'path', type => 'string', required => true },
 			{ name => 'name', in => 'path', type => 'string', required => true },
@@ -1692,7 +1654,6 @@ my %Endpoints = (
 	'actions/get-pending-deployments-for-run' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -1711,7 +1672,6 @@ my %Endpoints = (
 	'actions/get-private-repo-fork-pr-workflows-settings-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/fork-pr-workflows-private-repos',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1727,7 +1687,6 @@ my %Endpoints = (
 	'actions/get-private-repo-fork-pr-workflows-settings-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1764,7 +1723,6 @@ my %Endpoints = (
 	'actions/get-repo-actions-policy' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/policies/{policy_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -1816,7 +1774,6 @@ my %Endpoints = (
 	'actions/get-repo-variable' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/variables/{name}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1834,7 +1791,6 @@ my %Endpoints = (
 	'actions/get-reviews-for-run' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/approvals',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -1853,7 +1809,6 @@ my %Endpoints = (
 	'actions/get-runner-version-deprecation-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/runners/deprecations/{version}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',     in => 'path', type => 'string', required => true },
 			{ name => 'version', in => 'path', type => 'string', required => true },
@@ -1870,7 +1825,6 @@ my %Endpoints = (
 	'actions/get-runner-version-deprecation-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runners/deprecations/{version}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',   in => 'path', type => 'string', required => true },
 			{ name => 'repo',    in => 'path', type => 'string', required => true },
@@ -1888,7 +1842,6 @@ my %Endpoints = (
 	'actions/get-self-hosted-runner-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -1906,7 +1859,6 @@ my %Endpoints = (
 	'actions/get-self-hosted-runner-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -1924,7 +1876,6 @@ my %Endpoints = (
 	'actions/get-self-hosted-runner-group-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/runner-groups/{runner_group_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',             in => 'path', type => 'string',  required => true },
 			{ name => 'runner_group_id', in => 'path', type => 'integer', required => true },
@@ -1941,7 +1892,6 @@ my %Endpoints = (
 	'actions/get-self-hosted-runners-permissions-organization' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/permissions/self-hosted-runners',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -1957,7 +1907,6 @@ my %Endpoints = (
 	'actions/get-workflow' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/workflows/{workflow_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true },
 			{ name => 'repo',        in => 'path', type => 'string', required => true },
@@ -1976,7 +1925,6 @@ my %Endpoints = (
 	'actions/get-workflow-access-to-repository' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/permissions/access',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -1993,7 +1941,6 @@ my %Endpoints = (
 	'actions/get-workflow-run' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                 in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',                  in => 'path',  type => 'string',  required => true  },
@@ -2013,7 +1960,6 @@ my %Endpoints = (
 	'actions/get-workflow-run-attempt' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',                 in => 'path',  type => 'string',  required => true  },
 			{ name => 'repo',                  in => 'path',  type => 'string',  required => true  },
@@ -2034,7 +1980,6 @@ my %Endpoints = (
 	'actions/get-workflow-run-usage' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runs/{run_id}/timing',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',  in => 'path', type => 'string',  required => true },
 			{ name => 'repo',   in => 'path', type => 'string',  required => true },
@@ -2053,7 +1998,6 @@ my %Endpoints = (
 	'actions/get-workflow-usage' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',       in => 'path', type => 'string', required => true },
 			{ name => 'repo',        in => 'path', type => 'string', required => true },
@@ -2135,7 +2079,6 @@ my %Endpoints = (
 	'actions/list-custom-image-versions-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',                 in => 'path', type => 'string',  required => true },
 			{ name => 'image_definition_id', in => 'path', type => 'integer', required => true },
@@ -2152,7 +2095,6 @@ my %Endpoints = (
 	'actions/list-custom-images-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/hosted-runners/images/custom',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -2288,7 +2230,6 @@ my %Endpoints = (
 	'actions/list-labels-for-self-hosted-runner-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'org',       in => 'path', type => 'string',  required => true },
 			{ name => 'runner_id', in => 'path', type => 'integer', required => true },
@@ -2306,7 +2247,6 @@ my %Endpoints = (
 	'actions/list-labels-for-self-hosted-runner-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runners/{runner_id}/labels',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner',     in => 'path', type => 'string',  required => true },
 			{ name => 'repo',      in => 'path', type => 'string',  required => true },
@@ -2474,7 +2414,6 @@ my %Endpoints = (
 	'actions/list-runner-applications-for-org' => {
 		method      => 'GET',
 		path        => '/orgs/{org}/actions/runners/downloads',
-		stub        => true,
 		parameters  => [
 			{ name => 'org', in => 'path', type => 'string', required => true },
 			],
@@ -2491,7 +2430,6 @@ my %Endpoints = (
 	'actions/list-runner-applications-for-repo' => {
 		method      => 'GET',
 		path        => '/repos/{owner}/{repo}/actions/runners/downloads',
-		stub        => true,
 		parameters  => [
 			{ name => 'owner', in => 'path', type => 'string', required => true },
 			{ name => 'repo',  in => 'path', type => 'string', required => true },
@@ -4153,8 +4091,7 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#disable-a
 C<GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}>.
 Download an artifact. C<archive_format> must be C<zip>. GitHub answers
 with a download URL that expires after a minute, and Ghojo fetches the
-file from it. It returns a L<Ghojo::Type::Download>. Not implemented
-yet.
+file from it. It returns a L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#download-an-artifact>
 
@@ -4163,7 +4100,7 @@ L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#download-
 C<GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs>. Download job
 logs for a workflow run. GitHub answers with a download URL that
 expires after a minute, and Ghojo fetches the file from it. It returns
-a L<Ghojo::Type::Download>. Not implemented yet.
+a L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#download-job-logs-for-a-workflow-run>
 
@@ -4172,7 +4109,7 @@ L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#downl
 C<GET /repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs>.
 Download step logs for a workflow run job. GitHub answers with a
 download URL that expires after a minute, and Ghojo fetches the file
-from it. It returns a L<Ghojo::Type::Download>. Not implemented yet.
+from it. It returns a L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#download-step-logs-for-a-workflow-run-job>
 
@@ -4181,7 +4118,7 @@ L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#downl
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs>.
 Download workflow run attempt logs. GitHub answers with a download
 URL that expires after a minute, and Ghojo fetches the file from it.
-It returns a L<Ghojo::Type::Download>. Not implemented yet.
+It returns a L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#download-workflow-run-attempt-logs>
 
@@ -4190,7 +4127,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#downl
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs>. Download
 workflow run logs. GitHub answers with a download URL that expires
 after a minute, and Ghojo fetches the file from it. It returns a
-L<Ghojo::Type::Download>. Not implemented yet.
+L<Ghojo::Type::Download>.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#download-workflow-run-logs>
 
@@ -4262,8 +4199,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#list-github-a
 
 C<GET /enterprises/{enterprise}/actions/cache/retention-limit>. Get
 GitHub Actions cache retention limit for an enterprise. It returns a
-L<Ghojo::Type::Enterprise::ActionsCacheRetentionLimit>. Not
-implemented yet.
+L<Ghojo::Type::Enterprise::ActionsCacheRetentionLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-enterprise>
 
@@ -4271,8 +4207,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /organizations/{org}/actions/cache/retention-limit>. Get GitHub
 Actions cache retention limit for an organization. It returns a
-L<Ghojo::Type::Organization::ActionsCacheRetentionLimit>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ActionsCacheRetentionLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-an-organization>
 
@@ -4280,8 +4215,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/retention-limit>. Get GitHub
 Actions cache retention limit for a repository. It returns a
-L<Ghojo::Type::Repository::ActionsCacheRetentionLimit>. Not
-implemented yet.
+L<Ghojo::Type::Repository::ActionsCacheRetentionLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-retention-limit-for-a-repository>
 
@@ -4289,8 +4223,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /enterprises/{enterprise}/actions/cache/storage-limit>. Get
 GitHub Actions cache storage limit for an enterprise. It returns a
-L<Ghojo::Type::Enterprise::ActionsCacheStorageLimit>. Not
-implemented yet.
+L<Ghojo::Type::Enterprise::ActionsCacheStorageLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-enterprise>
 
@@ -4298,8 +4231,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /organizations/{org}/actions/cache/storage-limit>. Get GitHub
 Actions cache storage limit for an organization. It returns a
-L<Ghojo::Type::Organization::ActionsCacheStorageLimit>. Not
-implemented yet.
+L<Ghojo::Type::Organization::ActionsCacheStorageLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-an-organization>
 
@@ -4307,8 +4239,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/storage-limit>. Get GitHub
 Actions cache storage limit for a repository. It returns a
-L<Ghojo::Type::Repository::ActionsCacheStorageLimit>. Not
-implemented yet.
+L<Ghojo::Type::Repository::ActionsCacheStorageLimit>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-storage-limit-for-a-repository>
 
@@ -4316,7 +4247,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /repos/{owner}/{repo}/actions/cache/usage>. Get GitHub Actions
 cache usage for a repository. It returns a
-L<Ghojo::Type::Repository::ActionsCacheUsage>. Not implemented yet.
+L<Ghojo::Type::Repository::ActionsCacheUsage>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-usage-for-a-repository>
 
@@ -4333,7 +4264,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#list-reposito
 
 C<GET /orgs/{org}/actions/cache/usage>. Get GitHub Actions cache usage
 for an organization. It returns a
-L<Ghojo::Type::Actions::CacheUsageOrgEnterprise>. Not implemented yet.
+L<Ghojo::Type::Actions::CacheUsageOrgEnterprise>.
 
 L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-actions-cache-usage-for-an-organization>
 
@@ -4341,7 +4272,7 @@ L<https://docs.github.com/rest/actions/cache?apiVersion=2026-03-10#get-github-ac
 
 C<GET /orgs/{org}/actions/permissions/selected-actions>. Get allowed
 actions and reusable workflows for an organization. It returns a
-L<Ghojo::Type::Actions::SelectedActions>. Not implemented yet.
+L<Ghojo::Type::Actions::SelectedActions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-allowed-actions-and-reusable-workflows-for-an-organization>
 
@@ -4349,7 +4280,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-all
 
 C<GET /repos/{owner}/{repo}/actions/permissions/selected-actions>. Get
 allowed actions and reusable workflows for a repository. It returns a
-L<Ghojo::Type::Actions::SelectedActions>. Not implemented yet.
+L<Ghojo::Type::Actions::SelectedActions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-allowed-actions-and-reusable-workflows-for-a-repository>
 
@@ -4357,8 +4288,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-all
 
 C<GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}>. Get an
 artifact. It returns a
-L<Ghojo::Type::Repository::Workflow::Run::Artifact>. Not implemented
-yet.
+L<Ghojo::Type::Repository::Workflow::Run::Artifact>.
 
 L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#get-an-artifact>
 
@@ -4366,8 +4296,7 @@ L<https://docs.github.com/rest/actions/artifacts?apiVersion=2026-03-10#get-an-ar
 
 C<GET /orgs/{org}/actions/permissions/artifact-and-log-retention>. Get
 artifact and log retention settings for an organization. It returns a
-L<Ghojo::Type::Actions::ArtifactAndLogRetention>. Not
-implemented yet.
+L<Ghojo::Type::Actions::ArtifactAndLogRetention>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-an-organization>
 
@@ -4375,17 +4304,21 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-art
 
 C<GET /repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention>.
 Get artifact and log retention settings for a repository. It returns
-a L<Ghojo::Type::Actions::ArtifactAndLogRetention>. Not
-implemented yet.
+a L<Ghojo::Type::Actions::ArtifactAndLogRetention>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-artifact-and-log-retention-settings-for-a-repository>
 
 =item * actions/get-concurrency-group-for-repository
 
 C<GET /repos/{owner}/{repo}/actions/concurrency_groups/{concurrency_group_name}>.
-Get a concurrency group for a repository. It optionally takes
-C<ahead_of_run> and C<ahead_of_job>. It returns a
-L<Ghojo::Type::Repository::ConcurrencyGroup>. Not implemented yet.
+Get a concurrency group for a repository, with everything in its
+queue. It optionally takes C<ahead_of_run>, a workflow run ID, or
+C<ahead_of_job>, a job ID, but not both: GitHub then lists only what
+is ahead of that run or job in the queue, and the run or job itself
+last. It returns a L<Ghojo::Type::Repository::ConcurrencyGroup>. A
+group that is inactive or doesn't exist is a
+L<Ghojo::Error::NotFound>, and a run or job that isn't in the group is
+a L<Ghojo::Error::Validation>.
 
 L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#get-a-concurrency-group-for-a-repository>
 
@@ -4393,8 +4326,7 @@ L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}>.
 Get a custom image definition for GitHub Actions Hosted Runners. It
-returns a L<Ghojo::Type::Organization::HostedRunner::CustomImage>. Not
-implemented yet.
+returns a L<Ghojo::Type::Organization::HostedRunner::CustomImage>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-custom-image-definition-for-github-actions-hosted-runners>
 
@@ -4403,8 +4335,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}>.
 Get an image version of a custom image for GitHub Actions Hosted
 Runners. It returns a
-L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>. Not
-implemented yet.
+L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners>
 
@@ -4412,8 +4343,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /repos/{owner}/{repo}/actions/oidc/customization/sub>. Get the
 customization template for an OIDC subject claim for a repository. It
-returns a L<Ghojo::Type::Repository::OidcCustomSub>. Not implemented
-yet.
+returns a L<Ghojo::Type::Repository::OidcCustomSub>.
 
 L<https://docs.github.com/rest/actions/oidc?apiVersion=2026-03-10#get-the-customization-template-for-an-oidc-subject-claim-for-a-repository>
 
@@ -4436,7 +4366,6 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#get-an-envi
 
 C<GET /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}>.
 Get an environment variable. It returns a L<Ghojo::Type::Variable>.
-Not implemented yet.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#get-an-environment-variable>
 
@@ -4444,8 +4373,7 @@ L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#get-an-en
 
 C<GET /orgs/{org}/actions/permissions/fork-pr-contributor-approval>.
 Get fork PR contributor approval permissions for an organization. It
-returns a L<Ghojo::Type::Actions::ForkPrContributorApproval>. Not
-implemented yet.
+returns a L<Ghojo::Type::Actions::ForkPrContributorApproval>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-fork-pr-contributor-approval-permissions-for-an-organization>
 
@@ -4453,8 +4381,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-for
 
 C<GET /repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval>.
 Get fork PR contributor approval permissions for a repository. It
-returns a L<Ghojo::Type::Actions::ForkPrContributorApproval>. Not
-implemented yet.
+returns a L<Ghojo::Type::Actions::ForkPrContributorApproval>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-fork-pr-contributor-approval-permissions-for-a-repository>
 
@@ -4462,8 +4389,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-for
 
 C<GET /orgs/{org}/actions/permissions/workflow>. Get default workflow
 permissions for an organization. It returns a
-L<Ghojo::Type::Actions::DefaultWorkflowPermissions>. Not implemented
-yet.
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-an-organization>
 
@@ -4471,8 +4397,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-def
 
 C<GET /repos/{owner}/{repo}/actions/permissions/workflow>. Get default
 workflow permissions for a repository. It returns a
-L<Ghojo::Type::Actions::DefaultWorkflowPermissions>. Not implemented
-yet.
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-default-workflow-permissions-for-a-repository>
 
@@ -4480,7 +4405,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-def
 
 C<GET /orgs/{org}/actions/permissions>. Get GitHub Actions permissions
 for an organization. It returns a
-L<Ghojo::Type::Organization::ActionsPermissions>. Not implemented yet.
+L<Ghojo::Type::Organization::ActionsPermissions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-an-organization>
 
@@ -4488,7 +4413,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-git
 
 C<GET /repos/{owner}/{repo}/actions/permissions>. Get GitHub Actions
 permissions for a repository. It returns a
-L<Ghojo::Type::Repository::ActionsPermissions>. Not implemented yet.
+L<Ghojo::Type::Repository::ActionsPermissions>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-github-actions-permissions-for-a-repository>
 
@@ -4496,16 +4421,17 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-git
 
 C<GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}>. Get a
 GitHub-hosted runner for an organization. It returns a
-L<Ghojo::Type::Organization::HostedRunner>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-a-github-hosted-runner-for-an-organization>
 
 =item * actions/get-hosted-runners-github-owned-images-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/images/github-owned>. Get
-GitHub-owned images for GitHub-hosted runners in an organization. It
-returns a list of L<Ghojo::Type::Organization::HostedRunner::CuratedImage>.
-Not implemented yet.
+GitHub-owned images for GitHub-hosted runners in an organization. A
+success holds one
+L<Ghojo::Type::Organization::HostedRunner::CuratedImage> for each
+image, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-owned-images-for-github-hosted-runners-in-an-organization>
 
@@ -4513,34 +4439,34 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /orgs/{org}/actions/hosted-runners/limits>. Get limits on
 GitHub-hosted runners for an organization. It returns a
-L<Ghojo::Type::Organization::HostedRunner::Limits>. Not implemented yet.
+L<Ghojo::Type::Organization::HostedRunner::Limits>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-limits-on-github-hosted-runners-for-an-organization>
 
 =item * actions/get-hosted-runners-machine-specs-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/machine-sizes>. Get
-GitHub-hosted runners machine specs for an organization. It returns a
-list of L<Ghojo::Type::Organization::HostedRunner::MachineSpec>. Not
-implemented yet.
+GitHub-hosted runners machine specs for an organization. A success
+holds one L<Ghojo::Type::Organization::HostedRunner::MachineSpec> for
+each machine size, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-github-hosted-runners-machine-specs-for-an-organization>
 
 =item * actions/get-hosted-runners-partner-images-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/images/partner>. Get partner
-images for GitHub-hosted runners in an organization. It returns a list
-of L<Ghojo::Type::Organization::HostedRunner::CuratedImage>. Not implemented
-yet.
+images for GitHub-hosted runners in an organization. A success holds
+one L<Ghojo::Type::Organization::HostedRunner::CuratedImage> for each
+image, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-partner-images-for-github-hosted-runners-in-an-organization>
 
 =item * actions/get-hosted-runners-platforms-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/platforms>. Get platforms for
-GitHub-hosted runners in an organization. It returns a list of
-L<Ghojo::Type::Value::String>, one for the name of each platform, such
-as C<linux-x64>. Not implemented yet.
+GitHub-hosted runners in an organization. A success holds one
+L<Ghojo::Type::Value::String> for the name of each platform, such as
+C<linux-x64>, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-platforms-for-github-hosted-runners-in-an-organization>
 
@@ -4548,7 +4474,7 @@ L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#get-
 
 C<GET /repos/{owner}/{repo}/actions/jobs/{job_id}>. Get a job for a
 workflow run. It returns a
-L<Ghojo::Type::Repository::Workflow::Run::Job>. Not implemented yet.
+L<Ghojo::Type::Repository::Workflow::Run::Job>.
 
 L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#get-a-job-for-a-workflow-run>
 
@@ -4563,8 +4489,7 @@ L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#list-organ
 =item * actions/get-org-actions-policy
 
 C<GET /orgs/{org}/actions/policies/{policy_id}>. Get an organization
-Actions policy. It returns a L<Ghojo::Type::Actions::Policy>. Not
-implemented yet.
+Actions policy. It returns a L<Ghojo::Type::Actions::Policy>.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#get-an-organization-actions-policy>
 
@@ -4585,16 +4510,16 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#get-an-orga
 =item * actions/get-org-variable
 
 C<GET /orgs/{org}/actions/variables/{name}>. Get an organization
-variable. It returns a L<Ghojo::Type::Variable>. Not implemented yet.
+variable. It returns a L<Ghojo::Type::Variable>.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#get-an-organization-variable>
 
 =item * actions/get-pending-deployments-for-run
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments>.
-Get pending deployments for a workflow run. It returns a list of
-L<Ghojo::Type::Repository::Workflow::Run::PendingDeployment>. Not
-implemented yet.
+Get pending deployments for a workflow run. A success holds one
+L<Ghojo::Type::Repository::Workflow::Run::PendingDeployment> for each
+deployment the run is waiting on.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-pending-deployments-for-a-workflow-run>
 
@@ -4602,8 +4527,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-p
 
 C<GET /orgs/{org}/actions/permissions/fork-pr-workflows-private-repos>.
 Get private repo fork PR workflow settings for an organization. It
-returns a L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>. Not
-implemented yet.
+returns a L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-private-repo-fork-pr-workflow-settings-for-an-organization>
 
@@ -4611,8 +4535,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-pri
 
 C<GET /repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos>.
 Get private repo fork PR workflow settings for a repository. It
-returns a L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>. Not
-implemented yet.
+returns a L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-private-repo-fork-pr-workflow-settings-for-a-repository>
 
@@ -4628,7 +4551,7 @@ L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#list-repos
 
 C<GET /repos/{owner}/{repo}/actions/policies/{policy_id}>. Get a
 repository Actions policy. It returns a
-L<Ghojo::Type::Actions::Policy>. Not implemented yet.
+L<Ghojo::Type::Actions::Policy>.
 
 L<https://docs.github.com/rest/actions/policies?apiVersion=2026-03-10#get-a-repository-actions-policy>
 
@@ -4649,17 +4572,16 @@ L<https://docs.github.com/rest/actions/secrets?apiVersion=2026-03-10#get-a-repos
 =item * actions/get-repo-variable
 
 C<GET /repos/{owner}/{repo}/actions/variables/{name}>. Get a
-repository variable. It returns a L<Ghojo::Type::Variable>. Not
-implemented yet.
+repository variable. It returns a L<Ghojo::Type::Variable>.
 
 L<https://docs.github.com/rest/actions/variables?apiVersion=2026-03-10#get-a-repository-variable>
 
 =item * actions/get-reviews-for-run
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals>. Get the
-review history for a workflow run. It returns a list of
-L<Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval>. Not
-implemented yet.
+review history for a workflow run. A success holds one
+L<Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval> for
+each review.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-the-review-history-for-a-workflow-run>
 
@@ -4667,8 +4589,7 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-t
 
 C<GET /orgs/{org}/actions/runners/deprecations/{version}>. Get runner
 version end-of-life schedule for an organization. It returns a
-L<Ghojo::Type::Runner::VersionDeprecation>. Not implemented
-yet.
+L<Ghojo::Type::Runner::VersionDeprecation>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-an-organization>
 
@@ -4676,16 +4597,14 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/actions/runners/deprecations/{version}>.
 Get runner version end-of-life schedule for a repository. It returns
-a L<Ghojo::Type::Runner::VersionDeprecation>. Not implemented
-yet.
+a L<Ghojo::Type::Runner::VersionDeprecation>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-runner-version-end-of-life-schedule-for-a-repository>
 
 =item * actions/get-self-hosted-runner-for-org
 
 C<GET /orgs/{org}/actions/runners/{runner_id}>. Get a self-hosted
-runner for an organization. It returns a L<Ghojo::Type::Runner>. Not
-implemented yet.
+runner for an organization. It returns a L<Ghojo::Type::Runner>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-a-self-hosted-runner-for-an-organization>
 
@@ -4693,7 +4612,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<GET /repos/{owner}/{repo}/actions/runners/{runner_id}>. Get a
 self-hosted runner for a repository. It returns a
-L<Ghojo::Type::Runner>. Not implemented yet.
+L<Ghojo::Type::Runner>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#get-a-self-hosted-runner-for-a-repository>
 
@@ -4701,7 +4620,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10
 
 C<GET /orgs/{org}/actions/runner-groups/{runner_group_id}>. Get a
 self-hosted runner group for an organization. It returns a
-L<Ghojo::Type::Organization::RunnerGroup>. Not implemented yet.
+L<Ghojo::Type::Organization::RunnerGroup>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026-03-10#get-a-self-hosted-runner-group-for-an-organization>
 
@@ -4709,8 +4628,7 @@ L<https://docs.github.com/rest/actions/self-hosted-runner-groups?apiVersion=2026
 
 C<GET /orgs/{org}/actions/permissions/self-hosted-runners>. Get
 self-hosted runners settings for an organization. It returns a
-L<Ghojo::Type::Organization::SelfHostedRunnersSettings>. Not implemented
-yet.
+L<Ghojo::Type::Organization::SelfHostedRunnersSettings>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-self-hosted-runners-settings-for-an-organization>
 
@@ -4718,7 +4636,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-sel
 
 C<GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}>. Get a
 workflow. C<workflow_id> is the workflow's ID or its file name. It
-returns a L<Ghojo::Type::Repository::Workflow>. Not implemented yet.
+returns a L<Ghojo::Type::Repository::Workflow>.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-a-workflow>
 
@@ -4726,8 +4644,7 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-a-wor
 
 C<GET /repos/{owner}/{repo}/actions/permissions/access>. Get the level
 of access for workflows outside of the repository. It returns a
-L<Ghojo::Type::Repository::WorkflowAccess>. Not implemented
-yet.
+L<Ghojo::Type::Repository::WorkflowAccess>.
 
 L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-the-level-of-access-for-workflows-outside-of-the-repository>
 
@@ -4735,7 +4652,7 @@ L<https://docs.github.com/rest/actions/permissions?apiVersion=2026-03-10#get-the
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}>. Get a workflow run.
 It optionally takes C<exclude_pull_requests>. It returns a
-L<Ghojo::Type::Repository::Workflow::Run>. Not implemented yet.
+L<Ghojo::Type::Repository::Workflow::Run>.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-a-workflow-run>
 
@@ -4744,24 +4661,28 @@ L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-a
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}>.
 Get a workflow run attempt. It optionally takes
 C<exclude_pull_requests>. It returns a
-L<Ghojo::Type::Repository::Workflow::Run>. Not implemented yet.
+L<Ghojo::Type::Repository::Workflow::Run>.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-a-workflow-run-attempt>
 
 =item * actions/get-workflow-run-usage
 
 C<GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing>. Get
-workflow run usage. It returns a
-L<Ghojo::Type::Repository::Workflow::Run::Usage>. Not implemented yet.
+workflow run usage: the billable time for each GitHub-hosted runner
+operating system, and the run's total time. It returns a
+L<Ghojo::Type::Repository::Workflow::Run::Usage>. GitHub is closing
+this operation down, so it may stop working.
 
 L<https://docs.github.com/rest/actions/workflow-runs?apiVersion=2026-03-10#get-workflow-run-usage>
 
 =item * actions/get-workflow-usage
 
 C<GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing>.
-Get workflow usage. C<workflow_id> is the workflow's ID or its file
-name. It returns a L<Ghojo::Type::Repository::Workflow::Usage>. Not
-implemented yet.
+Get workflow usage: the workflow's billable time in the current
+billing cycle, for each GitHub-hosted runner operating system.
+C<workflow_id> is the workflow's ID or its file name. It returns a
+L<Ghojo::Type::Repository::Workflow::Usage>. GitHub is closing this
+operation down, so it may stop working.
 
 L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#get-workflow-usage>
 
@@ -4796,19 +4717,18 @@ L<https://docs.github.com/rest/actions/concurrency-groups?apiVersion=2026-03-10#
 =item * actions/list-custom-image-versions-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions>.
-List image versions of a custom image for an organization. It returns
-a list of
-L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>. Not
-implemented yet.
+List image versions of a custom image for an organization. A success
+holds one L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>
+for each version, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-image-versions-of-a-custom-image-for-an-organization>
 
 =item * actions/list-custom-images-for-org
 
 C<GET /orgs/{org}/actions/hosted-runners/images/custom>. List custom
-images for an organization. It returns a list of
-L<Ghojo::Type::Organization::HostedRunner::CustomImage>. Not
-implemented yet.
+images for an organization. A success holds one
+L<Ghojo::Type::Organization::HostedRunner::CustomImage> for each
+image, and its C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/hosted-runners?apiVersion=2026-03-10#list-custom-images-for-an-organization>
 
@@ -4865,16 +4785,18 @@ L<https://docs.github.com/rest/actions/workflow-jobs?apiVersion=2026-03-10#list-
 =item * actions/list-labels-for-self-hosted-runner-for-org
 
 C<GET /orgs/{org}/actions/runners/{runner_id}/labels>. List labels for
-a self-hosted runner for an organization. It returns a list of
-L<Ghojo::Type::Runner::Label>. Not implemented yet.
+a self-hosted runner for an organization. A success holds one
+L<Ghojo::Type::Runner::Label> for each of the runner's labels, and its
+C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-labels-for-a-self-hosted-runner-for-an-organization>
 
 =item * actions/list-labels-for-self-hosted-runner-for-repo
 
 C<GET /repos/{owner}/{repo}/actions/runners/{runner_id}/labels>. List
-labels for a self-hosted runner for a repository. It returns a list of
-L<Ghojo::Type::Runner::Label>. Not implemented yet.
+labels for a self-hosted runner for a repository. A success holds one
+L<Ghojo::Type::Runner::Label> for each of the runner's labels, and its
+C<extras> has C<total_count>.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-labels-for-a-self-hosted-runner-for-a-repository>
 
@@ -4944,16 +4866,18 @@ L<https://docs.github.com/rest/actions/workflows?apiVersion=2026-03-10#list-repo
 =item * actions/list-runner-applications-for-org
 
 C<GET /orgs/{org}/actions/runners/downloads>. List runner applications
-for an organization. It returns a list of
-L<Ghojo::Type::Runner::Application>. Not implemented yet.
+for an organization. A success holds one
+L<Ghojo::Type::Runner::Application> for each operating system and
+architecture GitHub offers the runner for.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-an-organization>
 
 =item * actions/list-runner-applications-for-repo
 
 C<GET /repos/{owner}/{repo}/actions/runners/downloads>. List runner
-applications for a repository. It returns a list of
-L<Ghojo::Type::Runner::Application>. Not implemented yet.
+applications for a repository. A success holds one
+L<Ghojo::Type::Runner::Application> for each operating system and
+architecture GitHub offers the runner for.
 
 L<https://docs.github.com/rest/actions/self-hosted-runners?apiVersion=2026-03-10#list-runner-applications-for-a-repository>
 

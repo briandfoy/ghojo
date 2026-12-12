@@ -69,6 +69,11 @@ L<Ghojo::Type::Repository::PullRequest::Review>.
 
 Get the pull request, as a L<Ghojo::Type::Repository::PullRequest>.
 
+=item * pulls_get_merge_async_result( owner => OWNER, repo => REPO, pull_number => NUMBER, uuid => UUID )
+
+Get the result of an asynchronous merge, as a
+L<Ghojo::Type::Repository::PullRequest::MergeAsyncResult>.
+
 =item * pulls_get_review( owner => OWNER, repo => REPO, pull_number => NUMBER, review_id => ID )
 
 Get a review of the pull request, as a
@@ -98,6 +103,11 @@ L<Ghojo::Type::Repository::Commit> objects.
 
 Get the files the pull request changes, as a list of
 L<Ghojo::Type::Repository::Commit::File> objects.
+
+=item * pulls_list_requested_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER )
+
+Get the users and teams asked to review a pull request, as a
+L<Ghojo::Type::Repository::PullRequest::ReviewRequest>.
 
 =item * pulls_list_review_comments( owner => OWNER, repo => REPO, pull_number => NUMBER [, sort => SORT, direction => DIRECTION, since => TIMESTAMP, per_page => COUNT, page => PAGE ] )
 
@@ -201,23 +211,6 @@ and false for no.
 
 Whether the pull request has been merged. A pull request that doesn't
 exist, or that the token can't see, also reads as no.
-
-=back
-
-=head2 Stubs
-
-Ghojo doesn't implement these methods yet. Each returns a failure with
-L<Ghojo::Error::NoMethod> and sends nothing.
-
-=over 4
-
-=item * pulls_get_merge_async_result( owner => OWNER, repo => REPO, pull_number => NUMBER, uuid => UUID )
-
-Get the result of an asynchronous merge.
-
-=item * pulls_list_requested_reviewers( owner => OWNER, repo => REPO, pull_number => NUMBER )
-
-List the users and teams asked to review a pull request.
 
 =back
 

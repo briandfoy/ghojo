@@ -65,6 +65,7 @@ my %implemented = (
 	'issues/get-event'                           => 'GET /repos/{owner}/{repo}/issues/events/{event_id}',
 	'issues/get-label'                           => 'GET /repos/{owner}/{repo}/labels/{name}',
 	'issues/get-milestone'                       => 'GET /repos/{owner}/{repo}/milestones/{milestone_number}',
+	'issues/get-parent'                          => 'GET /repos/{owner}/{repo}/issues/{issue_number}/parent',
 	'issues/list-assignees'                      => 'GET /repos/{owner}/{repo}/assignees',
 	'issues/list-comments'                       => 'GET /repos/{owner}/{repo}/issues/{issue_number}/comments',
 	'issues/list-comments-for-repo'              => 'GET /repos/{owner}/{repo}/issues/comments',
@@ -130,7 +131,7 @@ subtest 'operations' => sub {
 
 =item * implemented
 
-Each of the 54 implemented operations has its method and path, every
+Each of the 55 implemented operations has its method and path, every
 key of a full entry, and an C<issues> doc link pinned to the API
 version. Only updating an issue artifact has C<any_of>, which adds
 that key to the entry. Each parameter goes in the path, the query, or
@@ -140,7 +141,7 @@ parameter.
 =cut
 
 subtest 'implemented' => sub {
-	is scalar keys %implemented, 54, 'has 54 implemented operations';
+	is scalar keys %implemented, 55, 'has 55 implemented operations';
 
 	foreach my $id ( sort keys %implemented ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -211,7 +212,8 @@ issue, a comment, an event, a timeline entry, a label, a milestone, an
 artifact, a field value, a suggestion, or a user. A delete, lock, or
 unlock returns nothing, and a check returns a boolean. Adding or
 setting field values returns a plain list, not one wrapped in an
-object.
+object. Getting a sub-issue's parent returns one issue, not in pages,
+and succeeds with a 200 or a 301, each with JSON.
 
 =cut
 
@@ -228,6 +230,7 @@ subtest 'returns' => sub {
 		'issues/get-comment'                  => 'Ghojo::Type::Repository::Issue::Comment',
 		'issues/get-event'                    => 'Ghojo::Type::Repository::Issue::Event',
 		'issues/get-milestone'                => 'Ghojo::Type::Repository::Milestone',
+		'issues/get-parent'                   => 'Ghojo::Type::Repository::Issue',
 		'issues/list-assignees'               => 'Ghojo::Type::User',
 		'issues/list-events-for-timeline'     => 'Ghojo::Type::Repository::Issue::TimelineEvent',
 		'issues/remove-dependency-blocked-by' => 'Ghojo::Type::Repository::Issue',
@@ -252,6 +255,15 @@ subtest 'returns' => sub {
 		ok ! $field_values->{pages}, "$id does not page";
 		ok ! defined $field_values->{list_key}, "$id has no list_key";
 		}
+
+	my $parent = $class->endpoints->{'issues/get-parent'};
+	ok ! $parent->{pages}, 'issues/get-parent does not page';
+	ok ! defined $parent->{list_key}, 'issues/get-parent has no list_key';
+	is_deeply $parent->{success}, [ 200, 301 ], 'issues/get-parent succeeds with 200 or 301';
+	is_deeply
+		$parent->{media_types},
+		{ 200 => [ 'application/json' ], 301 => [ 'application/json' ] },
+		'issues/get-parent media types';
 	};
 
 =item * success
@@ -404,7 +416,7 @@ path parameter.
 
 subtest 'stubs' => sub {
 	my @stubs = grep { ! exists $implemented{$_} } sort keys $class->endpoints->%*;
-	is scalar @stubs, 12, 'has 12 stubs';
+	is scalar @stubs, 11, 'has 11 stubs';
 
 	foreach my $id ( @stubs ) {
 		my $endpoint = $class->endpoints->{$id};
@@ -535,7 +547,8 @@ subtest 'issues live' => sub {
 
 With the token, each POST, PUT, PATCH or DELETE sent to a repository
 that doesn't exist gets a L<Ghojo::Error::NotFound>, so it reaches
-GitHub and changes nothing.
+GitHub and changes nothing. Getting the parent of an issue in a
+repository that doesn't exist gets a L<Ghojo::Error::NotFound> too.
 
 =cut
 
@@ -620,6 +633,11 @@ subtest 'authenticated' => sub {
 
 		->can_call_ok( 'issues_update_issue_artifact' )
 		->call_ok( issues_update_issue_artifact => %where, artifact_number => 1, name => 'Ghojo test' )
+		->error_isa_ok( 'Ghojo::Error::NotFound' )
+		->http_status_is( 404 )
+
+		->can_call_ok( 'issues_get_parent' )
+		->call_ok( issues_get_parent => %where )
 		->error_isa_ok( 'Ghojo::Error::NotFound' )
 		->http_status_is( 404 );
 	};

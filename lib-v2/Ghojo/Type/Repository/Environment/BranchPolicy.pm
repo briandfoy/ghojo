@@ -19,9 +19,26 @@ Ghojo::Type::Repository::Environment::BranchPolicy - a rule for which branches c
 
 =head1 SYNOPSIS
 
+	use Ghojo::Type::Repository::Environment::BranchPolicy;
+
+	my $policy = Ghojo::Type::Repository::Environment::BranchPolicy->new( {
+		id      => 361471,
+		node_id => 'MDE2OkdhdGVCcmFuY2hQb2xpY3kzNjE0NzE=',
+		name    => 'release/*',
+		type    => 'branch',
+		} );
+
+	say $policy->name;  # release/*
+	say $policy->type;  # branch
+
 =head1 DESCRIPTION
 
-This is a stub.
+This represents a deployment branch policy, a name pattern that a
+branch or tag must match to deploy to an environment. Getting,
+creating, or updating a policy under
+C</repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies>
+returns one of these, and listing an environment's policies returns a
+list of them.
 
 It comes from these API schemas:
 
@@ -31,27 +48,54 @@ It comes from these API schemas:
 
 =back
 
+=over 4
+
+=item * new( HASH_REF )
+
+Create a new deployment branch policy from HASH_REF, a policy as
+GitHub sends it. It warns about each key that is not a policy field
+and leaves it out. No field is required.
+
+=back
+
 =head2 Fields
 
-Each field is a method that returns its value.
+Each field is a method that returns its value. A field that GitHub did
+not send returns C<undef>.
 
 =over 4
 
 =item * id
 
-An integer. The unique identifier of the branch or tag policy.
+An integer. The ID of the policy.
 
 =item * name
 
-A string. The name pattern that branches or tags must match in order to deploy to the environment.
+A string. The name pattern that a branch or tag must match to deploy
+to the environment, such as C<release/*>.
 
 =item * node_id
 
-A string.
+A string. The GraphQL ID of the policy.
 
 =item * type
 
-One of C<branch>, C<tag>. Whether this rule targets a branch or tag.
+One of C<branch> or C<tag>. Whether the pattern matches branches or
+tags.
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * The REST endpoints for deployment branch policies
+
+L<https://docs.github.com/en/rest/deployments/branch-policies?apiVersion=2026-03-10>
+
+=item * GitHub's OpenAPI description of the REST API, which defines the C<deployment-branch-policy> schema in F<descriptions/api.github.com/api.github.com.2026-03-10.json>
+
+L<https://github.com/github/rest-api-description>
 
 =back
 

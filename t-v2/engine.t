@@ -313,6 +313,49 @@ subtest 'reset content' => sub {
 	is $error->expected, 'no body', 'expected no body';
 	};
 
+=item * returns by status
+
+For an endpoint whose C<returns> maps each status to its type, the
+success holds the type for the status GitHub answered with. A status
+the hash doesn't name has no body.
+
+=cut
+
+subtest 'returns by status' => sub {
+	my %by_status = (
+		%rate_limit,
+		method      => 'POST',
+		path        => '/repos/octocat/Hello-World/deployments',
+		success     => [ 200, 201, 202 ],
+		media_types => { 200 => [], 201 => [ 'application/json' ], 202 => [ 'application/json' ] },
+		returns     => {
+			201 => 'Ghojo::Type::RateLimit',
+			202 => 'Ghojo::Type::User::Notification::MarkAsReadResult',
+			},
+		);
+
+	%response = ( code => 201, json => \%overview );
+	my $result = engine()->request( \%by_status );
+	ok $result->is_success, '201 is a success';
+	isa_ok $result->objects->first, 'Ghojo::Type::RateLimit', '201';
+
+	%response = ( code => 202, json => { message => 'Auto-merged main into topic' } );
+	$result = engine()->request( \%by_status );
+	ok $result->is_success, '202 is a success';
+	isa_ok $result->objects->first, 'Ghojo::Type::User::Notification::MarkAsReadResult', '202';
+	is $result->objects->first->message, 'Auto-merged main into topic', '202 message';
+
+	%response = ( code => 200 );
+	$result = engine()->request( \%by_status );
+	ok $result->is_success, 'a status with no type is a success';
+	ok ! $result->has_objects, 'a status with no type has no objects';
+
+	%response = ( code => 200, json => { message => 'surprise' } );
+	my $error = error_of( engine()->request( \%by_status ) );
+	isa_ok $error, 'Ghojo::Error::Mismatch', 'a body for a status with no type';
+	is $error->expected, 'no body', 'expected no body';
+	};
+
 =item * not json
 
 For an endpoint whose media type isn't JSON, the success holds one of

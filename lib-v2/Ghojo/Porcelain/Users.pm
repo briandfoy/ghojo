@@ -80,6 +80,13 @@ Get the user with the numeric ID, as a L<Ghojo::Type::User>.
 
 Get the user with login USERNAME, as a L<Ghojo::Type::User>.
 
+=item * users_get_context_for_user( username => USERNAME [, subject_type => TYPE, subject_id => ID ] )
+
+Get what GitHub shows on USERNAME's hovercard, as a
+L<Ghojo::Type::User::Hovercard>. Give C<subject_type> and
+C<subject_id> together, or neither, to add what the user has to do
+with that organization, repository, issue or pull request.
+
 =item * users_get_gpg_key_for_authenticated_user( gpg_key_id => ID )
 
 Get one of the token user's GPG keys, as a
@@ -99,6 +106,16 @@ L<Ghojo::Type::User::SSHSigningKey>.
 
 Get one page of a user's artifact attestations for several subject
 digests, as a L<Ghojo::Type::Attestation::BulkList>.
+
+=item * users_list_issue_fields_for_authenticated_user
+
+Get the token user's issue fields, as a list of
+L<Ghojo::Type::User::IssueField> objects.
+
+=item * users_list_issue_types_for_authenticated_user
+
+Get the token user's issue types, as a list of
+L<Ghojo::Type::Organization::IssueType> objects.
 
 =item * users_set_primary_email_visibility_for_authenticated_user( visibility => VISIBILITY )
 
@@ -217,10 +234,6 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * users_get_context_for_user( username => USERNAME [, subject_type => TYPE, subject_id => ID ] )
-
-Get contextual information for a user.
-
 =item * users_list( [ since => ID, per_page => N ] )
 
 List users.
@@ -260,14 +273,6 @@ List the token user's GPG keys.
 =item * users_list_gpg_keys_for_user( username => USERNAME [, per_page => N, page => N ] )
 
 List a user's GPG keys.
-
-=item * users_list_issue_fields_for_authenticated_user
-
-List the token user's issue fields.
-
-=item * users_list_issue_types_for_authenticated_user
-
-List the token user's issue types.
 
 =item * users_list_public_emails_for_authenticated_user( [ per_page => N, page => N ] )
 

@@ -135,6 +135,31 @@ holds the runner, as a L<Ghojo::Type::Organization::HostedRunner>.
 GitHub deletes the runner later, so it may still exist when this
 returns.
 
+=item * actions_download_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID, archive_format => ARCHIVE_FORMAT )
+
+Download a workflow artifact. ARCHIVE_FORMAT must be C<zip>. The
+success holds the file, as a L<Ghojo::Type::Download>.
+
+=item * actions_download_job_logs_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
+
+Download the logs for a job in a workflow run. The success holds the
+file, as a L<Ghojo::Type::Download>.
+
+=item * actions_download_step_logs_for_workflow_run_job( owner => OWNER, repo => REPO, job_id => JOB_ID, step_number => STEP_NUMBER )
+
+Download the logs for one step of a workflow run's job. The success
+holds the file, as a L<Ghojo::Type::Download>.
+
+=item * actions_download_workflow_run_attempt_logs( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER )
+
+Download the logs for one attempt of a workflow run. The success holds
+the file, as a L<Ghojo::Type::Download>.
+
+=item * actions_download_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Download a workflow run's logs. The success holds the file, as a
+L<Ghojo::Type::Download>.
+
 =item * actions_force_cancel_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
 
 Force a workflow run to cancel, for a run that
@@ -152,6 +177,94 @@ organization, as a L<Ghojo::Type::Runner::JitConfig>.
 Create the configuration for a just-in-time runner for a repository,
 as a L<Ghojo::Type::Runner::JitConfig>.
 
+=item * actions_get_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE )
+
+Get an enterprise's Actions cache retention limit, as a
+L<Ghojo::Type::Enterprise::ActionsCacheRetentionLimit>.
+
+=item * actions_get_actions_cache_retention_limit_for_organization( org => ORG )
+
+Get an organization's Actions cache retention limit, as a
+L<Ghojo::Type::Organization::ActionsCacheRetentionLimit>.
+
+=item * actions_get_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO )
+
+Get a repository's Actions cache retention limit, as a
+L<Ghojo::Type::Repository::ActionsCacheRetentionLimit>.
+
+=item * actions_get_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE )
+
+Get an enterprise's Actions cache storage limit, as a
+L<Ghojo::Type::Enterprise::ActionsCacheStorageLimit>.
+
+=item * actions_get_actions_cache_storage_limit_for_organization( org => ORG )
+
+Get an organization's Actions cache storage limit, as a
+L<Ghojo::Type::Organization::ActionsCacheStorageLimit>.
+
+=item * actions_get_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO )
+
+Get a repository's Actions cache storage limit, as a
+L<Ghojo::Type::Repository::ActionsCacheStorageLimit>.
+
+=item * actions_get_actions_cache_usage( owner => OWNER, repo => REPO )
+
+Get a repository's Actions cache usage, as a
+L<Ghojo::Type::Repository::ActionsCacheUsage>.
+
+=item * actions_get_actions_cache_usage_for_org( org => ORG )
+
+Get an organization's Actions cache usage, as a
+L<Ghojo::Type::Actions::CacheUsageOrgEnterprise>.
+
+=item * actions_get_allowed_actions_organization( org => ORG )
+
+Get the actions and reusable workflows an organization allows, as a
+L<Ghojo::Type::Actions::SelectedActions>.
+
+=item * actions_get_allowed_actions_repository( owner => OWNER, repo => REPO )
+
+Get the actions and reusable workflows a repository allows, as a
+L<Ghojo::Type::Actions::SelectedActions>.
+
+=item * actions_get_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
+
+Get a workflow artifact, as a
+L<Ghojo::Type::Repository::Workflow::Run::Artifact>.
+
+=item * actions_get_artifact_and_log_retention_settings_organization( org => ORG )
+
+Get an organization's artifact and log retention settings, as a
+L<Ghojo::Type::Actions::ArtifactAndLogRetention>.
+
+=item * actions_get_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO )
+
+Get a repository's artifact and log retention settings, as a
+L<Ghojo::Type::Actions::ArtifactAndLogRetention>.
+
+=item * actions_get_concurrency_group_for_repository( owner => OWNER, repo => REPO, concurrency_group_name => CONCURRENCY_GROUP_NAME [, ahead_of_run => AHEAD_OF_RUN, ahead_of_job => AHEAD_OF_JOB ] )
+
+Get one of a repository's concurrency groups, with everything in its
+queue, as a L<Ghojo::Type::Repository::ConcurrencyGroup>. Give
+AHEAD_OF_RUN, a workflow run ID, or AHEAD_OF_JOB, a job ID, but not
+both, to get only what is ahead of that run or job, and the run or job
+itself last.
+
+=item * actions_get_custom_image_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
+
+Get one of an organization's custom runner images, as a
+L<Ghojo::Type::Organization::HostedRunner::CustomImage>.
+
+=item * actions_get_custom_image_version_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
+
+Get a version of one of an organization's custom runner images, as a
+L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>.
+
+=item * actions_get_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO )
+
+Get a repository's customization template for the OIDC subject claim,
+as a L<Ghojo::Type::Repository::OidcCustomSub>.
+
 =item * actions_get_environment_public_key( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT )
 
 Get the key that encrypts the environment's Actions secrets, as a
@@ -161,6 +274,86 @@ L<Ghojo::Type::Secret::PublicKey>.
 
 Get the environment's Actions secret NAME, without its value, as a
 L<Ghojo::Type::Secret>.
+
+=item * actions_get_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
+
+Get the environment's variable NAME, as a L<Ghojo::Type::Variable>.
+
+=item * actions_get_fork_pr_contributor_approval_permissions_organization( org => ORG )
+
+Get an organization's approval settings for workflow runs from fork
+pull request contributors, as a
+L<Ghojo::Type::Actions::ForkPrContributorApproval>.
+
+=item * actions_get_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO )
+
+Get a repository's approval settings for workflow runs from fork pull
+request contributors, as a
+L<Ghojo::Type::Actions::ForkPrContributorApproval>.
+
+=item * actions_get_github_actions_default_workflow_permissions_organization( org => ORG )
+
+Get an organization's default workflow permissions, as a
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>.
+
+=item * actions_get_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO )
+
+Get a repository's default workflow permissions, as a
+L<Ghojo::Type::Actions::DefaultWorkflowPermissions>.
+
+=item * actions_get_github_actions_permissions_organization( org => ORG )
+
+Get an organization's GitHub Actions permissions, as a
+L<Ghojo::Type::Organization::ActionsPermissions>.
+
+=item * actions_get_github_actions_permissions_repository( owner => OWNER, repo => REPO )
+
+Get a repository's GitHub Actions permissions, as a
+L<Ghojo::Type::Repository::ActionsPermissions>.
+
+=item * actions_get_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
+
+Get one of an organization's GitHub-hosted runners, as a
+L<Ghojo::Type::Organization::HostedRunner>.
+
+=item * actions_get_hosted_runners_github_owned_images_for_org( org => ORG )
+
+Get the GitHub-owned images for an organization's GitHub-hosted
+runners. The success holds the images, as
+L<Ghojo::Type::Organization::HostedRunner::CuratedImage> objects.
+
+=item * actions_get_hosted_runners_limits_for_org( org => ORG )
+
+Get the limits on an organization's GitHub-hosted runners, as a
+L<Ghojo::Type::Organization::HostedRunner::Limits>.
+
+=item * actions_get_hosted_runners_machine_specs_for_org( org => ORG )
+
+Get the machine specs for an organization's GitHub-hosted runners. The
+success holds the specs, as
+L<Ghojo::Type::Organization::HostedRunner::MachineSpec> objects.
+
+=item * actions_get_hosted_runners_partner_images_for_org( org => ORG )
+
+Get the partner images for an organization's GitHub-hosted runners.
+The success holds the images, as
+L<Ghojo::Type::Organization::HostedRunner::CuratedImage> objects.
+
+=item * actions_get_hosted_runners_platforms_for_org( org => ORG )
+
+Get the platforms for an organization's GitHub-hosted runners. The
+success holds the platform names, as L<Ghojo::Type::Value::String>
+objects.
+
+=item * actions_get_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
+
+Get a job in a workflow run, as a
+L<Ghojo::Type::Repository::Workflow::Run::Job>.
+
+=item * actions_get_org_actions_policy( org => ORG, policy_id => POLICY_ID )
+
+Get one of an organization's Actions policies, as a
+L<Ghojo::Type::Actions::Policy>.
 
 =item * actions_get_org_public_key( org => ORG )
 
@@ -172,6 +365,32 @@ L<Ghojo::Type::Secret::PublicKey>.
 Get the organization's Actions secret NAME, without its value, as a
 L<Ghojo::Type::Secret>.
 
+=item * actions_get_org_variable( org => ORG, name => NAME )
+
+Get the organization's variable NAME, as a L<Ghojo::Type::Variable>.
+
+=item * actions_get_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Get the deployments a workflow run is waiting on. The success holds
+them, as L<Ghojo::Type::Repository::Workflow::Run::PendingDeployment>
+objects.
+
+=item * actions_get_private_repo_fork_pr_workflows_settings_organization( org => ORG )
+
+Get an organization's settings for fork pull request workflows in
+private repositories, as a
+L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>.
+
+=item * actions_get_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO )
+
+Get a private repository's settings for fork pull request workflows,
+as a L<Ghojo::Type::Actions::ForkPrWorkflowsPrivateRepos>.
+
+=item * actions_get_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
+
+Get one of a repository's Actions policies, as a
+L<Ghojo::Type::Actions::Policy>.
+
 =item * actions_get_repo_public_key( owner => OWNER, repo => REPO )
 
 Get the key that encrypts the repository's Actions secrets, as a
@@ -182,10 +401,103 @@ L<Ghojo::Type::Secret::PublicKey>.
 Get the repository's Actions secret NAME, without its value, as a
 L<Ghojo::Type::Secret>.
 
+=item * actions_get_repo_variable( owner => OWNER, repo => REPO, name => NAME )
+
+Get the repository's variable NAME, as a L<Ghojo::Type::Variable>.
+
+=item * actions_get_reviews_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Get a workflow run's review history. The success holds the reviews, as
+L<Ghojo::Type::Repository::Workflow::Run::EnvironmentApproval>
+objects.
+
+=item * actions_get_runner_version_deprecation_for_org( org => ORG, version => VERSION )
+
+Get the end-of-life schedule for a runner version in an organization,
+as a L<Ghojo::Type::Runner::VersionDeprecation>.
+
+=item * actions_get_runner_version_deprecation_for_repo( owner => OWNER, repo => REPO, version => VERSION )
+
+Get the end-of-life schedule for a runner version in a repository, as
+a L<Ghojo::Type::Runner::VersionDeprecation>.
+
+=item * actions_get_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
+
+Get one of an organization's self-hosted runners, as a
+L<Ghojo::Type::Runner>.
+
+=item * actions_get_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
+
+Get one of a repository's self-hosted runners, as a
+L<Ghojo::Type::Runner>.
+
+=item * actions_get_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
+
+Get one of an organization's self-hosted runner groups, as a
+L<Ghojo::Type::Organization::RunnerGroup>.
+
+=item * actions_get_self_hosted_runners_permissions_organization( org => ORG )
+
+Get an organization's self-hosted runner settings, as a
+L<Ghojo::Type::Organization::SelfHostedRunnersSettings>.
+
+=item * actions_get_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
+
+Get a workflow, as a L<Ghojo::Type::Repository::Workflow>.
+WORKFLOW_ID is the workflow's ID or its file name.
+
+=item * actions_get_workflow_access_to_repository( owner => OWNER, repo => REPO )
+
+Get how much access workflows outside a repository have to it, as a
+L<Ghojo::Type::Repository::WorkflowAccess>.
+
+=item * actions_get_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, exclude_pull_requests => BOOLEAN ] )
+
+Get a workflow run, as a L<Ghojo::Type::Repository::Workflow::Run>.
+
+=item * actions_get_workflow_run_attempt( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER [, exclude_pull_requests => BOOLEAN ] )
+
+Get one attempt of a workflow run, as a
+L<Ghojo::Type::Repository::Workflow::Run>.
+
+=item * actions_get_workflow_run_usage( owner => OWNER, repo => REPO, run_id => RUN_ID )
+
+Get a workflow run's billable time and total time, as a
+L<Ghojo::Type::Repository::Workflow::Run::Usage>. GitHub is closing
+this operation down, so it may stop working.
+
+=item * actions_get_workflow_usage( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
+
+Get a workflow's billable time in the current billing cycle, as a
+L<Ghojo::Type::Repository::Workflow::Usage>. WORKFLOW_ID is the
+workflow's ID or its file name. GitHub is closing this operation down,
+so it may stop working.
+
+=item * actions_list_custom_image_versions_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
+
+List the versions of one of an organization's custom runner images,
+as L<Ghojo::Type::Organization::HostedRunner::CustomImage::Version>
+objects.
+
+=item * actions_list_custom_images_for_org( org => ORG )
+
+List an organization's custom runner images, as
+L<Ghojo::Type::Organization::HostedRunner::CustomImage> objects.
+
 =item * actions_list_environment_secrets( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT [, per_page => COUNT, page => PAGE ] )
 
 List the environment's Actions secrets, without their values, as a
 list of L<Ghojo::Type::Secret> objects.
+
+=item * actions_list_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
+
+List the labels on an organization's self-hosted runner, as
+L<Ghojo::Type::Runner::Label> objects.
+
+=item * actions_list_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
+
+List the labels on a repository's self-hosted runner, as
+L<Ghojo::Type::Runner::Label> objects.
 
 =item * actions_list_org_secrets( org => ORG [, per_page => COUNT, page => PAGE ] )
 
@@ -201,6 +513,16 @@ their values, as a list of L<Ghojo::Type::Secret> objects.
 
 List the repository's Actions secrets, without their values, as a
 list of L<Ghojo::Type::Secret> objects.
+
+=item * actions_list_runner_applications_for_org( org => ORG )
+
+List the runner applications an organization can download, as
+L<Ghojo::Type::Runner::Application> objects.
+
+=item * actions_list_runner_applications_for_repo( owner => OWNER, repo => REPO )
+
+List the runner applications a repository can download, as
+L<Ghojo::Type::Runner::Application> objects.
 
 =item * actions_re_run_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID [, enable_debug_logging => BOOLEAN, enable_debugger => BOOLEAN ] )
 
@@ -608,249 +930,21 @@ L<Ghojo::Error::NoMethod> and sends nothing.
 
 =over 4
 
-=item * actions_download_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID, archive_format => ARCHIVE_FORMAT )
-
-Download a workflow artifact.
-
-=item * actions_download_job_logs_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
-
-Download the logs for a job in a workflow run.
-
-=item * actions_download_step_logs_for_workflow_run_job( owner => OWNER, repo => REPO, job_id => JOB_ID, step_number => STEP_NUMBER )
-
-Download the logs for one step of a workflow run's job.
-
-=item * actions_download_workflow_run_attempt_logs( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER )
-
-Download the logs for one attempt of a workflow run.
-
-=item * actions_download_workflow_run_logs( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Download a workflow run's logs.
-
 =item * actions_get_actions_cache_list( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, ref => REF, key => KEY, sort => SORT, direction => DIRECTION ] )
 
 List a repository's Actions caches.
-
-=item * actions_get_actions_cache_retention_limit_for_enterprise( enterprise => ENTERPRISE )
-
-Get an enterprise's Actions cache retention limit.
-
-=item * actions_get_actions_cache_retention_limit_for_organization( org => ORG )
-
-Get an organization's Actions cache retention limit.
-
-=item * actions_get_actions_cache_retention_limit_for_repository( owner => OWNER, repo => REPO )
-
-Get a repository's Actions cache retention limit.
-
-=item * actions_get_actions_cache_storage_limit_for_enterprise( enterprise => ENTERPRISE )
-
-Get an enterprise's Actions cache storage limit.
-
-=item * actions_get_actions_cache_storage_limit_for_organization( org => ORG )
-
-Get an organization's Actions cache storage limit.
-
-=item * actions_get_actions_cache_storage_limit_for_repository( owner => OWNER, repo => REPO )
-
-Get a repository's Actions cache storage limit.
-
-=item * actions_get_actions_cache_usage( owner => OWNER, repo => REPO )
-
-Get a repository's Actions cache usage.
 
 =item * actions_get_actions_cache_usage_by_repo_for_org( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List the Actions cache usage of each repository in an organization.
 
-=item * actions_get_actions_cache_usage_for_org( org => ORG )
-
-Get an organization's Actions cache usage.
-
-=item * actions_get_allowed_actions_organization( org => ORG )
-
-Get the actions and reusable workflows an organization allows.
-
-=item * actions_get_allowed_actions_repository( owner => OWNER, repo => REPO )
-
-Get the actions and reusable workflows a repository allows.
-
-=item * actions_get_artifact( owner => OWNER, repo => REPO, artifact_id => ARTIFACT_ID )
-
-Get a workflow artifact.
-
-=item * actions_get_artifact_and_log_retention_settings_organization( org => ORG )
-
-Get an organization's artifact and log retention settings.
-
-=item * actions_get_artifact_and_log_retention_settings_repository( owner => OWNER, repo => REPO )
-
-Get a repository's artifact and log retention settings.
-
-=item * actions_get_concurrency_group_for_repository( owner => OWNER, repo => REPO, concurrency_group_name => CONCURRENCY_GROUP_NAME [, ahead_of_run => AHEAD_OF_RUN, ahead_of_job => AHEAD_OF_JOB ] )
-
-Get one of a repository's concurrency groups.
-
-=item * actions_get_custom_image_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
-
-Get one of an organization's custom runner images.
-
-=item * actions_get_custom_image_version_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID, version => VERSION )
-
-Get a version of one of an organization's custom runner images.
-
-=item * actions_get_custom_oidc_sub_claim_for_repo( owner => OWNER, repo => REPO )
-
-Get a repository's customization template for the OIDC subject claim.
-
-=item * actions_get_environment_variable( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT, name => NAME )
-
-Get an environment variable.
-
-=item * actions_get_fork_pr_contributor_approval_permissions_organization( org => ORG )
-
-Get an organization's approval settings for workflow runs from fork
-pull request contributors.
-
-=item * actions_get_fork_pr_contributor_approval_permissions_repository( owner => OWNER, repo => REPO )
-
-Get a repository's approval settings for workflow runs from fork pull
-request contributors.
-
-=item * actions_get_github_actions_default_workflow_permissions_organization( org => ORG )
-
-Get an organization's default workflow permissions.
-
-=item * actions_get_github_actions_default_workflow_permissions_repository( owner => OWNER, repo => REPO )
-
-Get a repository's default workflow permissions.
-
-=item * actions_get_github_actions_permissions_organization( org => ORG )
-
-Get an organization's GitHub Actions permissions.
-
-=item * actions_get_github_actions_permissions_repository( owner => OWNER, repo => REPO )
-
-Get a repository's GitHub Actions permissions.
-
-=item * actions_get_hosted_runner_for_org( org => ORG, hosted_runner_id => HOSTED_RUNNER_ID )
-
-Get one of an organization's GitHub-hosted runners.
-
-=item * actions_get_hosted_runners_github_owned_images_for_org( org => ORG )
-
-Get the GitHub-owned images for an organization's GitHub-hosted
-runners.
-
-=item * actions_get_hosted_runners_limits_for_org( org => ORG )
-
-Get the limits on an organization's GitHub-hosted runners.
-
-=item * actions_get_hosted_runners_machine_specs_for_org( org => ORG )
-
-Get the machine specs for an organization's GitHub-hosted runners.
-
-=item * actions_get_hosted_runners_partner_images_for_org( org => ORG )
-
-Get the partner images for an organization's GitHub-hosted runners.
-
-=item * actions_get_hosted_runners_platforms_for_org( org => ORG )
-
-Get the platforms for an organization's GitHub-hosted runners.
-
-=item * actions_get_job_for_workflow_run( owner => OWNER, repo => REPO, job_id => JOB_ID )
-
-Get a job in a workflow run.
-
 =item * actions_get_org_actions_policies( org => ORG [, per_page => COUNT, page => PAGE, has_parents => BOOLEAN ] )
 
 List an organization's Actions policies.
 
-=item * actions_get_org_actions_policy( org => ORG, policy_id => POLICY_ID )
-
-Get one of an organization's Actions policies.
-
-=item * actions_get_org_variable( org => ORG, name => NAME )
-
-Get an organization variable.
-
-=item * actions_get_pending_deployments_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Get the deployments a workflow run is waiting on.
-
-=item * actions_get_private_repo_fork_pr_workflows_settings_organization( org => ORG )
-
-Get an organization's settings for fork pull request workflows in
-private repositories.
-
-=item * actions_get_private_repo_fork_pr_workflows_settings_repository( owner => OWNER, repo => REPO )
-
-Get a private repository's settings for fork pull request workflows.
-
 =item * actions_get_repo_actions_policies( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, has_parents => BOOLEAN ] )
 
 List a repository's Actions policies.
-
-=item * actions_get_repo_actions_policy( owner => OWNER, repo => REPO, policy_id => POLICY_ID )
-
-Get one of a repository's Actions policies.
-
-=item * actions_get_repo_variable( owner => OWNER, repo => REPO, name => NAME )
-
-Get a repository variable.
-
-=item * actions_get_reviews_for_run( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Get a workflow run's review history.
-
-=item * actions_get_runner_version_deprecation_for_org( org => ORG, version => VERSION )
-
-Get the end-of-life schedule for a runner version in an organization.
-
-=item * actions_get_runner_version_deprecation_for_repo( owner => OWNER, repo => REPO, version => VERSION )
-
-Get the end-of-life schedule for a runner version in a repository.
-
-=item * actions_get_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
-
-Get one of an organization's self-hosted runners.
-
-=item * actions_get_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
-
-Get one of a repository's self-hosted runners.
-
-=item * actions_get_self_hosted_runner_group_for_org( org => ORG, runner_group_id => RUNNER_GROUP_ID )
-
-Get one of an organization's self-hosted runner groups.
-
-=item * actions_get_self_hosted_runners_permissions_organization( org => ORG )
-
-Get an organization's self-hosted runner settings.
-
-=item * actions_get_workflow( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
-
-Get a workflow.
-
-=item * actions_get_workflow_access_to_repository( owner => OWNER, repo => REPO )
-
-Get how much access workflows outside a repository have to it.
-
-=item * actions_get_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, exclude_pull_requests => BOOLEAN ] )
-
-Get a workflow run.
-
-=item * actions_get_workflow_run_attempt( owner => OWNER, repo => REPO, run_id => RUN_ID, attempt_number => ATTEMPT_NUMBER [, exclude_pull_requests => BOOLEAN ] )
-
-Get one attempt of a workflow run.
-
-=item * actions_get_workflow_run_usage( owner => OWNER, repo => REPO, run_id => RUN_ID )
-
-Get a workflow run's usage.
-
-=item * actions_get_workflow_usage( owner => OWNER, repo => REPO, workflow_id => WORKFLOW_ID )
-
-Get a workflow's usage.
 
 =item * actions_list_artifacts_for_repo( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE, name => NAME ] )
 
@@ -863,14 +957,6 @@ List a repository's concurrency groups.
 =item * actions_list_concurrency_groups_for_workflow_run( owner => OWNER, repo => REPO, run_id => RUN_ID [, per_page => COUNT, before => BEFORE, after => AFTER ] )
 
 List a workflow run's concurrency groups.
-
-=item * actions_list_custom_image_versions_for_org( org => ORG, image_definition_id => IMAGE_DEFINITION_ID )
-
-List the versions of one of an organization's custom runner images.
-
-=item * actions_list_custom_images_for_org( org => ORG )
-
-List an organization's custom runner images.
 
 =item * actions_list_environment_variables( owner => OWNER, repo => REPO, environment_name => ENVIRONMENT [, per_page => COUNT, page => PAGE ] )
 
@@ -892,14 +978,6 @@ List the jobs in a workflow run.
 
 List the jobs in one attempt of a workflow run.
 
-=item * actions_list_labels_for_self_hosted_runner_for_org( org => ORG, runner_id => RUNNER_ID )
-
-List the labels on an organization's self-hosted runner.
-
-=item * actions_list_labels_for_self_hosted_runner_for_repo( owner => OWNER, repo => REPO, runner_id => RUNNER_ID )
-
-List the labels on a repository's self-hosted runner.
-
 =item * actions_list_org_variables( org => ORG [, per_page => COUNT, page => PAGE ] )
 
 List an organization's variables.
@@ -920,14 +998,6 @@ List a repository's variables.
 =item * actions_list_repo_workflows( owner => OWNER, repo => REPO [, per_page => COUNT, page => PAGE ] )
 
 List a repository's workflows.
-
-=item * actions_list_runner_applications_for_org( org => ORG )
-
-List the runner applications an organization can download.
-
-=item * actions_list_runner_applications_for_repo( owner => OWNER, repo => REPO )
-
-List the runner applications a repository can download.
 
 =item * actions_list_selected_repos_for_org_secret( org => ORG, secret_name => NAME [, page => PAGE, per_page => COUNT ] )
 
