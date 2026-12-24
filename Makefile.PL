@@ -96,7 +96,7 @@ my %WriteMakefile = (
 			},
 		},
 
-	clean  => { FILES    => qq|$dist-*| },
+	clean  => { FILES    => qq|$dist-[0-9]* $dist-v[0-9]*| },
 	);
 
 
