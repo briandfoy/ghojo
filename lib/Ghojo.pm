@@ -1801,7 +1801,7 @@ brian d foy, C<< <briandfoy@pobox.com> >>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright © 2016-2024, brian d foy <briandfoy@pobox.com>. All rights reserved.
+Copyright © 2016-2027, brian d foy <briandfoy@pobox.com>. All rights reserved.
 
 This program is free software; you can redistribute it and/or modify
 it under the Artistic License 2. A F<LICENSE> file should have accompanied
